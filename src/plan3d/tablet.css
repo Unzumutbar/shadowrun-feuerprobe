@@ -1,0 +1,39 @@
+body.locked .wrap{visibility:hidden}
+#btnNight,#btnGuests,#vWalk,#vShare,#lnk2d,.key,.fine,.eyebrow,#subtitle,.seg small,#chips{display:none!important}
+.wrap{padding:10px 12px;max-width:none}
+header.top{align-items:center;padding:0 0 10px;gap:8px}
+header.top h1{font-size:26px}
+.controls{width:100%;display:flex;flex-wrap:wrap;gap:8px}
+.seg,.toprow{flex-wrap:wrap;gap:6px}
+.seg button,.tog button,.stage .views button,#exitTablet,.gate button{min-height:44px;touch-action:manipulation}
+.seg button{justify-content:center;flex-direction:row;align-items:center}
+[data-locked="true"]::before{content:"🔒";font-size:12px;margin-right:4px}
+main.app{display:block;margin-top:8px}
+.stage{height:calc(100dvh - 255px);min-height:390px}
+.stage .hint{pointer-events:none}
+#exitTablet,.gate button{border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);padding:8px 14px;font:600 15px system-ui}
+#exitTablet{margin-left:auto}
+.gate{color:var(--ink);background:var(--surface);width:min(410px,90vw);border:1px solid var(--line);border-top:5px solid var(--accent);border-radius:14px;padding:22px;box-shadow:0 18px 80px #0005;font:16px/1.5 system-ui;max-height:88dvh;overflow:auto}
+.gate::backdrop{background:#071521b8}
+.gate h2{font-size:25px;line-height:1.15;margin:6px 0 12px}
+.gate p{margin:12px 0;white-space:pre-line}
+.gate small{font:bold 12px monospace;letter-spacing:.12em;color:var(--accent-ink)}
+.gate input{box-sizing:border-box;width:100%;padding:12px;font:18px monospace;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.gate footer{display:flex;justify-content:flex-end;gap:8px;margin-top:15px}
+.gate button.primary{background:var(--accent);color:white}
+.gate [role=alert]{color:var(--sec);font-size:14px}
+.gate .secret{border-left:3px solid var(--gmnote);padding-left:12px}
+@media(orientation:portrait){.stage{height:calc(100dvh - 340px)}}
+
+.maphead{padding:5px 12px}
+.maphead h2{font-size:22px}
+.maphead h2 span{font-size:16px}
+#markerList{width:155px;height:44px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;font:600 14px system-ui;padding:0 6px}
+@media(min-width:900px){
+ header.top{display:grid;grid-template-columns:1fr auto auto;gap:6px 12px}
+ .controls{display:contents}
+ .toprow{grid-column:1/-1;justify-content:center}
+ #exitTablet{grid-column:3;grid-row:1}
+ .stage{height:calc(100dvh - 211px)}
+}
+@media(max-width:899px){.maphead h2 span{display:none}.controls{align-items:center}}

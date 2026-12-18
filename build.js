@@ -119,6 +119,11 @@ for (const p of pages) {
     '<!doctype html>\n<html lang="de">\n<head>\n<meta charset="utf-8">\n' +
     '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n' +
     head + '\n</head>\n<body>\n' + body + '\n</body>\n</html>\n';
+  if (p.nav === 'plans3d') {
+    const {tablet, gm} = require('./src/plan3d/build-tablet')(doc, read);
+    fs.writeFileSync(path.join(__dirname,'docs','meridian-spire-tablet.html'),tablet);
+    fs.writeFileSync(path.join(__dirname,'docs','meridian-spire-codes.html'),gm);
+  }
   fs.writeFileSync(path.join(__dirname, 'docs', p.name + '.html'), withNav(doc, p.nav));
   console.log('gebaut:', 'docs/' + p.name + '.html');
 }

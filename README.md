@@ -108,3 +108,13 @@ Regelstand ist Runners in the Shadows 0.998: Attribute Intuition, Body, Willpowe
 ## Hinweis
 
 Fan-Material für den privaten Spieltisch. *Runners in the Shadows* ist ein Spiel von Mark Cleveland Massengale, *Shadowrun* eine Marke von The Topps Company / Catalyst Game Labs. Meridian Spire, Vesperline Collections, Veyrath, Dr. Amara Venn, Dorian Kade und alle Runner sind Eigenkreationen für diesen Oneshot.
+
+## Spieler-Tablet am Spieltisch
+
+Die [Tablet-Ansicht](docs/meridian-spire-tablet.html) und die [SL-Codewörter](docs/meridian-spire-codes.html) sind über den 3D-Plan erreichbar. Öffne den Tablet-Link direkt auf dem Spielgerät und die Codewortliste auf einem separaten Gerät. Für Three.js braucht der Browser Netzwerkzugriff und WebGL. Die Codeprüfung benötigt HTTPS oder localhost.
+
+Zuerst die Tiefgarage freigeben. Die übrigen Etagen sowie Wege, Patrouillen und SL-Ansicht lassen sich einzeln freischalten. Freigaben gelten bis zum Neuladen oder Beenden. Ein Tipp auf eine Nummer oder einen Wegbuchstaben öffnet die Beschreibung. Bei überlappenden Markern hilft das Auswahlmenü.
+
+Die Codewörter dienen als Spielmechanik. Die Website ist statisch und enthält auch die SL-Daten. Für eine verbindliche Sperre des Tablets muss der Kioskmodus des Geräts auch die Browsernavigation einschränken.
+
+Codewörter in `src/plan3d/build-tablet.js` ändern und mit `node build.js` beide Seiten erzeugen. Geometrie, Orts- und Routentexte kommen weiterhin aus `src/plaene`, das 3D-Rendering aus `src/plan3d/d3_app.js`.
