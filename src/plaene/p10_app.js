@@ -117,18 +117,45 @@ function printSheets(variant){
     const side=gm
       ?`${(L.chips||[]).length?`<div class="pchips">${L.chips.map(c=>`<span>${esc(tr(c))}</span>`).join('')}</div>`:''}<h3>${t.orte}</h3><ol class="pspots titles">${spots.map(s=>`<li><span class="n">${s.n}</span><b>${esc(s.t)}</b></li>`).join('')}</ol><h3>${t.wege}</h3><ul class="proutes">${routes.map(r=>`<li><span class="rl" style="background:${rcol(r.c)}">${r.id}</span><span><b>${esc(r.t)}</b></span></li>`).join('')}</ul>`
       :`<h3>${t.orte}</h3><ol class="pspots">${spots.map(s=>`<li><span class="n">${s.n}</span><div><b>${esc(s.t)}</b>${s.p?`<p>${esc(s.p)}</p>`:''}</div></li>`).join('')}</ol>`;
-    out.push(`<section class="psheet"><div class="pin">${head(L)}<div class="pbody"><div class="pmap">${wrap.innerHTML}${legendStrip(!gm)}</div><aside class="pside">${side}</aside></div>${foot()}</div></section>`);
+    out.push(`<section class="psheet"><div class="pin">${head(L)}<div class="pbody"><div class="pmap">${wrap.innerHTML}${gm?'':legendStrip(true)}</div><aside class="pside">${side}</aside></div>${gm?legendStrip(false):''}${foot()}</div></section>`);
     if(gm){
       out.push(`<section class="psheet auto"><div class="pin">${head(L,t.notesTitle)}<div class="pnotes"><h3>${t.orte}</h3>${spots.map(s=>`<div class="pn"><b><span class="n">${s.n}</span>${esc(s.t)}</b>${s.p?`<p>${esc(s.p)}</p>`:''}${s.g?`<p class="g"><i>${t.gmTag}</i> ${esc(s.g)}</p>`:''}</div>`).join('')}<h3>${t.wege}</h3>${routes.map(r=>`<div class="pn"><b><span class="rl" style="background:${rcol(r.c)}">${r.id}</span>${esc(r.t)}</b><p>${esc(r.d)}</p></div>`).join('')}<h3>${t.sits}</h3>${sitsOf(L).map(s=>`<p class="pn">${s}</p>`).join('')}</div>${foot()}</div></section>`);
     }
   }
   return out.join('');
 }
+// Measure after fonts load and again for the printer's font metrics.
+function fitPlans(){
+  const sheets=document.querySelectorAll('#psheets .psheet');
+  if(!sheets[0]?.offsetWidth)return;
+  function fit(sheet,prop,max,within){
+    let lo=20,hi=max*4;
+    while(lo<hi){
+      const mid=Math.ceil((lo+hi)/2);
+      sheet.style.setProperty(prop,mid/4+'pt');
+      if(within())lo=mid;else hi=mid-1;
+    }
+    sheet.style.setProperty(prop,lo/4+'pt');
+  }
+  for(const sheet of sheets){
+    const body=sheet.querySelector('.pbody');
+    if(body){
+      const [map,side]=body.children;
+      fit(sheet,'--legend',8,()=>map.offsetHeight<=body.clientHeight-2);
+      fit(sheet,'--copy',10.5,()=>side.offsetHeight<=body.clientHeight-2);
+    }else{
+      const pin=sheet.querySelector('.pin');
+      fit(sheet,'--copy',10,()=>pin.offsetHeight<=209*96/25.4+0.5);
+    }
+  }
+}
+window.addEventListener('beforeprint',fitPlans);
 function renderPrint(){
   const t=T();
   document.getElementById('pvGm').setAttribute('aria-pressed',state.variant==='gm'?'true':'false');document.getElementById('pvPlayer').setAttribute('aria-pressed',state.variant==='player'?'true':'false');
   document.getElementById('pvGm').textContent=t.printGm;document.getElementById('pvPlayer').textContent=t.printPlayer;document.getElementById('btnPrintNow').textContent=t.printBtn;document.getElementById('btnBack').textContent=t.back;document.getElementById('pvHint').textContent=t.printHint;
   document.getElementById('psheets').innerHTML=printSheets(state.variant);
+  if(printMode){fitPlans();document.fonts.ready.then(fitPlans);}
 }
 function setPrintMode(on){printMode=on;document.body.classList.toggle('printmode',on);document.getElementById('printview').hidden=!on;if(on){renderPrint();window.scrollTo(0,0);}}
 function renderAll(){renderChrome();renderMain();renderPrint();}
