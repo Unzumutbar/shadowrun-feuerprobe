@@ -10,7 +10,7 @@ mercer:{
  friendsLabel:'Shrewd Friends',
  role:'Opens doors others would have to force: invitation, guest list, a conversation with Dr. Venn. The reason the crew gets into the glass elevator at all.',
  feel:'Charm, contacts, small talk with snakes. You talk; the others work in the shadow of your smile.',
- metaTraits:['You can see in low light as well as if it were well lit.','You hear from further away. Spend 1 edge to perceive beyond normal limits for several minutes (whispers in a noisy room, ultrasound).','You remain fast at normal load.','When you resist a consequence of social pressure, it costs only 1 edge, regardless of the roll.'],
+ metaTraits:['You can see in low light as well as if it were well lit.','You hear from further away. Spend 1 edge to perceive beyond normal limits for several minutes (whispers in a noisy room, ultrasound).','With Normal Load, you run as fast as with Light Load.','When you resist a consequence of social pressure, it costs only 1 edge, regardless of the roll.'],
  cyber:'No implants. You consider chrome a flaw and let people notice. Instead you carry a high-end commlink and contact lenses with an AR overlay.',
  karma:['You addressed a challenge with charisma or conspiracy.'],
  abilities:[{tag:'Start',t:'Before a run, take +1d to Consort when asking contacts about a target. Regardless of the outcome, the crew gains +1d once on the engagement roll, which sets the danger at the start of the run.'}],

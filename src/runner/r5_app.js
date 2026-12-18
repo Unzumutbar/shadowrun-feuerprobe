@@ -78,7 +78,7 @@ const STORE='fp-runner';
 let saved={};try{saved=JSON.parse(localStorage.getItem(STORE)||'{}')||{};}catch(e){saved={};}
 function save(){try{localStorage.setItem(STORE,JSON.stringify(saved));}catch(e){}}
 function st(id){const s=saved[id]??={};
-  s.edge??=[];s.armor??={};s.harm??={};s.load??='normal';
+  s.edge??=[];s.armor??={};s.harm??={};
   return s;}
 let lang='de',gm=true,shine=false; // shine: Abschnitt „So glänzt du im Meridian Spire“, standardmäßig aus
 (function(){try{const q=new URLSearchParams(location.search).get('lang');if(q==='en'||q==='de')lang=q;else{const v=localStorage.getItem('fp-lang');if(v==='en'||v==='de')lang=v;}const g=localStorage.getItem('fp-runner-gm');if(g!==null)gm=g==='1';const sh=new URLSearchParams(location.search).get('shine')??localStorage.getItem('fp-shine');shine=sh==='1';}catch(e){}})();

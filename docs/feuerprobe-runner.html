@@ -418,7 +418,7 @@ const RUNNERS=[
  role:'Öffnet Türen, die andere aufbrechen müssten: Einladung, Gästeliste, Gespräch mit Dr. Venn. Der Grund, warum die Crew überhaupt in den Glasaufzug steigt.',
  feel:'Charme, Kontakte, Smalltalk mit Schlangen. Du redest, die anderen arbeiten im Schatten deines Lächelns.',
  actions:{consort:2,influence:2,study:1,survey:1,finesse:1,fight:1},
- metaTraits:[['Low-light Vision','Du siehst bei schwachem Licht wie bei Tag.'],['Pointed Ears','Du hörst weiter als andere. 1 Edge: mehrere Minuten über normale Grenzen hinaus wahrnehmen (Flüstern im lauten Raum, Ultraschall).'],['Quick','Du bleibst bei Normal Load schnell.'],['Graceful','Widerstehst du einer Consequence aus sozialem Druck, kostet es dich nur 1 Edge, egal wie der Wurf ausgeht.']],
+ metaTraits:[['Low-light Vision','Du siehst bei schwachem Licht wie bei Tag.'],['Pointed Ears','Du hörst weiter als andere. 1 Edge: mehrere Minuten über normale Grenzen hinaus wahrnehmen (Flüstern im lauten Raum, Ultraschall).'],['Quick','Mit Normal Load läufst du so schnell wie mit Light Load.'],['Graceful','Widerstehst du einer Consequence aus sozialem Druck, kostet es dich nur 1 Edge, egal wie der Wurf ausgeht.']],
  cyber:'Keine Implantate. Du hältst Chrom für einen Makel und lässt es dir anmerken. Dafür trägst du ein Kommlink der Oberklasse und Kontaktlinsen mit AR-Overlay.',
  karma:['Du hast eine Herausforderung mit Charisma oder Intrige gelöst.'],
  abilities:[{n:'Sprawl Whisperer',tag:'Start',t:'Vor dem Run bekommst du beim Ausfragen deiner Kontakte (Consort) über ein Ziel +1W6. Deine Crew bekommt unabhängig vom Ergebnis einmal +1W6 auf den Startwurf (Engagement). Er bestimmt, wie gefährlich der Einstieg ist.'}],
@@ -675,7 +675,7 @@ mercer:{
  friendsLabel:'Shrewd Friends',
  role:'Opens doors others would have to force: invitation, guest list, a conversation with Dr. Venn. The reason the crew gets into the glass elevator at all.',
  feel:'Charm, contacts, small talk with snakes. You talk; the others work in the shadow of your smile.',
- metaTraits:['You can see in low light as well as if it were well lit.','You hear from further away. Spend 1 edge to perceive beyond normal limits for several minutes (whispers in a noisy room, ultrasound).','You remain fast at normal load.','When you resist a consequence of social pressure, it costs only 1 edge, regardless of the roll.'],
+ metaTraits:['You can see in low light as well as if it were well lit.','You hear from further away. Spend 1 edge to perceive beyond normal limits for several minutes (whispers in a noisy room, ultrasound).','With Normal Load, you run as fast as with Light Load.','When you resist a consequence of social pressure, it costs only 1 edge, regardless of the roll.'],
  cyber:'No implants. You consider chrome a flaw and let people notice. Instead you carry a high-end commlink and contact lenses with an AR overlay.',
  karma:['You addressed a challenge with charisma or conspiracy.'],
  abilities:[{tag:'Start',t:'Before a run, take +1d to Consort when asking contacts about a target. Regardless of the outcome, the crew gains +1d once on the engagement roll, which sets the danger at the start of the run.'}],
@@ -1005,7 +1005,7 @@ const STORE='fp-runner';
 let saved={};try{saved=JSON.parse(localStorage.getItem(STORE)||'{}')||{};}catch(e){saved={};}
 function save(){try{localStorage.setItem(STORE,JSON.stringify(saved));}catch(e){}}
 function st(id){const s=saved[id]??={};
-  s.edge??=[];s.armor??={};s.harm??={};s.load??='normal';
+  s.edge??=[];s.armor??={};s.harm??={};
   return s;}
 let lang='de',gm=true,shine=false; // shine: Abschnitt „So glänzt du im Meridian Spire“, standardmäßig aus
 (function(){try{const q=new URLSearchParams(location.search).get('lang');if(q==='en'||q==='de')lang=q;else{const v=localStorage.getItem('fp-lang');if(v==='en'||v==='de')lang=v;}const g=localStorage.getItem('fp-runner-gm');if(g!==null)gm=g==='1';const sh=new URLSearchParams(location.search).get('shine')??localStorage.getItem('fp-shine');shine=sh==='1';}catch(e){}})();

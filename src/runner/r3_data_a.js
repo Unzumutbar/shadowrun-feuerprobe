@@ -10,7 +10,7 @@ const RUNNERS=[
  role:'Öffnet Türen, die andere aufbrechen müssten: Einladung, Gästeliste, Gespräch mit Dr. Venn. Der Grund, warum die Crew überhaupt in den Glasaufzug steigt.',
  feel:'Charme, Kontakte, Smalltalk mit Schlangen. Du redest, die anderen arbeiten im Schatten deines Lächelns.',
  actions:{consort:2,influence:2,study:1,survey:1,finesse:1,fight:1},
- metaTraits:[['Low-light Vision','Du siehst bei schwachem Licht wie bei Tag.'],['Pointed Ears','Du hörst weiter als andere. 1 Edge: mehrere Minuten über normale Grenzen hinaus wahrnehmen (Flüstern im lauten Raum, Ultraschall).'],['Quick','Du bleibst bei Normal Load schnell.'],['Graceful','Widerstehst du einer Consequence aus sozialem Druck, kostet es dich nur 1 Edge, egal wie der Wurf ausgeht.']],
+ metaTraits:[['Low-light Vision','Du siehst bei schwachem Licht wie bei Tag.'],['Pointed Ears','Du hörst weiter als andere. 1 Edge: mehrere Minuten über normale Grenzen hinaus wahrnehmen (Flüstern im lauten Raum, Ultraschall).'],['Quick','Mit Normal Load läufst du so schnell wie mit Light Load.'],['Graceful','Widerstehst du einer Consequence aus sozialem Druck, kostet es dich nur 1 Edge, egal wie der Wurf ausgeht.']],
  cyber:'Keine Implantate. Du hältst Chrom für einen Makel und lässt es dir anmerken. Dafür trägst du ein Kommlink der Oberklasse und Kontaktlinsen mit AR-Overlay.',
  karma:['Du hast eine Herausforderung mit Charisma oder Intrige gelöst.'],
  abilities:[{n:'Sprawl Whisperer',tag:'Start',t:'Vor dem Run bekommst du beim Ausfragen deiner Kontakte (Consort) über ein Ziel +1W6. Deine Crew bekommt unabhängig vom Ergebnis einmal +1W6 auf den Startwurf (Engagement). Er bestimmt, wie gefährlich der Einstieg ist.'}],
