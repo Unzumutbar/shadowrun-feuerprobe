@@ -42,14 +42,14 @@ const pages = [
     name: 'feuerprobe-runner', nav: 'runner',
     dir: 'src/runner',
     html: ['r1_head.html', 'r2_body.html'],
-    js: ['r3_data_a.js', 'r4_data_b.js', 'r3b_en_a.js', 'r4b_en_b.js', 'r5_app.js'],
+    js: ['r3_data_a.js', 'r4_data_b.js', 'r3b_en_a.js', 'r4b_en_b.js', 'gear.js', 'r5_app.js'],
   },
   {
     // Spielerbögen: gleiche Runner-Daten, eigenes Layout (ein Runner pro A4)
     name: 'feuerprobe-runner-bogen', nav: 'sheets',
     dir: 'src/bogen',
     html: ['b1_head.html', 'b2_body.html'],
-    js: ['../runner/r3_data_a.js', '../runner/r4_data_b.js', '../runner/r3b_en_a.js', '../runner/r4b_en_b.js', 'b3_app.js'],
+    js: ['../runner/r3_data_a.js', '../runner/r4_data_b.js', '../runner/r3b_en_a.js', '../runner/r4b_en_b.js', '../runner/gear.js', 'b3_app.js'],
   },
   {
     // SL-Leitfaden: Ablauf des Runs, NPCs mit Porträts, Alert Clock, Payoff-Rechner
@@ -97,6 +97,11 @@ const withNav = (html, id) => html
   .replace(/<body([^>]*)>/, (m) => m + `\n<nav class="fpnav" id="fpnav" data-page="${id}" aria-label="Feuerprobe"></nav>\n<script>\n${navJs}</script>`);
 
 fs.mkdirSync(path.join(__dirname, 'docs', 'artifact'), { recursive: true });
+
+const editor = require('./tools/editor-model').browserEditor();
+for (const dir of ['docs', 'docs/artifact']) {
+  fs.writeFileSync(path.join(__dirname, dir, 'charaktereditor.html'), editor);
+}
 
 for (const p of pages) {
   const fragment =

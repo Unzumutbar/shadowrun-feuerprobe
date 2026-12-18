@@ -186,4 +186,21 @@ body:not(.shine-on) .shinesec{display:none}
   .dfoot{grid-template-columns:1fr 1fr 1fr}
   .box{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+
+.standardGear{display:grid;grid-template-columns:1fr 1fr;gap:.7mm 1mm}
+.standardGear label{overflow-wrap:anywhere;hyphens:auto;display:flex;align-items:center;gap:.8mm;cursor:pointer}
+.gearCheck,.loadChoice{appearance:none;flex:none;width:3mm;height:3mm;border:1px solid currentColor;border-radius:.5mm;cursor:pointer;margin:0;color:inherit;vertical-align:middle}
+.loadChoice{border-radius:50%}
+.gearCheck:checked::after,.loadChoice:checked::after{content:"×";display:block;text-align:center;font:bold 10pt/2.3mm Arial}
+output.over{color:#b32526;font-weight:bold}
+.items+h3{margin-top:2mm}
+.standardGear,.gearInfo{font-size:13px}
+.extraGear,.traumaField{display:flex;align-items:center;gap:2mm;margin-top:1mm;font-size:inherit}
+.extraGear input,.traumaField input{min-width:0;flex:1;background:transparent;color:inherit;border:0;border-bottom:1px solid currentColor;font:inherit;padding:0}
+.extraGear input[type=number]{flex:0 0 8mm;width:8mm;appearance:textfield}
+.extraGear input::-webkit-inner-spin-button{appearance:none}
+.sheet .extraGear,.sheet .traumaField{font-size:7pt;height:4.5mm}
+.sheet .gearInfo{font-size:7pt}
+.sheet .act .an small{display:inline;margin-left:1mm}
+.sheet .trauma{display:none}
 </style>

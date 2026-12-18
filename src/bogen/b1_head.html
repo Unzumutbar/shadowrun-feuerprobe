@@ -97,7 +97,6 @@ body.only .sheet.show{display:flex}
 .harm .cell{border:.6pt solid var(--rule);border-radius:.8mm;min-height:5mm;background:var(--box)}
 .inl{display:flex;flex-wrap:wrap;gap:.8mm 2.4mm;align-items:center;font-size:6.6pt}
 .inl label{display:inline-flex;align-items:center;gap:1mm}
-.stash{display:grid;grid-template-columns:repeat(10,2.6mm);gap:.7mm}
 .grp{display:grid;grid-template-columns:1fr 1fr;gap:2mm}
 .grp h5{margin:0 0 .6mm;font:700 6.6pt "Barlow Condensed",sans-serif;letter-spacing:.1em;text-transform:uppercase}
 /* Fähigkeiten & Ausrüstung */
@@ -112,7 +111,6 @@ body.only .sheet.show{display:flex}
 .items td.ld{width:4mm;font:600 6.8pt "IBM Plex Mono",monospace;color:var(--ink)}
 .items td b{color:var(--ink);font-weight:600}
 .items tr.rec td b::after{content:" ●";color:var(--pb)}
-.std{font-size:6.2pt;color:var(--muted);margin-top:1mm;line-height:1.35}
 body:not(.shine-on) .shinesec{display:none}
 .shine{margin:0;padding-left:3.2mm;font-size:6.8pt;color:var(--ink-2);display:grid;gap:.6mm}
 .shine li::marker{color:var(--pb)}
@@ -132,5 +130,44 @@ body:not(.shine-on) .shinesec{display:none}
   .sheet{box-shadow:none;margin:0;break-after:page;page-break-after:always;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .sheet:last-child{break-after:auto;page-break-after:auto}
   .fld input{color:#000}
+  .sheet:not(:has(.loadChoice:checked,.gearCheck:checked)) output{font-size:0}
+  .sheet:not(:has(.loadChoice:checked,.gearCheck:checked)) output::after{content:"___ / ___";font-size:7pt}
 }
+
+.standardGear{display:grid;grid-template-columns:1fr 1fr;gap:.7mm 1mm}
+.standardGear label{overflow-wrap:anywhere;hyphens:auto;display:flex;align-items:center;gap:.8mm;cursor:pointer}
+.gearCheck,.loadChoice{appearance:none;flex:none;width:3mm;height:3mm;border:1px solid currentColor;border-radius:.5mm;cursor:pointer;margin:0;color:inherit;vertical-align:middle}
+.loadChoice{border-radius:50%}
+.gearCheck:checked::after,.loadChoice:checked::after{content:"×";display:block;text-align:center;font:bold 10pt/2.3mm Arial}
+output.over{color:#b32526;font-weight:bold}
+.items+h3{margin-top:2mm}
+
+.sheet .gearInfo,.standardGear{font-size:6.7pt;line-height:1.25}
+.sheet .gearInfo{margin:1mm 0}
+body:not(.rivals) .rival{display:none}
+body:not(.rivals) .band{grid-template-columns:1fr 1.2fr 1.35fr}
+.cols{grid-template-rows:minmax(0,1fr)}
+.col{min-height:0}
+.sheet .act .an small{font-size:6.5pt}
+.sheet .act .an{font-size:8pt}
+.sheet .gearInfo,.sheet .items,.sheet .standardGear,.sheet .ab li,.sheet .tr,.sheet .kv,.sheet .txt{font-size:7.6pt}
+.sheet .items td{padding-block:.8mm}
+.sheet .standardGear{row-gap:1.2mm}
+.sheet .band p,.sheet .lore{font-size:7pt}
+.sheet h3{font-size:7pt;letter-spacing:.07em}
+.sheet .attr h4 .res{white-space:nowrap}
+.sheet .inl{font-size:7.2pt}
+.sheet .trk h5{font-size:7pt}
+.sheet .attr h4{letter-spacing:.03em;gap:1mm}
+.sheet .grp{grid-template-columns:1fr 1.1fr}
+
+.extraGear,.traumaField{display:flex;align-items:center;gap:2mm;margin-top:1mm;font-size:inherit}
+.extraGear input,.traumaField input{min-width:0;flex:1;background:transparent;color:inherit;border:0;border-bottom:1px solid currentColor;font:inherit;padding:0}
+.extraGear input[type=number]{flex:0 0 8mm;width:8mm;appearance:textfield}
+.extraGear input::-webkit-inner-spin-button{appearance:none}
+.sheet .extraGear,.sheet .traumaField{font-size:7pt;height:4.5mm}
+.sheet .gearInfo{font-size:7pt}
+.sheet .act .an small{display:inline;margin-left:1mm}
+.sheet .trauma{display:none}
+body:not(.karma-on) .sheet :is(.karmaTrack,.kt){display:none}
 </style>

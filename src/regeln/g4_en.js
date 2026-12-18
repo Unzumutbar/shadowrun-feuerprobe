@@ -35,7 +35,7 @@ const SHEETS_EN={
     ['p','Then it works like any action: sometimes an action roll, sometimes a fortune roll, sometimes no roll at all. A flashback isn’t time travel and can’t undo anything.']]},
    {h:'Load',sm:'choose before the run',b:[
     ['tbl',['Load','Effect'],[['Light 3','faster, inconspicuous, fits the gala. Armoured clothing or one bulky item.'],['Normal 4–5','looks like trouble. Heavy armour or two bulky items.'],['Heavy 6','slower, looks like an operative. Up to three bulky items.']],'nw'],
-    ['p','You only decide which items you carry when you need them. Tick them off until your load is reached.']]},
+    ['p','House rule · Always carry your comm (0). Tick other items as needed, at least 1 load each.']]},
    {h:'Plan & engagement',sm:'no hour-long planning',b:[
     ['p','Pick a plan and name the detail. The GM rolls the <b>engagement roll</b> and cuts straight to the first danger.'],
     ['tbl',['Plan','Detail'],[['Assault','point of attack'],['Deception','method'],['Social','connection'],['Stealth','entry point'],['Supernatural','magical method'],['Transport','route & means']],'nw'],
@@ -52,7 +52,7 @@ const SHEETS_EN={
    {h:'Willpower',sm:'resists fear, pressure, magic',b:[
     ['tbl',['Action','In the Meridian Spire'],[['Command','boss staff around, intimidate a guard, calm panicking guests'],['Consort','network with collectors, draw Venn into an expert talk, call a contact'],['Influence','fool the reception, talk Venn into the airlock, soothe a guard'],['Study','research provenance, analyse blueprints, detect lies, study a spell formula']]]]},
    {h:'Assense',sm:'Awakened only',b:[
-    ['p','Perceive astrally: auras, emotions, spirits, barriers, magical objects. Counts towards the 7 action dots. Dangerous spellcasting is usually rolled with Assense. More on the <b>Magic</b> sheet.']]},
+    ['p','Perceive astrally: auras, emotions, spirits, barriers, magical objects. Counts toward the eight action dots. Dangerous spellcasting is usually rolled with Assense. More on the <b>Magic</b> sheet.']]},
    {h:'The right question',b:[
     ['ol',['What do you want to achieve?','How exactly do you do it?','What is at stake?']],
     ['p','The GM names action, position and effect. If the position sounds too bad, change your approach before you roll.']]},
@@ -78,7 +78,7 @@ const SHEETS_EN={
     ['tbl',['Level','Effect','Example'],[['1 lesser','less effect','scraped, sprained, tired'],['2 moderate','−1d','deep cut, concussion'],['3 severe','incapacitated: only with help or pushing','shot in the chest, broken leg, blinded'],['4','fatal','dead unless you resist']]],
     ['p','Levels 1 and 2 have two slots each, level 3 one. If a row is full, new harm moves up a level. The penalty applies when the injury fits the action. Short-lived states like dazed or panicked are not harm; they worsen position or effect.']]},
    {h:'Armour',sm:'boxes on your sheet',b:[
-    ['ul',['<b>Armor:</b> mark to reduce or avoid a fitting consequence <b>instead of</b> rolling resistance. Needs Armor in your load (2) or Light Armor (1).','<b>Heavy:</b> a second box, heavy armour only (+2 load). Hardly plausible at the gala.','Each box works once per evening.','<b>Special:</b> only for what your ability allows (Fizz: detection and escape).','<b>Troll armor:</b> Bastion’s extra box.']]]},
+    ['ul',['<b>Armor:</b> mark to reduce or avoid a fitting consequence <b>instead of</b> rolling resistance. Needs Armor in your load (2) or Light Armor (1).','<b>Heavy:</b> a second box, heavy armour only (+2 load). Hardly plausible at the gala.','Each box works once per evening.','<b>Special:</b> only for what your ability allows (Fizz: detection or escape, also reduce alert by 1).','<b>Troll armor:</b> Bastion’s extra box.']]]},
    {h:'Johnson’s conditions',cls:'warnbx',b:[
     ['ul',['<b>No wetwork:</b> avoidable deaths are explicitly unwanted.','<b>Dr. Venn</b> must not be harmed.','Injured or dead guests and staff cut the pay.','Fighting is loud: gunfire and explosions push the alert clock.']]]},
    {h:'Non-lethal in the crew',b:[
@@ -94,7 +94,7 @@ const SHEETS_EN={
   lead:'Magic is real but rare. An Awakened runner is not required, but sees things nobody else does. Everything runs through the same action rolls as any other deed.',
   boxes:[
    {h:'Who is Awakened?',b:[
-    ['tbl',['Runner','Magic'],[['Ravn · Mage','Awakened (hermetic) + Sorcerer: Assense and spells'],['Hush · Adept','Way of the Body: mana in their own body, Adept Senses'],['everyone else','mundane. Cyberware and magic don’t mix well.']],'nw']]},
+    ['tbl',['Runner','Magic'],[['Ravn · Mage','Sorcerer: Assense and spells'],['Hush · Adept','Way of the Body: mana in their own body, Adept Senses'],['everyone else','mundane. Cyberware and magic don’t mix well.']],'nw']]},
    {h:'Assense',sm:'action · Awakened only',b:[
     ['p','You open your mind to the astral: auras, arcane traces of recent events, spirits, barriers, magical objects.'],
     ['ul',['Roll Assense like any action. The position is often worse than with Survey, because the astral itself is dangerous.','Good effect: more detail, clearer answers.']]]},
@@ -107,7 +107,7 @@ const SHEETS_EN={
    {h:'Concentration',b:[
     ['p','Some spells only last while you concentrate (Veil). When your concentration is challenged, re-roll Assense (risking drain) or drop the spell: when you cast another spell, the target takes harm, magic acts against you, or the target is driven to desperation.']]},
    {h:'Ravn’s spells',b:[
-    ['tbl',['Spell','Effect'],[['Stunbolt','mental spell: unconsciousness instead of wounds. Non-lethal, silent, visible only to the Awakened. Line of sight.'],['Veil','an illusion over a person or thing. Lasts while you concentrate. Fools people, <b>not cameras</b>.']],'nw']]},
+    ['tbl',['Spell','Effect'],[['Stunbolt','mental spell: unconsciousness instead of wounds. Non-lethal, silent, visible only to the Awakened. Line of sight.'],['Veil','an illusion over a person or thing. Lasts while you concentrate. Fools people and cameras.']],'nw']]},
    {h:'Adept',sm:'Hush',b:[
     ['ul',['<b>Adept Senses (1 edge):</b> superhuman perception for minutes: temperature, frequency, pressure, danger, lies.','You may resist supernatural consequences with <b>Body</b>.','Your aura shines in the astral as brightly as a mage’s.']]]},
    {h:'Dangers of magic',cls:'warnbx',b:[
@@ -213,7 +213,7 @@ const SHEETS_EN={
    {h:'Magic in the hoard',b:[
     ['ul',['<b>The briefcase:</b> faint, old, harmless aura. Stands out to the Awakened, triggers nothing.','<b>Magical antiques:</b> distinguishable from merely expensive pieces. One is temptingly easy to take. No trap.']]]},
    {h:'Spells in practice',b:[
-    ['ul',['<b>Stunbolt</b> on a guard: Assense, risky, silent, non-lethal. A guard is weak: cost 1 edge or drain 1. Near level 110 the watcher notices.','<b>Veil:</b> people see the illusion, <b>cameras see the truth</b>. Needs concentration; when challenged, re-roll Assense or the veil drops.','The spell’s signature clings to caster’s spot and target for minutes and can be tracked.']]]},
+    ['ul',['<b>Stunbolt</b> on a guard: Assense, risky, silent, non-lethal. A guard is weak: cost 1 edge or drain 1. Near level 110 the watcher notices.','<b>Veil:</b> people and cameras see the illusion. Needs concentration; when challenged, re-roll Assense or the veil drops.','The spell’s signature clings to caster’s spot and target for minutes and can be tracked.']]]},
    {h:'Magical consequences',b:[
     ['ul',['<b>Drain</b> comes from the spell cost (spell potential = Assense rating, Ravn 1): below it 1 edge or drain 1, equal 1 edge + drain 1, above 1 edge + drain 2.','From the roll: backlash harm (“lightly toasted”, level 1), spell out of control.','Astral attention: the watcher reports, alert +1.','Resistance: Ravn (hermetic) Intuition, Hush Body.']]]},
    {h:'Clues to Veyrath',cls:'goldbx',b:[

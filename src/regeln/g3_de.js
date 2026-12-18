@@ -39,7 +39,7 @@ const SHEETS_DE={
     ['p','Danach wie jede Action: manchmal ein Action Roll, manchmal ein Fortune Roll, manchmal gar nichts. Ein Flashback ist keine Zeitreise und macht nichts ungeschehen.']]},
    {h:'Load',sm:'vor dem Run wählen',b:[
     ['tbl',['Load','Wirkung'],[['Light 3','schneller, unauffällig, passt zur Gala. Rüstkleidung oder ein sperriges Teil.'],['Normal 4–5','sieht nach Ärger aus. Schwere Rüstung oder zwei sperrige Teile.'],['Heavy 6','langsamer, wirkt wie im Einsatz. Bis zu drei sperrige Teile.']],'nw'],
-    ['p','Welche Gegenstände du trägst, entscheidest du erst, wenn du sie brauchst. Du hakst sie dann ab, bis dein Load erreicht ist.']]},
+    ['p','Hausregel · Kommlink immer dabei (0). Alles andere erst bei Bedarf abhaken, mindestens 1 Load pro Gegenstand.']]},
    {h:'Plan & Engagement',sm:'kein stundenlanges Planen',b:[
     ['p','Wählt einen Plan und nennt das Detail. Dann würfelt die SL den <b>Engagement Roll</b> und schneidet direkt in die erste Gefahr.'],
     ['tbl',['Plan','Detail'],[['Assault','Angriffspunkt'],['Deception','Methode'],['Social','Verbindung'],['Stealth','Einstiegspunkt'],['Supernatural','magische Methode'],['Transport','Route & Mittel']],'nw'],
@@ -56,7 +56,7 @@ const SHEETS_DE={
    {h:'Willpower',sm:'Resistance gegen Angst, Druck, Magie',b:[
     ['tbl',['Action','Im Meridian Spire'],[['Command','Personal herumkommandieren, Wache einschüchtern, Panik unter Gästen bändigen'],['Consort','mit Sammler:innen netzwerken, Venn in ein Fachgespräch ziehen, einen Kontakt anrufen'],['Influence','Empfang täuschen, Venn zur Schleuse überreden, eine Wache beschwichtigen'],['Study','Provenienz recherchieren, Baupläne auswerten, Lügen erkennen, eine Zauberformel studieren']]]]},
    {h:'Assense',sm:'nur Erwachte',b:[
-    ['p','Astral wahrnehmen: Auren, Emotionen, Geister, Barrieren, magische Gegenstände. Zählt zu den 7 Action-Punkten. Gefährliches Zaubern würfelst du meist mit Assense. Mehr auf dem Sheet <b>Magie</b>.']]},
+    ['p','Astral wahrnehmen: Auren, Emotionen, Geister, Barrieren, magische Gegenstände. Zählt zu den acht Action-Punkten. Gefährliches Zaubern würfelst du meist mit Assense. Mehr auf dem Sheet <b>Magie</b>.']]},
    {h:'Die richtige Frage',b:[
     ['ol',['Was willst du erreichen?','Wie genau tust du es?','Was steht dabei auf dem Spiel?']],
     ['p','Die SL nennt Action, Position und Effect. Klingt dir die Position zu schlimm, ändere deinen Ansatz, bevor gewürfelt wird.']]},
@@ -82,7 +82,7 @@ const SHEETS_DE={
     ['tbl',['Stufe','Folge','Beispiel'],[['1 leicht','weniger Effect','zerschrammt, verstaucht, erschöpft'],['2 mittel','−1d','tiefer Schnitt, Gehirnerschütterung'],['3 schwer','handlungsunfähig: nur mit Hilfe oder pushen','Schuss in die Brust, gebrochenes Bein, geblendet'],['4','tödlich','tot, wenn du nicht widerstehst']]],
     ['p','Stufe 1 und 2 haben je zwei Felder, Stufe 3 eines. Ist die Zeile voll, rutscht neuer Harm eine Stufe höher. Die Strafe gilt, wenn die Verletzung zur Handlung passt. Kurzfristiges wie benommen oder in Panik ist kein Harm, sondern verschlechtert Position oder Effect.']]},
    {h:'Armor',sm:'Kästchen auf dem Bogen',b:[
-    ['ul',['<b>Armor:</b> ankreuzen, um eine passende Consequence zu senken oder zu verhindern, <b>statt</b> Resistance zu würfeln. Braucht Armor im Load (2) oder Light Armor (1).','<b>Heavy:</b> ein zweites Kästchen, nur mit schwerer Panzerung (+2 Load). Auf der Gala kaum plausibel.','Jedes Kästchen hält einmal pro Abend.','<b>Special:</b> nur wofür deine Fähigkeit es erlaubt (Fizz: Entdeckung und Flucht).','<b>Troll-Panzer:</b> Bastions Extra-Kästchen.']]]},
+    ['ul',['<b>Armor:</b> ankreuzen, um eine passende Consequence zu senken oder zu verhindern, <b>statt</b> Resistance zu würfeln. Braucht Panzerung (2 Load) oder leichte Panzerung (1).','<b>Heavy:</b> ein zweites Kästchen, nur mit schwerer Panzerung (+2 Load). Auf der Gala kaum plausibel.','Jedes Kästchen hält einmal pro Abend.','<b>Special:</b> nur wofür deine Fähigkeit es erlaubt (Fizz: Entdeckung oder Flucht, dabei Alarm −1).','<b>Troll-Panzer:</b> Bastions Extra-Kästchen.']]]},
    {h:'Johnsons Bedingungen',cls:'warnbx',b:[
     ['ul',['<b>Kein Wetwork:</b> vermeidbare Tote sind ausdrücklich unerwünscht.','<b>Dr. Venn</b> darf nicht verletzt werden.','Verletzte oder tote Gäste und Angestellte drücken die Bezahlung.','Kampf ist laut: Schüsse und Explosionen treiben die Alert Clock.']]]},
    {h:'Nichttödlich im Team',b:[
@@ -98,7 +98,7 @@ const SHEETS_DE={
   lead:'Magie ist real, aber selten. Ein Erwachter ist für den Run nicht nötig, sieht aber Dinge, die sonst niemand sieht. Alles läuft über dieselben Action Rolls wie jede andere Handlung.',
   boxes:[
    {h:'Wer ist erwacht?',b:[
-    ['tbl',['Figur','Magie'],[['Ravn · Mage','Awakened (hermetisch) + Sorcerer: Assense und Zauber'],['Stille · Adept','Weg des Körpers: Mana im eigenen Körper, Adept Senses'],['alle anderen','mundan. Cyberware und Magie vertragen sich schlecht.']],'nw']]},
+    ['tbl',['Figur','Magie'],[['Ravn · Mage','Sorcerer: Assense und Zauber'],['Stille · Adept','Weg des Körpers: Mana im eigenen Körper, Adept Senses'],['alle anderen','mundan. Cyberware und Magie vertragen sich schlecht.']],'nw']]},
    {h:'Assense',sm:'Action · nur Awakened',b:[
     ['p','Du öffnest deinen Geist für den Astralraum: Auren, magische Spuren kürzlicher Ereignisse, Geister, Barrieren, magische Gegenstände.'],
     ['ul',['Würfle Assense wie eine Action. Oft ist die Position schlechter als bei Survey, weil der Astralraum selbst gefährlich ist.','Guter Effect: mehr Details, klarere Antworten.']]]},
@@ -111,7 +111,7 @@ const SHEETS_DE={
    {h:'Konzentration',b:[
     ['p','Manche Zauber halten nur, solange du dich konzentrierst (Schleier). Wird die Konzentration gestört, würfelst du erneut Assense (Drain droht) oder lässt den Zauber fallen: wenn du einen weiteren Zauber wirkst, das Ziel Harm erleidet, Magie gegen dich wirkt oder das Ziel verzweifelt.']]},
    {h:'Ravns Zauber',b:[
-    ['tbl',['Zauber','Wirkung'],[['Betäubungsblitz','mentaler Zauber: Ohnmacht statt Wunden. Nichttödlich, lautlos, nur für Erwachte sichtbar. Sichtlinie.'],['Schleier','Trugbild über Person oder Sache. Hält, solange du dich konzentrierst. Täuscht Menschen, <b>keine Kameras</b>.']],'nw']]},
+    ['tbl',['Zauber','Wirkung'],[['Betäubungsblitz','mentaler Zauber: Ohnmacht statt Wunden. Nichttödlich, lautlos, nur für Erwachte sichtbar. Sichtlinie.'],['Schleier','Trugbild über Person oder Sache. Hält, solange du dich konzentrierst. Täuscht Menschen und Kameras.']],'nw']]},
    {h:'Adept',sm:'Stille',b:[
     ['ul',['<b>Adept Senses (1 Edge):</b> minutenlang übermenschlich wahrnehmen: Temperatur, Frequenz, Druck, Gefahr, Lügen.','Übernatürlichen Consequences darfst du mit <b>Body</b> widerstehen.','Deine Aura leuchtet im Astralraum hell wie die eines Magiers.']]]},
    {h:'Gefahren der Magie',cls:'warnbx',b:[
@@ -217,7 +217,7 @@ const SHEETS_DE={
    {h:'Magisches im Hort',b:[
     ['ul',['<b>Der Koffer:</b> schwache, alte, harmlose Aura. Auffällig für Erwachte, löst nichts aus.','<b>Magische Antiquitäten:</b> von teuren, mundanen Stücken zu unterscheiden. Eine davon ist verlockend leicht mitzunehmen. Keine Falle.']]]},
    {h:'Zauber in der Praxis',b:[
-    ['ul',['<b>Betäubungsblitz</b> auf eine Wache: Assense, Risky, lautlos, nichttödlich. Eine Wache ist schwach: Kosten 1 Edge oder Drain 1. Nahe Ebene 110 bemerkt der Watcher ihn.','<b>Schleier:</b> Menschen sehen das Trugbild, <b>Kameras die Wahrheit</b>. Braucht Konzentration; wird sie gestört, erneut Assense oder der Schleier fällt.','Die Signatur des Zaubers bleibt Minuten lang an Ort und Ziel haften und lässt sich verfolgen.']]]},
+    ['ul',['<b>Betäubungsblitz</b> auf eine Wache: Assense, Risky, lautlos, nichttödlich. Eine Wache ist schwach: Kosten 1 Edge oder Drain 1. Nahe Ebene 110 bemerkt der Watcher ihn.','<b>Schleier:</b> Menschen und Kameras sehen das Trugbild. Braucht Konzentration; wird sie gestört, erneut Assense oder der Schleier fällt.','Die Signatur des Zaubers bleibt Minuten lang an Ort und Ziel haften und lässt sich verfolgen.']]]},
    {h:'Magische Consequences',b:[
     ['ul',['<b>Drain</b> kommt aus den Zauberkosten (Spell Potential = Assense-Rating, Ravn 1): darunter 1 Edge oder Drain 1, gleich 1 Edge + Drain 1, darüber 1 Edge + Drain 2.','Aus dem Wurf: Harm durch Rückwirkung („leicht angesengt“, Stufe 1), Zauber außer Kontrolle.','Astrale Aufmerksamkeit: Watcher meldet, Alert +1.','Resistance: Ravn (hermetisch) Intuition, Stille Body.']]]},
    {h:'Spuren zu Veyrath',cls:'goldbx',b:[

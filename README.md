@@ -4,6 +4,25 @@ Spielmaterial für den Oneshot **„Feuerprobe“** (Shadowrun, Seattle 2080) mi
 
 Eine kleine Crew soll während einer Gala im 112-stöckigen **Meridian Spire** einen Aktenkoffer aus dem privaten Tresorgeschoss stehlen. Was sie nicht weiß: Turm, Tresor und Koffer gehören dem Drachen Veyrath, und der Auftrag ist seine Feuerprobe für die Crew.
 
+## Charaktereditor im Browser
+
+Im Runner-Dossier **Bearbeiten & Versionen** öffnen oder [direkt zum Editor](docs/charaktereditor.html) gehen. Der Editor läuft auch als statische Seite ohne Node.js. Die Auswahl im Dossier bestimmt Vorlage und Sprache.
+
+- **Als neue Version speichern** legt einen eigenen Stand im Browser an. Unter **Gespeicherte Version laden** lassen sich frühere Stände öffnen und als neue Version weiterentwickeln.
+- **Spielerbogen A4 öffnen** zeigt die gewählte Version. Ausrüstung und Load können für den Druck markiert werden. **Drucken / PDF speichern** öffnet den Druckdialog des Browsers.
+- Die Versionen liegen im lokalen Browserspeicher der jeweiligen Website. Sie werden weder zwischen Geräten synchronisiert noch im Repository veröffentlicht. Beim Löschen der Websitedaten gehen sie verloren. Für Backups, Gerätewechsel oder zur Weitergabe an Spieler JSON exportieren und im Zielbrowser importieren.
+
+## Lokaler Charaktereditor
+
+Unter Windows **Charaktereditor.cmd** doppelklicken. Alternativ mit Node.js 22 und installierten Projektabhängigkeiten (`npm ci`) über `npm run editor` starten und [den Editor öffnen](http://127.0.0.1:8766). Das Terminal während der Bearbeitung offen lassen. Strg+C beendet den lokalen Server. Für die PDF-Erzeugung wird Edge oder Chrome benötigt.
+
+1. Eine deutsche oder englische Vorlage oder einen gespeicherten Stand auswählen.
+2. Texte, Actions, Edge und Ausrüstung anpassen. Die Vorschau zeigt die Druckseite. Bei Platzproblemen Texte kürzen oder optionale Abschnitte ausblenden.
+3. **Speichern & PDF erstellen** legt im Ordner `Charaktere/` eine neue JSON-Datei und ein A4-PDF an. Der Ordner wird von Git ignoriert. Alte Versionen und die veröffentlichten Bögen bleiben erhalten.
+4. Über **JSON exportieren** lässt sich auch ein unfertiger Entwurf sichern. Beim externen Bearbeiten die Feldnamen, Datentypen und Anzahl der Listeneinträge beibehalten. Texte sind reiner Text ohne HTML. **JSON importieren** öffnet die Datei als Entwurf. Anschließend speichern, um die PDF zu erzeugen.
+
+Die beiden Sprachen werden unabhängig bearbeitet. Die gespeicherten Charaktere enthalten die Bogenwerte, keine laufenden Spielmarkierungen wie verbrauchtes Edge oder abgehakte Ausrüstung.
+
 ## Inhalt
 
 | Ordner | Inhalt |
