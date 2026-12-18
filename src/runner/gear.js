@@ -1,3 +1,11 @@
+// Use stable template IDs, including for renamed characters in the editor.
+function armorOptions(id,language){
+  const options=[['armor','Armor'],['heavy','Heavy']];
+  if(id==='fizz')options.push(['special','Special']);
+  if(id==='bastion')options.push(['extra',language==='de'?'Troll-Panzerung':'Troll armor']);
+  return options;
+}
+
 // Original key, load, German label and optional English label. Keep saved selections across languages.
 const standardGear=[
   ['Kommlink',0,'Kommlink','Comm'],['Armor',2,'Panzerung'],['Pistole',1,'Pistole','Pistol'],

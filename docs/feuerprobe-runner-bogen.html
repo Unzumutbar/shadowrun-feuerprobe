@@ -812,6 +812,14 @@ const CREWS_EN=[
  {n:'Three players',t:'Mercer, Fizz and Ravn: charm, climbing and magic. Replace Kessel’s camera work with flashbacks and Fizz’s EMP grenades.'},
 ];
 
+// Use stable template IDs, including for renamed characters in the editor.
+function armorOptions(id,language){
+  const options=[['armor','Armor'],['heavy','Heavy']];
+  if(id==='fizz')options.push(['special','Special']);
+  if(id==='bastion')options.push(['extra',language==='de'?'Troll-Panzerung':'Troll armor']);
+  return options;
+}
+
 // Original key, load, German label and optional English label. Keep saved selections across languages.
 const standardGear=[
   ['Kommlink',0,'Kommlink','Comm'],['Armor',2,'Panzerung'],['Pistole',1,'Pistole','Pistol'],
@@ -933,7 +941,7 @@ function renderSheet(R0,idx,total){
   const resist=k=>ATTRS.find(x=>x[0]===k)[1].filter(([id])=>(a[id]||0)>0).length;
   const supRow=R.sup?`<div class="act sup" data-sup="${esc(T.sup)}"><div class="an">${esc(R.sup.name)}<small>${esc(R.sup.gloss)}</small></div>${dots(R.sup.dots)}</div>`:'';
   const attrs=ATTRS.map(([k,acts])=>`<div class="attr"><h4><span>${k} <span class="res">· ${T.resist} ${resist(k)}d</span></span><span class="kt" title="Karma ${k}">${bx(6,'sm')}</span></h4>${acts.map(([id,en])=>`<div class="act"><div class="an">${en}<small>${T.glosses[id]}</small></div>${dots(a[id]||0)}</div>`).join('')}${k==='Willpower'?supRow:''}</div>`).join('');
-  const armor=[['Armor'],['Heavy'],['Special']].concat(R.extraArmor?[['Troll','dash']]:[]).map(([l,c])=>`<label><i class="bx${c?' '+c:''}"></i>${l}</label>`).join('');
+  const armor=armorOptions(R.id,lang).map(([k,l])=>`<label><i class="bx${k==='extra'?' dash':''}"></i>${l}</label>`).join('');
   const load=Object.entries(loadLimits).map(([l,n])=>`<label><input type="radio" class="loadChoice" name="${R.id}-load" value="${l}" ${s.load===l?'checked':''}>${l[0].toUpperCase()+l.slice(1)} ${n+lb}</label>`).join('');
   const pbDesc=R.pbDesc.replace(/^[^:]+:\s*/,'');
   const tips=`<section class="shinesec"><h3>${T.shine}</h3><ul class="shine">${R.shine.map(x=>`<li>${x}</li>`).join('')}</ul></section>`;

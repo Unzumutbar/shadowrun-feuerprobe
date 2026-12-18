@@ -852,6 +852,14 @@ const CREWS_EN=[
  {n:'Three players',t:'Mercer, Fizz and Ravn: charm, climbing and magic. Replace Kessel’s camera work with flashbacks and Fizz’s EMP grenades.'},
 ];
 
+// Use stable template IDs, including for renamed characters in the editor.
+function armorOptions(id,language){
+  const options=[['armor','Armor'],['heavy','Heavy']];
+  if(id==='fizz')options.push(['special','Special']);
+  if(id==='bastion')options.push(['extra',language==='de'?'Troll-Panzerung':'Troll armor']);
+  return options;
+}
+
 // Original key, load, German label and optional English label. Keep saved selections across languages.
 const standardGear=[
   ['Kommlink',0,'Kommlink','Comm'],['Armor',2,'Panzerung'],['Pistole',1,'Pistole','Pistol'],
@@ -923,7 +931,7 @@ const UI={
   role:'Rolle im Run:',profile:'Profil',look:'Aussehen',heritage:'Herkunft',background:'Hintergrund',vice:'Laster',idn:'IDN (SIN)',contacts:'Kontakte',metatype:'Metatyp:',implants:'Implantate & Körper',
   karma:'Karma-Auslöser',karmaAlways:'Dazu immer: Überzeugung, Herkunft oder Hintergrund ausgespielt · Laster oder Trauma haben Ärger gemacht.',
   actions:'Actions · {points} Punkte',sup:'Übernatürlich',resist:'Resistance',edgeSub:'+1W6 für dich 2 · für andere 1',harm:'Harm',harmSub:'Verletzung · 4 = tödlich',lvl:'Stufe',h1:'−1 Wirkung',h2:'−1d',h3:'braucht Hilfe',
-  armor:'Armor',armorTroll:'Troll-Panzer',load:'Load',loadDefault:'Light 3 · Normal 5 · Heavy 6',loadBonus:'durch Metatyp',reset:'Tracker zurücksetzen',
+  armor:'Armor',load:'Load',loadDefault:'Light 3 · Normal 5 · Heavy 6',loadBonus:'durch Metatyp',reset:'Tracker zurücksetzen',
   abilities:'Spezialfähigkeiten',gear:'Ausrüstung · Load',
   friend:'Freund',rival:'Rivale',why:'Warum du diesen Job nimmst',shine:'So glänzt du im Meridian Spire',lore:'Shadowrun-Einblick:',gm:'Nur für die Spielleitung',
   name:'Name',namePh:'frei wählbar · „{s}“ ist nur der Straßenname',pron:'Pronomen',pronPh:'sie · er · dey · …',
@@ -935,7 +943,7 @@ const UI={
   role:'Role in the run:',profile:'Profile',look:'Look',heritage:'Heritage',background:'Background',vice:'Vice',idn:'IDN (SIN)',contacts:'Contacts',metatype:'Metatype:',implants:'Implants & body',
   karma:'Karma triggers',karmaAlways:'Always in addition: you expressed your beliefs, heritage or background · your vice or trauma caused trouble.',
   actions:'Actions · {points} dots',sup:'Supernatural',resist:'Resistance',edgeSub:'+1d for you 2 · for others 1',harm:'Harm',harmSub:'level 4 = fatal',lvl:'Level',h1:'−1 effect',h2:'−1d',h3:'needs help',
-  armor:'Armor',armorTroll:'Troll armor',load:'Load',loadDefault:'Light 3 · Normal 5 · Heavy 6',loadBonus:'from metatype',reset:'Reset trackers',
+  armor:'Armor',load:'Load',loadDefault:'Light 3 · Normal 5 · Heavy 6',loadBonus:'from metatype',reset:'Reset trackers',
   abilities:'Special abilities',gear:'Gear · load',
   friend:'Friend',rival:'Rival',why:'Why you take this job',shine:'How you shine in the Meridian Spire',lore:'Shadowrun insight:',gm:'GM only',
   name:'Name',namePh:'your choice · “{s}” is just the street name',pron:'Pronouns',pronPh:'she · he · they · …',
@@ -1009,7 +1017,7 @@ function renderDossier(R0){
     +(R.sup?`<div class="attr"><h4>${T.sup}<span>${esc(R.sup.attr)}</span></h4><div class="act sup"><div class="an">${esc(R.sup.name)}<small>${esc(R.sup.gloss)}</small></div>${dots(R.sup.dots,4)}</div></div>`:'');
   const edgeMax=R.edgeMax||9;
   const edgeBoxes=Array.from({length:edgeMax},(_,i)=>`<button type="button" class="box" id="${R.id}-edge-${i}" data-k="edge" data-i="${i}" aria-pressed="${s.edge[i]?'true':'false'}" aria-label="Edge ${i+1}"></button>`).join('');
-  const armorDefs=[['armor','Armor'],['heavy','Heavy'],['special','Special']].concat(R.extraArmor?[['extra',T.armorTroll]]:[]);
+  const armorDefs=armorOptions(R.id,lang);
   const armorHtml=armorDefs.map(([k,l])=>`<label><button type="button" class="box${k==='extra'?' extra':''}" id="${R.id}-armor-${k}" data-k="armor" data-i="${k}" aria-pressed="${s.armor[k]?'true':'false'}" aria-label="${l}"></button>${l}</label>`).join('');
   const harmRow=(lv,title,sub,n)=>`<div class="row"><div class="lv">${title}<small>${sub}</small></div><div class="cells${n===1?' one':''}">${Array.from({length:n},(_,i)=>`<input type="text" id="${R.id}-harm-${lv}${i}" data-k="harm" data-i="${lv}${i}" value="${esc((s.harm||{})[lv+i]||'')}" placeholder="…">`).join('')}</div></div>`;
   const loadHtml=['light','normal','heavy'].map(k=>`<label class="${s.load===k?'on':''}"><input type="radio" name="${R.id}-load" id="${R.id}-load-${k}" value="${k}" ${s.load===k?'checked':''}>${k[0].toUpperCase()+k.slice(1)} ${loadBase[k]+lb}</label>`).join('');
