@@ -26,4 +26,4 @@ const MAPPEN={
    {id:'runners-all',file:{de:'feuerprobe-runner-alle.pdf',en:'feuerprobe-runners-all.pdf'},t:{de:'Alle acht Runnerbögen',en:'All eight runner sheets'},src:'feuerprobe-runner-bogen.html',copies:{de:'1 Bogen je Person',en:'1 sheet per person'},
     n:{de:'Ein Runner pro A4. Wer nur einzelne braucht: Einzelbögen unten.',en:'One runner per A4 page. Need only some? Single sheets below.'}}]},
 };
-const SINGLE_SHEETS=[['mercer','Mercer','Mercer'],['chamaeleon','Chamäleon','Chameleon'],['kessel','Kessel','Kessel'],['zephyr','Zephyr','Zephyr'],['bastion','Bastion','Bastion'],['fizz','Fizz','Fizz'],['stille','Stille','Hush'],['ravn','Ravn','Ravn']];
+const SINGLE_SHEETS=[['mercer','Velvet','Velvet'],['chamaeleon','Chamäleon','Chameleon'],['kessel','Kessel','Kessel'],['zephyr','Zephyr','Zephyr'],['bastion','Bastion','Bastion'],['fizz','Fizz','Fizz'],['stille','Stille','Hush'],['ravn','Ravn','Ravn']];

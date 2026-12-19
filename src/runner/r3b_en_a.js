@@ -1,7 +1,7 @@
 /* English layer: only text fields; numbers, names of items, abilities and traits stay as in the base data. */
 const EN={
 mercer:{
- street:'Mercer',pbDesc:'Face: smooth, connected, invited everywhere',idnShort:'SIN revoked · fake',
+ street:'Velvet',pbDesc:'Face: smooth, connected, invited everywhere',idnShort:'SIN revoked · fake',
  look:'Late thirties, hair dyed silver-grey, tailored evening wear in charcoal, a single earring of real gold. You smile before you speak.',
  heritage:'North America · born in Tír Tairngire (Portland), in Seattle since 2071',
  background:'Corporate · art PR for a corporate gallery in Bellevue, fired after a scandal',
@@ -15,12 +15,12 @@ mercer:{
  karma:['You addressed a challenge with charisma or conspiracy.'],
  abilities:[{tag:'Start',t:'Before a run, take +1d to Consort when asking contacts about a target. Regardless of the outcome, the crew gains +1d once on the engagement roll, which sets the danger at the start of the run.'}],
  items:['A suit of clothes that marks you as an executive, an officer of rank or the undisputed leader of a gang, badges and accoutrements included.','Prepaid credit at the city’s popular clubs and restaurants. Intoxicates and impresses.','A small tabletop device for a short conversation free of audio surveillance. Perfect for five minutes with Dr. Venn in the conservatory.','Up to three doses: Bluecoke, Glow, Nu-Ganja, Red Rock.','Like the Fine Outfit, one step more expensive: gala level.','Photos, names and interests of gala guests help you start conversations.'],
- friend:{n:'Ines Okonkwo-Harada, gallerist',t:'Curates in Bellevue and still owes Mercer. She can put a name on the guest list of the Vesperline gala or tell you which collectors are there tonight.'},
- rival:{n:'Tobias Wren, society reporter',t:'Writes for a trid gossip channel, knows every face on the scene and once covered Mercer’s fall with relish. He is invited tonight.'},
+ friend:{n:'Ines Okonkwo-Harada, gallerist',t:'Curates in Bellevue and still owes Velvet. She can put a name on the guest list of the Vesperline gala or tell you which collectors are there tonight.'},
+ rival:{n:'Tobias Wren, society reporter',t:'Writes for a trid gossip channel, knows every face on the scene and once covered Velvet’s fall with relish. He is invited tonight.'},
  why:'You used to be inside: the invitations, the receptions, the right people. A scandal you did not cause threw you out. Six nuyen is good money, but the real payoff is one evening standing at the top again. And maybe the name behind it all.',
  shine:['<b>Foyer & security arch:</b> With the Fine Outfit and a name from Ines you get waved through. Sprawl Whisperer gives the crew +1d on the engagement roll if you did your research, even on a failed roll.','<b>Gallery & conservatory:</b> Dr. Venn only talks to people who take art seriously. Consort 2 and Study 1 are enough to ask for a private viewing. The Privacy Generator buys five undisturbed minutes.','<b>Lowering Alert:</b> When a guard spots a deviation, you deliver the plausible explanation before they reach for the radio.'],
- lore:{h:'SINs, elves and the price of existing',t:'A SIN (System Identification Number) is more than an ID in the Sixth World: bank account, apartment, health insurance, the right to vote. Lose it and you officially stop existing. Mercer comes from Tír Tairngire, the elven nation south of Seattle, where bloodline decides careers. That Mercer now works with ork punks counts as a disgrace in the family.'},
- gm:'Mercer’s real face has been on a Bellevue blacklist since the gallery scandal, and Kade’s arch checks it. If Mercer enters the foyer undisguised, that counts as a deviation (silent check, Alert +1). Tobias Wren is the perfect Dragon’s Deal: “The invitation is real, but someone at the party recognizes your alias.” Mercer also has a fine nose for money and is the first to sense that someone very old and very rich stands behind Vesperline.',
+ lore:{h:'SINs, elves and the price of existing',t:'A SIN (System Identification Number) is more than an ID in the Sixth World: bank account, apartment, health insurance, the right to vote. Lose it and you officially stop existing. Velvet comes from Tír Tairngire, the elven nation south of Seattle, where bloodline decides careers. That Velvet now works with ork punks counts as a disgrace in the family.'},
+ gm:'Velvet’s real face has been on a Bellevue blacklist since the gallery scandal, and Kade’s arch checks it. If Velvet enters the foyer undisguised, that counts as a deviation (silent check, Alert +1). Tobias Wren is the perfect Dragon’s Deal: “The invitation is real, but someone at the party recognizes your alias.” Velvet also has a fine nose for money and is the first to sense that someone very old and very rich stands behind Vesperline.',
 },
 chamaeleon:{
  street:'Chameleon',pbDesc:'Snake: lies, manipulation, a thousand faces',idnShort:'fake SIN',

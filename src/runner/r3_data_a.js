@@ -1,6 +1,6 @@
 const RUNNERS=[
 {
- id:'mercer',color:'face',pb:'Face',pbDesc:'Face: glatt, vernetzt, überall eingeladen',street:'Mercer',meta:'Elf',idnShort:'SIN gesperrt · Fake',
+ id:'mercer',color:'face',pb:'Face',pbDesc:'Face: glatt, vernetzt, überall eingeladen',street:'Velvet',meta:'Elf',idnShort:'SIN gesperrt · Fake',
  look:'Ende 30, silbergrau gefärbtes Haar, maßgeschneiderte Abendgarderobe in Anthrazit, ein einzelner Ohrring aus echtem Gold. Du lächelst, bevor du sprichst.',
  heritage:'Nordamerika · geboren in Tír Tairngire (Portland), seit 2071 in Seattle',
  background:'Corporate · Kunst-PR einer Konzerngalerie in Bellevue, nach einem Skandal gefeuert',
@@ -22,12 +22,12 @@ const RUNNERS=[
   {n:'Luxusgarderobe',en:'Extra Fine Outfit',l:2,t:'Wie die edle Garderobe, nur eine Stufe teurer: für Gala-Niveau.'},
   {n:'Digitale Gästekartei',en:'Guest Directory',l:1,t:'Fotos, Namen und Interessen der Galagäste. Damit findest du für jedes Gespräch einen persönlichen Einstieg.'},
  ],
- friend:{n:'Ines Okonkwo-Harada, Galeristin',t:'Kuratiert in Bellevue und schuldet Mercer noch etwas. Sie kann einen Namen auf die Gästeliste der Vesperline-Gala bringen oder sagen, welche Sammler heute dort sind.'},
- rival:{n:'Tobias Wren, Gesellschaftsreporter',t:'Schreibt für einen Trid-Klatschkanal, kennt jedes Gesicht der Szene und hat Mercers Sturz einst genüsslich begleitet. Er ist heute Abend eingeladen.'},
+ friend:{n:'Ines Okonkwo-Harada, Galeristin',t:'Kuratiert in Bellevue und schuldet Velvet noch etwas. Sie kann einen Namen auf die Gästeliste der Vesperline-Gala bringen oder sagen, welche Sammler heute dort sind.'},
+ rival:{n:'Tobias Wren, Gesellschaftsreporter',t:'Schreibt für einen Trid-Klatschkanal, kennt jedes Gesicht der Szene und hat Velvets Sturz einst genüsslich begleitet. Er ist heute Abend eingeladen.'},
  why:'Du warst einmal drin: die Einladungen, die Empfänge, die richtigen Leute. Ein Skandal, den du nicht verursacht hast, warf dich hinaus. Sechs Nuyen sind gut, aber der eigentliche Lohn ist ein Abend, an dem du wieder oben stehst. Und vielleicht der Name, der dahinter steckt.',
  shine:['<b>Foyer & Sicherheitsbogen:</b> Mit edler Garderobe und einem Namen von Ines wirst du durchgewunken. Sprawl Whisperer gibt der Crew +1d auf den Engagement Roll, wenn du vorher recherchiert hast, auch bei einem Fehlschlag.','<b>Galerie & Wintergarten:</b> Dr. Venn redet nur mit Leuten, die Kunst ernst nehmen. Consort 2 und Study 1 reichen, um eine private Besichtigung zu erbitten. Der Abhörschutzgenerator schafft fünf ungestörte Minuten.','<b>Alert senken:</b> Wenn eine Wache eine Abweichung sieht, lieferst du die plausible Erklärung, bevor sie zum Funkgerät greift.'],
- lore:{h:'SIN, Elfen und der Preis der Existenz',t:'Eine SIN (System-Identifikationsnummer) ist in der Sechsten Welt mehr als ein Ausweis: Konto, Wohnung, Krankenversicherung, Wahlrecht. Wer sie verliert, hört offiziell auf zu existieren. Mercer stammt aus Tír Tairngire, dem Elfenstaat südlich von Seattle, wo Abstammung über Karrieren entscheidet. Dass Mercer heute mit Ork-Punks arbeitet, gilt in der Familie als Schande.'},
- gm:'Mercers echtes Gesicht steht seit dem Galerie-Skandal auf einer Bellevue-Sperrliste, die Kades Bogen mitprüft. Betritt Mercer das Foyer ohne Verkleidung, gilt das als Abweichung (stille Prüfung, Alert +1). Tobias Wren ist der ideale Dragon’s Deal: „Die Einladung ist echt, aber jemand auf der Party erkennt deinen Alias.“ Mercer hat außerdem ein feines Gespür für Geld und spürt als Erstes, dass hinter Vesperline jemand sehr Altes und sehr Reiches steht.',
+ lore:{h:'SIN, Elfen und der Preis der Existenz',t:'Eine SIN (System-Identifikationsnummer) ist in der Sechsten Welt mehr als ein Ausweis: Konto, Wohnung, Krankenversicherung, Wahlrecht. Wer sie verliert, hört offiziell auf zu existieren. Velvet stammt aus Tír Tairngire, dem Elfenstaat südlich von Seattle, wo Abstammung über Karrieren entscheidet. Dass Velvet heute mit Ork-Punks arbeitet, gilt in der Familie als Schande.'},
+ gm:'Velvets echtes Gesicht steht seit dem Galerie-Skandal auf einer Bellevue-Sperrliste, die Kades Bogen mitprüft. Betritt Velvet das Foyer ohne Verkleidung, gilt das als Abweichung (stille Prüfung, Alert +1). Tobias Wren ist der ideale Dragon’s Deal: „Die Einladung ist echt, aber jemand auf der Party erkennt deinen Alias.“ Velvet hat außerdem ein feines Gespür für Geld und spürt als Erstes, dass hinter Vesperline jemand sehr Altes und sehr Reiches steht.',
 },
 {
  id:'chamaeleon',color:'snake',pb:'Snake',pbDesc:'Snake: Lüge, Manipulation, tausend Gesichter',street:'Chamäleon',meta:'Mensch',idnShort:'Fake-SIN',

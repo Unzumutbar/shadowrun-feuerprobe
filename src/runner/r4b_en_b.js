@@ -90,8 +90,8 @@ ravn:{
 },
 };
 const CREWS_EN=[
- {n:'The Invitation',t:'Mercer (Face), Kessel (Hacker), Bastion (Muscle), Ravn (Mage). In through the glass elevator, Venn in conversation, cameras under control, a shield in front of the crew and a look into astral space.'},
+ {n:'The Invitation',t:'Velvet (Face), Kessel (Hacker), Bastion (Muscle), Ravn (Mage). In through the glass elevator, Venn in conversation, cameras under control, a shield in front of the crew and a look into astral space.'},
  {n:'The Quiet Ones',t:'Chameleon (Snake), Fizz (Punk), Hush (Adept), Kessel (Hacker). Through the garage as staff, keycard from the event office, maintenance shaft down to 110, not a shot fired.'},
  {n:'The Air Route',t:'Zephyr (Rigger), Fizz (Punk), Bastion (Muscle), Hush (Adept). Onto the roof from above, ladder and shaft, gondola to the technical airlock, skycab for the getaway.'},
- {n:'Three players',t:'Mercer, Fizz and Ravn: charm, climbing and magic. Replace Kessel’s camera work with flashbacks and Fizz’s EMP grenades.'},
+ {n:'Three players',t:'Velvet, Fizz and Ravn: charm, climbing and magic. Replace Kessel’s camera work with flashbacks and Fizz’s EMP grenades.'},
 ];

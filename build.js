@@ -68,6 +68,10 @@ const pages = [
     js: ['g3_de.js', 'g4_en.js', 'g5_app.js'],
   },
   {
+    name: 'alert-clock', nav: 'alert', artifact: false,
+    dir: 'src/alert', html: ['head.html','body.html'], js: ['app.js'],
+  },
+  {
     // Druckseite: SL-Mappe und Spielerpaket, Teile-Checkliste; Seitenzahlen aus docs/pdf/manifest.js
     name: 'drucken', nav: 'print', artifact: false,
     dir: 'src/drucken',

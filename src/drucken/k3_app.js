@@ -39,6 +39,7 @@ function render(){
   document.getElementById('singles').innerHTML=SINGLE_SHEETS.map(([id,de,en])=>{const f=(lang==='de'?'bogen-':'sheet-')+id+'.pdf';return `<a href="pdf/${lang}/${f}" target="_blank" rel="noopener">${esc(lang==='de'?de:en)}</a>`;}).join('');
   document.getElementById('tips').innerHTML=t.tips.map(x=>`<li>${esc(x)}</li>`).join('');
   document.getElementById('self').innerHTML=t.self.map(([x,u])=>`<li><a href="${esc(L(u))}">${esc(x.split(':')[0])}</a>:${esc(x.slice(x.indexOf(':')+1))}</li>`).join('');
+  document.getElementById('self').insertAdjacentHTML('afterbegin',`<li><a href="${L('alert-clock.html')}">Alert Clock</a> · <a href="pdf/${lang}/alert-clock.pdf">A4 PDF</a></li>`);
   document.getElementById('langDE').setAttribute('aria-pressed',lang==='de');document.getElementById('langEN').setAttribute('aria-pressed',lang==='en');
 }
 document.getElementById('binders').addEventListener('change',e=>{const c=e.target.closest('input[data-id]');if(!c)return;if(c.checked)ticks[c.dataset.id]=1;else delete ticks[c.dataset.id];saveTicks();c.closest('li').classList.toggle('done',c.checked);});

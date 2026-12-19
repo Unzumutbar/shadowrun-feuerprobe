@@ -274,7 +274,7 @@ const MAPPEN={
    {id:'runners-all',file:{de:'feuerprobe-runner-alle.pdf',en:'feuerprobe-runners-all.pdf'},t:{de:'Alle acht Runnerbögen',en:'All eight runner sheets'},src:'feuerprobe-runner-bogen.html',copies:{de:'1 Bogen je Person',en:'1 sheet per person'},
     n:{de:'Ein Runner pro A4. Wer nur einzelne braucht: Einzelbögen unten.',en:'One runner per A4 page. Need only some? Single sheets below.'}}]},
 };
-const SINGLE_SHEETS=[['mercer','Mercer','Mercer'],['chamaeleon','Chamäleon','Chameleon'],['kessel','Kessel','Kessel'],['zephyr','Zephyr','Zephyr'],['bastion','Bastion','Bastion'],['fizz','Fizz','Fizz'],['stille','Stille','Hush'],['ravn','Ravn','Ravn']];
+const SINGLE_SHEETS=[['mercer','Velvet','Velvet'],['chamaeleon','Chamäleon','Chameleon'],['kessel','Kessel','Kessel'],['zephyr','Zephyr','Zephyr'],['bastion','Bastion','Bastion'],['fizz','Fizz','Fizz'],['stille','Stille','Hush'],['ravn','Ravn','Ravn']];
 
 /* ---------- Druckseite: Mappen, Teile-Checkliste, Einzelbögen, Drucktipps ----------
    Seitenzahlen und Größen kommen aus docs/pdf/manifest.js (window.FP_PDFS), geschrieben von tools/make-pdf.js. */
@@ -317,6 +317,7 @@ function render(){
   document.getElementById('singles').innerHTML=SINGLE_SHEETS.map(([id,de,en])=>{const f=(lang==='de'?'bogen-':'sheet-')+id+'.pdf';return `<a href="pdf/${lang}/${f}" target="_blank" rel="noopener">${esc(lang==='de'?de:en)}</a>`;}).join('');
   document.getElementById('tips').innerHTML=t.tips.map(x=>`<li>${esc(x)}</li>`).join('');
   document.getElementById('self').innerHTML=t.self.map(([x,u])=>`<li><a href="${esc(L(u))}">${esc(x.split(':')[0])}</a>:${esc(x.slice(x.indexOf(':')+1))}</li>`).join('');
+  document.getElementById('self').insertAdjacentHTML('afterbegin',`<li><a href="${L('alert-clock.html')}">Alert Clock</a> · <a href="pdf/${lang}/alert-clock.pdf">A4 PDF</a></li>`);
   document.getElementById('langDE').setAttribute('aria-pressed',lang==='de');document.getElementById('langEN').setAttribute('aria-pressed',lang==='en');
 }
 document.getElementById('binders').addEventListener('change',e=>{const c=e.target.closest('input[data-id]');if(!c)return;if(c.checked)ticks[c.dataset.id]=1;else delete ticks[c.dataset.id];saveTicks();c.closest('li').classList.toggle('done',c.checked);});

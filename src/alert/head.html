@@ -1,0 +1,33 @@
+<title>Alert Clock · Meridian Spire</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#e6ecef;color:#172c39;font:16px/1.35 "Segoe UI",sans-serif}
+.tools,main{max-width:210mm;margin:auto}
+.tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:16px 8px}
+.tools a,.tools button{background:white;border:1px solid #b6c5cc;color:#18323c;border-radius:7px;font:600 15px system-ui;padding:9px 14px;cursor:pointer;text-decoration:none}
+#reset{margin-right:auto}
+#go{background:#116860;color:white}
+main{background:white;padding:6%;box-shadow:0 6px 26px #16283218;margin-bottom:32px}
+header,footer{display:flex;justify-content:space-between;align-items:center;gap:10px;font:700 clamp(10px,1.6vw,13px) monospace;letter-spacing:.11em}
+header{border-top:5px solid #162c39;padding-top:10px}
+h1{text-align:center;font-size:clamp(34px,7vw,54px);line-height:1;margin:20px auto 8px;letter-spacing:-.04em}
+#hint{text-align:center;margin:0;color:#415664}
+svg{display:block;width:78%;margin:12px auto;max-width:136mm}
+.sector{cursor:pointer;outline:none}
+.sector:focus-visible path,.sector:hover path{stroke-width:4}
+#phases{border-bottom:1px solid #bcc9cf}
+.phase{display:grid;grid-template-columns:12% 27% 1fr;gap:1.6%;align-items:center;border-top:1px solid #bcc9cf;padding:12px 0}
+.range{text-align:center;font:bold 1.15em monospace;color:var(--tone);background:var(--tint);padding:8px 0;border-left:4px solid}
+.phase b{font-size:1.1em}
+.phase.active b{color:var(--tone);text-decoration:underline;text-underline-offset:4px}
+footer{margin-top:16px;color:#51636e}
+@media(min-width:795px){main{padding:10mm 13mm}}
+@media(max-width:540px){.phase{grid-template-columns:20% 1fr;gap:4px 12px}.range{grid-row:span 2}.phase span:last-child{grid-column:2}svg{width:100%}}
+@page{size:A4 portrait;margin:0}
+@media print{
+ .tools{display:none}body{background:white;font-size:12pt}
+ main{box-shadow:none;width:210mm;margin:0;padding:10mm 13mm;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ .phase{grid-template-columns:12% 27% 1fr;min-height:18mm;padding:2mm 0}
+ svg{width:134mm;margin:3mm auto}
+}
+</style>

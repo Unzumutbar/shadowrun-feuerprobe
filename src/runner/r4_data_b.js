@@ -128,8 +128,8 @@
 },
 ];
 const CREWS=[
- {n:'Die Einladung',t:'Mercer (Face), Kessel (Hacker), Bastion (Muscle), Ravn (Magie). Über den Glasaufzug hinein, Venn im Gespräch, Kameras im Griff, ein Schild vor der Crew und ein Blick in den Astralraum.'},
+ {n:'Die Einladung',t:'Velvet (Face), Kessel (Hacker), Bastion (Muscle), Ravn (Magie). Über den Glasaufzug hinein, Venn im Gespräch, Kameras im Griff, ein Schild vor der Crew und ein Blick in den Astralraum.'},
  {n:'Die Leisen',t:'Chamäleon (Snake), Fizz (Punk), Stille (Adept), Kessel (Hacker). Als Personal durch die Garage, Keycard aus dem Eventbüro, Wartungsschacht nach 110, kein Schuss.'},
  {n:'Der Luftweg',t:'Zephyr (Rigger), Fizz (Punk), Bastion (Muscle), Stille (Adept). Von oben aufs Dach, Steigleiter und Schacht, Gondel zur Technischen Schleuse, Skycab zur Flucht.'},
- {n:'Drei Personen',t:'Mercer, Fizz und Ravn: Charme, Kletterei und Magie. Kessels Kameraarbeit ersetzt ihr durch Flashbacks und Fizz’ EMP-Granaten.'},
+ {n:'Drei Personen',t:'Velvet, Fizz und Ravn: Charme, Kletterei und Magie. Kessels Kameraarbeit ersetzt ihr durch Flashbacks und Fizz’ EMP-Granaten.'},
 ];

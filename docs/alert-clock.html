@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Alert Clock · Meridian Spire</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#e6ecef;color:#172c39;font:16px/1.35 "Segoe UI",sans-serif}
+.tools,main{max-width:210mm;margin:auto}
+.tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:16px 8px}
+.tools a,.tools button{background:white;border:1px solid #b6c5cc;color:#18323c;border-radius:7px;font:600 15px system-ui;padding:9px 14px;cursor:pointer;text-decoration:none}
+#reset{margin-right:auto}
+#go{background:#116860;color:white}
+main{background:white;padding:6%;box-shadow:0 6px 26px #16283218;margin-bottom:32px}
+header,footer{display:flex;justify-content:space-between;align-items:center;gap:10px;font:700 clamp(10px,1.6vw,13px) monospace;letter-spacing:.11em}
+header{border-top:5px solid #162c39;padding-top:10px}
+h1{text-align:center;font-size:clamp(34px,7vw,54px);line-height:1;margin:20px auto 8px;letter-spacing:-.04em}
+#hint{text-align:center;margin:0;color:#415664}
+svg{display:block;width:78%;margin:12px auto;max-width:136mm}
+.sector{cursor:pointer;outline:none}
+.sector:focus-visible path,.sector:hover path{stroke-width:4}
+#phases{border-bottom:1px solid #bcc9cf}
+.phase{display:grid;grid-template-columns:12% 27% 1fr;gap:1.6%;align-items:center;border-top:1px solid #bcc9cf;padding:12px 0}
+.range{text-align:center;font:bold 1.15em monospace;color:var(--tone);background:var(--tint);padding:8px 0;border-left:4px solid}
+.phase b{font-size:1.1em}
+.phase.active b{color:var(--tone);text-decoration:underline;text-underline-offset:4px}
+footer{margin-top:16px;color:#51636e}
+@media(min-width:795px){main{padding:10mm 13mm}}
+@media(max-width:540px){.phase{grid-template-columns:20% 1fr;gap:4px 12px}.range{grid-row:span 2}.phase span:last-child{grid-column:2}svg{width:100%}}
+@page{size:A4 portrait;margin:0}
+@media print{
+ .tools{display:none}body{background:white;font-size:12pt}
+ main{box-shadow:none;width:210mm;margin:0;padding:10mm 13mm;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ .phase{grid-template-columns:12% 27% 1fr;min-height:18mm;padding:2mm 0}
+ svg{width:134mm;margin:3mm auto}
+}
+</style>
+<style>
+/* ---------- Gemeinsame Navigationsleiste (alle Seiten in docs/) ---------- */
+.fpnav{--n-bg:#0F151D;--n-bg2:#18212C;--n-ink:#E7EBF0;--n-muted:#93A0AF;--n-line:#2A3542;--n-acc:#3FC1CC;--n-gm:#CD85FF;
+  position:relative;z-index:900;background:var(--n-bg);color:var(--n-ink);border-bottom:1px solid var(--n-line);
+  font:500 14px/1.2 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+.fpnav *{box-sizing:border-box}
+.fpnav .fn-in{max-width:1480px;margin:0 auto;padding:0 16px;display:flex;align-items:center;gap:6px;min-height:46px}
+.fpnav a{color:inherit;text-decoration:none}
+.fpnav .fn-brand{font:700 19px/1 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.02em;white-space:nowrap;margin-right:8px;display:flex;align-items:center;gap:7px}
+.fpnav .fn-brand i{width:9px;height:9px;border-radius:2px;background:var(--n-acc);transform:rotate(45deg);display:inline-block}
+.fpnav .fn-links{display:flex;align-items:center;gap:2px;flex-wrap:wrap;flex:1;min-width:0}
+.fpnav .fn-a{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border-radius:7px;color:var(--n-ink);white-space:nowrap}
+.fpnav .fn-a:hover{background:var(--n-bg2)}
+.fpnav .fn-a[aria-current="page"]{background:var(--n-bg2);box-shadow:inset 0 -2px 0 var(--n-acc)}
+.fpnav .fn-grp{display:inline-flex;align-items:center;gap:2px;padding:3px 3px 3px 10px;border-radius:8px;white-space:nowrap}
+.fpnav .fn-grp>span{color:var(--n-muted);margin-right:4px}
+.fpnav .fn-grp .fn-a{padding:5px 9px;border:1px solid var(--n-line)}
+.fpnav .fn-grp .fn-a+.fn-a{margin-left:-1px}
+.fpnav .fn-gm{font:600 9.5px/1 "IBM Plex Mono",monospace;letter-spacing:.08em;color:var(--n-gm);border:1px solid currentColor;border-radius:4px;padding:2px 4px}
+.fpnav .fn-search{position:relative;flex:0 1 260px;min-width:150px}
+.fpnav .fn-search input{width:100%;appearance:none;background:var(--n-bg2);color:var(--n-ink);border:1px solid var(--n-line);border-radius:8px;padding:8px 10px 8px 30px;font:inherit;font-size:13.5px}
+.fpnav .fn-search input::placeholder{color:var(--n-muted)}
+.fpnav .fn-search input:focus{outline:2px solid var(--n-acc);outline-offset:0;border-color:transparent}
+.fpnav .fn-search svg{position:absolute;left:9px;top:50%;transform:translateY(-50%);width:15px;height:15px;stroke:var(--n-muted);fill:none;stroke-width:2;pointer-events:none}
+.fpnav .fn-res{position:absolute;right:0;top:calc(100% + 6px);width:min(520px,calc(100vw - 24px));max-height:min(70vh,560px);overflow:auto;background:var(--n-bg);border:1px solid var(--n-line);border-radius:10px;box-shadow:0 14px 40px rgba(0,0,0,.45);padding:6px}
+.fpnav .fn-res[hidden]{display:none}
+.fpnav .fn-res h4{margin:8px 8px 4px;font:600 10.5px "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--n-muted)}
+.fpnav .fn-res a{display:block;padding:7px 9px;border-radius:7px}
+.fpnav .fn-res a b{display:flex;gap:7px;align-items:center;font-weight:600}
+.fpnav .fn-res a small{display:block;color:var(--n-muted);font-size:12.5px;line-height:1.35;margin-top:2px}
+.fpnav .fn-res a mark{background:transparent;color:var(--n-acc)}
+.fpnav .fn-res a.sel,.fpnav .fn-res a:hover{background:var(--n-bg2)}
+.fpnav .fn-res p{margin:10px;color:var(--n-muted);font-size:13px}
+.fpnav .fn-menu{display:none;appearance:none;background:transparent;border:1px solid var(--n-line);color:var(--n-ink);border-radius:8px;padding:7px 10px;font:inherit;cursor:pointer;margin-left:auto}
+@media (max-width:980px){
+  .fpnav .fn-in{flex-wrap:wrap;padding-block:6px}
+  .fpnav .fn-menu{display:inline-flex}
+  .fpnav .fn-search{order:3;flex:1 1 100%;margin-bottom:2px}
+  .fpnav .fn-links{order:4;flex:1 1 100%;display:none;flex-direction:column;align-items:stretch;padding:4px 0 8px}
+  .fpnav.open .fn-links{display:flex}
+  .fpnav .fn-grp{padding-left:10px}
+}
+@media print{.fpnav{display:none!important}}
+</style>
+</head>
+<body>
+<nav class="fpnav" id="fpnav" data-page="alert" aria-label="Feuerprobe"></nav>
+<script>
+/* ---------- Gemeinsame Navigationsleiste mit Suche (von build.js in jede Seite in docs/ eingesetzt) ----------
+   Sprache: ?lang=, sonst localStorage 'fp-lang', sonst <html lang>; folgt danach jeder Änderung von <html lang>.
+   Suche: lädt search-index.js (von build.js erzeugt) beim ersten Fokus aufs Suchfeld; Strg+K oder / fokussiert. */
+(function(){
+  const nav=document.getElementById('fpnav');if(!nav)return;
+  const page=nav.dataset.page||'';
+  const L={
+    de:{home:'Start',run:'Der Run',guide:'SL-Leitfaden',plans:'Pläne',runner:'Runner',dossiers:'Dossiers',sheets:'Bögen',rules:'Cheat-Sheets',print:'Drucken',
+      search:'Suchen …  (Strg+K)',menu:'Menü',none:'Nichts gefunden.',loading:'Suche wird geladen …',gm:'SL',failed:'Suchindex nicht gefunden (search-index.js).',
+      k:{plan:'Orte auf den Plänen',route:'Wege',chapter:'SL-Leitfaden',npc:'Personen',runner:'Runner',rule:'Cheat-Sheets',run:'Der Run (Text)',page:'Seiten'}},
+    en:{home:'Home',run:'The run',guide:'GM guide',plans:'Plans',runner:'Runners',dossiers:'Dossiers',sheets:'Sheets',rules:'Cheat sheets',print:'Print',
+      search:'Search …  (Ctrl+K)',menu:'Menu',none:'No results.',loading:'Loading search …',gm:'GM',failed:'Search index not found (search-index.js).',
+      k:{plan:'Places on the plans',route:'Routes',chapter:'GM guide',npc:'People',runner:'Runners',rule:'Cheat sheets',run:'The run (text)',page:'Pages'}},
+  };
+  let lang='de';
+  try{const q=new URLSearchParams(location.search).get('lang');const v=localStorage.getItem('fp-lang');const h=document.documentElement.lang;
+    lang=(q==='en'||q==='de')?q:((v==='en'||v==='de')?v:(h==='en'?'en':'de'));}catch(e){}
+  const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+  function withLang(u){
+    if(!u||/^(https?:|mailto:)/.test(u)||/\.pdf(#|$)/.test(u))return u;
+    const h=u.indexOf('#');const hash=h>=0?u.slice(h):'';let base=h>=0?u.slice(0,h):u;
+    if(!base)return u;
+    base=base.replace(/([?&])lang=[a-z]+&?/,'$1').replace(/[?&]$/,'');
+    return base+(base.includes('?')?'&':'?')+'lang='+lang+hash;
+  }
+  const a=(id,href,label,gm)=>`<a class="fn-a" data-href="${href}" href="${href}"${page===id?' aria-current="page"':''}>${label}${gm?` <span class="fn-gm">${L[lang].gm}</span>`:''}</a>`;
+  function render(){
+    const t=L[lang];
+    const q=nav.querySelector('.fn-search input');const keep=q?q.value:'';
+    nav.innerHTML=`<div class="fn-in">
+      <a class="fn-brand" data-href="index.html" href="index.html"><i></i>Feuerprobe</a>
+      <button type="button" class="fn-menu" aria-expanded="false">☰ ${t.menu}</button>
+      <div class="fn-links">
+        ${a('run','feuerprobe-oneshot.html',t.run,true)}
+        ${a('guide','feuerprobe-leitfaden.html',t.guide,true)}
+        <span class="fn-grp"><span>${t.plans}</span>${a('plans','meridian-spire-plaene.html','2D')}${a('plans3d','meridian-spire-3d.html','3D')}</span>
+        <span class="fn-grp"><span>${t.runner}</span>${a('runner','feuerprobe-runner.html',t.dossiers)}${a('sheets','feuerprobe-runner-bogen.html',t.sheets)}</span>
+        ${a('rules','feuerprobe-regeln.html',t.rules)}
+        ${a('print','drucken.html','🖨 '+t.print)}
+      </div>
+      <div class="fn-search" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <input type="search" placeholder="${esc(t.search)}" aria-label="${esc(t.search)}" autocomplete="off" spellcheck="false">
+        <div class="fn-res" hidden role="listbox"></div></div>
+    </div>`;
+    nav.querySelectorAll('[data-href]').forEach(el=>{el.href=withLang(el.dataset.href);});
+    const inp=nav.querySelector('.fn-search input');inp.value=keep;
+    nav.querySelector('.fn-menu').addEventListener('click',e=>{const o=nav.classList.toggle('open');e.currentTarget.setAttribute('aria-expanded',o);});
+    bindSearch(inp,nav.querySelector('.fn-res'));
+  }
+
+  /* ---------- Suche ---------- */
+  const norm=s=>String(s||'').toLowerCase().replace(/ß/g,'ss').normalize('NFD').replace(/[̀-ͯ]/g,'');
+  let idx=null,loading=false,failed=false;
+  function load(cb){
+    if(idx||failed){cb();return;}
+    if(window.FP_INDEX){prep();cb();return;}
+    if(loading)return;loading=true;
+    const s=document.createElement('script');s.src='search-index.js';
+    s.onload=()=>{prep();cb();};s.onerror=()=>{failed=true;cb();};document.head.appendChild(s);
+  }
+  function prep(){idx=(window.FP_INDEX||[]).map(e=>Object.assign({},e,{nt:norm(e.t),ns:norm(e.s),nx:norm(e.x||'')}));}
+  function score(e,toks){
+    let sc=0;
+    for(const tk of toks){
+      const wb=new RegExp('(^|[^a-z0-9])'+tk.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+      if(e.nt===tk)sc+=30;
+      else if(wb.test(e.nt))sc+=12;else if(e.nt.includes(tk))sc+=7;
+      else if(wb.test(e.ns))sc+=4;else if(e.ns.includes(tk))sc+=2;
+      else if(wb.test(e.nx))sc+=2;else if(tk.length>3&&e.nx.includes(tk))sc+=1;
+      else return 0;
+    }
+    return sc+(e.w||0);
+  }
+  function hl(s,toks){
+    let out=esc(s);
+    toks.forEach(tk=>{if(tk.length<2)return;const n=norm(out);const i=n.indexOf(tk);if(i>=0&&n.length===out.length)out=out.slice(0,i)+'<mark>'+out.slice(i,i+tk.length)+'</mark>'+out.slice(i+tk.length);});
+    return out;
+  }
+  function bindSearch(inp,res){
+    let sel=-1;
+    const run=()=>{
+      const t=L[lang];const q=norm(inp.value).trim();
+      if(!q){res.hidden=true;res.innerHTML='';return;}
+      if(failed){res.hidden=false;res.innerHTML=`<p>${t.failed}</p>`;return;}
+      if(!idx){res.hidden=false;res.innerHTML=`<p>${t.loading}</p>`;load(run);return;}
+      const toks=q.split(/\s+/).filter(Boolean);
+      const hits=idx.filter(e=>e.l===lang||e.l==='*').map(e=>[score(e,toks),e]).filter(x=>x[0]>0).sort((x,y)=>y[0]-x[0]).slice(0,40);
+      if(!hits.length){res.hidden=false;res.innerHTML=`<p>${t.none}</p>`;return;}
+      const order=[];const groups={};
+      hits.forEach(([,e])=>{if(!groups[e.k]){groups[e.k]=[];order.push(e.k);}groups[e.k].push(e);});
+      res.innerHTML=order.map(k=>`<h4>${t.k[k]||k}</h4>`+groups[k].map(e=>`<a href="${esc(withLang(e.u))}" role="option"><b><span>${hl(e.t,toks)}</span>${e.gm?` <span class="fn-gm">${t.gm}</span>`:''}</b>${e.s?`<small>${hl(e.s,toks)}</small>`:''}</a>`).join('')).join('');
+      res.hidden=false;sel=-1;
+    };
+    inp.addEventListener('focus',()=>load(()=>{if(inp.value)run();}));
+    inp.addEventListener('input',run);
+    inp.addEventListener('keydown',e=>{
+      const items=[...res.querySelectorAll('a')];
+      if(e.key==='ArrowDown'||e.key==='ArrowUp'){if(!items.length)return;e.preventDefault();sel=(sel+(e.key==='ArrowDown'?1:-1)+items.length)%items.length;
+        items.forEach((x,i)=>x.classList.toggle('sel',i===sel));items[sel].scrollIntoView({block:'nearest'});}
+      else if(e.key==='Enter'){const it=items[sel>=0?sel:0];if(it){e.preventDefault();go(it.href);}}
+      else if(e.key==='Escape'){inp.value='';res.hidden=true;inp.blur();}
+    });
+    res.addEventListener('click',e=>{const it=e.target.closest('a');if(it){e.preventDefault();go(it.href);}});
+    document.addEventListener('click',e=>{if(!nav.contains(e.target))res.hidden=true;});
+  }
+  // Treffer auf derselben Seite: Hash/Query wechseln und neu laden, damit die Seiten-App den Deep Link auswertet.
+  function go(href){
+    const u=new URL(href,location.href);
+    if(u.pathname===location.pathname&&u.search===location.search&&u.hash){location.hash=u.hash;
+      const el=document.getElementById(decodeURIComponent(u.hash.slice(1)));if(el)el.scrollIntoView({behavior:'smooth',block:'start'});
+      nav.querySelector('.fn-res').hidden=true;return;}
+    location.href=href;
+  }
+  document.addEventListener('keydown',e=>{
+    const tag=(e.target.tagName||'').toLowerCase();const typing=tag==='input'||tag==='textarea'||tag==='select'||e.target.isContentEditable;
+    if(((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k')||(!typing&&e.key==='/')){e.preventDefault();const i=nav.querySelector('.fn-search input');i.focus();i.select();}
+  });
+  render();
+  // Sprachwechsel der Seite übernehmen
+  new MutationObserver(()=>{const h=document.documentElement.lang==='en'?'en':'de';if(h!==lang){lang=h;render();}})
+    .observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+})();
+</script>
+
+
+<div class="tools"><button id="minus" type="button">−1</button><button id="plus" type="button">+1</button><button id="reset" type="button"></button><button id="language" type="button"></button><a id="pdf">PDF ↓</a><button type="button" id="go"></button></div>
+<main>
+<header><span>FEUERPROBE</span><span>MERIDIAN SPIRE · 2080</span></header>
+<h1>Alert Clock</h1>
+<p id="hint"></p>
+<svg viewBox="-250 -250 500 500" aria-label="Alert Clock"></svg>
+<div id="phases"></div>
+<footer><span>RUNNERS IN THE SHADOWS</span><span id="foot"></span></footer>
+</main>
+
+<script>
+const phases={
+ de:[
+  ['Routine','Die Gala läuft weiter. Kleine Abweichungen fallen kaum auf.'],
+  ['Verdacht','Kameras prüfen Gesichter. Türen verlangen erneut einen Ausweis.'],
+  ['Aktiver Alarm','Drohnen suchen gezielt. Aufzüge halten, Wachen verfolgen erkannte Runner.'],
+  ['Lockdown','Fluchtwege schließen sich. Verstärkung ist unterwegs. Der Run geht weiter.']
+ ],
+ en:[
+  ['Routine','The gala continues. Minor irregularities go unnoticed.'],
+  ['Suspicion','Cameras check faces. Doors ask for credentials again.'],
+  ['Active alert','Drones search the building. Elevators stop. Guards pursue identified runners.'],
+  ['Lockdown','Escape routes close. Reinforcements are on the way. The run continues.']
+ ]
+};
+const tones=['#186861','#87610a','#a54c17','#99364a'];
+const tints=['#e3f2ef','#faf1d8','#fbe8db','#f6e1e6'];
+const el=id=>document.getElementById(id);
+let language=new URLSearchParams(location.search).get('lang')==='en'?'en':'de',count=0;
+const point=(r,a)=>[r*Math.sin(a),-r*Math.cos(a)];
+const svg=document.querySelector('main svg');
+function draw(){
+ const de=language==='de',names=phases[language],current=Math.floor(count/2);
+ document.documentElement.lang=language;
+ el('hint').textContent=de?'Bei 0 beginnen. Pro Alarmstufe ein Feld im Uhrzeigersinn markieren.':'Start at 0. Mark one segment clockwise for each alert level.';
+ el('foot').textContent=de?'6 SEGMENTE':'6 SEGMENTS';
+ el('reset').textContent=de?'Zurücksetzen':'Reset';
+ el('go').textContent=de?'Drucken':'Print';
+ el('language').textContent=de?'EN':'DE';
+ el('pdf').href='pdf/'+language+'/alert-clock.pdf';
+ el('phases').innerHTML=names.map(([name,desc],i)=>
+  `<div class="phase ${count&&i===current?'active':''}" style="--tone:${tones[i]};--tint:${tints[i]}"><span class="range">${['0–1','2–3','4–5','6'][i]}</span><b>${name}</b><span>${desc}</span></div>`).join('');
+ let html='';
+ for(let i=0;i<60;i++){
+  const a=i*Math.PI/30;
+  html+=`<line x1="${point(i%10?239:233,a)[0]}" y1="${point(i%10?239:233,a)[1]}" x2="${point(246,a)[0]}" y2="${point(246,a)[1]}" stroke="#607583" stroke-width="${i%10?1:3}"/>`;
+ }
+ for(let n=1;n<=6;n++){
+  const a=(n-1)*Math.PI/3,b=n*Math.PI/3,k=Math.floor(n/2),[x,y]=point(193,(a+b)/2);
+  const arc=(r,back)=>`M${point(r,a)} A${r} ${r} 0 0 1 ${point(r,b)} L${point(back,b)} A${back} ${back} 0 0 0 ${point(back,a)}Z`;
+  html+=`<g class="sector" data-n="${n}" role="button" tabindex="0" aria-label="${n} · ${names[k][0]}" aria-pressed="${n<=count}">
+   <path d="${arc(227,74)}" stroke="#304753" stroke-width="1.7" fill="${n<=count?tones[k]:tints[k]}"/>
+   <path d="${arc(226,218)}" fill="${tones[k]}"/>
+   <text x="${x}" y="${y+10}" text-anchor="middle" font-size="29" font-weight="700" fill="${n<=count?'white':tones[k]}">${n}</text></g>`;
+ }
+ svg.innerHTML=html+`<circle r="68" fill="white" stroke="#304753" stroke-width="1.5"/><text text-anchor="middle" y="12" font-size="34" font-weight="700" fill="#172c39">${count?count+" / 6":"ALERT"}</text><text text-anchor="middle" y="35" font-size="14" font-weight="700" fill="${tones[current]}">${count?names[current][0]:(de?"6 Segmente":"6 segments")}</text>`;
+}
+function setCount(n){count=Math.max(0,Math.min(6,n));draw()}
+function pick(e){
+ const n=Number(e.target.closest('[data-n]')?.dataset.n);
+ if(!n)return;
+ setCount(count===n?n-1:n);
+ if(e.type==='keydown')svg.querySelector('[data-n="'+n+'"]').focus();
+}
+svg.onclick=pick;
+svg.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(e)}};
+el('minus').onclick=()=>setCount(count-1);
+el('plus').onclick=()=>setCount(count+1);
+el('reset').onclick=()=>setCount(0);
+el('language').onclick=()=>{language=language==='de'?'en':'de';draw()};
+el('go').onclick=()=>window.print();
+draw();
+
+</script>
+
+</body>
+</html>
