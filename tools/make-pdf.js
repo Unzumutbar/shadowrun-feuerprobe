@@ -183,6 +183,18 @@ async function binder(M, lang) {
     if (!fs.existsSync(src)) { console.log('FEHLT für ' + M.file[lang] + ': ' + path.relative(process.cwd(), src)); failures++; continue; }
     const part = await PDFDocument.load(fs.readFileSync(src));
     const copied = await doc.copyPages(part, part.getPageIndices());
+    // copyPages copies the widgets, but not the document-level form registry.
+    if (p.id === 'alert') {
+      const { PDFName } = pdfLib;
+      const fields = doc.getForm().acroForm;
+      const widgets = copied[0].node.Annots();
+      for (let i = 0; i < widgets.size(); i++) {
+        const widget = widgets.lookup(i);
+        if (widget.lookup(PDFName.of('Subtype')).toString() !== '/Widget') continue;
+        widget.set(PDFName.of('P'), copied[0].ref);
+        fields.addField(widget.get(PDFName.of('Parent')));
+      }
+    }
     parts.push(Object.assign({}, p, { start: doc.getPageCount() + 2, pages: copied.length }));
     copied.forEach((pg) => doc.addPage(pg));
   }

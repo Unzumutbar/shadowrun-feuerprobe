@@ -15,10 +15,8 @@ module.exports = function tabletPages(doc, read) {
   const {createHash}=require('node:crypto');
   const hashes=Object.fromEntries(codes.map(([id,,word])=>[id,createHash('sha256').update(word).digest('hex')]));
   // The download and the cached page are the same self-contained document.
-  const vendor=file=>read('src/plan3d/vendor',file).replace(/\r\n/g,'\n');
   const tablet=doc
-    .replace(/<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/three@0\.147\.0\/[^"]+\/([^/"]+)"><\/script>/g,
-      (_,file)=>'<script>\n/* '+vendor('LICENSE')+' */\n'+vendor(file)+'\n</script>')
+    .replace(/ *<span id="tabletLinks">.*?<\/span>/,'')
     .replace(/<link [^>]+href="https:\/\/fonts\.googleapis\.com[^>]*>/g,'')
     .replace('<title>', '<title>Tablet · ')
     .replace('</head>',()=>'<style>'+read('src/plan3d','tablet.css')+'</style></head>')

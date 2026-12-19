@@ -108,12 +108,19 @@ for (const dir of ['docs', 'docs/artifact']) {
 }
 
 for (const p of pages) {
-  const fragment =
+  let fragment =
     p.html.map((f) => read(p.dir, f)).join('\n') +
     '\n<script>\n' +
     (p.portraits ? portraitsJs(path.join(p.dir, p.portraits)) : '') +
     p.js.map((f) => read(p.dir, f)).join('\n') +
     '\n</script>\n';
+  if (p.nav === 'plans3d') {
+    // All 3D views use the same local Three.js release, including the offline download.
+    const vendor = file => read('src/plan3d/vendor', file).replace(/\r\n/g, '\n');
+    fragment = fragment.replace('<!-- three-bundle -->', () =>
+      '<script>\n/* ' + vendor('LICENSE') + ' */\n' + vendor('three.min.js') +
+      '\n</script>\n<script>\n' + vendor('OrbitControls.js') + '\n</script>');
+  }
   if (p.artifact !== false) fs.writeFileSync(path.join(__dirname, 'docs', 'artifact', p.name + '.html'), fragment);
 
   const cut = fragment.indexOf('</style>') + '</style>'.length;

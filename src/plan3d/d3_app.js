@@ -45,7 +45,7 @@ const UI={
   patrol:'Patrouillen',night:'Nachtmodus',share:'Position teilen',shared:'Link kopiert',alert:'Alert',alertReset:'Klicken setzt den Zähler zurück',
   seenBy:{cam:'Kamera',motion:'Bewegungsmelder',guard:'Wache',kade:'Kade'},seen:'Gesehen',
   doorHint:' · SL: Reader- und Tresortüren anklicken öffnet oder verriegelt sie (verriegelt sperren sie in der Spieleransicht)',walkHint:'W/A/S/D oder Pfeiltasten: gehen · Shift: schneller · Ziehen: umsehen · Doppelklick auf den Boden: dorthin springen · Esc: beenden',
-  spots:'Orte auf dem Plan',gmTag:'SL',noGl:'Die 3-D-Ansicht braucht WebGL und eine Verbindung zum Laden von Three.js.',
+  spots:'Orte auf dem Plan',gmTag:'SL',noGl:'WebGL konnte nicht starten. Schließe andere Tabs und lade die Seite neu.',
   lg:[['public','Öffentlich / Gäste'],['service','Service / Personal'],['secure','Gesichert'],['private','Privat (Veyrath)'],['outdoor','Außen / Terrasse'],['core','Kern (Aufzug, Treppe, Schacht)'],['tech','Technik'],['drive','Fahrbahn'],['roof','Dach'],['vault','Vault (lebendes Gewebe)'],['glass','Glas'],['guard','Sicherheit'],['staff','Personal','round'],['guest','Gäste','round'],['venn','Dr. Venn','round'],['kade','Kade','','gm'],['sec','Kamera-Sichtfeld, Sensoren'],['drone','Drohnen','round'],['astral','Astral (nur SL)','','gm'],['hidden','Verborgen (nur SL)','','gm']],
   fine:'Fan-Material für den privaten Spieltisch. <i>Runners in the Shadows</i> ist ein Spiel von Mark Cleveland Massengale; <i>Shadowrun</i> ist eine Marke von The Topps Company / Catalyst Game Labs. Die 3-D-Ansicht ist schematisch: Wandhöhen, Türen und Möbel sind aus dem Grundriss abgeleitet.'},
  en:{subtitle:'3D view of parking garage, penthouse, roof and vault level · Seattle 2080',gmOn:'GM view',gmOff:'Player view',routes:'Show routes',walls:'Walls',wallSteps:{low:'low',mid:'half',full:'full'},labels:'Labels',guests:'Show guests',
@@ -54,7 +54,7 @@ const UI={
   patrol:'Patrols',night:'Night mode',share:'Share position',shared:'Link copied',alert:'Alert',alertReset:'Click to reset the counter',
   seenBy:{cam:'Camera',motion:'Motion sensor',guard:'Guard',kade:'Kade'},seen:'Spotted',
   doorHint:' · GM: click reader and vault doors to open or lock them (locked doors block in player view)',walkHint:'W/A/S/D or arrow keys: walk · Shift: faster · drag: look around · double-click the floor: jump there · Esc: exit',
-  spots:'Locations on the plan',gmTag:'GM',noGl:'The 3D view needs WebGL and a connection to load Three.js.',
+  spots:'Locations on the plan',gmTag:'GM',noGl:'WebGL could not start. Close other tabs and reload the page.',
   lg:[['public','Public / guests'],['service','Service / staff'],['secure','Secured'],['private','Private (Veyrath)'],['outdoor','Outdoor / terrace'],['core','Core (lift, stairs, shaft)'],['tech','Utilities'],['drive','Driveway'],['roof','Roof'],['vault','Vault (living tissue)'],['glass','Glass'],['guard','Security'],['staff','Staff','round'],['guest','Guests','round'],['venn','Dr. Venn','round'],['kade','Kade','','gm'],['sec','Camera field of view, sensors'],['drone','Drones','round'],['astral','Astral (GM only)','','gm'],['hidden','Hidden (GM only)','','gm']],
   fine:'Fan material for the private gaming table. <i>Runners in the Shadows</i> is a game by Mark Cleveland Massengale; <i>Shadowrun</i> is a trademark of The Topps Company / Catalyst Game Labs. The 3D view is schematic: wall heights, doors and furniture are derived from the floor plan.'},
 };
@@ -335,7 +335,7 @@ function tag(g,x,z,color,S,letter,y,ring){const s=sprite(g,letter,{round:true,wo
 // Bauteil einer Figur; Maße in Metern relativ zum Fußpunkt
 function part(g,geo,m,x,z,S,dx,y,dz,rx=0,rz=0){const me=new THREE.Mesh(geo,m);me.position.set(x+dx*S,y*S,z+dz*S);me.rotation.set(rx,0,rz);me.castShadow=true;g.add(me);return me;}
 const headMat=()=>{if(!matCache.has('head'))matCache.set('head',new THREE.MeshStandardMaterial({color:new THREE.Color('#D2C4B4'),roughness:.7}));return matCache.get('head');};
-const chrome=()=>mat('line-2',{color:new THREE.Color('#C9D2DC'),metalness:.35,roughness:.25,emissive:new THREE.Color('#2A3340')});
+const chromeMaterial=()=>mat('line-2',{color:new THREE.Color('#C9D2DC'),metalness:.35,roughness:.25,emissive:new THREE.Color('#2A3340')});
 // Sicherheit: kantig, breite Schultern im Blazer, Schirmmütze
 function guardFig(g,x,z,S){
   const c=mat('guard',{roughness:.55}),dark=mat('ink-2',{roughness:.6});
@@ -348,7 +348,7 @@ function guardFig(g,x,z,S){
 }
 // Kade: größer und massiger, verchromte Cyberarme, rotes Cyberauge
 function kadeFig(g,x,z,S){
-  const c=mat('kade',{roughness:.5}),dark=mat('ink-2',{roughness:.6}),cr=chrome();
+  const c=mat('kade',{roughness:.5}),dark=mat('ink-2',{roughness:.6}),cr=chromeMaterial();
   part(g,new THREE.BoxGeometry(.38*S,.88*S,.24*S),dark,x,z,S,0,.44,0);
   part(g,new THREE.BoxGeometry(.64*S,.7*S,.34*S),c,x,z,S,0,1.23,0);
   [-1,1].forEach(s=>{part(g,new THREE.SphereGeometry(.1*S,10,8),cr,x,z,S,s*.36,1.5,0);part(g,new THREE.CylinderGeometry(.075*S,.065*S,.78*S,10),cr,x,z,S,s*.4,1.1,0,0,s*.12);part(g,new THREE.SphereGeometry(.085*S,10,8),cr,x,z,S,s*.45,.7,0);});
@@ -698,7 +698,7 @@ function rebuild(){
 }
 function initGL(){
   const stage=document.getElementById('stage');
-  if(typeof THREE==='undefined'||!THREE.OrbitControls){stage.insertAdjacentHTML('beforeend',`<div class="err">${esc(UI[lang].noGl)}</div>`);return;}
+  if(typeof THREE==='undefined'||!THREE.OrbitControls){stage.insertAdjacentHTML('beforeend',`<div class="err">${lang==='de'?'3D-Bibliothek fehlt. Bitte lade die Seite oder die Offline-Datei erneut.':'Missing 3D library. Reload the page or download the file again.'}</div>`);return;}
   try{renderer=new THREE.WebGLRenderer({antialias:true});}catch(e){stage.insertAdjacentHTML('beforeend',`<div class="err">${esc(UI[lang].noGl)}</div>`);return;}
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   renderer.outputEncoding=THREE.sRGBEncoding;
@@ -767,8 +767,11 @@ function renderUI(){
   const t=UI[lang],L=level();document.documentElement.lang=lang;document.body.classList.toggle('gm',state.gm);
   document.getElementById('subtitle').textContent=t.subtitle;
   if(!isTablet){
-    const links=document.getElementById('tabletLinks');
-    if(links)links.innerHTML=`<a class="back" href="meridian-spire-tablet.html?lang=${lang}">${lang==='de'?'Spieler-Tablet':'Player tablet'}</a> <a class="back" href="meridian-spire-tablet.html" download="Meridian-Spire.html">${lang==='de'?'Tablet herunterladen (HTML)':'Download tablet (HTML)'}</a> <a class="back" href="meridian-spire-codes.html?lang=${lang}">${lang==='de'?'SL-Codewörter':'GM codes'}</a>`;
+    const [play,download,codes]=document.querySelectorAll('#tabletLinks a');
+    for(const a of [play,codes])a.search='?lang='+lang;
+    play.textContent=lang==='de'?'Spieler-Tablet':'Player tablet';
+    download.textContent=lang==='de'?'Tablet herunterladen (HTML)':'Download tablet (HTML)';
+    codes.textContent=lang==='de'?'SL-Codewörter':'GM codes';
   }
   document.getElementById('tabs').innerHTML=(isTablet?ORDER.map(id=>LEVELS3D.find(l=>l.id===id)):LEVELS3D).map(l=>`<button role="tab" data-id="${l.id}" aria-selected="${l.id===state.cur}">${esc(tr(l.name))}<small>${state.gm?esc(tr(l.sub)):''}</small></button>`).join('');
   const setT=(id,on,txt)=>{const b=document.getElementById(id);b.setAttribute('aria-pressed',on?'true':'false');b.lastChild.textContent=txt;};
@@ -812,7 +815,6 @@ window.addEventListener('keydown',e=>{if(e.code==='Escape'&&document.getElementB
 document.getElementById('spots').addEventListener('click',e=>{const li=e.target.closest('li');if(li)select(+li.dataset.n,false);});
 document.getElementById('spots').addEventListener('keydown',e=>{const li=e.target.closest('li');if(li&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(+li.dataset.n,false);}});
 const tablet=isTablet?createTablet():null;
-if(!isTablet)document.getElementById('lnk2d').insertAdjacentHTML('afterend','<span id="tabletLinks"></span>');
 if(startSpot&&(level().spots||[]).some(s=>s.n===startSpot))selected=startSpot;
 renderUI();
 if(tablet)tablet.start();

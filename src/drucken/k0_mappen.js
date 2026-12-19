@@ -8,6 +8,8 @@ const MAPPEN={
   parts:[
    {id:'guide',file:{de:'leitfaden.pdf',en:'gm-guide.pdf'},t:{de:'SL-Leitfaden',en:'GM guide'},src:'feuerprobe-leitfaden.html',copies:{de:'1×',en:'1×'},
     n:{de:'Ablauf des Runs, NPCs mit Porträts, Alert-Stufen und Payoff-Tabelle.',en:'Run outline, NPCs with portraits, alert levels and payoff table.'}},
+   {id:'alert',file:{de:'alert-clock.pdf',en:'alert-clock.pdf'},t:{de:'Alarm Clock',en:'Alert Clock'},src:'alert-clock.html',copies:{de:'1×',en:'1×'},
+    n:{de:'Alarmphasen und optionale Alarmschwellen zum Abhaken.',en:'Alert phases and optional thresholds to tick off.'}},
    {id:'codes',file:{de:'tablet-codes.pdf',en:'tablet-codes.pdf'},t:{de:'SL-Codewörter',en:'GM codewords'},src:'meridian-spire-codes.html',copies:{de:'1×',en:'1×'},
     n:{de:'Alle neun Codewörter für das Spieler-Tablet mit Kästchen zum Abhaken.',en:'All nine player tablet codewords with checkboxes for tracking access.'}},
    {id:'plans-gm',file:{de:'plaene-sl.pdf',en:'plans-gm.pdf'},t:{de:'Pläne, SL-Version',en:'Plans, GM version'},src:'meridian-spire-plaene.html?print=gm',land:true,copies:{de:'1×',en:'1×'},
