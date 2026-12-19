@@ -14,7 +14,7 @@ mercer:{
  cyber:'No implants. You consider chrome a flaw and let people notice. Instead you carry a high-end commlink and contact lenses with an AR overlay.',
  karma:['You addressed a challenge with charisma or conspiracy.'],
  abilities:[
-  {n:'Who’s Who',once:true,tag:'Once per run · choose one',t:'“I know someone!” Pick a guest who’s glad to see you. Tell us how you met. OR “Do you know who I am?” Talk your way past a routine door check or brush off an awkward question. This won’t fool security devices.'}
+  {n:'Who’s Who',once:true,tag:'Once per run · use one',t:'“I know someone!” Pick a guest who’s glad to see you. Tell us how you met. OR “Do you know who I am?” Talk your way past a routine door check or brush off an awkward question. This won’t fool security devices.'}
  ],
  items:['A suit of clothes that marks you as an executive, an officer of rank or the undisputed leader of a gang, badges and accoutrements included.','Prepaid credit at the city’s popular clubs and restaurants. Intoxicates and impresses.','A small tabletop device for a short conversation free of audio surveillance. Perfect for five minutes with Dr. Venn in the conservatory.','Up to three doses: Bluecoke, Glow, Nu-Ganja, Red Rock.','Like the Fine Outfit, one step more expensive: gala level.','Photos, names and interests of gala guests help you start conversations.'],
  friend:{n:'Ines Okonkwo-Harada, gallerist',t:'Curates in Bellevue and still owes Velvet. She can put a name on the guest list of the Vesperline gala or tell you which collectors are there tonight.'},
@@ -38,7 +38,7 @@ chamaeleon:{
  cyber:'An inconspicuous voice modulator in the larynx (changes pitch and accent) and a datajack behind the ear for simsense recordings from your trid days.',
  karma:['You addressed a challenge with deception or information.'],
  abilities:[
-  {n:'That Was Me',once:true,tag:'Once per run · choose one',t:'“Oh, by the way, that’s me.” An unnamed staff member who just appeared is you in disguise. Explain how you got there. OR “They’re looking for the wrong guy.” Slip out of sight and change identities. Security keeps looking for your previous persona.'}
+  {n:'That Was Me',once:true,tag:'Once per run · use one',t:'“Oh, by the way, that’s me.” An unnamed staff member who just appeared is you in disguise. Explain how you got there. OR “They’re looking for the wrong guy.” Slip out of sight and change identities. Security keeps looking for your previous persona.'}
  ],
  items:['A vial of pheromones and a thermoplastic mask kit with expert appliances. May increase the effect of your deceptions.','Fake licenses, business holo-cards, planted rumors and relationships: enough to pass as a different person.','Low calibre, vanished up a sleeve. Hard to find even in a search.','Compromising recordings, embarrassing video or incriminating evidence.','One dose: the victim slips into a calm, suggestible state, similar to hypnosis.','Standard gear: makeup kit, subvocal communicator, janitor outfit, blank licenses, reversible coat.'],
  friend:{n:'Nadia Feld, shift planner at Silberkante Catering',t:'Sells empty shift slots at galas for cash. She knows Silberkante is catering the Meridian Spire tonight and what the shift list on the supervisor’s tablet looks like.'},
@@ -63,7 +63,7 @@ kessel:{
  karma:['You addressed a challenge with information or cybercrime.'],
  abilities:[
   {tag:'Core',t:'You are always aware of online devices in your presence.'},
-  {n:'It’s not a Bug, it’s a Feature',once:true,tag:'Once per run · choose one',t:'“It was like that when I got here.” Security dismisses a technical anomaly as a known fault. Remove the Alert segment it caused. OR “User error.” Redirect a digital trail to an employee’s account. Security suspects them first.'}
+  {n:'It’s not a Bug, it’s a Feature',once:true,tag:'Once per run · use one',t:'“It was like that when I got here.” Security dismisses a technical anomaly as a known fault. Remove the Alert segment it caused. OR “User error.” Redirect a digital trail to an employee’s account. Security suspects them first.'}
  ],
  items:['A modified comm that spots hidden data trails and quietly exploits them. Feature: smart (cannot be hacked to turn against you).','Illegal apps for the cyberdeck: Armor, Arsenal, Breach, Mask. Executing several warez in one run draws attention.','A database of architectural and city plans. Say which plans you loaded when the run starts.','Signal scanner, wireless data taps, tracer tags, long-range audio and video sensors.','A lightweight headband for entering virtual reality without a datajack.','A thin case with a seat and trodes.'],
  friend:{n:'Glitch, former building-automation spider',t:'Maintained the elevator controls of the Meridian Spire as a subcontractor. Knows the building-control node in the garage, the maintenance schedule of the facade gondola and the rule that the freight elevator does not stop at 110.'},

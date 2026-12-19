@@ -14,7 +14,7 @@ const RUNNERS=[
  cyber:'Keine Implantate. Du hältst Chrom für einen Makel und lässt es dir anmerken. Dafür trägst du ein Kommlink der Oberklasse und Kontaktlinsen mit AR-Overlay.',
  karma:['Du hast eine Herausforderung mit Charisma oder Intrige gelöst.'],
  abilities:[
-  {n:'Man kennt sich',once:true,tag:'1× / Run · wähle eins',t:'„Ich kenne da jemanden!“ Ein Gast deiner Wahl ist dir wohlgesonnen. Erzähl, woher ihr euch kennt. ODER „Wissen Sie, wer ich bin?“ Du kommst an einer normalen Einlasskontrolle vorbei oder wimmelst eine lästige Nachfrage ab. Technik täuschst du damit nicht.'}
+  {n:'Man kennt sich',once:true,tag:'1× / Run · nutze eins',t:'„Ich kenne da jemanden!“ Ein Gast deiner Wahl ist dir wohlgesonnen. Erzähl, woher ihr euch kennt. ODER „Wissen Sie, wer ich bin?“ Du kommst an einer normalen Einlasskontrolle vorbei oder wimmelst eine lästige Nachfrage ab. Technik täuschst du damit nicht.'}
  ],
  items:[
   {n:'Edle Garderobe',en:'Fine Outfit',l:1,rec:true,t:'Kleidung, die dich als Konzernspitze, Offiziersrang oder unbestrittene Gang-Führung ausweist, samt Abzeichen und Zubehör.'},
@@ -46,7 +46,7 @@ const RUNNERS=[
  cyber:'Ein unauffälliges Stimm-Modulator-Implantat im Kehlkopf (verändert Tonlage und Akzent) und eine Datenbuchse hinter dem Ohr für Simsense-Aufnahmen aus deiner Trid-Zeit.',
  karma:['Du hast eine Herausforderung mit Täuschung oder Information gelöst.'],
  abilities:[
-  {n:'Das war ich',once:true,tag:'1× / Run · wähle eins',t:'„Ach übrigens, das bin ich.“ Eine gerade aufgetauchte, namenlose Person vom Personal bist du in Verkleidung. Erklär, wie du dort hingekommen bist. ODER „Sie suchen den Falschen.“ Tauch kurz unter und wechsle die Identität. Die Wachen suchen weiter nach deiner alten.'}
+  {n:'Das war ich',once:true,tag:'1× / Run · nutze eins',t:'„Ach übrigens, das bin ich.“ Eine gerade aufgetauchte, namenlose Person vom Personal bist du in Verkleidung. Erklär, wie du dort hingekommen bist. ODER „Sie suchen den Falschen.“ Tauch kurz unter und wechsle die Identität. Die Wachen suchen weiter nach deiner alten.'}
  ],
  items:[
   {n:'Hochwertiger Verkleidungskoffer',en:'Fine Disguise Kit',l:1,rec:true,t:'Pheromonfläschchen und Thermoplast-Maskenset mit Profi-Applikationen. Kann den Effect deiner Täuschungen erhöhen.'},
@@ -79,7 +79,7 @@ const RUNNERS=[
  karma:['Du hast eine Herausforderung mit Information oder Cyberkriminalität gelöst.'],
  abilities:[
   {n:'Search Protocol',tag:'Grundfähigkeit',t:'Du bist dir aller Online-Geräte in deiner Nähe stets bewusst.'},
-  {n:'It’s not a Bug, it’s a Feature',once:true,tag:'1× / Run · wähle eins',t:'„Das war schon so.“ Eine technische Auffälligkeit gilt als bekannter Fehler. Die Zentrale ignoriert sie. Entferne das dadurch entstandene Alarmsegment. ODER „Benutzerfehler.“ Leite eine digitale Spur auf das Konto eines Mitarbeiters um. Die Sicherheit verdächtigt zunächst ihn.'}
+  {n:'It’s not a Bug, it’s a Feature',once:true,tag:'1× / Run · nutze eins',t:'„Das war schon so.“ Eine technische Auffälligkeit gilt als bekannter Fehler. Die Zentrale ignoriert sie. Entferne das dadurch entstandene Alarmsegment. ODER „Benutzerfehler.“ Leite eine digitale Spur auf das Konto eines Mitarbeiters um. Die Sicherheit verdächtigt zunächst ihn.'}
  ],
  items:[
   {n:'Selbst gebautes Cyberdeck',en:'A Scratch-Built Cyberdeck',l:1,rec:true,t:'Ein umgebautes Kommlink, das versteckte Datenspuren zeigt und leise ausnutzt. Merkmal: smart (kann nicht gegen dich gehackt werden).'},

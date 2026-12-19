@@ -28,7 +28,7 @@ const fileUrl = (name) => 'file:///' + path.join(docs, name).replace(/\\/g, '/')
 const profile = path.join(os.tmpdir(), 'feuerprobe-pdf-profile');
 
 const all = ['mercer', 'chamaeleon', 'kessel', 'zephyr', 'bastion', 'fizz', 'stille', 'ravn'];
-const GROUPS = ['alert', 'boegen', 'plans', 'sheets', 'guide', 'dossiers', 'oneshot', 'mappen'];
+const GROUPS = ['duplex', 'alert', 'boegen', 'plans', 'sheets', 'guide', 'dossiers', 'oneshot', 'mappen'];
 const args = process.argv.slice(2);
 const langs = args.filter((a) => a === 'de' || a === 'en');
 const groupsAsked = args.filter((a) => GROUPS.includes(a));
@@ -221,6 +221,9 @@ async function manifest() {
   if (!pdfLib) {
     console.log('Hinweis: pdf-lib fehlt (npm install). Gesamt-PDFs und docs/pdf/manifest.js werden nicht erzeugt.');
   } else {
+    if (!failures && (groups.has('duplex') || groups.has('boegen') || groups.has('sheets'))) {
+      for (const lang of jobsLang) await require('./duplex')({lang,all,docs,printToPdf,out,pdfLib});
+    }
     if (groups.has('mappen')) for (const lang of jobsLang) for (const M of Object.values(MAPPEN)) await binder(M, lang);
     await manifest();
   }

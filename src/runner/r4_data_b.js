@@ -80,7 +80,7 @@
  abilities:[
   {n:'Practitioner of the Way',tag:'Grundfähigkeit',t:'Weg des Körpers · Fight, Finesse, Prowl und Wreck sind deine körperlichen Aktionen. Gegen übernatürliche Folgen würfelst du mit Body. Übermenschliche Wahrnehmung verleiht dir Adept Senses.'},
   {n:'Adept Senses',tag:'Grundfähigkeit',t:'1 Edge: Für mehrere Minuten nimmst du über normale Grenzen hinaus wahr. Erkenne feine Veränderungen (Temperatur, Frequenz, Druck), spüre Gefahr, sei ein lebender Lügendetektor.'},
-  {n:'Der Weg kennt keine Grenzen',once:true,tag:'1× / Run · wähle eins',t:'„Es gibt keinen unmöglichen Schritt.“ Vollführe eine kurze übermenschliche Bewegung. Lauf eine Wand entlang oder spring über einen Abgrund. ODER „Ich habe es bereits gesehen.“ Greif rechtzeitig ein und verhindere eine körperliche Folge für dich oder ein Crewmitglied in Reichweite.'}
+  {n:'Der Weg kennt keine Grenzen',once:true,tag:'1× / Run · nutze eins',t:'„Es gibt keinen unmöglichen Schritt.“ Vollführe eine kurze übermenschliche Bewegung. Lauf eine Wand entlang oder spring über einen Abgrund. ODER „Ich habe es bereits gesehen.“ Greif rechtzeitig ein und verhindere eine körperliche Folge für dich oder ein Crewmitglied in Reichweite.'}
  ],
  items:[
   {n:'Hochwertige mystische Körperkunst',en:'Fine Mystic Body Art',l:1,rec:true,t:'Tätowierungen, die deinen Adeptenkern bündeln. Supernatural gebunden, einzigartig, mühsam zu entfernen.'},
@@ -113,7 +113,7 @@
  karma:['Du hast eine Herausforderung mit Wissen oder magischer Kraft gelöst.'],
  abilities:[
   {n:'Sorcerer',tag:'Grundfähigkeit',t:'Study heißt analysieren, etwa eine Formel entschlüsseln. Zum Zaubern nennst du Ziel und Wirkung. Bei Gefahr würfelst du Assense. Drain ist magische Erschöpfung. Trag „erschöpft“ bei Harm auf der Drain-Stufe ein. Nur wenn der Zauber Edge und Drain kostet, kannst du dem Drain mit Intuition widerstehen.'},
-  {n:'Ich bin nicht allein',once:true,tag:'1× / Run · wähle eins',t:'„Ein alter Bekannter.“ Ein kleiner Geist, den nur du siehst, erledigt eine einfache Aufgabe, etwa jemanden verfolgen. Gib ihm einen Namen (z. B. Günter) und eine Persönlichkeit. ODER „Was hast du gesehen?“ Berühre einen Ort oder Gegenstand. Eine Vision beantwortet eine Frage zu seiner Vergangenheit wahrheitsgemäß. Beides kostet weder Edge noch Drain. Magische Barrieren bleiben wirksam.'}
+  {n:'Ich bin nicht allein',once:true,tag:'1× / Run · nutze eins',t:'„Ein alter Bekannter.“ Ein kleiner Geist, den nur du siehst, erledigt eine einfache Aufgabe, etwa jemanden verfolgen. Gib ihm einen Namen (z. B. Günter) und eine Persönlichkeit. ODER „Was hast du gesehen?“ Berühre einen Ort oder Gegenstand. Eine Vision beantwortet eine Frage zu seiner Vergangenheit wahrheitsgemäß. Beides kostet weder Edge noch Drain. Magische Barrieren bleiben wirksam.'}
  ],
  spells:{h:'Zwei gelernte Zauber',list:[
   {n:'Betäubungsblitz',t:'Wähle ein Ziel in Sichtweite. Du betäubst es lautlos und ohne Wunden. Gegen eine gewöhnliche Wache unter Gefahr würfle Assense und zahle 1 Edge oder erleide Drain 1.'},

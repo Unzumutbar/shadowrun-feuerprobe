@@ -109,6 +109,10 @@ function applyHash(){
   document.body.classList.toggle('only',ok);
   document.querySelectorAll('.sheet').forEach(s=>s.classList.toggle('show',s.id===id));
   const sel=document.getElementById('selRunner');if(sel)sel.value=ok?id:'';
+  const duplex=document.getElementById('lnkDuplex');
+  duplex.textContent=lang==='de'?'Duplex-PDF · Vorlage':'Duplex PDF · template';
+  duplex.href='pdf/'+lang+'/duplex-'+(ok?id:'all')+'.pdf';
+  duplex.title=lang==='de'?'A4, beidseitig an der langen Kante. Ohne persönliche Eingaben.':'A4, flip on the long edge. Excludes personal entries.';
   const edit=document.getElementById('lnkEdit');
   edit.textContent=lang==='de'?'Charaktereditor':'Character editor';
   edit.href='charaktereditor.html?template='+lang+'-'+(ok?id:RUNNERS[0].id);
