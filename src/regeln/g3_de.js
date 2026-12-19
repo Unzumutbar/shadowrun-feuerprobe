@@ -105,9 +105,12 @@ const SHEETS_DE={
    {h:'Zauber wirken',sm:'Sorcerer',b:[
     ['ol',['Sag, welchen Zauber du wirkst, auf wen und was er erreichen soll. Du brauchst die Verbindung, die er verlangt (Berührung, Sicht).','Ist das Zaubern gefährlich, würfelst du eine Action, meist <b>Assense</b>. Die SL nennt Position und Effect.','Danach zahlst du die <b>Kosten</b> (siehe unten).']],
     ['p','<b>Spell Focus</b> (Ring aus Meteoreisen): Zauber mit außergewöhnlicher Kontrolle. <b>Arcane Reagents:</b> senken die Edge-Kosten um 1 oder verstärken den Zauber um eine Stufe, zerfallen danach.']]},
-   {h:'Kosten & Drain',sm:'Spell Potential = Assense',b:[
-    ['tbl',['Zauberstärke','Kosten'],[['unter deinem Potential','1 Edge <i>oder</i> Drain Stufe 1 (dann kein Widerstand)'],['gleich deinem Potential','1 Edge <i>und</i> Drain Stufe 1'],['darüber','1 Edge <i>und</i> Drain Stufe 2']]],
-    ['p','Drain ist Special Harm und eine übernatürliche Consequence: du darfst widerstehen. Ravn hat Assense 1, also Potential 1. Wie stark ein Zauber ist, schätzt die SL ein.']]},
+   {h:'Drain · magische Erschöpfung',sm:'Zauberkosten',b:[
+    ['p','Auch ein gelungener Zauber kostet Kraft. Die SL vergleicht seine Stärke mit deinem <b>Assense-Wert</b> (Ravn 1). Das Würfelergebnis zählt dafür nicht.'],
+    ['tbl',['Stärke','Kosten'],[['unter dem Wert','1 Edge <b>oder</b> Drain 1'],['gleich dem Wert','1 Edge <b>und</b> Drain 1'],['über dem Wert','1 Edge <b>und</b> Drain 2']]],
+    ['p','<b>Drain eintragen:</b> Schreibe „magische Erschöpfung“ ins Harm-Feld der angegebenen Stufe. Stufe 1 mindert die Wirkung, Stufe 2 kostet 1W6, wenn die Erschöpfung dich behindert.'],
+    ['p','<b>Widerstand:</b> Freiwillig statt Edge gewählter Drain bleibt. Verpflichtenden Drain kann Ravn mit Intuition abmildern. Die Edge-Kosten des Zaubers bleiben.'],
+    ['p','<b>Beispiel:</b> Bei Stärke 1 zahlt Ravn 1 Edge. Gegen Drain 1 würfelt er eine 5. Der Widerstand kostet 6 − 5 = 1 Edge, insgesamt also 2 Edge. Die SL entscheidet, ob Drain entfällt.']]},
    {h:'Konzentration',b:[
     ['p','Manche Zauber halten nur, solange du dich konzentrierst (Schleier). Wird die Konzentration gestört, würfelst du erneut Assense (Drain droht) oder lässt den Zauber fallen: wenn du einen weiteren Zauber wirkst, das Ziel Harm erleidet, Magie gegen dich wirkt oder das Ziel verzweifelt.']]},
    {h:'Ravns Zauber',b:[
@@ -217,9 +220,9 @@ const SHEETS_DE={
    {h:'Magisches im Hort',b:[
     ['ul',['<b>Der Koffer:</b> schwache, alte, harmlose Aura. Auffällig für Erwachte, löst nichts aus.','<b>Magische Antiquitäten:</b> von teuren, mundanen Stücken zu unterscheiden. Eine davon ist verlockend leicht mitzunehmen. Keine Falle.']]]},
    {h:'Zauber in der Praxis',b:[
-    ['ul',['<b>Betäubungsblitz</b> auf eine Wache: Assense, Risky, lautlos, nichttödlich. Eine Wache ist schwach: Kosten 1 Edge oder Drain 1. Nahe Ebene 110 bemerkt der Watcher ihn.','<b>Schleier:</b> Menschen und Kameras sehen das Trugbild. Braucht Konzentration; wird sie gestört, erneut Assense oder der Schleier fällt.','Die Signatur des Zaubers bleibt Minuten lang an Ort und Ziel haften und lässt sich verfolgen.']]]},
+    ['ul',['<b>Betäubungsblitz</b> auf eine Wache: Assense, Risky, lautlos, nichttödlich. Unter Ravns Potenzial: 1 Edge oder freiwillig Drain 1 (kein Widerstand). Nahe Ebene 110 bemerkt der Watcher ihn.','<b>Schleier:</b> Menschen und Kameras sehen das Trugbild. Braucht Konzentration; wird sie gestört, erneut Assense oder der Schleier fällt.','Die Signatur des Zaubers bleibt Minuten lang an Ort und Ziel haften und lässt sich verfolgen.']]]},
    {h:'Magische Consequences',b:[
-    ['ul',['<b>Drain</b> kommt aus den Zauberkosten (Spell Potential = Assense-Rating, Ravn 1): darunter 1 Edge oder Drain 1, gleich 1 Edge + Drain 1, darüber 1 Edge + Drain 2.','Aus dem Wurf: Harm durch Rückwirkung („leicht angesengt“, Stufe 1), Zauber außer Kontrolle.','Astrale Aufmerksamkeit: Watcher meldet, Alert +1.','Resistance: Ravn (hermetisch) Intuition, Stille Body.']]]},
+    ['ul',['<b>Drain</b> kommt aus den Zauberkosten (Spell Potential = Assense-Rating, Ravn 1): darunter 1 Edge oder Drain 1, gleich 1 Edge + Drain 1, darüber 1 Edge + Drain 2.','Drain als magische Erschöpfung bei Harm eintragen. Nur verpflichtenden Drain kann Ravn mit Intuition abwehren. Zauberkosten in Edge bleiben.','Zusätzlich möglich: Harm durch Rückwirkung („leicht angesengt“, Stufe 1), Zauber außer Kontrolle.','Astrale Aufmerksamkeit: Watcher meldet, Alert +1.','Resistance: Ravn (hermetisch) Intuition, Stille Body.']]]},
    {h:'Spuren zu Veyrath',cls:'goldbx',b:[
     ['ul',['<b>Ravn</b> erkennt die gezüchtete Dual-Barriere als Jahrzehnte-Arbeit: Hier sitzt jemand sehr Altes.','Vesna (Ravns Geist) sagte, der Turm „habe einen Herzschlag“.','<b>Stilles</b> Strange Trinket zeigt vor der Tresortür vielleicht einen gewaltigen Schatten über der Fassade.','Verdiente Wahrheit nicht künstlich zurückhalten.']]]},
    {h:'Veyrath',sm:'Enthüllung',b:[

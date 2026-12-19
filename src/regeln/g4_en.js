@@ -101,9 +101,12 @@ const SHEETS_EN={
    {h:'Casting spells',sm:'Sorcerer',b:[
     ['ol',['Say which spell you cast, on whom, and what it should achieve. You need the link it requires (touch, sight).','If casting is dangerous, roll an action, usually <b>Assense</b>. The GM names position and effect.','Then pay the <b>cost</b> (see below).']],
     ['p','<b>Spell Focus</b> (meteoric iron ring): spells with exceptional control. <b>Arcane Reagents:</b> reduce the edge cost by 1 or boost the spell by one level, crumble after use.']]},
-   {h:'Cost & drain',sm:'spell potential = Assense',b:[
-    ['tbl',['Spell strength','Cost'],[['below your potential','1 edge <i>or</i> level 1 drain (then no resisting)'],['equal to your potential','1 edge <i>and</i> level 1 drain'],['above it','1 edge <i>and</i> level 2 drain']]],
-    ['p','Drain is special harm and a supernatural consequence: you may resist it. Ravn has Assense 1, so potential 1. The GM judges how strong a spell is.']]},
+   {h:'Drain · magical exhaustion',sm:'Spell costs',b:[
+    ['p','Even a successful spell takes a toll. The GM compares its strength to your <b>Assense rating</b> (Ravn 1). The die result does not affect this comparison.'],
+    ['tbl',['Strength','Cost'],[['Below rating','1 edge <b>or</b> drain 1'],['Equal to rating','1 edge <b>and</b> drain 1'],['Above rating','1 edge <b>and</b> drain 2']]],
+    ['p','<b>Record drain:</b> Write “magical exhaustion” in the harm box at the indicated level. When exhaustion gets in your way, level 1 reduces effect and level 2 costs one die.'],
+    ['p','<b>Resistance:</b> You cannot resist drain chosen instead of edge. Ravn can resist mandatory drain with Intuition. The spell’s edge cost still applies.'],
+    ['p','<b>Example:</b> For a strength 1 spell, Ravn pays 1 edge. He rolls a 5 to resist drain 1. Resistance costs 6 − 5 = 1 more edge, for a total of 2. The GM decides whether the drain is avoided.']]},
    {h:'Concentration',b:[
     ['p','Some spells only last while you concentrate (Veil). When your concentration is challenged, re-roll Assense (risking drain) or drop the spell: when you cast another spell, the target takes harm, magic acts against you, or the target is driven to desperation.']]},
    {h:'Ravn’s spells',b:[
@@ -213,9 +216,9 @@ const SHEETS_EN={
    {h:'Magic in the hoard',b:[
     ['ul',['<b>The briefcase:</b> faint, old, harmless aura. Stands out to the Awakened, triggers nothing.','<b>Magical antiques:</b> distinguishable from merely expensive pieces. One is temptingly easy to take. No trap.']]]},
    {h:'Spells in practice',b:[
-    ['ul',['<b>Stunbolt</b> on a guard: Assense, risky, silent, non-lethal. A guard is weak: cost 1 edge or drain 1. Near level 110 the watcher notices.','<b>Veil:</b> people and cameras see the illusion. Needs concentration; when challenged, re-roll Assense or the veil drops.','The spell’s signature clings to caster’s spot and target for minutes and can be tracked.']]]},
+    ['ul',['<b>Stunbolt</b> on a guard: Assense, risky, silent, non-lethal. Below Ravn’s potential: 1 edge or voluntary drain 1 (no resistance). Near level 110 the watcher notices.','<b>Veil:</b> people and cameras see the illusion. Needs concentration; when challenged, re-roll Assense or the veil drops.','The spell’s signature clings to caster’s spot and target for minutes and can be tracked.']]]},
    {h:'Magical consequences',b:[
-    ['ul',['<b>Drain</b> comes from the spell cost (spell potential = Assense rating, Ravn 1): below it 1 edge or drain 1, equal 1 edge + drain 1, above 1 edge + drain 2.','From the roll: backlash harm (“lightly toasted”, level 1), spell out of control.','Astral attention: the watcher reports, alert +1.','Resistance: Ravn (hermetic) Intuition, Hush Body.']]]},
+    ['ul',['<b>Drain</b> comes from the spell cost (spell potential = Assense rating, Ravn 1): below it 1 edge or drain 1, equal 1 edge + drain 1, above 1 edge + drain 2.','Record drain as magical exhaustion under harm. Ravn can resist only mandatory drain with Intuition. The spell’s edge cost still applies.','Additional risks: backlash harm (“lightly toasted”, level 1), spell out of control.','Astral attention: the watcher reports, alert +1.','Resistance: Ravn (hermetic) Intuition, Hush Body.']]]},
    {h:'Clues to Veyrath',cls:'goldbx',b:[
     ['ul',['<b>Ravn</b> recognises the grown dual barrier as decades of work: someone very old lives here.','Vesna (Ravn’s spirit) said the tower “has a heartbeat”.','<b>Hush’s</b> strange trinket may show a vast shadow over the façade at the vault door.','Don’t hold back a truth the runners have earned.']]]},
    {h:'Veyrath',sm:'reveal',b:[
