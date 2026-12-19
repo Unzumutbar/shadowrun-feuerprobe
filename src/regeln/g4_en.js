@@ -1,4 +1,14 @@
 /* ---------- Cheat sheets: English data (same structure as SHEETS_DE) ---------- */
+const WAREZ_EN={h:'Warez',sm:'House rule · no extra roll',b:[
+  ['p','All four come preinstalled. Tick each program the first time you use it this run. Only new ticks count. Armor, Arsenal and Mask require VR.'],
+  ['warez',[
+    ['Armor','Once per run, reduce physical or mental harm from a Matrix attack by one level.'],
+    ['Arsenal','+1 effect when attacking security systems, IC or hackers.'],
+    ['Mask','+1d to conceal your digital identity or cover your tracks.'],
+    ['Breach','Bypass one digital lock immediately. Add 1 Alert every time you use it.']]],
+  ['p','<b>1st tick</b> no extra consequence. <b>2nd tick</b> one step worse position on your next hack. <b>3rd and 4th ticks</b> +1 Alert each.'],
+  ['p','<b>Breach</b> counts too. On the 3rd or 4th tick, add only 1 Alert in total.']
+]};
 const SHEETS_EN={
  ui:{title:'Cheat Sheets',subtitle:'Combat, magic, Matrix and core rules for the Trial by Fire',eyebrow:'Shadowrun · Feuerprobe · Runners in the Shadows',
   all:'All',player:'Players',gm:'GM',home:'Home',guide:'GM Guide',print:'Print',audPlayer:'For players',audGm:'GM only',
@@ -134,14 +144,15 @@ const SHEETS_EN={
     ['ladder',[['0–1 Routine',C6,'Anomalies count as normal event deviations.'],['2–3 Suspicion',C45,'Cameras cross-check, doors ask again, staff get questioned.'],['4–5 Alarm','var(--alert2)','Drones search, lifts stop, identified runners are tracked.'],['6 Lockdown',C13,'Exits sealed, external response called. Escalation, not game over.']]],]},
    {h:'What drives alert',b:[
     ['ul',['cameras or guests see something','a sensor trips','a fake identity gets checked','a drone sends a warning','doors are forced','gunfire, explosions, screams','a hack leaves a trace']]]},
-   {h:'Lowering alert',sm:'tug-of-war',b:[
-    ['p','Not “I roll against alert” but a deed in the world:'],
-    ['ul',['convince a guard it was harmless (Influence)','replace camera feeds with old footage (Interface)','disguise a sensor as a fault (Engineer)','intercept a drone before it reports (Fight, Stalk)','stage a party incident (Command, Consort)']],
-    ['p','On success, alert drops by effect or a rise is prevented.']]},
+   {h:'Lowering alert',sm:'Clear a suspicion',b:[
+    ['p','What raised suspicion? Explain the noise to a guard (Influence), replace the footage (Interface) or pass a sensor trip off as a fault (Engineer).'],
+    ['p','<b>Each incident counts only once.</b> The same excuse rarely works twice. Suspicious guards check your story. If a camera caught you breaking in, words alone won’t do.'],
+    ['p','On success, reduce Alert according to effect or prevent the impending increase.']]},
    {h:'Interface & Matrix',b:[
     ['ul',['Anyone can try simple things with networked tech using Interface. Real hacking (finding hidden devices, exploiting vulnerabilities) needs a cyberdeck.','Hacks don’t get harder automatically. Riskier only once a countermeasure runs, a trace has started or a system was isolated.','Offline things can only be hacked by cable at the hidden data port, or by hand: Engineer, Finesse, Wreck.']]]},
+   WAREZ_EN,
    {h:'Kessel’s tools',sm:'Hacker',b:[
-    ['ul',['<b>Search Protocol:</b> you are aware of all online devices nearby.','<b>Scratch-built cyberdeck</b> (smart: can’t be hacked against you).','<b>Warez:</b> Armor, Arsenal and Mask need VR. Breach opens a gap at once but alerts the system. Several warez in one run draw attention.','<b>Blueprints:</b> say during the run which plans you loaded.']]]},
+    ['ul',['<b>Search Protocol:</b> you are aware of all online devices nearby.','<b>Scratch-built cyberdeck</b> (smart: can’t be hacked against you).','<b>Blueprints:</b> say during the run which plans you loaded.']]]},
    {h:'Zephyr’s tools',sm:'Rigger',b:[
     ['ul',['<b>Ace:</b> start, fly and land any vehicle with Finesse; potency on difficult manoeuvres.','<b>Dragonfly:</b> rotor drone with camera and mic, fits the drone shaft.','<b>Utility harness:</b> incl. Vehicular Override, thermite, hyperglue.']]]},
    {h:'Ways into the tower',b:[
@@ -244,13 +255,15 @@ const SHEETS_EN={
     ['tbl',['Trigger','Alert'],[['minor complication: wrong area, watcher notices magic','+1'],['complication: identity checked and failed, drone report','+2'],['serious complication: door forced, gunfire, explosion','+3'],['action works directly on the clock','by effect 1/2/3']],'nw'],
     ['p','Not every failure raises alert. Harm, lost gear or a blocked door often fit better.']]},
    {h:'Lowering alert',b:[
-    ['p','Only through a concrete deed: a convincing explanation, old camera footage, a sensor passed off as a fault, a drone intercepted, a door log posing as maintenance, a party incident as an excuse. Success: alert drops by effect or a looming rise is cancelled.']]},
+    ['p','What suspicion remains? Each incident can reduce Alert once or prevent a rise. No reroll unless something changes.'],
+    ['p','Guards checking the story can mean a worse position. Limit effect if evidence remains. If the footage contradicts the excuse, the crew must explain or replace it first.']]},
    {h:'Networked systems',b:[
     ['tbl',['System','Lever'],[['Guest list, rosters','slip in names, forge a shift'],['Cameras','loop, old footage, angles'],['Lifts','stop, reroute, fake the floor'],['Door logs','pass access off as maintenance'],['Façade gondola','drive command, docking point 110'],['Drones','fool target recognition, orders, maintenance port'],['Skycab transponder','landing clearance on the roof']],'nw']]},
    {h:'Offline',b:[
     ['ul',['<b>The briefcase</b> transmits nothing and can’t be located via the Matrix. Offline means: only hackable by cable, directly at the device.','<b>Keycard lockbox</b> in the event office: removal is logged, but the lock is physical.','The <b>vault door</b> logs every attempt; a clean two-factor entry raises no alarm.']]]},
+   WAREZ_EN,
    {h:'Matrix consequences',b:[
-    ['ul',['ICe alerted or corners the hacker; next hack desperate.','“Traced” clock: when full, the location is known. Going offline clears it but drops all control taken.','Device damaged, shut down or jacked; target icon hidden.','Usable trace: alert +1.','Breach opens at once but alerts the system.']],
+    ['ul',['ICe alerted or corners the hacker; next hack desperate.','“Traced” clock: when full, the location is known. Going offline clears it but drops all control taken.','Device damaged, shut down or jacked; target icon hidden.','Usable trace: alert +1.']],
     ['p','Repeated attempts only get harder when the fiction gives a reason.']]},
    {h:'Payoff',cls:'goldbx',b:[
     ['tbl',['Alert at the end','Nuyen'],[['Low 0–1','6'],['Medium 2–5','5'],['High / lockdown 6','3']],'nw'],

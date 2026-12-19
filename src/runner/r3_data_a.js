@@ -83,7 +83,7 @@ const RUNNERS=[
  ],
  items:[
   {n:'Selbst gebautes Cyberdeck',en:'A Scratch-Built Cyberdeck',l:1,rec:true,t:'Ein umgebautes Kommlink, das versteckte Datenspuren zeigt und leise ausnutzt. Merkmal: smart (kann nicht gegen dich gehackt werden).'},
-  {n:'Illegales Softwarepaket',en:'Suite of Warez',l:1,rec:true,t:'Illegale Apps fürs Cyberdeck: Armor, Arsenal, Breach, Mask. Mehrere Warez in einem Run ziehen Aufmerksamkeit.'},
+  {n:'Illegales Softwarepaket',en:'Suite of Warez',l:1,rec:true,t:'Armor, Arsenal und Mask brauchen VR. Breach öffnet eine digitale Sperre sofort (immer Alert +1). Hake jeden Ersteinsatz auf dem Warez-Blatt ab.'},
   {n:'Baupläne',en:'Blueprints',l:1,rec:true,t:'Datenbank mit Bauplänen und Stadtplänen. Sag beim Run, welche Pläne du geladen hast.'},
   {n:'Präzisionsgeräte zur Überwachung',en:'Fine Surveillance Gear',l:1,t:'Signalscanner, Funk-Datenabgriffe, Tracer-Tags, Langstreckensensoren für Bild und Ton.'},
   {n:'VR-Elektroden',en:'VR Trodes',l:1,t:'Leichtes Stirnband für den Sprung in die virtuelle Realität ohne Datenbuchse.'},

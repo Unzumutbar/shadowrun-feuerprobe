@@ -38,7 +38,7 @@ if (unknown.length) { console.error('Unbekannt: ' + unknown.join(', ') + '. Grup
 const jobsLang = langs.length ? langs : ['de', 'en'];
 // Runner-ids allein → nur diese Bögen; sonst die genannten Gruppen; ohne Angaben alles
 const groups = new Set(ids.length ? ['boegen', ...groupsAsked] : groupsAsked.length ? groupsAsked : GROUPS);
-const jobsId = ids.length ? ids : ['alle', ...all];
+const jobsId = ids.length ? (groups.has('mappen') ? ['alle', ...ids] : ids) : ['alle', ...all];
 
 const sleep = (ms) => { const end = Date.now() + ms; while (Date.now() < end) { /* warten */ } };
 // Ein Druckauftrag. Jeder Aufruf bekommt ein eigenes Profilverzeichnis: Sonst reicht Edge den Auftrag an eine

@@ -18,7 +18,7 @@ function renderBacks(runners) {
     chamaeleon:['heist',/^Die Alert Clock|^The alert clock/,
       'Wer würde hier ganz selbstverständlich durchgehen? Überleg dir einen Auftrag, den passenden Ausweis und eine Antwort auf „Wer schickt Sie?“',
       'Who could walk right through here? Pick an errand, a matching badge and an answer to “Who sent you?”'],
-    kessel:['heist',/^Kessel/,
+    kessel:['heist',/^Warez$/,
       'Kläre zuerst, welches Gerät dich verraten könnte. Mit Interface änderst du, was es meldet. Mit Engineer greifst du direkt in die Technik ein.',
       'Identify the device that could give you away. Use Interface to change what it reports or Engineer to work on the hardware.'],
     zephyr:['heist',/^Zephyr/,
@@ -55,6 +55,32 @@ function renderBacks(runners) {
     const boxes = [choices,tips,topic,...shared,pace ? {...load,b:[...load.b,['p',pace[1]]]} : load];
     return sheet({...core,id:'back-'+i,title:r.street+' · '+core.title,boxes},i,runners.length);
   }).join('');
+  // Temporary link rectangles tell pdf-lib where the browser laid out each box.
+  for(const input of document.querySelectorAll('[data-warez]')){
+    const marker=document.createElement('a');
+    marker.href='https://warez.invalid/'+input.dataset.warez;
+    marker.textContent='\u00a0';
+    input.replaceWith(marker);
+  }
+}
+
+function warezFields(doc,page) {
+  const {PDFName,rgb}=require('pdf-lib');
+  const annotations=page.node.Annots();
+  const names=new Set();
+  for(let i=(annotations?.size()||0)-1;i>=0;i--){
+    const action=annotations.lookup(i).lookup(PDFName.of('A'));
+    const uri=action?.lookup(PDFName.of('URI'))?.decodeText();
+    if(!uri?.startsWith('https://warez.invalid/'))continue;
+    const name=uri.split('/').pop();
+    const rect=annotations.lookup(i).lookup(PDFName.of('Rect')).asRectangle();
+    annotations.remove(i);
+    if(names.has(name))continue;
+    names.add(name);
+    const field=doc.getForm().createCheckBox('Kessel_'+name);
+    field.addToPage(page,{...rect,borderWidth:0.8,borderColor:rgb(0.1,0.2,0.25)});
+  }
+  if(names.size!==4)throw Error('Missing Warez fields: '+[...names]);
 }
 
 module.exports = async function makeDuplex({lang,all,docs,printToPdf,out,pdfLib:{PDFDocument,Duplex}}) {
@@ -88,6 +114,10 @@ module.exports = async function makeDuplex({lang,all,docs,printToPdf,out,pdfLib:
       pair.addPage(p);
     }
     for (const p of await combined.copyPages(pair,[0,1])) combined.addPage(p);
+    if(id==='kessel'){
+      warezFields(pair,pair.getPage(1));
+      warezFields(combined,combined.getPage(i*2+1));
+    }
     pairs.push([id,await pair.save()]);
   }
   for (const [id,bytes] of pairs) fs.writeFileSync(out(lang,'duplex-'+id+'.pdf'),bytes);

@@ -11,12 +11,24 @@ function save(){try{localStorage.setItem('fp-lang',lang);localStorage.setItem('f
 const D=()=>lang==='en'?SHEETS_EN:SHEETS_DE;
 const $=id=>document.getElementById(id);
 // Druckschrift je Sheet hochskalieren, damit jede A4-Seite gut gefüllt ist (gemessen an der längeren deutschen Fassung)
-const PRINT_K={grundregeln:1.08,actions:1.34,kampf:1.20,magie:1.15,heist:1.38,'sl-wuerfe':1.26,'sl-kampf':1.18,'sl-magie':1.30,'sl-alert':1.34};
+const PRINT_K={grundregeln:1.08,actions:1.34,kampf:1.20,magie:1.15,heist:1.20,'sl-wuerfe':1.26,'sl-kampf':1.18,'sl-magie':1.30,'sl-alert':1.10};
 const list=(tag,items)=>items&&items.length?`<${tag}>${items.map(i=>`<li>${i}</li>`).join('')}</${tag}>`:'';
 
+const usedWarez=new Set();
+document.addEventListener('change',e=>{
+  const input=e.target;
+  if(!input.matches('[data-warez]'))return;
+  const name=input.dataset.warez;
+  if(input.checked)usedWarez.add(name);else usedWarez.delete(name);
+  for(const other of document.querySelectorAll('[data-warez]')){
+    other.checked=usedWarez.has(other.dataset.warez);
+  }
+});
 function block(b){
   const [t,a,b2,c]=b;
   switch(t){
+    case 'warez':return a.map(([name,description])=>
+      `<p><label class="warez"><input type="checkbox" data-warez="${name}" ${usedWarez.has(name)?'checked':''}><span><b>${name}</b> · ${description}</span></label></p>`).join('');
     case 'p':return `<p>${a}</p>`;
     case 'ul':return list('ul',a);
     case 'ol':return list('ol',a);

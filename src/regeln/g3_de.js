@@ -3,6 +3,16 @@
 //         ['ladder',[[Stufe,Farbe,html]]] · ['note',klasse,html] · ['chips',[..]]
 // Kasten: {h, sm, cls:'gmbx'|'warnbx'|'goldbx', b:[Blöcke]} · Sheet: {id, aud:'player'|'gm', title, lead, c3, boxes}
 const C6='var(--alert0)',C45='var(--alert1)',C13='var(--alert3)',CCR='var(--accent)';
+const WAREZ_DE={h:'Warez',sm:'Hausregel · kein Zusatzwurf',b:[
+  ['p','Alle vier sind vorinstalliert. Hake jedes Programm beim ersten Einsatz im Run ab. Nur neue Haken zählen. Armor, Arsenal und Mask brauchen VR.'],
+  ['warez',[
+    ['Armor','Einmal pro Run körperlichen oder mentalen Schaden durch einen Matrixangriff um eine Stufe senken.'],
+    ['Arsenal','+1 Effect bei Angriffen auf Sicherheitssysteme, IC oder Hacker.'],
+    ['Mask','+1W6, um deine digitale Identität zu verbergen oder Spuren zu verwischen.'],
+    ['Breach','Eine digitale Sperre sofort öffnen. Bei jedem Einsatz Alert +1.']]],
+  ['p','<b>1. Haken</b> keine Zusatzfolge. <b>2. Haken</b> beim nächsten Hack eine Stufe schlechtere Position. <b>3. und 4. Haken</b> jeweils Alert +1.'],
+  ['p','<b>Breach</b> zählt mit. Beim 3. oder 4. Haken steigt Alert insgesamt nur um 1.']
+]};
 const SHEETS_DE={
  ui:{title:'Cheat-Sheets',subtitle:'Kampf, Magie, Matrix und Grundregeln für die Feuerprobe',eyebrow:'Shadowrun · Feuerprobe · Runners in the Shadows',
   all:'Alle',player:'Spieler',gm:'SL',home:'Startseite',guide:'SL-Leitfaden',print:'Drucken',audPlayer:'Für Spieler:innen',audGm:'Nur für die Spielleitung',
@@ -54,7 +64,7 @@ const SHEETS_DE={
    {h:'Body',sm:'Resistance gegen Verletzung & Anstrengung',b:[
     ['tbl',['Action','Im Meridian Spire'],[['Fight','Wache überwältigen, Wächterdrohne im Nahkampf, jemandem die Pistole vorhalten, eine Position halten'],['Finesse','Keycard aus der Tasche ziehen, Gondel im Wind steuern, Skycab landen, entwaffnen'],['Prowl','durch den Servicetrakt schleichen, an der Fassade klettern, Lichtschranken umgehen, aus dem Hinterhalt ausschalten'],['Wreck','Tür aufbrechen, Deckung zerlegen, Drohne zertrümmern, Wand sprengen']]]]},
    {h:'Willpower',sm:'Resistance gegen Angst, Druck, Magie',b:[
-    ['tbl',['Action','Im Meridian Spire'],[['Command','Personal herumkommandieren, Wache einschüchtern, Panik unter Gästen bändigen'],['Consort','mit Sammler:innen netzwerken, Venn in ein Fachgespräch ziehen, einen Kontakt anrufen'],['Influence','Empfang täuschen, Venn zur Schleuse überreden, eine Wache beschwichtigen'],['Study','Provenienz recherchieren, Baupläne auswerten, Lügen erkennen, eine Zauberformel studieren']]]]},
+    ['tbl',['Action','Im Meridian Spire'],[['Command','Personal herumkommandieren, Wache einschüchtern, Panik unter Gästen bändigen'],['Consort','mit Sammler:innen netzwerken, Venn in ein Fachgespräch ziehen, einen Kontakt anrufen'],['Influence','Empfang täuschen, Venn zur Schleuse überreden, eine Wache beschwichtigen'],['Study','Herkunft eines Kunstwerks ermitteln, Baupläne auswerten, Lügen erkennen, eine Zauberformel studieren']]]]},
    {h:'Assense',sm:'nur Erwachte',b:[
     ['p','Astral wahrnehmen: Auren, Emotionen, Geister, Barrieren, magische Gegenstände. Zählt zu den acht Action-Punkten. Gefährliches Zaubern würfelst du meist mit Assense. Mehr auf dem Sheet <b>Magie</b>.']]},
    {h:'Die richtige Frage',b:[
@@ -138,14 +148,15 @@ const SHEETS_DE={
     ['ladder',[['0–1 Routine',C6,'Auffälligkeiten gelten als normale Event-Abweichung.'],['2–3 Verdacht',C45,'Kameras gleichen ab, Türen fragen erneut, Personal wird befragt.'],['4–5 Alarm','var(--alert2)','Drohnen suchen, Aufzüge halten, erkannte Runner werden verfolgt.'],['6 Lockdown',C13,'Fluchtwege zu, externe Response kommt. Eskalation, kein Game Over.']]],]},
    {h:'Was Alert treibt',b:[
     ['ul',['Kameras oder Gäste sehen etwas','ein Sensor schlägt an','eine falsche Identität wird geprüft','eine Drohne sendet eine Warnung','Türen werden gewaltsam geöffnet','Schüsse, Explosionen, Geschrei','ein Hack hinterlässt eine Spur']]]},
-   {h:'Alert senken',sm:'tug-of-war',b:[
-    ['p','Nicht „ich würfle gegen Alert“, sondern eine Tat in der Welt:'],
-    ['ul',['Wache überzeugen, dass alles harmlos war (Influence)','Kamerabilder durch alte Aufnahmen ersetzen (Interface)','Sensor als Defekt tarnen (Engineer)','Drohne abfangen, bevor sie meldet (Fight, Stalk)','einen Partyzwischenfall inszenieren (Command, Consort)']],
-    ['p','Bei Erfolg sinkt Alert nach Effect oder ein Anstieg wird verhindert.']]},
+   {h:'Alert senken',sm:'Verdacht entkräften',b:[
+    ['p','Welchen konkreten Verdacht räumst du aus? Erkläre der Wache den Lärm (Influence), ersetze die Aufnahme (Interface) oder erkläre den Sensoralarm zum Defekt (Engineer).'],
+    ['p','<b>Jeder Vorfall zählt nur einmal.</b> Dieselbe Ausrede zieht kaum zweimal. Bei Verdacht prüft die Wache deine Geschichte. Wer beim Einbruch gefilmt wurde, braucht mehr als gute Worte.'],
+    ['p','Bei Erfolg sinkt Alert je nach Effect oder du verhinderst den drohenden Anstieg.']]},
    {h:'Interface & Matrix',b:[
     ['ul',['Einfache Dinge mit vernetzter Technik kann jede Figur mit Interface versuchen. Echtes Hacken (verborgene Geräte finden, Schwachstellen ausnutzen) braucht ein Cyberdeck.','Hacks werden nicht automatisch schwerer. Riskanter erst, wenn eine Gegenmaßnahme läuft, ein Trace begonnen hat oder ein System isoliert wurde.','Was offline ist, lässt sich nur per Kabel am versteckten Datenport hacken, oder mit Händen: Engineer, Finesse, Wreck.']]]},
+   WAREZ_DE,
    {h:'Kessels Werkzeug',sm:'Hacker',b:[
-    ['ul',['<b>Search Protocol:</b> alle Online-Geräte in der Nähe sind dir bewusst.','<b>Scratch-Built Cyberdeck</b> (smart: nicht gegen dich hackbar).','<b>Warez:</b> Armor, Arsenal und Mask nur in VR. Breach öffnet sofort eine Lücke, alarmiert aber das System. Mehrere Warez in einem Run ziehen Aufmerksamkeit.','<b>Blueprints:</b> sag im Run, welche Pläne du geladen hast.']]]},
+    ['ul',['<b>Search Protocol:</b> alle Online-Geräte in der Nähe sind dir bewusst.','<b>Scratch-Built Cyberdeck</b> (smart: nicht gegen dich hackbar).','<b>Blueprints:</b> sag im Run, welche Pläne du geladen hast.']]]},
    {h:'Zephyrs Werkzeug',sm:'Rigger',b:[
     ['ul',['<b>Ace:</b> jedes Fahrzeug mit Finesse starten, steuern und landen; Potency bei schwierigen Manövern.','<b>Libelle:</b> Rotordrohne mit Kamera und Mikro, passt durch den Drohnenschacht.','<b>Utility Harness:</b> u. a. Vehicular Override, Thermite, Hyperglue.']]]},
    {h:'Wege in den Turm',b:[
@@ -248,13 +259,15 @@ const SHEETS_DE={
     ['tbl',['Auslöser','Alert'],[['kleine Complication: falscher Bereich, Watcher bemerkt Magie','+1'],['Complication: Identität geprüft und gescheitert, Drohnenmeldung','+2'],['ernste Complication: Tür aufgebrochen, Schüsse, Explosion','+3'],['Handlung wirkt direkt gegen die Clock','nach Effect 1/2/3']],'nw'],
     ['p','Nicht jeder Fehlschlag erhöht Alert. Harm, verlorene Ausrüstung oder eine blockierte Tür sind oft passender.']]},
    {h:'Alert senken',b:[
-    ['p','Nur mit einer konkreten Tat: überzeugende Erklärung, alte Kamerabilder, Sensor als Defekt, Drohne abgefangen, Türprotokoll als Wartung, Partyzwischenfall als Ausrede. Erfolg: Alert sinkt nach Effect oder ein drohender Anstieg entfällt.']]},
+    ['p','Welcher Verdacht ist noch offen? Pro Vorfall nur einmal Alert senken oder den Anstieg verhindern. Ohne neue Grundlage kein erneuter Wurf.'],
+    ['p','Prüfen Wachen die Geschichte nach, kann die Position schlechter sein. Bleiben Beweise, begrenze den Effect. Widerspricht das Kamerabild der Ausrede, muss die Crew erst das Bild erklären oder ersetzen.']]},
    {h:'Vernetzte Systeme',b:[
     ['tbl',['System','Hebel'],[['Gästeliste, Dienstpläne','Namen einschleusen, Schicht fälschen'],['Kameras','Loop, alte Aufnahmen, Blickwinkel'],['Aufzüge','anhalten, umleiten, Etage fälschen'],['Türprotokolle','Zugang als Wartung tarnen'],['Fassadengondel','Fahrbefehl, Andockpunkt 110'],['Drohnen','Zielerkennung täuschen, Befehle, Wartungsanschluss'],['Skycab-Transponder','Landefreigabe auf dem Dach']],'nw']]},
    {h:'Offline',b:[
     ['ul',['<b>Der Koffer</b> sendet nichts und ist nicht über die Matrix zu orten. Offline heißt: nur per Kabel direkt am Gerät hackbar.','<b>Keycard-Kassette</b> im Eventbüro: Entnahme wird protokolliert, aber das Schloss ist physisch.','Die <b>Tresortür</b> protokolliert jeden Versuch; ein sauberer Doppelzugang löst keinen Alarm aus.']]]},
+   WAREZ_DE,
    {h:'Matrix-Consequences',b:[
-    ['ul',['ICe alarmiert oder stellt den Hacker; nächster Hack Desperate.','„Traced“-Clock: wenn voll, ist der Standort bekannt. Offline gehen löscht sie, bricht aber alle Übernahmen ab.','Gerät beschädigt, abgeschaltet oder gejackt; Ziel-Icon verborgen.','Verwertbare Spur: Alert +1.','Breach öffnet sofort, alarmiert aber das System.']],
+    ['ul',['ICe alarmiert oder stellt den Hacker; nächster Hack Desperate.','„Traced“-Clock: wenn voll, ist der Standort bekannt. Offline gehen löscht sie, bricht aber alle Übernahmen ab.','Gerät beschädigt, abgeschaltet oder gejackt; Ziel-Icon verborgen.','Verwertbare Spur: Alert +1.']],
     ['p','Wiederholte Versuche werden nur schwerer, wenn die Fiktion einen Grund liefert.']]},
    {h:'Payoff',cls:'goldbx',b:[
     ['tbl',['Alert am Ende','Nuyen'],[['Low 0–1','6'],['Medium 2–5','5'],['High / Lockdown 6','3']],'nw'],
