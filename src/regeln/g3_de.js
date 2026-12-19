@@ -69,8 +69,12 @@ const SHEETS_DE={
   ]},
 
  {id:'kampf',aud:'player',title:'Kampf',c3:true,
-  lead:'Keine Initiative, keine Runden, keine Trefferpunkte für Gegner. Ihr beschreibt Ziel und Methode, würfelt eine Action, und die Gegner handeln über die Consequences. Ein Wurf kann einen ganzen Schlagabtausch abbilden.',
+  lead:'Keine Initiativewürfe oder festen Runden. Wer die andere Seite überrascht, kann zuerst handeln. Die SL wechselt je nach Lage zwischen euch. Gegner haben keine Trefferpunkte und handeln meist über die Folgen eurer Würfe. Ein Wurf kann den ganzen Schlagabtausch entscheiden.',
   boxes:[
+   {h:'Bewegung & Geschwindigkeit',b:[
+    ['p','Es gibt keine feste Reichweite in Metern. Sag, wohin du willst. Ist der Weg frei, kommst du hin. Musst du unter Beschuss in Deckung sprinten, würfle etwa <b>Prowl</b>.'],
+    ['p','<b>Light</b> schnell · <b>Normal</b> normales Tempo · <b>Heavy</b> langsam. Velvet läuft dank Quick auch mit Normal schnell. Kessel bekommt mit Light keinen Tempovorteil.'],
+    ['p','Tempo kann Position oder Effect ändern. Es gibt dir weder Vorrang noch zusätzliche Aktionen.']]},
    {h:'So läuft ein Kampf',b:[
     ['ol',['Sag, <b>was du erreichen willst</b>: die Drohne blenden, die Wache zu Boden bringen, den Gang halten.','Sag, <b>wie</b>: Waffe, Deckung, Timing, Teamwork.','Die SL nennt Position und Effect. Zähe Gegner haben eine <b>Clock</b>.','Würfeln. Der Wurf zählt für beide Seiten: <b>6</b> du setzt dich durch, <b>4/5</b> beide haben Effect, <b>1–3</b> der Gegner setzt sich durch.']],
     ['p','Sehr gefährliche Gegner handeln zuerst. Dann musst du erst widerstehen, bevor du selbst handeln kannst.']]},
@@ -79,10 +83,10 @@ const SHEETS_DE={
    {h:'Was den Effect ändert',b:[
     ['ul',['<b>Übermacht:</b> mehr oder größere Gegner = weniger Effect.','<b>Panzerung:</b> gegen gepanzerte Drohnen wirkt eine Holdout-Pistole kaum.','<b>Potency:</b> passende Waffe, Überraschung, Schwachstelle (EMP gegen Drohnen, Optik zerschießen) = mehr Effect.','<b>Vorbereitung:</b> Setup-Action oder Flashback.']]]},
    {h:'Harm',sm:'Stufe 4 = tödlich',b:[
-    ['tbl',['Stufe','Folge','Beispiel'],[['1 leicht','weniger Effect','zerschrammt, verstaucht, erschöpft'],['2 mittel','−1d','tiefer Schnitt, Gehirnerschütterung'],['3 schwer','handlungsunfähig: nur mit Hilfe oder pushen','Schuss in die Brust, gebrochenes Bein, geblendet'],['4','tödlich','tot, wenn du nicht widerstehst']]],
+    ['tbl',['Stufe','Folge','Beispiel'],[['1 leicht','weniger Effect','zerschrammt, verstaucht, erschöpft'],['2 mittel','−1d','tiefer Schnitt, Gehirn­erschüt­terung'],['3 schwer','nur mit Hilfe oder Push handeln','Schuss in die Brust, gebrochenes Bein, geblendet'],['4','tödlich','tot, wenn du nicht widerstehst']]],
     ['p','Stufe 1 und 2 haben je zwei Felder, Stufe 3 eines. Ist die Zeile voll, rutscht neuer Harm eine Stufe höher. Die Strafe gilt, wenn die Verletzung zur Handlung passt. Kurzfristiges wie benommen oder in Panik ist kein Harm, sondern verschlechtert Position oder Effect.']]},
    {h:'Panzerung',sm:'Hausregel',b:[
-    ['ul',['Wähle nur eine Panzerung. Pro Treffer ein Kästchen statt Resistance nutzen, um Schaden zu mindern.','<b>Leicht (1 Load):</b> einmal Leicht.','<b>Schwer (2 Load insgesamt):</b> erst Leicht, beim zweiten Treffer Schwer. Jedes Kästchen einmal pro Abend.','Bastions Schild (2 Load) gibt Deckung, kein weiteres Kästchen.','<b>Special:</b> nur wofür deine Fähigkeit es erlaubt (Fizz: Entdeckung oder Flucht, dabei Alarm −1).','<b>Troll-Panzer:</b> Bastions Extra-Kästchen.']]]},
+    ['ul',['Wähle nur eine Panzerung. Pro Treffer ein Kästchen statt Resistance nutzen, um Schaden zu mindern.','<b>Leicht (1 Load):</b> einmal Leicht.','<b>Schwer (2 Load insgesamt):</b> erst Leicht, beim zweiten Treffer Schwer. Jedes Kästchen einmal pro Abend.','Bastions Schild (2 Load) gibt Deckung, kein weiteres Kästchen.','<b>Special:</b> Fizz markiert Hold My Beer, um die Wachen für eine Handlung der Crew abzulenken.','<b>Troll-Panzer:</b> Bastions Extra-Kästchen.']]]},
    {h:'Johnsons Bedingungen',cls:'warnbx',b:[
     ['ul',['<b>Kein Wetwork:</b> vermeidbare Tote sind ausdrücklich unerwünscht.','<b>Dr. Venn</b> darf nicht verletzt werden.','Verletzte oder tote Gäste und Angestellte drücken die Bezahlung.','Kampf ist laut: Schüsse und Explosionen treiben die Alert Clock.']]]},
    {h:'Nichttödlich im Team',b:[
@@ -185,6 +189,12 @@ const SHEETS_DE={
  {id:'sl-kampf',aud:'gm',title:'Kampf & Gegner',c3:true,
   lead:'Gegner würfeln nicht. Ihr Verhalten und ihre Angriffe entstehen aus den Action Rolls der Runner. Die Sicherheit will isolieren, festhalten und Zeit gewinnen; getötet wird erst bei massiver Eskalation.',
   boxes:[
+   {h:'Wer ist als Nächstes dran?',b:[
+    ['p','Keine Initiativewürfe oder festen Runden. Wer überrascht wen? Wer handelt schon, wer ist direkt bedroht? Frag zuerst diese Runner, was sie tun. Wechsle dann zu den anderen, bevor jemand mehrfach handelt.'],
+    ['p','<b>Die Wache greift zum Funkgerät.</b> Kessel kann den Funk sofort stören. Fizz muss erst durch die Menge. Gelingt die Störung, erübrigt sich vielleicht der Sprint.']]},
+   {h:'Bewegung & Tempo',b:[
+    ['p','Keine festen Meterwerte. Freie Wege gelingen ohne Wurf. Bei Gefahr können Distanz, Hindernisse und Tempo Position oder Effect ändern, etwa bei Prowl.'],
+    ['p','<b>Light</b> schnell · <b>Normal</b> normal · <b>Heavy</b> langsam. Velvet ist auch mit Normal schnell, Kessel mit Light nicht. Tempo gibt weder Vorrang noch Extraaktionen.']]},
    {h:'Gala-Sicherheit',sm:'diskret · gut ausgerüstet',b:[
     ['ul',['<b>Ziel:</b> kein sichtbarer Zwischenfall vor den VIPs.','<b>Taktik:</b> höflich ansprechen, trennen, zur Seite bitten, eskortieren. Taser erst hinter Türen.','<b>Clock:</b> ein Paar Wachen ausschalten 4.','<b>Harm:</b> nichttödlich, Stufe 1–2.','<b>Consequences:</b> Funkspruch (Alert +1), Verstärkung, Identität erfasst.']]]},
    {h:'Dorian Kade',sm:'Sicherheitschef',cls:'gmbx',b:[
@@ -198,7 +208,7 @@ const SHEETS_DE={
    {h:'Externe Response',sm:'ab Alert 6',b:[
     ['p','Viel Zeit übrig: <b>Response Clock 4</b>. Wenn voll, trifft ein schwer bewaffnetes Team ein, dann Flucht statt Kampf. Wenig Zeit: Die nächste große Consequence ist eintreffende Verstärkung.']]},
    {h:'Harm im Turm',b:[
-    ['tbl',['Stufe','Beispiele'],[['1','Schnittwunde am Glas, verstauchter Knöchel, Pfeffer: „Sickened“'],['2','tiefer Schnitt, Gehirnerschütterung nach dem Sturz auf der Treppe'],['3','Schuss aus einer Wächterdrohne, Sturz durch das Glasdach'],['4','nur Desperate mit tödlichen Mitteln']],'nw'],
+    ['tbl',['Stufe','Beispiele'],[['1','Schnittwunde am Glas, verstauchter Knöchel, Pfeffer: „Sickened“'],['2','tiefer Schnitt, Gehirn­erschüt­terung nach dem Sturz auf der Treppe'],['3','Schuss aus einer Wächterdrohne, Sturz durch das Glasdach'],['4','nur Desperate mit tödlichen Mitteln']],'nw'],
     ['p','Bangflash, Taser-Zittern, im Schaum festgeklebt: temporäre Complication (benommen, festgehalten), kein Harm.']]},
    {h:'Der Sprengsatz im Koffer',cls:'warnbx',b:[
     ['ul',['Nur wer öffnet, riskiert ihn. Wer den Koffer zulässt, erfährt nie davon.','Entdecken: Survey, Study, Engineer oder Interface, je nach Methode.','Entschärfen: in Ruhe Risky, unter Drohnenbeschuss Desperate.','Detonation: Inhalt zerstört, Harm Stufe 3 für die haltende Person (keine Todesfalle), Alert steigt deutlich.']]]},

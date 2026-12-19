@@ -65,8 +65,12 @@ const SHEETS_EN={
   ]},
 
  {id:'kampf',aud:'player',title:'Combat',c3:true,
-  lead:'No initiative, no rounds, no hit points for enemies. You describe goal and method, roll one action, and enemies act through the consequences. One roll can cover a whole exchange.',
+  lead:'No initiative rolls or fixed rounds. If you catch someone by surprise, you can act first. The GM shifts between runners as the situation changes. Enemies have no hit points and usually act through the consequences of your rolls. One roll can settle an entire exchange.',
   boxes:[
+   {h:'Movement & speed',b:[
+    ['p','There’s no fixed movement distance. Say where you want to go. If the way is clear, you get there. Sprinting for cover under fire? You might roll <b>Prowl</b>.'],
+    ['p','<b>Light</b> fast · <b>Normal</b> regular pace · <b>Heavy</b> slow. Quick keeps Velvet fast at Normal load. Kessel gets no speed boost at Light load.'],
+    ['p','Speed can change position or effect. It doesn’t let you act first or take extra actions.']]},
    {h:'How a fight works',b:[
     ['ol',['Say <b>what you want to achieve</b>: blind the drone, take the guard down, hold the corridor.','Say <b>how</b>: weapon, cover, timing, teamwork.','The GM names position and effect. Tough enemies get a <b>clock</b>.','Roll. The roll counts for both sides: <b>6</b> you win, <b>4/5</b> both have their effect, <b>1–3</b> the enemy wins.']],
     ['p','Very dangerous enemies act first. Then you must resist before you can act yourself.']]},
@@ -78,7 +82,7 @@ const SHEETS_EN={
     ['tbl',['Level','Effect','Example'],[['1 lesser','less effect','scraped, sprained, tired'],['2 moderate','−1d','deep cut, concussion'],['3 severe','incapacitated: only with help or pushing','shot in the chest, broken leg, blinded'],['4','fatal','dead unless you resist']]],
     ['p','Levels 1 and 2 have two slots each, level 3 one. If a row is full, new harm moves up a level. The penalty applies when the injury fits the action. Short-lived states like dazed or panicked are not harm; they worsen position or effect.']]},
    {h:'Armour',sm:'boxes on your sheet',b:[
-    ['ul',['Choose one armor type. Mark one box per hit instead of rolling resistance to reduce harm.','<b>Light (1 load):</b> mark Light once.','<b>Heavy (2 load total):</b> mark Light first, then Heavy on the second hit. Each box works once per session.','Bastion’s shield (2 load) provides cover, no extra box.','<b>Special:</b> only for what your ability allows (Fizz: detection or escape, also reduce alert by 1).','<b>Troll armor:</b> Bastion’s extra box.']]]},
+    ['ul',['Choose one armor type. Mark one box per hit instead of rolling resistance to reduce harm.','<b>Light (1 load):</b> mark Light once.','<b>Heavy (2 load total):</b> mark Light first, then Heavy on the second hit. Each box works once per session.','Bastion’s shield (2 load) provides cover, no extra box.','<b>Special:</b> Fizz ticks this for Hold My Beer to distract guards for one crew action.','<b>Troll armor:</b> Bastion’s extra box.']]]},
    {h:'Johnson’s conditions',cls:'warnbx',b:[
     ['ul',['<b>No wetwork:</b> avoidable deaths are explicitly unwanted.','<b>Dr. Venn</b> must not be harmed.','Injured or dead guests and staff cut the pay.','Fighting is loud: gunfire and explosions push the alert clock.']]]},
    {h:'Non-lethal in the crew',b:[
@@ -181,6 +185,12 @@ const SHEETS_EN={
  {id:'sl-kampf',aud:'gm',title:'Combat & opposition',c3:true,
   lead:'Enemies don’t roll. Their behaviour and attacks come out of the runners’ action rolls. Security wants to isolate, hold and buy time; lethal force only on massive escalation.',
   boxes:[
+   {h:'Who goes next?',b:[
+    ['p','No initiative rolls or fixed rounds. Who caught whom by surprise? Who’s already acting or in immediate danger? Ask those runners what they do first. Give the others a chance to respond before anyone acts again.'],
+    ['p','<b>A guard reaches for the radio.</b> Kessel can jam the signal immediately. Fizz has to cross a crowded room. If the signal is jammed, Fizz may not need to sprint at all.']]},
+   {h:'Movement & speed',b:[
+    ['p','No fixed distances. A clear path needs no roll. Under pressure, distance, obstacles and speed can change position or effect on a roll such as Prowl.'],
+    ['p','<b>Light</b> fast · <b>Normal</b> regular pace · <b>Heavy</b> slow. Velvet stays fast at Normal load. Kessel isn’t fast at Light load. Speed grants no priority or extra actions.']]},
    {h:'Gala security',sm:'discreet · well equipped',b:[
     ['ul',['<b>Goal:</b> no visible incident in front of the VIPs.','<b>Tactics:</b> address politely, separate, ask aside, escort. Tasers only behind closed doors.','<b>Clock:</b> taking out a pair of guards 4.','<b>Harm:</b> non-lethal, level 1–2.','<b>Consequences:</b> radio call (alert +1), backup, identity recorded.']]]},
    {h:'Dorian Kade',sm:'head of security',cls:'gmbx',b:[
