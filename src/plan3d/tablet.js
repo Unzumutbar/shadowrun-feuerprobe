@@ -55,6 +55,7 @@ function createTablet(){
     if(pending?.id==='garage')cancel.textContent=text('Sitzung beenden','End session');
     confirm.textContent=pending?.id==='exit'?text('Beenden','Exit'):text('Freischalten','Unlock');
     dialog.showModal();
+    byId('tabletStart')?.remove();
     if(pending)field.focus();
   }
   function ask(id,title,done){
@@ -100,17 +101,21 @@ function createTablet(){
   }
   exit.onclick=requestExit;
   // Handle ordinary Back navigation in this tab. The OS and browser chrome remain independent.
-  if(!history.state?.tablet)history.pushState({tablet:true},'');
+  function markSession(){
+    try{history.pushState({tablet:true},'');}catch(e){console.warn(e);}
+  }
+  if(!history.state?.tablet)markSession();
   window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
   window.addEventListener('popstate',()=>{
-    history.pushState({tablet:true},'');
+    markSession();
     requestExit();
   });
   const gates={btnRoutes:'routes',btnPatrol:'patrol',btnGM:'gm'};
   function paint(){
     const L=level();
     list.setAttribute('aria-label',UI[lang].spots);
-    list.replaceChildren(new Option(text('Marker wählen','Select marker'),''));
+    list.options.length=0;
+    list.add(new Option(text('Marker wählen','Select marker'),''));
     for(const s of L.spots){
       if(!s.gm||state.gm)list.add(new Option(s.n+' · '+spotOf(L,s).t,'spot:'+s.n));
     }
@@ -156,6 +161,7 @@ function createTablet(){
     ask('garage',tr(level().name),()=>{
       document.body.classList.remove('locked');
       paint();
+      requestAnimationFrame(initGL);
     });
   }
   return {paint,start,marker};

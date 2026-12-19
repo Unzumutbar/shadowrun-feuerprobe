@@ -3113,6 +3113,8 @@ if(startSpot&&(level().spots||[]).some(s=>s.n===startSpot))selected=startSpot;
 renderUI();
 if(tablet)tablet.start();
 if(selected){const li=document.querySelector(`#spots li[data-n="${selected}"]`);if(li)setTimeout(()=>li.scrollIntoView({block:'nearest'}),50);}
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{initGL();});else initGL();
+if(!tablet){
+  if(document.fonts?.ready)document.fonts.ready.then(initGL);else initGL();
+}
 
 </script>

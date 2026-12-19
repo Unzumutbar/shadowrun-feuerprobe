@@ -1324,7 +1324,34 @@ main.app{display:block;margin-top:8px}
 }
 @media(max-width:899px){.maphead h2 span{display:none}.controls{align-items:center}}
 </style></head>
-<body class="locked"><script>const TABLET_KEYS={"110":"a06f19d1bc5671859ca84de386efe36898edc5eb5f6900dc00ca7be91044ba66","111":"79d61496cbd7488bb24023c95bd70c61188581514bc581520e93859899dde9b9","112":"9fd5b4727fc97e309170855018ae55b64cbe0e0f0ce02bfbb53ae2b541f27a24","garage":"77d8476b214700c04d018f8acefac796702ac2a9f41375aa6f8c3ac259ed8704","dach":"4701c895ba1dc8e2b727c3dfa154563f5b3c5b6e7f91a9c95bd00b5fe9085edf","routes":"f7396553c6cea5acc33147e445bf09970f7746bc495732893cce22a21c7f08e1","patrol":"f37f041e4f36342d93f82a03a7650ee2a3c31ae9898239b12765cb5fd7153909","gm":"fb55e0bb21acebf011af52fbf98210826532c527bd49969d43eb5bbe160b1964","exit":"424d07e581ea00406e68b92d8daccf063db5f28f0bd9c81a3337bafaecd9c776"};
+<body class="locked"><section id="tabletStart" class="gate" role="status" style="margin:12vh auto">
+  <small>MERIDIAN SPIRE</small>
+  <p id="startMessage">Tablet-Ansicht wird gestartet …</p>
+  <noscript>Bitte JavaScript aktivieren. / Please enable JavaScript.</noscript>
+  <button type="button" hidden id="retryTablet">Neu laden</button>
+</section>
+<script>
+(function(){
+  var box=document.getElementById('tabletStart'),msg=document.getElementById('startMessage');
+  var en=/[?&]lang=en/.test(location.search),retry=document.getElementById('retryTablet');
+  if(en){msg.textContent='Starting tablet view …';retry.textContent='Reload';}
+  function failed(reason){
+    if(!box.isConnected||!retry.hidden)return;
+    msg.textContent=(en?'Tablet view could not start. ':'Tablet-Ansicht konnte nicht starten. ')+reason;
+    retry.hidden=false;
+  }
+  window.addEventListener('error',function(e){failed(e.message||'JavaScript');});
+  setTimeout(function(){failed(en?'Check your browser version.':'Bitte prüfe deine Browserversion.');},10000);
+  retry.onclick=function(){
+    function reload(){location.reload();}
+    if(!navigator.serviceWorker||location.protocol!=='https:')return reload();
+    navigator.serviceWorker.getRegistration().then(function(reg){
+      return reg&&reg.update();
+    }).then(reload,reload);
+  };
+})();
+</script>
+<script>const TABLET_KEYS={"110":"a06f19d1bc5671859ca84de386efe36898edc5eb5f6900dc00ca7be91044ba66","111":"79d61496cbd7488bb24023c95bd70c61188581514bc581520e93859899dde9b9","112":"9fd5b4727fc97e309170855018ae55b64cbe0e0f0ce02bfbb53ae2b541f27a24","garage":"77d8476b214700c04d018f8acefac796702ac2a9f41375aa6f8c3ac259ed8704","dach":"4701c895ba1dc8e2b727c3dfa154563f5b3c5b6e7f91a9c95bd00b5fe9085edf","routes":"f7396553c6cea5acc33147e445bf09970f7746bc495732893cce22a21c7f08e1","patrol":"f37f041e4f36342d93f82a03a7650ee2a3c31ae9898239b12765cb5fd7153909","gm":"fb55e0bb21acebf011af52fbf98210826532c527bd49969d43eb5bbe160b1964","exit":"424d07e581ea00406e68b92d8daccf063db5f28f0bd9c81a3337bafaecd9c776"};
 function createTablet(){
   const unlocked=new Set();
   const byId=id=>document.getElementById(id);
@@ -1382,6 +1409,7 @@ function createTablet(){
     if(pending?.id==='garage')cancel.textContent=text('Sitzung beenden','End session');
     confirm.textContent=pending?.id==='exit'?text('Beenden','Exit'):text('Freischalten','Unlock');
     dialog.showModal();
+    byId('tabletStart')?.remove();
     if(pending)field.focus();
   }
   function ask(id,title,done){
@@ -1427,17 +1455,21 @@ function createTablet(){
   }
   exit.onclick=requestExit;
   // Handle ordinary Back navigation in this tab. The OS and browser chrome remain independent.
-  if(!history.state?.tablet)history.pushState({tablet:true},'');
+  function markSession(){
+    try{history.pushState({tablet:true},'');}catch(e){console.warn(e);}
+  }
+  if(!history.state?.tablet)markSession();
   window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
   window.addEventListener('popstate',()=>{
-    history.pushState({tablet:true},'');
+    markSession();
     requestExit();
   });
   const gates={btnRoutes:'routes',btnPatrol:'patrol',btnGM:'gm'};
   function paint(){
     const L=level();
     list.setAttribute('aria-label',UI[lang].spots);
-    list.replaceChildren(new Option(text('Marker wählen','Select marker'),''));
+    list.options.length=0;
+    list.add(new Option(text('Marker wählen','Select marker'),''));
     for(const s of L.spots){
       if(!s.gm||state.gm)list.add(new Option(s.n+' · '+spotOf(L,s).t,'spot:'+s.n));
     }
@@ -1483,6 +1515,7 @@ function createTablet(){
     ask('garage',tr(level().name),()=>{
       document.body.classList.remove('locked');
       paint();
+      requestAnimationFrame(initGL);
     });
   }
   return {paint,start,marker};
@@ -3323,7 +3356,9 @@ if(startSpot&&(level().spots||[]).some(s=>s.n===startSpot))selected=startSpot;
 renderUI();
 if(tablet)tablet.start();
 if(selected){const li=document.querySelector(`#spots li[data-n="${selected}"]`);if(li)setTimeout(()=>li.scrollIntoView({block:'nearest'}),50);}
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{initGL();});else initGL();
+if(!tablet){
+  if(document.fonts?.ready)document.fonts.ready.then(initGL);else initGL();
+}
 
 </script>
 

@@ -1,0 +1,27 @@
+<section id="tabletStart" class="gate" role="status" style="margin:12vh auto">
+  <small>MERIDIAN SPIRE</small>
+  <p id="startMessage">Tablet-Ansicht wird gestartet …</p>
+  <noscript>Bitte JavaScript aktivieren. / Please enable JavaScript.</noscript>
+  <button type="button" hidden id="retryTablet">Neu laden</button>
+</section>
+<script>
+(function(){
+  var box=document.getElementById('tabletStart'),msg=document.getElementById('startMessage');
+  var en=/[?&]lang=en/.test(location.search),retry=document.getElementById('retryTablet');
+  if(en){msg.textContent='Starting tablet view …';retry.textContent='Reload';}
+  function failed(reason){
+    if(!box.isConnected||!retry.hidden)return;
+    msg.textContent=(en?'Tablet view could not start. ':'Tablet-Ansicht konnte nicht starten. ')+reason;
+    retry.hidden=false;
+  }
+  window.addEventListener('error',function(e){failed(e.message||'JavaScript');});
+  setTimeout(function(){failed(en?'Check your browser version.':'Bitte prüfe deine Browserversion.');},10000);
+  retry.onclick=function(){
+    function reload(){location.reload();}
+    if(!navigator.serviceWorker||location.protocol!=='https:')return reload();
+    navigator.serviceWorker.getRegistration().then(function(reg){
+      return reg&&reg.update();
+    }).then(reload,reload);
+  };
+})();
+</script>

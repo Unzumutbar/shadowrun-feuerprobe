@@ -20,7 +20,7 @@ module.exports = function tabletPages(doc, read) {
     .replace(/<link [^>]+href="https:\/\/fonts\.googleapis\.com[^>]*>/g,'')
     .replace('<title>', '<title>Tablet · ')
     .replace('</head>',()=>'<style>'+read('src/plan3d','tablet.css')+'</style></head>')
-    .replace('<body>',()=>'<body class="locked"><script>const TABLET_KEYS='+JSON.stringify(hashes)+';\n'+read('src/plan3d','tablet.js')+'</script>');
+    .replace('<body>',()=>'<body class="locked">'+read('src/plan3d','tablet-start.html')+'<script>const TABLET_KEYS='+JSON.stringify(hashes)+';\n'+read('src/plan3d','tablet.js')+'</script>');
   const groups={garage:['Etagen','Floors'],routes:['Funktionen','Features'],gm:['Nur für die SL','GM only']};
   const labels={garage:'Underground garage P2',dach:'Roof',routes:'Routes',patrol:'Patrols',gm:'GM view',exit:'End session'};
   const gm=read('src/plan3d','codes.html').replace('<!-- codes -->',codes.map(([id,label,word])=>{
