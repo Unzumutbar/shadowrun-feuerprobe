@@ -28,6 +28,10 @@ function render(){
   const t=PUI[lang];document.documentElement.lang=lang;
   document.querySelectorAll('[data-t]').forEach(el=>{el.textContent=t[el.dataset.t]||'';});
   document.getElementById('clockPdf').href='pdf/'+lang+'/alert-clock.pdf';
+  const codes=MAPPEN.gm.parts.find(p=>p.id==='codes');
+  const codesLink=document.getElementById('codesPdf');
+  codesLink.href='pdf/'+lang+'/'+codes.file[lang];
+  codesLink.textContent=codes.t[lang]+(lang==='de'?' (A4-PDF)':' (A4 PDF)');
   document.getElementById('binders').innerHTML=Object.entries(MAPPEN).map(([key,M])=>{
     const f=M.file[lang];const have=!!PDFS[lang+'/'+f];
     const parts=M.parts.filter(p=>p.file[lang]);

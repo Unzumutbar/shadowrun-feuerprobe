@@ -8,6 +8,8 @@ const MAPPEN={
   parts:[
    {id:'guide',file:{de:'leitfaden.pdf',en:'gm-guide.pdf'},t:{de:'SL-Leitfaden',en:'GM guide'},src:'feuerprobe-leitfaden.html',copies:{de:'1×',en:'1×'},
     n:{de:'Ablauf des Runs, NPCs mit Porträts, Alert-Stufen und Payoff-Tabelle.',en:'Run outline, NPCs with portraits, alert levels and payoff table.'}},
+   {id:'codes',file:{de:'tablet-codes.pdf',en:'tablet-codes.pdf'},t:{de:'SL-Codewörter',en:'GM codewords'},src:'meridian-spire-codes.html',copies:{de:'1×',en:'1×'},
+    n:{de:'Alle neun Codewörter für das Spieler-Tablet mit Kästchen zum Abhaken.',en:'All nine player tablet codewords with checkboxes for tracking access.'}},
    {id:'plans-gm',file:{de:'plaene-sl.pdf',en:'plans-gm.pdf'},t:{de:'Pläne, SL-Version',en:'Plans, GM version'},src:'meridian-spire-plaene.html?print=gm',land:true,copies:{de:'1×',en:'1×'},
     n:{de:'Je Ebene ein Kartenblatt und ein Notizblatt, A4 quer.',en:'Per level one map sheet and one notes sheet, A4 landscape.'}},
    {id:'rules-gm',file:{de:'cheatsheets-sl.pdf',en:'cheatsheets-gm.pdf'},t:{de:'Cheat-Sheets SL',en:'GM cheat sheets'},src:'feuerprobe-regeln.html?aud=gm',copies:{de:'1×',en:'1×'},
