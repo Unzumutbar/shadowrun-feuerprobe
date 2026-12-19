@@ -108,9 +108,9 @@ const SHEETS_DE={
    {h:'Drain · magische Erschöpfung',sm:'Zauberkosten',b:[
     ['p','Auch ein gelungener Zauber kostet Kraft. Die SL vergleicht seine Stärke mit deinem <b>Assense-Wert</b> (Ravn 1). Das Würfelergebnis zählt dafür nicht.'],
     ['tbl',['Stärke','Kosten'],[['unter dem Wert','1 Edge <b>oder</b> Drain 1'],['gleich dem Wert','1 Edge <b>und</b> Drain 1'],['über dem Wert','1 Edge <b>und</b> Drain 2']]],
-    ['p','<b>Drain eintragen:</b> Schreibe „magische Erschöpfung“ ins Harm-Feld der angegebenen Stufe. Stufe 1 mindert die Wirkung, Stufe 2 kostet 1W6, wenn die Erschöpfung dich behindert.'],
-    ['p','<b>Widerstand:</b> Freiwillig statt Edge gewählter Drain bleibt. Verpflichtenden Drain kann Ravn mit Intuition abmildern. Die Edge-Kosten des Zaubers bleiben.'],
-    ['p','<b>Beispiel:</b> Bei Stärke 1 zahlt Ravn 1 Edge. Gegen Drain 1 würfelt er eine 5. Der Widerstand kostet 6 − 5 = 1 Edge, insgesamt also 2 Edge. Die SL entscheidet, ob Drain entfällt.']]},
+    ['p','<b>Wie spürst du Drain?</b> Trag „erschöpft“ bei Harm auf der passenden Stufe ein. Wenn dich die Erschöpfung behindert, erreichst du auf Stufe 1 weniger. Auf Stufe 2 würfelst du einen Würfel weniger.'],
+    ['p','<b>Kannst du widerstehen?</b> Kostet der Zauber Edge <b>und</b> Drain, kannst du mit Intuition gegen den Drain würfeln. Wählst du Drain, um Edge zu sparen, nimmst du die Erschöpfung in Kauf.'],
+    ['p','<b>Beispiel.</b> Ravns Zauber kostet 1 Edge und Drain 1. Er würfelt mit Intuition eine 5. Das kostet ihn 1 weiteres Edge (6 − 5). Die SL entscheidet, dass Ravn den Drain ganz abwehrt. Ravn markiert insgesamt 2 Edge.']]},
    {h:'Konzentration',b:[
     ['p','Manche Zauber halten nur, solange du dich konzentrierst (Schleier). Wird die Konzentration gestört, würfelst du erneut Assense (Drain droht) oder lässt den Zauber fallen: wenn du einen weiteren Zauber wirkst, das Ziel Harm erleidet, Magie gegen dich wirkt oder das Ziel verzweifelt.']]},
    {h:'Ravns Zauber',b:[

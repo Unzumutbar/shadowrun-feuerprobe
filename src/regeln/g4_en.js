@@ -104,9 +104,9 @@ const SHEETS_EN={
    {h:'Drain · magical exhaustion',sm:'Spell costs',b:[
     ['p','Even a successful spell takes a toll. The GM compares its strength to your <b>Assense rating</b> (Ravn 1). The die result does not affect this comparison.'],
     ['tbl',['Strength','Cost'],[['Below rating','1 edge <b>or</b> drain 1'],['Equal to rating','1 edge <b>and</b> drain 1'],['Above rating','1 edge <b>and</b> drain 2']]],
-    ['p','<b>Record drain:</b> Write “magical exhaustion” in the harm box at the indicated level. When exhaustion gets in your way, level 1 reduces effect and level 2 costs one die.'],
-    ['p','<b>Resistance:</b> You cannot resist drain chosen instead of edge. Ravn can resist mandatory drain with Intuition. The spell’s edge cost still applies.'],
-    ['p','<b>Example:</b> For a strength 1 spell, Ravn pays 1 edge. He rolls a 5 to resist drain 1. Resistance costs 6 − 5 = 1 more edge, for a total of 2. The GM decides whether the drain is avoided.']]},
+    ['p','<b>What does drain feel like?</b> Write “exhausted” under harm at the listed level. When exhaustion gets in your way, you achieve less at level 1 or roll one fewer die at level 2.'],
+    ['p','<b>Can you resist?</b> Only if the spell costs both edge <b>and</b> drain. Roll Intuition to resist the drain. If you choose drain to save edge, you accept the exhaustion.'],
+    ['p','<b>Example.</b> Ravn’s spell costs 1 edge and level 1 drain. He rolls a 5 on Intuition. That costs him 1 more edge (6 − 5). In this example the GM rules that he avoids the drain. Ravn marks 2 edge in total.']]},
    {h:'Concentration',b:[
     ['p','Some spells only last while you concentrate (Veil). When your concentration is challenged, re-roll Assense (risking drain) or drop the spell: when you cast another spell, the target takes harm, magic acts against you, or the target is driven to desperation.']]},
    {h:'Ravn’s spells',b:[

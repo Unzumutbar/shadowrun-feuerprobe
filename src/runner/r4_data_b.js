@@ -106,7 +106,7 @@
  cyber:'Keine Implantate: Jedes Stück Chrom würde deine Magie schwächen. Deine Foki sind Brille und Ring.',
  karma:['Du hast eine Herausforderung mit Wissen oder magischer Kraft gelöst.'],
  abilities:[
-  {n:'Sorcerer',tag:'Start',t:'Study heißt analysieren, etwa eine Formel entschlüsseln. Zum Zaubern nennst du Ziel und Wirkung. Bei Gefahr würfelst du Assense. Danach zahlst du Edge oder erleidest magische Erschöpfung (Drain).'},
+  {n:'Sorcerer',tag:'Start',t:'Study heißt analysieren, etwa eine Formel entschlüsseln. Zum Zaubern nennst du Ziel und Wirkung. Bei Gefahr würfelst du Assense. Drain ist magische Erschöpfung. Trag „erschöpft“ bei Harm auf der Drain-Stufe ein. Nur wenn der Zauber Edge und Drain kostet, kannst du dem Drain mit Intuition widerstehen.'},
  ],
  spells:{h:'Zwei gelernte Zauber',list:[
   {n:'Betäubungsblitz',t:'Wähle ein Ziel in Sichtweite. Du betäubst es lautlos und ohne Wunden. Gegen eine gewöhnliche Wache unter Gefahr würfle Assense und zahle 1 Edge oder erleide Drain 1.'},
