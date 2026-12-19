@@ -5,6 +5,13 @@ function createTablet(){
   const exit=document.createElement('button');
   exit.id='exitTablet';
   document.querySelector('.top').insertBefore(exit,document.querySelector('.controls'));
+  // Move the existing tabs with their listeners into the fullscreen element.
+  const tabs=byId('tabs'), controls=tabs.parentElement;
+  const views=byId('stage').querySelector('.views');
+  const toolbar=document.createElement('div');
+  toolbar.className='tabletToolbar';
+  views.before(toolbar);
+  toolbar.append(views);
   const list=document.createElement('select');
   list.id='markerList';
   byId('chips').replaceWith(list);
@@ -112,6 +119,9 @@ function createTablet(){
   });
   const gates={btnRoutes:'routes',btnPatrol:'patrol',btnGM:'gm'};
   function paint(){
+    const host=isFull()?toolbar:controls;
+    if(tabs.parentElement!==host)host.prepend(tabs);
+    tabs.setAttribute('aria-label',text('Etage wählen','Select floor'));
     const L=level();
     list.setAttribute('aria-label',UI[lang].spots);
     list.options.length=0;
@@ -128,14 +138,16 @@ function createTablet(){
     for(const [id,key] of Object.entries(gates))byId(id).dataset.locked=!unlocked.has(key);
     byId('btnGM').lastChild.textContent=UI[lang].gmOn;
   }
-  document.querySelector('.controls').addEventListener('click',e=>{
+  function checkGate(e){
     const b=e.target.closest('button');
     if(!b)return;
     const id=b.dataset.id||gates[b.id];
     if(!id||unlocked.has(id))return;
     e.stopPropagation();
     ask(id,b.textContent.trim(),()=>b.click());
-  },true);
+  }
+  tabs.addEventListener('click',checkGate,true);
+  controls.querySelector('.toprow').addEventListener('click',checkGate,true);
   function routeInfo(L,r){
     return lang==='en'?PLAN_EN.routes[L.id]?.[r.id]||r:r;
   }
