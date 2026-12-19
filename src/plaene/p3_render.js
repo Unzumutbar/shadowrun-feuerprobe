@@ -208,9 +208,13 @@ const LEGEND=[
   ['Privat / verborgen','<line x1="2" y1="8" x2="24" y2="8" stroke="var(--r-private)" stroke-width="4" stroke-linecap="round"/>'],
   ['gestrichelt = nur Gegenstände, Abseilen oder Sonderfall','<line x1="2" y1="8" x2="24" y2="8" stroke="var(--ink-2)" stroke-width="3" stroke-dasharray="5 4" stroke-linecap="round"/>'],
 ];
-function buildLegend(container){
+function publicLegend(name,cls){
+  return cls!=='gm'&&!/Veyrath|Gewebe|Watcher|Kade|Venn|Schacht|Geheim|Versteck|Drohne|Sensor|Kamera|Patrouille|Route|Weg|Wache|Feueralarm|Revision|verborgen|gepunktet|gestrichelt|Privat|Luft|Fassade/i.test(name);
+}
+function buildLegend(container,player){
   container.innerHTML='';
   LEGEND.forEach(([name,svgInner,cls])=>{
+    if(player&&!publicLegend(name,cls))return;
     if(!svgInner){const h=document.createElement('div');h.className='lgh';h.textContent=tr(name);container.appendChild(h);return;}
     const d=document.createElement('span');d.className='lg'+(cls?' '+cls:'');d.innerHTML=`<svg viewBox="0 0 26 16" aria-hidden="true">${svgInner}</svg><span>${tr(name)}</span>`;container.appendChild(d);
   });

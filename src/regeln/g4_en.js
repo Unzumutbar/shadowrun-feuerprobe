@@ -56,11 +56,11 @@ const SHEETS_EN={
   lead:'Actions are things you do, not knowledge skills. Not “I roll Interface” but: what does your character do? That gives the action. Often several fit; your method sets position and effect.',
   boxes:[
    {h:'Intuition',sm:'resists deception & surprise',b:[
-    ['tbl',['Action','In the Meridian Spire'],[['Engineer','rewire the gondola controls, copy the keycard, build a retina duplicate, disarm a safeguard'],['Interface','loop cameras, edit the guest list, reroute a lift, forge a door log, take over a drone'],['Stalk','tail Dr. Venn unnoticed, pick up Kade’s trail, aimed shot at a drone’s optics'],['Survey','predict Kade’s round, spot the corridor sensors, find an escape route, read the crowd']]]]},
+    ['tbl',['Action','Examples'],[['Engineer','repair a device, test a circuit, improvise a tool'],['Interface','read files, operate a device remotely, edit data'],['Stalk','tail someone, take aim from a distance'],['Survey','spot danger, read the room']]]]},
    {h:'Body',sm:'resists injury & strain',b:[
-    ['tbl',['Action','In the Meridian Spire'],[['Fight','overpower a guard, melee a guardian drone, shove a pistol in someone’s face, hold a position'],['Finesse','lift the keycard from a pocket, steer the gondola in the wind, land a skycab, disarm'],['Prowl','sneak through the service wing, climb the façade, slip past light barriers, take someone out from ambush'],['Wreck','force a door, tear up cover, smash a drone, blast a wall']]]]},
+    ['tbl',['Action','Examples'],[['Fight','subdue someone, hold a position'],['Finesse','pocket an object unnoticed, pilot a vehicle'],['Prowl','move quietly, climb over an obstacle'],['Wreck','force a door, tear up cover, smash a drone, blast a wall']]]]},
    {h:'Willpower',sm:'resists fear, pressure, magic',b:[
-    ['tbl',['Action','In the Meridian Spire'],[['Command','boss staff around, intimidate a guard, calm panicking guests'],['Consort','network with collectors, draw Venn into an expert talk, call a contact'],['Influence','fool the reception, talk Venn into the airlock, soothe a guard'],['Study','research provenance, analyse blueprints, detect lies, study a spell formula']]]]},
+    ['tbl',['Action','Examples'],[['Command','boss staff around, intimidate a guard, calm panicking guests'],['Consort','make connections, build trust'],['Influence','calm someone down, make a persuasive request'],['Study','research provenance, analyse blueprints, detect lies, study a spell formula']]]]},
    {h:'Assense',sm:'Awakened only',b:[
     ['p','Perceive astrally: auras, emotions, spirits, barriers, magical objects. Counts toward the eight action dots. Dangerous spellcasting is usually rolled with Assense. More on the <b>Magic</b> sheet.']]},
    {h:'The right question',b:[
@@ -98,8 +98,8 @@ const SHEETS_EN={
    {h:'Non-lethal in the crew',b:[
     ['chips',['Stunbolt · Ravn','Stunlock Vial · Fizz','Blowgun · Hush','Shock gloves · Bastion','Manacles · Bastion','Bangflash · Pepper Smoke · Tear Gas','EMP against drones','Red Rock · Chameleon']],
     ['p','Say up front that you go non-lethal. That changes position and effect, not the danger to you.']]},
-   {h:'What you know about security',b:[
-    ['ul',['<b>Gala:</b> discreet security. They want no visible incident in front of the VIPs.','<b>Dorian Kade:</b> head of security, chrome cyberarms, pistol, lightning fast.','<b>Vault level:</b> unstaffed. Sensors, airlocks and autonomous security drones.']]]},
+   {h:'Before you act',b:[
+    ['ul',['Who is in immediate danger?','Who can help?','How can you get clear without putting bystanders at risk?']]]},
    {h:'Smarter than fighting',b:[
     ['p','Often better: bypass, distract, lock in, deceive or simply be faster. Solving problems without violence keeps the alert clock low and Johnson happy.']]},
   ]},
@@ -153,9 +153,9 @@ const SHEETS_EN={
    {h:'Kessel’s tools',sm:'Hacker',b:[
     ['ul',['<b>Search Protocol:</b> you are aware of all online devices nearby.','<b>Scratch-built cyberdeck</b> (smart: can’t be hacked against you).','<b>Blueprints:</b> say during the run which plans you loaded.']]]},
    {h:'Zephyr’s tools',sm:'Rigger',b:[
-    ['ul',['<b>Ace:</b> start, fly and land any vehicle with Finesse; potency on difficult manoeuvres.','<b>Dragonfly:</b> rotor drone with camera and mic, fits the drone shaft.','<b>Utility harness:</b> incl. Vehicular Override, thermite, hyperglue.']]]},
-   {h:'Ways into the tower',b:[
-    ['tbl',['Route','Strength · problem'],[['Glass lift','elegant, close to Venn · gear stands out, lift logs arrivals'],['Freight lift','tools plausible, close to the keycard · rosters, wrong area'],['Roof','lots of gear · wind, visible, glass roof'],['Façade gondola','bypasses the entrance · logged, visible from inside']],'nw']]},
+    ['ul',['<b>Ace:</b> start, fly and land any vehicle with Finesse; potency on difficult manoeuvres.','<b>Dragonfly:</b> rotor drone with camera and mic, for scouting.','<b>Utility harness:</b> incl. Vehicular Override, thermite, hyperglue.']]]},
+   {h:'Check your plan',b:[
+    ['ul',['What do you need to know before going in?','How will you stay in touch if you split up?','Where will you meet if the plan fails?']]]},
    {h:'The job',cls:'goldbx',b:[
     ['ul',['Steal the <b>black briefcase</b> from the vault.','It is handed over <b>unopened</b>.','Take <b>nothing else</b> from the vault.','The vault needs the <b>vault keycard</b> and <b>Dr. Venn’s eye scan</b>.','Pay: <b>6 nuyen</b> for the crew.']]]},
   ]},

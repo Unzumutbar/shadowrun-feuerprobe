@@ -181,7 +181,11 @@ article .r{text-align:right;font-family:"IBM Plex Mono",monospace;font-size:13px
       if(failed){res.hidden=false;res.innerHTML=`<p>${t.failed}</p>`;return;}
       if(!idx){res.hidden=false;res.innerHTML=`<p>${t.loading}</p>`;load(run);return;}
       const toks=q.split(/\s+/).filter(Boolean);
-      const hits=idx.filter(e=>e.l===lang||e.l==='*').map(e=>[score(e,toks),e]).filter(x=>x[0]>0).sort((x,y)=>y[0]-x[0]).slice(0,40);
+      const player=['runner','sheets'].includes(page) ||
+        (page==='rules' && document.querySelector('#audGroup [data-aud="player"][aria-pressed="true"]')) ||
+        (page==='plans' && document.body.classList.contains('player')) ||
+        (page==='plans3d' && !document.body.classList.contains('gm'));
+      const hits=idx.filter(e=>(e.l===lang||e.l==='*')&&(!player||(!e.gm&&!['route','plan','run','chapter','npc'].includes(e.k)))).map(e=>[score(e,toks),e]).filter(x=>x[0]>0).sort((x,y)=>y[0]-x[0]).slice(0,40);
       if(!hits.length){res.hidden=false;res.innerHTML=`<p>${t.none}</p>`;return;}
       const order=[];const groups={};
       hits.forEach(([,e])=>{if(!groups[e.k]){groups[e.k]=[];order.push(e.k);}groups[e.k].push(e);});

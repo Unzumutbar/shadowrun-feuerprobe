@@ -178,7 +178,11 @@ p.fine{font-size:12.5px;color:var(--muted);margin-top:34px;max-width:90ch}
       if(failed){res.hidden=false;res.innerHTML=`<p>${t.failed}</p>`;return;}
       if(!idx){res.hidden=false;res.innerHTML=`<p>${t.loading}</p>`;load(run);return;}
       const toks=q.split(/\s+/).filter(Boolean);
-      const hits=idx.filter(e=>e.l===lang||e.l==='*').map(e=>[score(e,toks),e]).filter(x=>x[0]>0).sort((x,y)=>y[0]-x[0]).slice(0,40);
+      const player=['runner','sheets'].includes(page) ||
+        (page==='rules' && document.querySelector('#audGroup [data-aud="player"][aria-pressed="true"]')) ||
+        (page==='plans' && document.body.classList.contains('player')) ||
+        (page==='plans3d' && !document.body.classList.contains('gm'));
+      const hits=idx.filter(e=>(e.l===lang||e.l==='*')&&(!player||(!e.gm&&!['route','plan','run','chapter','npc'].includes(e.k)))).map(e=>[score(e,toks),e]).filter(x=>x[0]>0).sort((x,y)=>y[0]-x[0]).slice(0,40);
       if(!hits.length){res.hidden=false;res.innerHTML=`<p>${t.none}</p>`;return;}
       const order=[];const groups={};
       hits.forEach(([,e])=>{if(!groups[e.k]){groups[e.k]=[];order.push(e.k);}groups[e.k].push(e);});
@@ -245,7 +249,7 @@ const START={
     {t:'SL-Cheat-Sheets',gm:true,d:'Würfe leiten, Kampf & Gegner, Magie im Turm, Alert/Matrix/Payoff. Je eine A4-Seite.',u:'feuerprobe-regeln.html?aud=gm'}]},
    {h:'Am Tisch',d:'Was während des Spiels offen liegt.',cards:[
     {t:'Pläne des Meridian Spire',d:'Schnitt, Tiefgarage, Ebene 111 und 112, Dach, Tresorgeschoss 110. Als Grundriss mit Orten und Wegen oder in 3-D zum Drehen und Begehen. Beide mit SL- und Spieleransicht.',btns:[['2D-Pläne','meridian-spire-plaene.html',1],['3D-Ansicht','meridian-spire-3d.html'],['Ebene 110','meridian-spire-plaene.html?level=110']]},
-    {t:'Runner-Dossiers',d:'Acht vorgefertigte Runner mit Werten, Fähigkeiten, Ausrüstung, Kontakten. Klickbare Tracker, SL-Notizen schaltbar.',u:'feuerprobe-runner.html'},
+    {t:'Runner-Dossiers',d:'Acht vorgefertigte Runner mit Werten, Fähigkeiten, Ausrüstung, Kontakten. Spieltipps und interaktive Tracker.',u:'feuerprobe-runner.html'},
     {t:'Cheat-Sheets',d:'Grundregeln, Welche Action?, Kampf, Magie, Matrix/Technik/Alert für alle am Tisch.',u:'feuerprobe-regeln.html?aud=player'},
     {t:'Alert Clock & Payoff',gm:true,d:'Klickbare Alert Clock und Payoff-Rechner in der Seitenleiste des Leitfadens.',btns:[['Alert Clock','feuerprobe-leitfaden.html#alertPanel',1],['Alert Clock A4','alert-clock.html'],['Payoff-Rechner','feuerprobe-leitfaden.html#calcPanel']]}]},
    {h:'Austeilen & Drucken',d:'Alles auf Papier: fertige Mappen oder einzeln.',cards:[
@@ -268,7 +272,7 @@ const START={
     {t:'GM cheat sheets',gm:true,d:'Running rolls, combat & opposition, magic in the tower, alert/Matrix/payoff. One A4 page each.',u:'feuerprobe-regeln.html?aud=gm'}]},
    {h:'At the table',d:'What stays open during play.',cards:[
     {t:'Plans of the Meridian Spire',d:'Section, parking garage, levels 111 and 112, roof, vault level 110. As floor plans with places and routes or in 3D to rotate and walk. Both with GM and player view.',btns:[['2D plans','meridian-spire-plaene.html',1],['3D view','meridian-spire-3d.html'],['Level 110','meridian-spire-plaene.html?level=110']]},
-    {t:'Runner dossiers',d:'Eight pregenerated runners with stats, abilities, gear, contacts. Clickable trackers, GM notes switchable.',u:'feuerprobe-runner.html'},
+    {t:'Runner dossiers',d:'Eight pregenerated runners with stats, abilities, gear, contacts. Play tips and interactive trackers.',u:'feuerprobe-runner.html'},
     {t:'Cheat sheets',d:'Core rules, which action?, combat, magic, Matrix/tech/alert for everyone at the table.',u:'feuerprobe-regeln.html?aud=player'},
     {t:'Alert clock & payoff',gm:true,d:'Clickable alert clock and payoff calculator in the guide’s sidebar.',btns:[['Alert clock','feuerprobe-leitfaden.html#alertPanel',1],['Alert clock A4','alert-clock.html'],['Payoff calculator','feuerprobe-leitfaden.html#calcPanel']]}]},
    {h:'Hand out & print',d:'Everything on paper: ready-made binders or one by one.',cards:[

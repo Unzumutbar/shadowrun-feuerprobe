@@ -12,7 +12,22 @@ const UI_DE={
  fine:'Fan-Material für den privaten Spieltisch. <i>Runners in the Shadows</i> ist ein Spiel von Mark Cleveland Massengale; <i>Shadowrun</i> ist eine Marke von The Topps Company / Catalyst Game Labs. Der Meridian Spire und alle Personen darin sind Eigenkreationen für den Oneshot Feuerprobe.',
 };
 function T(){return lang==='en'?PLAN_EN.ui:UI_DE;}
-function spotOf(L,s){if(lang==='en'){const e=(PLAN_EN.spots[L.id]||{})[s.n];if(e)return Object.assign({},s,e);}return s;}
+function playerPlan(L){
+  const base={...L,publicPlan:true,aria:L.name,tb:L.name,sub:lang==='de'?'Orientierungsplan':'Orientation map',chips:[],routes:[],routeText:[],sits:[]};
+  if(L.kind==='section')return {...base,
+    cons:L.cons.filter(c=>[1,2,8,13].includes(c.n)).map(c=>({...c,note:'',cost:'—'})),
+    rows:L.rows.map(r=>r.id==='110'?{...r,label:'110'}:r)};
+  const visible=s=>!s.gm&&publicSpots[L.id]?.includes(+s.n);
+  return {...base,marks:L.marks.filter(visible),spots:L.spots.filter(visible),
+    rooms:L.rooms.map(r=>({...r,label:playerRoomLabel(r.label),sub:''})),
+    items:L.items.filter(it=>!it.gm&&['rect','guests','car','tree','rack','pool','rail','stair','spiral','pad','fireplace','crate'].includes(it.k)).map(it=>({...it,lbl:'',aura:false,star:false})),
+    ops:(L.ops||[]).filter(o=>!o.gm&&!['hatch','ladder','hidden'].includes(o.k)).map(o=>({...o,lbl:''}))};
+}
+function spotOf(L,s){
+  const localized=lang==='en'?(PLAN_EN.spots[L.id]||{})[s.n]:null;
+  const spot=localized?{...s,...localized}:s;
+  return L.publicPlan?{...playerSpot(L.id,spot,lang),p:''}:spot;
+}
 function routeOf(L,r){if(lang==='en'){const e=(PLAN_EN.routes[L.id]||{})[r.id];if(e)return Object.assign({},r,e);}return r;}
 function sitsOf(L){return (lang==='en'&&PLAN_EN.sits[L.id])||L.sits||[];}
 function ariaOf(L){return (lang==='en'&&PLAN_EN.aria[L.id])||L.aria||L.name;}
@@ -20,7 +35,8 @@ const state={gm:true,routes:true,cur:'111',variant:'gm'};
 try{const s=JSON.parse(localStorage.getItem('ms-plaene')||'{}');if(s&&typeof s==='object')Object.assign(state,s);const v=localStorage.getItem('fp-lang');if(v==='en'||v==='de')lang=v;}catch(e){}
 let printMode=false;
 let focusSpot=null; // ?spot=<n>: Ort nach dem Laden hervorheben (Deep Link aus Suche, Leitfaden, 3D)
-(function(){try{const q=new URLSearchParams(location.search);const l=q.get('lang');if(l==='en'||l==='de')lang=l;const p=q.get('print');if(p==='gm'||p==='player'){printMode=true;state.variant=p;}
+(function(){try{const q=new URLSearchParams(location.search);const l=q.get('lang');if(l==='en'||l==='de')lang=l;const p=q.get('print');if(p==='gm'||p==='player'){printMode=true;state.variant=p;state.gm=p==='gm';}
+  if(q.get('view')==='player'){state.gm=false;state.variant='player';}
   const lv=q.get('level');if(lv)state.cur=lv;const sp=q.get('spot');if(sp)focusSpot=sp;}catch(e){}})();
 if(!LEVELS.some(l=>l.id===state.cur))state.cur='111';
 function save(){try{localStorage.setItem('ms-plaene',JSON.stringify({gm:state.gm,routes:state.routes,cur:state.cur,variant:state.variant}));localStorage.setItem('fp-lang',lang);}catch(e){}}
@@ -30,7 +46,7 @@ function card(title,cls){const c=document.createElement('section');c.className='
 function buildSpots(L,forPrint){
   const t=T();const c=card(t.spots);const ol=document.createElement('ol');ol.className='spots'+(forPrint?' keygrid':'');
   (L.spots||[]).map(s=>spotOf(L,s)).forEach(s=>{const li=document.createElement('li');li.dataset.n=s.n;if(s.gm)li.classList.add('gmonly');
-    const to3d=!forPrint&&L.kind!=='section'?`<a class="to3d" href="meridian-spire-3d.html?lang=${lang}&level=${L.id}&spot=${s.n}" title="${esc(t.to3dSpot)}">3D</a>`:'';
+    const to3d=!forPrint&&L.kind!=='section'?`<a class="to3d" href="meridian-spire-3d.html?lang=${lang}&level=${L.id}&spot=${s.n}${L.publicPlan?'&view=player':''}" title="${esc(t.to3dSpot)}">3D</a>`:'';
     li.innerHTML=`<span class="n">${s.n}</span><div>${to3d}<b>${esc(s.t)}</b>${s.p?`<p>${esc(s.p)}</p>`:''}${s.g?`<div class="gmn" data-l="${t.gmTag}">${esc(s.g)}</div>`:''}</div>`;ol.appendChild(li);});
   c.appendChild(ol);return c;
 }
@@ -71,21 +87,22 @@ function renderChrome(){
   document.getElementById('fine').innerHTML=t.fine;
 }
 // Die 3-D-Ansicht kennt alle Ebenen außer dem Schnitt; dorthin geht es mit der gerade gewählten
-function link3d(){const a=document.getElementById('lnk3d');if(!a)return;a.href='meridian-spire-3d.html?lang='+lang+(state.cur!=='schnitt'?'&level='+state.cur:'');}
+function link3d(){const a=document.getElementById('lnk3d');if(!a)return;a.href='meridian-spire-3d.html?lang='+lang+(state.gm?'':'&view=player')+(state.cur!=='schnitt'?'&level='+state.cur:'');}
 function renderMain(){
-  const t=T();const L=LEVELS.find(l=>l.id===state.cur);link3d();
+  const t=T();const raw=LEVELS.find(l=>l.id===state.cur);const L=state.gm?raw:playerPlan(raw);link3d();
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.id==='tab-'+L.id?'true':'false'));
   document.getElementById('mapTitle').innerHTML=`${esc(tr(L.name))}<span>${esc(tr(L.sub))}</span>`;
   document.getElementById('chips').innerHTML=(L.chips||[]).map(c=>`<span class="chip">${esc(tr(c))}</span>`).join('');
   const box=document.getElementById('svgbox');box.innerHTML='';box.appendChild(renderLevel(L,{gm:state.gm,routes:state.routes}));
   const key=document.getElementById('key');key.innerHTML='';
-  if(L.kind==='section'){key.appendChild(buildSectionTable(L,false));key.appendChild(buildSits(L));}
-  else{key.appendChild(buildSpots(L,false));key.appendChild(buildRoutes(L));key.appendChild(buildSits(L));}
+  if(L.kind==='section'){key.appendChild(buildSectionTable(L,false));if(state.gm)key.appendChild(buildSits(L));}
+  else{key.appendChild(buildSpots(L,false));if(state.gm)key.appendChild(buildRoutes(L));if(state.gm)key.appendChild(buildSits(L));}
   bindHover(box,key);
   document.body.classList.toggle('player',!state.gm);
   const bg=document.getElementById('btnGM');bg.setAttribute('aria-pressed',state.gm?'true':'false');bg.lastChild.textContent=state.gm?t.gmOn:t.gmOff;
   document.getElementById('btnRoutes').setAttribute('aria-pressed',state.routes?'true':'false');
-  buildLegend(document.getElementById('legend'));
+  buildLegend(document.getElementById('legend'),!state.gm);
+  document.getElementById('btnRoutes').disabled=!state.gm;
   save();
   // Gewählte Ebene in der Adresse festhalten, damit der Link geteilt werden kann
   if(!printMode){try{const u=new URL(location.href);u.searchParams.set('level',state.cur);u.searchParams.delete('spot');history.replaceState(null,'',u.href);}catch(e){}}
@@ -100,13 +117,14 @@ function showSpot(n){
 }
 /* ---------- Druckansicht ---------- */
 function legendStrip(hideGm){
-  return `<div class="plegend">${LEGEND.filter(([n,s,c])=>s&&!(hideGm&&c==='gm')).map(([n,s,c])=>`<span class="lg${c?' '+c:''}"><svg viewBox="0 0 26 16" aria-hidden="true">${s}</svg>${esc(tr(n))}</span>`).join('')}</div>`;
+  return `<div class="plegend">${LEGEND.filter(([n,s,c])=>s&&(!hideGm||publicLegend(n,c))).map(([n,s,c])=>`<span class="lg${c?' '+c:''}"><svg viewBox="0 0 26 16" aria-hidden="true">${s}</svg>${esc(tr(n))}</span>`).join('')}</div>`;
 }
 function printSheets(variant){
   const t=T(),gm=variant==='gm';let n=0;const out=[];
   const head=(L,extra)=>`<header class="ph"><div><div class="pe">Meridian Spire · Feuerprobe</div><h2>${esc(tr(L.name))}<span>${esc(tr(L.sub))}${extra?' · '+extra:''}</span></h2></div><div class="pbadge ${gm?'g':'p'}">${gm?t.gmBadge:t.playerBadge}</div></header>`;
   const foot=()=>`<footer class="pf"><span>Shadowrun · Feuerprobe · Runners in the Shadows</span><span>${t.pageOf} ${++n}</span></footer>`;
-  for(const L of LEVELS){
+  for(const raw of LEVELS){
+    const L=gm?raw:playerPlan(raw);
     const svg=renderLevel(L,{gm,routes:gm});const wrap=document.createElement('div');wrap.appendChild(svg);
     if(L.kind==='section'){
       out.push(`<section class="psheet auto"><div class="pin">${head(L)}<div class="psec">${wrap.innerHTML}</div><div class="psecrow${gm?'':' one'}"><table class="sectable small"><thead><tr>${t.th.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${consRows(L,!gm)}</tbody></table>${gm?`<div class="pnotes one"><h3>${t.sits}</h3>${sitsOf(L).map(s=>`<p class="pn">${s}</p>`).join('')}</div>`:''}</div>${foot()}</div></section>`);

@@ -285,7 +285,11 @@ body:not(.gm) .spots .gmn,body:not(.gm) .spots li.gmonly{display:none}
       if(failed){res.hidden=false;res.innerHTML=`<p>${t.failed}</p>`;return;}
       if(!idx){res.hidden=false;res.innerHTML=`<p>${t.loading}</p>`;load(run);return;}
       const toks=q.split(/\s+/).filter(Boolean);
-      const hits=idx.filter(e=>e.l===lang||e.l==='*').map(e=>[score(e,toks),e]).filter(x=>x[0]>0).sort((x,y)=>y[0]-x[0]).slice(0,40);
+      const player=['runner','sheets'].includes(page) ||
+        (page==='rules' && document.querySelector('#audGroup [data-aud="player"][aria-pressed="true"]')) ||
+        (page==='plans' && document.body.classList.contains('player')) ||
+        (page==='plans3d' && !document.body.classList.contains('gm'));
+      const hits=idx.filter(e=>(e.l===lang||e.l==='*')&&(!player||(!e.gm&&!['route','plan','run','chapter','npc'].includes(e.k)))).map(e=>[score(e,toks),e]).filter(x=>x[0]>0).sort((x,y)=>y[0]-x[0]).slice(0,40);
       if(!hits.length){res.hidden=false;res.innerHTML=`<p>${t.none}</p>`;return;}
       const order=[];const groups={};
       hits.forEach(([,e])=>{if(!groups[e.k]){groups[e.k]=[];order.push(e.k);}groups[e.k].push(e);});
@@ -368,6 +372,31 @@ body:not(.gm) .spots .gmn,body:not(.gm) .spots li.gmonly{display:none}
 </div>
 
 <script>
+// Player handouts show orientation points, not answers to investigation questions.
+const publicSpots={
+ garage:[1,2,3,4,5,8,9,10],111:[1,2,3,4,5,6,7,8,9,10,11,12],
+ 112:[1,2,3,4,5,7,8,9],dach:[1,2,4,5,6,10],110:[1,2,3]
+};
+function playerSpot(id,s,lang){
+ const en=lang==='en';
+ const names={
+  'garage:2':['Fahrgasse','Drive aisle'],'111:5':['Ausstellungsgalerie','Exhibition gallery'],
+  '112:2':['Pantry','Pantry'],'110:2':['Korridor','Corridor'],'110:3':['Gesicherte Tür','Secured door']
+ };
+ const title=names[id+':'+s.n]?.[+en] || (publicSpots[id]?.includes(+s.n)?s.t:(en?'Service area':'Betriebsbereich'));
+ const descriptions={
+  garage:['Motorengeräusche hallen zwischen den Betonpfeilern.','Engine noise echoes between concrete pillars.'],
+  111:['Musik und Stimmen dringen durch die Räume.','Music and conversation carry through the rooms.'],
+  112:['Die Geräusche der Gala sind hier gedämpft.','The sounds of the gala are muted here.'],
+  dach:['Hoch über der Stadt pfeift der Wind.','The wind whistles high above the city.'],
+  110:['Helles Licht, glatte Wände und ein leises Summen.','Bright lights, smooth walls and a low hum.']
+ };
+ return {n:s.n,t:title,p:descriptions[id]?.[+en]||'',gm:s.gm};
+}
+function playerRoomLabel(label){
+ return /schacht|gondel|sammler|sensor|drohnenknoten|drohnen-?\|?knoten|sicherheits-?\|?server|authentifizierung|veyrath|wartung|glt-|privat-\|lift|löschzentrale|vault/i.test(label||'')?'':label;
+}
+
 const L111={
 id:'111',name:'Ebene 111',short:'111',sub:'Penthouse · Gala-Ebene',tb:'EBENE 111 · GALA-EBENE',view:[1040,790],plate:[40,40,920,680],scale:20,
 aria:'Grundriss Ebene 111: Foyer im Südwesten, Salon mit Atrium in der Mitte, Galerie im Osten, Wintergarten im Nordosten, Terrasse im Norden, Servicebereich im Westen, Arbeitszimmer im Südosten.',
@@ -1385,7 +1414,11 @@ if(isTablet){
 const openDoors=new Set(Array.isArray(state.open)?state.open:[]);
 function save(){if(isTablet)return;try{localStorage.setItem('ms-3d',JSON.stringify(state));localStorage.setItem('fp-lang',lang);}catch(e){}}
 const level=()=>LEVELS3D.find(L=>L.id===state.cur)||LEVELS3D[0];
-const spotOf=(L,s)=>{if(lang==='en'){const e=(PLAN_EN.spots[L.id]||{})[s.n];if(e)return Object.assign({},s,e);}return s;};
+const spotOf=(L,s)=>{
+  const e=lang==='en'?PLAN_EN.spots[L.id]?.[s.n]:null;
+  const spot=e?{...s,...e}:s;
+  return state.gm?spot:playerSpot(L.id,spot,lang);
+};
 
 /* ---------- Szene ---------- */
 let renderer,scene,camera,controls,world,pickables=[],selected=null;
@@ -1571,6 +1604,7 @@ function buildLevel(L,primary=true,below=false){
 
   // Raumbeschriftung
   if(state.labels)rooms.forEach(r=>{if(!r.label)return;
+    if(!state.gm&&!playerRoomLabel(r.label))return;
     const s=sprite(g,tr(r.label),{world:r.small?11:16,bg:css('surface'),fg:css('ink'),depthTest:walk.on});
     s.position.set(r.lx??(r.x+r.w/2),walk.on?2.55*S:top+(r.small?14:22),r.ly??(r.y+r.h/2));s.renderOrder=20;
   });
@@ -2077,7 +2111,7 @@ function renderUI(){
     const links=document.getElementById('tabletLinks');
     if(links)links.innerHTML=`<a class="back" href="meridian-spire-tablet.html?lang=${lang}">${lang==='de'?'Spieler-Tablet':'Player tablet'}</a> <a class="back" href="meridian-spire-codes.html">${lang==='de'?'SL-Codewörter':'GM codes'}</a>`;
   }
-  document.getElementById('tabs').innerHTML=(isTablet?ORDER.map(id=>LEVELS3D.find(l=>l.id===id)):LEVELS3D).map(l=>`<button role="tab" data-id="${l.id}" aria-selected="${l.id===state.cur}">${esc(tr(l.name))}<small>${esc(tr(l.sub))}</small></button>`).join('');
+  document.getElementById('tabs').innerHTML=(isTablet?ORDER.map(id=>LEVELS3D.find(l=>l.id===id)):LEVELS3D).map(l=>`<button role="tab" data-id="${l.id}" aria-selected="${l.id===state.cur}">${esc(tr(l.name))}<small>${state.gm?esc(tr(l.sub)):''}</small></button>`).join('');
   const setT=(id,on,txt)=>{const b=document.getElementById(id);b.setAttribute('aria-pressed',on?'true':'false');b.lastChild.textContent=txt;};
   setT('btnGM',state.gm,state.gm?t.gmOn:t.gmOff);setT('btnRoutes',state.routes,t.routes);setT('btnGuests',state.guests,t.guests);document.getElementById('wallsLbl').textContent=t.walls;document.querySelectorAll('#walls button').forEach(b=>{b.textContent=t.wallSteps[b.dataset.w];b.setAttribute('aria-pressed',b.dataset.w===state.walls?'true':'false');});setT('btnLabels',state.labels,t.labels);
   document.getElementById('langDE').setAttribute('aria-pressed',lang==='de'?'true':'false');document.getElementById('langEN').setAttribute('aria-pressed',lang==='en'?'true':'false');
@@ -2088,10 +2122,10 @@ function renderUI(){
   document.getElementById('pad').hidden=!walk.on;document.getElementById('minimap').hidden=!walk.on;document.getElementById('stage').classList.toggle('walking',walk.on);
   const vf=document.getElementById('vFull');vf.textContent=isFull()?t.fullExit:t.full;vf.setAttribute('aria-pressed',isFull()?'true':'false');
   walk.portal=walk.on?walk.portal:null;renderPortal();document.getElementById('walls').classList.toggle('off',walk.on);
-  document.getElementById('mapTitle').innerHTML=`${esc(tr(L.name))}<span>${esc(tr(L.sub))}</span>`;
-  if(!isTablet)document.getElementById('chips').innerHTML=(L.chips||[]).map(c=>`<span class="chip">${esc(tr(c))}</span>`).join('');
+  document.getElementById('mapTitle').innerHTML=`${esc(tr(L.name))}<span>${state.gm?esc(tr(L.sub)):''}</span>`;
+  if(!isTablet)document.getElementById('chips').innerHTML=(state.gm?L.chips||[]:[]).map(c=>`<span class="chip">${esc(tr(c))}</span>`).join('');
   const sw={glass:'glass',guard:'guard',staff:'r-staff',guest:'muted',venn:'venn',kade:'kade',sec:'sec',hidden:'hidden',drone:'drone',astral:'astral'};
-  document.getElementById('legend').innerHTML=t.lg.map(([k,n,round,g])=>`<span class="lg${g?' gm':''}"><span class="sw${round?' round':''}" style="background:${k==='guest'?`conic-gradient(${GUEST_TONES.join(',')})`:`var(--${sw[k]||'floor-'+k})`}"></span>${esc(n)}</span>`).join('');
+  document.getElementById('legend').innerHTML=t.lg.filter(([k])=>state.gm||!['private','vault','kade','astral','hidden'].includes(k)).map(([k,n,round,g])=>`<span class="lg${g?' gm':''}"><span class="sw${round?' round':''}" style="background:${k==='guest'?`conic-gradient(${GUEST_TONES.join(',')})`:`var(--${sw[k]||'floor-'+k})`}"></span>${esc(n)}</span>`).join('');
   document.getElementById('spotsHead').textContent=t.spots;
   if(!isTablet)document.getElementById('spots').innerHTML=(L.spots||[]).map(s=>spotOf(L,s)).map(s=>`<li data-n="${s.n}" tabindex="0" class="${s.gm?'gmonly':''}${selected===s.n?' hl':''}"><span class="n">${s.n}</span><div><b>${esc(s.t)}</b><p>${esc(s.p)}</p>${s.g?`<div class="gmn" data-l="${t.gmTag}">${esc(s.g)}</div>`:''}</div></li>`).join('');
   document.getElementById('fine').innerHTML=t.fine;

@@ -1,26 +1,26 @@
 /* ---------- Dossiers: Renderer, DE + EN ---------- */
 const UI={
- de:{toSheet:'Als Spielerbogen →',subtitle:'Acht vorgefertigte Runner für den Oneshot im Meridian Spire · Seattle 2080',gmOn:'SL-Notizen anzeigen',gmOff:'Spieleransicht',shineBtn:'Spieltipps „So glänzt du“',plans:'Zu den Plänen des Meridian Spire',
+ de:{toSheet:'Als Spielerbogen →',subtitle:'Acht vorgefertigte Runner für den Oneshot im Meridian Spire · Seattle 2080',shineBtn:'Spieltipps „So glänzt du“',plans:'Zu den Plänen des Meridian Spire',
   role:'Rolle im Run:',profile:'Profil',look:'Aussehen',heritage:'Herkunft',background:'Hintergrund',vice:'Laster',idn:'IDN (SIN)',contacts:'Kontakte',metatype:'Metatyp:',implants:'Implantate & Körper',
   karma:'Karma-Auslöser',karmaAlways:'Dazu immer: Überzeugung, Herkunft oder Hintergrund ausgespielt · Laster oder Trauma haben Ärger gemacht.',
   actions:'Actions · {points} Punkte',sup:'Übernatürlich',resist:'Resistance',edgeSub:'+1W6 für dich 2 · für andere 1',harm:'Harm',harmSub:'Verletzung · 4 = tödlich',lvl:'Stufe',h1:'−1 Wirkung',h2:'−1d',h3:'braucht Hilfe',
   armor:'Panzerung',load:'Load',loadDefault:'Light 3 · Normal 5 · Heavy 6',loadBonus:'durch Metatyp',reset:'Tracker zurücksetzen',
   abilities:'Spezialfähigkeiten',gear:'Ausrüstung · Load',
-  friend:'Freund',rival:'Rivale',why:'Warum du diesen Job nimmst',shine:'So glänzt du im Meridian Spire',lore:'Shadowrun-Einblick:',gm:'Nur für die Spielleitung',
+  friend:'Freund',rival:'Rivale',why:'Warum du diesen Job nimmst',shine:'So glänzt du im Meridian Spire',lore:'Shadowrun-Einblick:',
   name:'Name',namePh:'frei wählbar · „{s}“ ist nur der Straßenname',pron:'Pronomen',pronPh:'sie · er · dey · …',
-  crews:'Empfohlene Crews für 3–4 Spieler:innen.',crewsSub:'Jede Zusammenstellung deckt Zugang, Keycard, Venn und den Weg nach 110 auf eigene Weise ab.',
+  crews:'Empfohlene Crews für 3–4 Spieler:innen.',crewsSub:'Wählt die Mischung, die zu eurem Spielstil passt.',
   fine:'Fan-Material für den privaten Spieltisch. <i>Runners in the Shadows</i> ist ein Forged-in-the-Dark-Spiel von Mark Cleveland Massengale; <i>Shadowrun</i> ist eine Marke von The Topps Company / Catalyst Game Labs. Fähigkeiten, Gegenstände und Metatyp-Merkmale folgen der RitS-Version 0.998, ins Deutsche übertragen; Namen, Kontakte und Geheimnisse sind Eigenkreationen für die Feuerprobe.',
   glosses:{engineer:'Technik, Basteln, Reparieren',interface:'Matrix, Hacken, Geräte steuern',stalk:'Aufspüren, Verfolgen, Zielen',survey:'Beobachten, Lage erfassen',fight:'Kämpfen, Nahkampf, Schusswechsel',finesse:'Geschick, Präzision, Fahrzeuge',prowl:'Schleichen, Klettern, Verstecken',wreck:'Zerstören, Sprengen, rohe Gewalt',command:'Befehlen, Einschüchtern',consort:'Umgang, Netzwerken, Kontakte',influence:'Überzeugen, Täuschen, Charme',study:'Analysieren, Wissen'},
   attrDe:{Intuition:'Intuition',Body:'Körper',Willpower:'Wille'}},
- en:{toSheet:'As player sheet →',subtitle:'Eight pregenerated runners for the one-shot in the Meridian Spire · Seattle 2080',gmOn:'Show GM notes',gmOff:'Player view',shineBtn:'Play tips “How you shine”',plans:'To the Meridian Spire plans (German)',
+ en:{toSheet:'As player sheet →',subtitle:'Eight pregenerated runners for the one-shot in the Meridian Spire · Seattle 2080',shineBtn:'Play tips “How you shine”',plans:'To the Meridian Spire plans (German)',
   role:'Role in the run:',profile:'Profile',look:'Look',heritage:'Heritage',background:'Background',vice:'Vice',idn:'IDN (SIN)',contacts:'Contacts',metatype:'Metatype:',implants:'Implants & body',
   karma:'Karma triggers',karmaAlways:'Always in addition: you expressed your beliefs, heritage or background · your vice or trauma caused trouble.',
   actions:'Actions · {points} dots',sup:'Supernatural',resist:'Resistance',edgeSub:'+1d for you 2 · for others 1',harm:'Harm',harmSub:'level 4 = fatal',lvl:'Level',h1:'−1 effect',h2:'−1d',h3:'needs help',
   armor:'Armor',load:'Load',loadDefault:'Light 3 · Normal 5 · Heavy 6',loadBonus:'from metatype',reset:'Reset trackers',
   abilities:'Special abilities',gear:'Gear · load',
-  friend:'Friend',rival:'Rival',why:'Why you take this job',shine:'How you shine in the Meridian Spire',lore:'Shadowrun insight:',gm:'GM only',
+  friend:'Friend',rival:'Rival',why:'Why you take this job',shine:'How you shine in the Meridian Spire',lore:'Shadowrun insight:',
   name:'Name',namePh:'your choice · “{s}” is just the street name',pron:'Pronouns',pronPh:'she · he · they · …',
-  crews:'Recommended crews for 3–4 players.',crewsSub:'Each line-up covers entry, keycard, Venn and the way down to 110 in its own way.',
+  crews:'Recommended crews for 3–4 players.',crewsSub:'Pick the mix that suits your play style.',
   fine:'Fan material for the private gaming table. <i>Runners in the Shadows</i> is a Forged in the Dark game by Mark Cleveland Massengale; <i>Shadowrun</i> is a trademark of The Topps Company / Catalyst Game Labs. Abilities, items and metatype traits follow RitS version 0.998; names, contacts and secrets are original creations for the Feuerprobe one-shot.',
   glosses:{engineer:'tech, tinkering, repairs',interface:'Matrix, hacking, controlling devices',stalk:'tracking, hunting, aiming',survey:'observing, reading the scene',fight:'combat, melee, gunfire',finesse:'dexterity, precision, vehicles',prowl:'sneaking, climbing, hiding',wreck:'breaking, blasting, brute force',command:'orders, intimidation',consort:'rapport, networking, contacts',influence:'persuasion, deceit, charm',study:'analysis, knowledge'},
   attrDe:{Intuition:'Intuition',Body:'Body',Willpower:'Willpower'}},
@@ -80,8 +80,8 @@ function save(){try{localStorage.setItem(STORE,JSON.stringify(saved));}catch(e){
 function st(id){const s=saved[id]??={};
   s.edge??=[];s.armor??={};s.harm??={};
   return s;}
-let lang='de',gm=true,shine=false; // shine: Abschnitt „So glänzt du im Meridian Spire“, standardmäßig aus
-(function(){try{const q=new URLSearchParams(location.search).get('lang');if(q==='en'||q==='de')lang=q;else{const v=localStorage.getItem('fp-lang');if(v==='en'||v==='de')lang=v;}const g=localStorage.getItem('fp-runner-gm');if(g!==null)gm=g==='1';const sh=new URLSearchParams(location.search).get('shine')??localStorage.getItem('fp-shine');shine=sh==='1';}catch(e){}})();
+let lang='de',shine=false; // shine: Abschnitt „So glänzt du im Meridian Spire“, standardmäßig aus
+(function(){try{const q=new URLSearchParams(location.search).get('lang');if(q==='en'||q==='de')lang=q;else{const v=localStorage.getItem('fp-lang');if(v==='en'||v==='de')lang=v;}const sh=new URLSearchParams(location.search).get('shine')??localStorage.getItem('fp-shine');shine=sh==='1';}catch(e){}})();
 
 function renderDossier(R0){
   const T=UI[lang],R=loc(R0,lang),a=R.actions||{},s=st(R.id),lb=R.loadBonus||0,loadBase=loadLimits;
@@ -130,7 +130,6 @@ function renderDossier(R0){
     <div><h3>${T.why}</h3><p>${R.why}</p></div>
     <div class="shinesec"><h3>${T.shine}</h3><ul>${R.shine.map(x=>`<li>${x}</li>`).join('')}</ul></div>
     <div class="lore"><h3>${T.lore} ${esc(R.lore.h)}</h3>${R.lore.t}</div>
-    <div class="gmnote"><h3>${T.gm}</h3>${R.gm}</div>
   </div>
 </article>`;
 }
@@ -145,8 +144,6 @@ function renderAll(){
   document.getElementById('crews').innerHTML=`<b>${T.crews}</b> ${T.crewsSub}<ul>${crews.map(c=>`<li><b>${esc(c.n)}:</b> ${esc(c.t)}</li>`).join('')}</ul>`;
   document.getElementById('dossiers').innerHTML=RUNNERS.map(renderDossier).join('');
   document.getElementById('fine').innerHTML=T.fine;
-  document.body.classList.toggle('player',!gm);
-  const bg=document.getElementById('btnGM');bg.setAttribute('aria-pressed',gm?'true':'false');bg.lastChild.textContent=gm?T.gmOn:T.gmOff;
   document.body.classList.toggle('shine-on',shine);
   const bs=document.getElementById('btnShine');bs.setAttribute('aria-pressed',shine?'true':'false');bs.lastChild.textContent=T.shineBtn;
   bind();
@@ -160,14 +157,12 @@ function bind(){
   document.querySelectorAll('[data-reset]').forEach(b=>b.addEventListener('click',()=>{const old=saved[b.dataset.reset]||{};delete saved[b.dataset.reset];const fresh=st(b.dataset.reset);fresh.name=old.name||'';fresh.pron=old.pron||'';save();const R=RUNNERS.find(r=>r.id===b.dataset.reset);renderAll();}));
 }
 (function boot(){
-  const btn=document.getElementById('btnGM');
-  btn.addEventListener('click',()=>{gm=!gm;try{localStorage.setItem('fp-runner-gm',gm?'1':'0');}catch(e){}renderAll();});
   document.getElementById('btnShine').addEventListener('click',()=>{shine=!shine;try{localStorage.setItem('fp-shine',shine?'1':'0');}catch(e){}renderAll();});
   const setLang=l=>{lang=l;try{localStorage.setItem('fp-lang',l);}catch(e){}renderAll();};
   document.getElementById('langDE').addEventListener('click',()=>setLang('de'));
   document.getElementById('langEN').addEventListener('click',()=>setLang('en'));
-  // ?print=1: Druckfassung für tools/make-pdf.js (SL-Notizen und Spieltipps an, ohne die Wahl im Browser zu ändern)
-  try{if(new URLSearchParams(location.search).get('print')==='1'){gm=true;shine=true;}}catch(e){}
+  // ?print=1: Druckfassung für tools/make-pdf.js (Spieltipps an, ohne die Wahl im Browser zu ändern)
+  try{if(new URLSearchParams(location.search).get('print')==='1'){shine=true;}}catch(e){}
   renderAll();
   // Deep Link #runner-id: nach dem Laden der Schriften erneut hinscrollen
   if(location.hash){const go=()=>{const el=document.getElementById(decodeURIComponent(location.hash.slice(1)));if(el)el.scrollIntoView({block:'start',behavior:'instant'});};go();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(go);}
