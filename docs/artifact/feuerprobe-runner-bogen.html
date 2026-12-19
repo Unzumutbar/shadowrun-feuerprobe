@@ -681,9 +681,10 @@ function moveCheck(s,name,special=false){
 function abilityList(R,s){
   return R.abilities.map(ab=>{
     const check=ab.once&&R.id!=='fizz'?moveCheck(s,ab.n)+' ':'';
-    const note=ab.once?(lang==='de'?' · ohne Wurf':' · no roll'):'';
-    const text=ab.once?ab.t.replace(/ (ODER|OR) /,'<br><strong>$1</strong> '):ab.t;
-    return `<li><b>${check}${esc(ab.n)}<i>${esc(ab.tag)}${note}</i></b>${text}</li>`;
+    const text=ab.once?ab.t
+      .replace(/(^| (?:ODER|OR) )(„[^“]+“|“[^”]+”):?/g,'$1<strong>$2:</strong>')
+      .replace(/ (ODER|OR) /g,'<br><strong>$1</strong><br>'):ab.t;
+    return `<li><b>${check}${esc(ab.n)}<i>${esc(ab.tag)}</i></b>${text}</li>`;
   }).join('');
 }
 document.addEventListener('change',e=>{
