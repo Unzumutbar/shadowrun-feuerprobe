@@ -1,14 +1,14 @@
 /* ---------- Druckseite: Mappen, Teile-Checkliste, Einzelbögen, Drucktipps ----------
    Seitenzahlen und Größen kommen aus docs/pdf/manifest.js (window.FP_PDFS), geschrieben von tools/make-pdf.js. */
 const PUI={
- de:{title:'Drucken',sub:'Zwei fertige Mappen als je eine PDF: die SL-Mappe für die Spielleitung und das Spielerpaket für den Tisch. Darunter jedes Teil einzeln, zum Abhaken beim Drucken.',
+ de:{title:'Drucken',clockPdf:'Alarm Clock drucken (A4-PDF)',sub:'Zwei fertige Mappen als je eine PDF: die SL-Mappe für die Spielleitung und das Spielerpaket für den Tisch. Darunter jedes Teil einzeln, zum Abhaken beim Drucken.',
   whole:'Gesamt-PDF öffnen',pages:'S.',missing:'noch nicht erzeugt: node tools/make-pdf.js',pdf:'PDF',web:'Webseite',land:'quer',port:'hoch',gm:'SL',reset:'Häkchen zurücksetzen',
   duplexH:'Beidseitige Runnerbögen',duplexTip:'Vorne Charakterbogen, hinten Grundregeln und persönliche Spieltipps. A4 im Hochformat, beidseitig drucken und an der langen Kante wenden.',
   singlesH:'Einzelne Runnerbögen',tipsH:'Drucktipps',selfH:'Aus der Webseite selbst drucken',
   tips:['A4, Skalierung „Tatsächliche Größe“ bzw. 100 %, Kopf- und Fußzeilen des Browsers aus.','Die Gesamt-PDFs mischen Hoch- und Querformat (Pläne quer). Die meisten PDF-Betrachter drehen automatisch; sonst die Pläne einzeln drucken.','Für die beidseitigen Bögen im Sammel-PDF immer beide Seiten eines Runners auswählen, z. B. 1–2 und 5–6.','Die Spielerpläne zeigen keine SL-Notizen, versteckten Wege oder Sensoren und können offen auf dem Tisch liegen.','Die SL-Mappe enthält die Auflösung des Runs: nicht mit dem Spielerpaket verwechseln.'],
   self:[['Pläne: oben „Druckansicht“, dann SL- oder Spielerpläne.','meridian-spire-plaene.html'],['Runnerbögen: Runner wählen, Straßennamen vorausfüllen oder nicht, „Drucken“.','feuerprobe-runner-bogen.html'],['Cheat-Sheets: Alle, Spieler oder SL wählen, dann „Drucken“.','feuerprobe-regeln.html'],['SL-Leitfaden: „Drucken“ oben rechts; gedruckt wird der ganze Ablauf.','feuerprobe-leitfaden.html']],
   fine:'Die PDFs entstehen mit node tools/make-pdf.js aus denselben Seiten (Edge oder Chrome im Headless-Modus); die Gesamt-PDFs fügt pdf-lib zusammen.'},
- en:{title:'Print',sub:'Two ready-made binders as one PDF each: the GM binder for the game master and the player pack for the table. Below, every part on its own, to tick off while printing.',
+ en:{title:'Print',clockPdf:'Print Alert Clock (A4 PDF)',sub:'Two ready-made binders as one PDF each: the GM binder for the game master and the player pack for the table. Below, every part on its own, to tick off while printing.',
   whole:'Open complete PDF',pages:'p.',missing:'not generated yet: node tools/make-pdf.js',pdf:'PDF',web:'Web page',land:'landscape',port:'portrait',gm:'GM',reset:'Reset ticks',
   duplexH:'Double-sided runner sheets',duplexTip:'Character sheet on the front, core rules and runner tips on the back. Print double-sided on A4 portrait and flip on the long edge.',
   singlesH:'Single runner sheets',tipsH:'Print tips',selfH:'Printing from the web pages',
@@ -27,6 +27,7 @@ function info(f){const m=PDFS[lang+'/'+f];if(!m)return '';const t=PUI[lang];retu
 function render(){
   const t=PUI[lang];document.documentElement.lang=lang;
   document.querySelectorAll('[data-t]').forEach(el=>{el.textContent=t[el.dataset.t]||'';});
+  document.getElementById('clockPdf').href='pdf/'+lang+'/alert-clock.pdf';
   document.getElementById('binders').innerHTML=Object.entries(MAPPEN).map(([key,M])=>{
     const f=M.file[lang];const have=!!PDFS[lang+'/'+f];
     const parts=M.parts.filter(p=>p.file[lang]);
