@@ -7,7 +7,7 @@ const UI={
   karma:'Karma · Rollenleiste (Playbook)',karmaPb:'Playbook:',karma2:'Du hast Überzeugung, Herkunft oder Hintergrund ausgespielt.',karma3:'Dein Laster oder Trauma hat dir Ärger gemacht.',
   actions:'Actions · {points} Punkte',resist:'Resistance',sup:'übernatürlich',
   edge:'Edge',edgeSub:'+1W6 für dich 2 · für andere 1',harm:'Harm',harmSub:'Verletzung · 4 = tödlich',lvl:'Stufe',h3:'braucht Hilfe',h2:'−1d',h1:'−1 Wirkung',
-  armor:'Armor',load:'Load',loadSub:'vor dem Run wählen',loadBonus:'durch Metatyp',
+  armor:'Panzerung',load:'Load',loadSub:'vor dem Run wählen',loadBonus:'durch Metatyp',
   abilities:'Spezialfähigkeiten',gear:'Ausrüstung · Traglast (Load)',
   shine:'So glänzt du im Meridian Spire',friend:'Freund',rival:'Rivale',why:'Warum du diesen Job nimmst',
   dice:'<b>Würfeln:</b> nur der höchste W6 zählt · 6 Erfolg · 4/5 Erfolg mit Consequence · 1–3 Fehlschlag · zwei 6en Critical · Position = Risiko · Effect = Wirkung · Vor dem Wurf mehr Risiko für mehr Wirkung',sheet:'Bogen',
@@ -35,7 +35,7 @@ function dots(n){let h='<span class="dots">';for(let i=0;i<4;i++)h+='<i class="'
 /* Sprachschicht: EN-Texte über die deutsche Basis legen (Arrays nach Index) */
 function loc(R,lang){
   if(lang!=='en'||!EN[R.id])return R;const e=EN[R.id];const o=Object.assign({},R,e);
-  o.metaTraits=R.metaTraits[0][0]==="Permutationen"?[["Permutations","Choose up to two for this run."],["□ Local knowledge","You know the delivery routes."],["□ Good manners","You know gala etiquette."],["□ Linguist","You speak an extra language."],["□ Connected","You know a staff member."]]:R.metaTraits.map((t,i)=>[t[0],(e.metaTraits||[])[i]??t[1]]);
+  o.metaTraits=R.metaTraits.map((t,i)=>[t[0],(e.metaTraits||[])[i]??t[1]]);
   o.abilities=R.abilities.map((a,i)=>Object.assign({},a,(e.abilities||[])[i]||{}));
   o.items=R.items.map((it,i)=>Object.assign({},it,{n:it.en||it.n,t:(e.items||[])[i]??it.t}));
   o.karma=e.karma||R.karma;o.shine=e.shine||R.shine;o.lore=e.lore||R.lore;o.friend=e.friend||R.friend;o.rival=e.rival||R.rival;
@@ -56,6 +56,7 @@ function renderSheet(R0,idx,total){
   const attrs=ATTRS.map(([k,acts])=>`<div class="attr"><h4><span>${k} <span class="res">· ${T.resist} ${resist(k)}d</span></span><span class="kt" title="Karma ${k}">${bx(6,'sm')}</span></h4>${acts.map(([id,en])=>`<div class="act"><div class="an">${en}<small>${T.glosses[id]}</small></div>${dots(a[id]||0)}</div>`).join('')}${k==='Willpower'?supRow:''}</div>`).join('');
   const armor=armorOptions(R.id,lang).map(([k,l])=>`<label><i class="bx${k==='extra'?' dash':''}"></i>${l}</label>`).join('');
   const load=Object.entries(loadLimits).map(([l,n])=>`<label><input type="radio" class="loadChoice" name="${R.id}-load" value="${l}" ${s.load===l?'checked':''}>${l[0].toUpperCase()+l.slice(1)} ${n+lb}</label>`).join('');
+  const loadRow=`<div class="inl sheetLoad" role="group" aria-label="${T.load}">${load}<output aria-label="${T.load}"></output></div>`;
   const pbDesc=R.pbDesc.replace(/^[^:]+:\s*/,'');
   const tips=`<section class="shinesec"><h3>${T.shine}</h3><ul class="shine">${R.shine.map(x=>`<li>${x}</li>`).join('')}</ul></section>`;
   const spells=R.spells?`<section><h3>${esc(R.spells.h)}</h3><ul class="ab">${R.spells.list.map(sp=>`<li><b>${esc(sp.n)}</b>${sp.t}</li>`).join('')}</ul></section>`:'';
@@ -84,11 +85,11 @@ function renderSheet(R0,idx,total){
         <div class="row"><div class="lv">${T.lvl} 2<small>${T.h2}</small></div><div class="cells"><div class="cell"></div><div class="cell"></div></div></div>
         <div class="row"><div class="lv">${T.lvl} 1<small>${T.h1}</small></div><div class="cells"><div class="cell"></div><div class="cell"></div></div></div>
       </div></div>
-      <div class="trk"><div class="grp"><div><h5>${T.armor}</h5><div class="inl">${armor}</div></div><div><h5>${T.load} <output></output>${lb?' (+'+lb+')':''}</h5><div class="inl">${load}</div></div></div></div>
+      <div class="trk"><h4>${T.armor}</h4><p class="gearInfo">${armorHint()}</p><div class="inl">${armor}</div></div>
     </div>
     <div class="col">
       ${spells}
-      <section><h3>${T.gear}</h3>${gearTable(R,s)}</section>
+      <section><h3>${T.gear}</h3>${gearTable(R,s,loadRow)}</section>
       ${tips}
     </div>
   </div>

@@ -30,8 +30,13 @@ function validate(doc){
   // Older exports kept a second Ravn ability and one placeholder human trait.
   const shape=templates[doc.template],f=doc.fields;
   if(f&&typeof f==='object'&&!Object.hasOwn(f,'showKarma'))f.showKarma=false;
+  if(doc.template.endsWith('-bastion')&&['Leichte Panzerung','Light Armor'].includes(f?.items?.[0]?.n)){
+    f.items[0]=structuredClone(shape.items[0]);
+  }
   if(doc.template.endsWith('-ravn')&&f?.abilities?.length===2&&f.abilities[0]?.n==='Awakened')f.abilities=f.abilities.slice(1);
-  if(Array.isArray(f?.metaTraits)&&f.metaTraits.length===1&&shape.metaTraits.length===5&&f.metaTraits[0]?.[0]==='Mensch')f.metaTraits=structuredClone(shape.metaTraits);
+  if(shape.metaTraits[0]?.[0]==='Bonus'&&['Permutationen','Permutations','Mensch'].includes(f?.metaTraits?.[0]?.[0])){
+    f.metaTraits=structuredClone(shape.metaTraits);
+  }
   if(Array.isArray(f?.items))for(const item of f.items)if(item?.l===0)item.l=1;
   check(shape,f,'');
   if(!doc.fields.street.trim())throw Error('Bitte einen Straßennamen angeben.');

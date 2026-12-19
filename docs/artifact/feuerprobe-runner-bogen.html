@@ -97,8 +97,6 @@ body.only .sheet.show{display:flex}
 .harm .cell{border:.6pt solid var(--rule);border-radius:.8mm;min-height:5mm;background:var(--box)}
 .inl{display:flex;flex-wrap:wrap;gap:.8mm 2.4mm;align-items:center;font-size:6.6pt}
 .inl label{display:inline-flex;align-items:center;gap:1mm}
-.grp{display:grid;grid-template-columns:1fr 1fr;gap:2mm}
-.grp h5{margin:0 0 .6mm;font:700 6.6pt "Barlow Condensed",sans-serif;letter-spacing:.1em;text-transform:uppercase}
 /* Fähigkeiten & Ausrüstung */
 .ab{margin:0;padding:0;list-style:none;display:grid;gap:1.4mm}
 .ab li{font-size:6.9pt;color:var(--ink-2);padding-left:1.8mm;border-left:1.6pt solid var(--pb)}
@@ -130,8 +128,6 @@ body:not(.shine-on) .shinesec{display:none}
   .sheet{box-shadow:none;margin:0;break-after:page;page-break-after:always;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .sheet:last-child{break-after:auto;page-break-after:auto}
   .fld input{color:#000}
-  .sheet:not(:has(.loadChoice:checked,.gearCheck:checked)) output{font-size:0}
-  .sheet:not(:has(.loadChoice:checked,.gearCheck:checked)) output::after{content:"___ / ___";font-size:7pt}
 }
 
 .standardGear{display:grid;grid-template-columns:1fr 1fr;gap:.7mm 1mm}
@@ -153,13 +149,16 @@ body:not(.rivals) .band{grid-template-columns:1fr 1.2fr 1.35fr}
 .sheet .gearInfo,.sheet .items,.sheet .standardGear,.sheet .ab li,.sheet .tr,.sheet .kv,.sheet .txt{font-size:7.6pt}
 .sheet .items td{padding-block:.8mm}
 .sheet .standardGear{row-gap:1.2mm}
+.sheet .standardGear+h3{margin-top:3mm}
+.sheet .sheetLoad{gap:1mm 1.6mm;margin:1.4mm 0 2mm;padding:1.2mm 0;border-block:.5pt solid var(--line);font-weight:600}
+.sheetLoad output{margin-left:auto;min-width:12mm;text-align:center;white-space:pre;font-variant-numeric:tabular-nums}
+.sheetLoad label{cursor:pointer}
 .sheet .band p,.sheet .lore{font-size:7pt}
 .sheet h3{font-size:7pt;letter-spacing:.07em}
 .sheet .attr h4 .res{white-space:nowrap}
 .sheet .inl{font-size:7.2pt}
 .sheet .trk h5{font-size:7pt}
 .sheet .attr h4{letter-spacing:.03em;gap:1mm}
-.sheet .grp{grid-template-columns:1fr 1.1fr}
 
 .extraGear,.traumaField{display:flex;align-items:center;gap:2mm;margin-top:1mm;font-size:inherit}
 .extraGear input,.traumaField input{min-width:0;flex:1;background:transparent;color:inherit;border:0;border-bottom:1px solid currentColor;font:inherit;padding:0}
@@ -231,7 +230,7 @@ const RUNNERS=[
  role:'Wird zu jemandem, der hier sein darf: Catering, Versicherungsgutachten, Sicherheitsdienst. Holt die Keycard, ohne dass jemand merkt, dass sie geholt wurde.',
  feel:'Verkleidung, Täuschung, der Moment, in dem alle glauben, was du sagst. Du gewinnst Szenen, in denen niemand die Waffe zieht.',
  actions:{influence:2,consort:1,finesse:1,survey:1,study:1,prowl:1,fight:1},
- metaTraits:[['Permutationen','Wähle bis zu zwei Vorteile für diesen Run.'],['□ Ortskundig','Du kennst die Lieferwege.'],['□ Gute Manieren','Du kennst die Gala-Etikette.'],['□ Sprachtalent','Du sprichst eine weitere Sprache.'],['□ Vernetzt','Du kennst jemanden im Personal.']],
+ metaTraits:[['Bonus','Verteile vor dem Run zwei zusätzliche Punkte auf beliebige Actions.']],
  cyber:'Ein unauffälliges Stimm-Modulator-Implantat im Kehlkopf (verändert Tonlage und Akzent) und eine Datenbuchse hinter dem Ohr für Simsense-Aufnahmen aus deiner Trid-Zeit.',
  karma:['Du hast eine Herausforderung mit Täuschung oder Information gelöst.'],
  abilities:[{n:'Master of Disguise',tag:'Start',t:'Mit Verkleidung oder anderer verdeckter Irreführung erhältst du +1d auf Würfe, um Verdacht zu zerstreuen oder abzulenken. Wirfst du die Verkleidung ab, verschafft dir die Überraschung die Initiative in der Situation.'}],
@@ -291,7 +290,7 @@ const RUNNERS=[
  role:'Luftweg, Fassadengondel, Skycab, Drohnen im Schacht: Wo andere eine Tür suchen, siehst du einen Flugkorridor. Du bringst die Crew hoch und wieder runter.',
  feel:'Fahrzeuge, Drohnen und der Blick durch fremde Kameras. Dein Körper sitzt im Van, dein Kopf fliegt schon über dem Turm.',
  actions:{engineer:2,finesse:2,interface:1,survey:1,stalk:1,fight:1},
- metaTraits:[['Permutationen','Wähle bis zu zwei Vorteile für diesen Run.'],['□ Ortskundig','Du kennst die Lieferwege.'],['□ Gute Manieren','Du kennst die Gala-Etikette.'],['□ Sprachtalent','Du sprichst eine weitere Sprache.'],['□ Vernetzt','Du kennst jemanden im Personal.']],
+ metaTraits:[['Bonus','Verteile vor dem Run zwei zusätzliche Punkte auf beliebige Actions.']],
  cyber:'Steuerimplantat (Control Rig) im Nacken, das dich direkt mit Drohnen und Fahrzeugen verbindet. Wenn du „rigst“, sackt dein Körper zusammen und atmet flach. Deine linke Hand ist eine schlichte Prothese aus Armeebestand.',
  karma:['Du hast eine Herausforderung mit technischem Können oder Kontrolle gelöst.'],
  abilities:[{n:'Ace',tag:'Start',t:'Mit Finesse steuerst du jedes Fahrzeug. Bei schwierigen Manövern zählt dein Können als besonderer Vorteil (Potency). Die Spielleitung kann dadurch die Wirkung erhöhen.'}],
@@ -326,7 +325,7 @@ const RUNNERS=[
  karma:['Du hast eine Herausforderung mit Gewalt oder Zwang gelöst.'],
  abilities:[{n:'Bodyguard',tag:'Start',t:'Übernimmst du eine Folge für jemanden, würfelst du beim Widerstand +1W6. Suchst du nach drohenden Gefahren, erfährst du eine Stufe mehr (+1 Effect), etwa auch den Schusswinkel des Schützen. Nur bei Ungewissheit würfeln, z. B. Survey.'}],
  items:[
-  {n:'Leichte Panzerung',en:'Light Armor',l:1,rec:true,t:'Leichter und unauffälliger als normale Panzerung, mit (echter oder gefälschter) Sicherheitslizenz. Passiert den Bogen im Foyer plausibel.'},
+  {n:'Ballistischer Schild',en:'Ballistic Shield',l:2,rec:true,t:'Mobile Deckung gegen Beschuss für dich oder eine Person hinter dir. Bindet eine Hand und fällt auf.'},
   {n:'Hochwertige Schockhandschuhe',en:'Fine Scary Weapon/Tool',l:1,rec:true,t:'Schockhandschuhe: mehr Effect beim Einschüchtern, nicht mehr Schaden. Nichttödlich, wenn es sein muss.'},
   {n:'Sicherheitsfesseln',en:'Containment Manacles',l:1,rec:true,t:'Selbstschließende Handschellen mit schlagfester Kette. Ein Souvenir aus der Sicherheitszeit.'},
   {n:'Hochwertige schwere Waffe',en:'Fine Brutal Weapon',l:2,t:'Eine verheerende schwere Waffe, hier eine Schrotflinte aus Sentinel-Bestand. Potency, wenn Kraft oder Reichweite zählen.'},
@@ -381,7 +380,7 @@ const RUNNERS=[
  role:'Bewegt sich, wo Sensoren stehen, und spürt Gefahr, bevor sie eintritt. Liest Menschen wie einen Puls. Löst Konflikte mit einem Griff statt mit einer Kugel.',
  feel:'Wahrnehmung, Körperbeherrschung, ruhige Überlegenheit. Du bist die Figur, die die Falle sieht, bevor jemand hineinläuft.',
  actions:{prowl:2,finesse:1,fight:2,survey:1,study:1,stalk:1},
- metaTraits:[['Mensch','Keine besonderen Merkmale. Laut Regelwerk darfst du stattdessen bis zu zwei freie Permutationen wählen. Sprecht das mit der SL ab oder lasst es weg.']],
+ metaTraits:[['Bonus','Verteile vor dem Run zwei zusätzliche Punkte auf beliebige Actions.']],
  cyber:'Keine Implantate: Cyberware würde deine Magie schwächen. Deine Tätowierungen sind hochwertige mystische Körperkunst, ein Fokus, der deinen Weg trägt.',
  karma:['Du hast eine schwere Herausforderung mit innerer Vollkommenheit oder mystischer Kraft gelöst.'],
  abilities:[
@@ -480,7 +479,7 @@ chamaeleon:{
  friendsLabel:'Sly Friends',
  role:'Becomes someone who is allowed to be here: catering, insurance assessor, security. Fetches the keycard without anyone noticing it was fetched.',
  feel:'Disguise, deception, the moment everyone believes what you say. You win scenes in which nobody draws a gun.',
- metaTraits:['No special traits. By the rules you may instead pick up to two free permutations to represent an easier life. Talk it over with the GM or skip it.'],
+ metaTraits:['Before the run, distribute two extra dots among any actions you choose.'],
  cyber:'An inconspicuous voice modulator in the larynx (changes pitch and accent) and a datajack behind the ear for simsense recordings from your trid days.',
  karma:['You addressed a challenge with deception or information.'],
  abilities:[{tag:'Start',t:'When you use a disguise or other form of covert misdirection, you get +1d to rolls to confuse or deflect suspicion. When you throw off your disguise, the resulting surprise gives you the initiative in the situation.'}],
@@ -524,7 +523,7 @@ zephyr:{
  friendsLabel:'Handy Friends',
  role:'Air route, facade gondola, skycab, drones in the shaft: where others look for a door, you see a flight corridor. You get the crew up and back down.',
  feel:'Vehicles, drones and the view through other people’s cameras. Your body sits in the van; your head is already flying over the tower.',
- metaTraits:['No special traits. By the rules you may instead pick up to two free permutations. Talk it over with the GM or skip it.'],
+ metaTraits:['Before the run, distribute two extra dots among any actions you choose.'],
  cyber:'A control rig in the neck that links you directly to drones and vehicles. When you “rig”, your body slumps and breathes shallowly. Your left hand is a plain army-issue prosthesis.',
  karma:['You addressed a challenge with technical skill or control.'],
  abilities:[{tag:'Start',t:'Use Finesse to start, pilot and land any vehicle. On difficult maneuvers your skill gives you potency, a special advantage that can increase effect.'}],
@@ -551,7 +550,7 @@ bastion:{
  cyber:'No implants, on principle. “I have seen enough chrome in faces that felt nothing anymore.” Kevlar under the coat instead, and a security license that still looks real.',
  karma:['You addressed a challenge with violence or coercion.'],
  abilities:[{tag:'Start',t:'When you take a consequence for a teammate, add +1d to resistance. When scouting for threats, get +1 effect, such as spotting a sniper’s firing angle too. Only roll if uncertain, for example with Survey.'}],
- items:['Lighter and less conspicuous than normal armor, with a (real or forged) security license. Passes the arch in the foyer plausibly.','Shock gloves: more effect when you intimidate, not more harm. Non-lethal when it has to be.','Self-latching manacles with impact-resistant chain. A souvenir from the security days.','A devastating heavy weapon, here a shotgun from Sentinel stock. Potency when power or reach matter.','Combat drug: strength, pain tolerance, rage for minutes. Then two consequences: “Can’t tell friend from foe” and “Can’t stop until they’re all broken”.','Standard: a telescopic baton. Getting medieval, but under control.'],
+ items:['Mobile cover against gunfire for you or someone behind you. Takes one hand and draws attention.','Shock gloves: more effect when you intimidate, not more harm. Non-lethal when it has to be.','Self-latching manacles with impact-resistant chain. A souvenir from the security days.','A devastating heavy weapon, here a shotgun from Sentinel stock. Potency when power or reach matter.','Combat drug: strength, pain tolerance, rage for minutes. Then two consequences: “Can’t tell friend from foe” and “Can’t stop until they’re all broken”.','Standard: a telescopic baton. Getting medieval, but under control.'],
  friend:{n:'Doc Amsel, street doctor in Tacoma',t:'Patches up runners without questions and amputated Bastion’s horn. She knows every bodyguard in town who is on duty at a gala tonight.'},
  rival:{n:'Dorian Kade, head of security at the gala',t:'Was Bastion’s team leader at Sentinel Solutions and signed the dismissal. Kade has a memory for faces and two chromed arms Bastion never liked.'},
  why:'You need the money for Tacoma, but you take the job because Mr. Johnson said: no wetwork. A run where nobody dies, in a tower Kade guards. You want to prove that security can be beaten without a shoot order.',
@@ -591,7 +590,7 @@ stille:{
  friendsLabel:'Strange Friends',
  role:'Moves where sensors stand and senses danger before it arrives. Reads people like a pulse. Solves conflicts with a grip instead of a bullet.',
  feel:'Perception, body control, quiet superiority. You are the one who sees the trap before anyone walks into it.',
- metaTraits:['No special traits. By the rules you may instead pick up to two free permutations. Talk it over with the GM or skip it.'],
+ metaTraits:['Before the run, distribute two extra dots among any actions you choose.'],
  cyber:'No implants: cyberware would weaken your magic. Your tattoos are Fine Mystic Body Art, a focus that carries your way.',
  karma:['You addressed a tough challenge with inner perfection or mystical power.'],
  abilities:[{tag:'Required',t:'Way of the Body · Fight, Finesse, Prowl and Wreck are physical actions. Resist supernatural consequences with Body. Adept Senses grants superhuman perception.'},{tag:'Start',t:'Spend 1 edge to perceive beyond normal limits for several minutes. Detect subtle environmental changes (temperature, frequency, pressure), sense the presence of danger, become a living lie detector.'}],
@@ -637,29 +636,36 @@ const CREWS_EN=[
 
 // Use stable template IDs, including for renamed characters in the editor.
 function armorOptions(id,language){
-  const options=[['armor','Armor'],['heavy','Heavy']];
+  const options=[['armor',language==='de'?'Leicht':'Light'],['heavy',language==='de'?'Schwer':'Heavy']];
   if(id==='fizz')options.push(['special','Special']);
   if(id==='bastion')options.push(['extra',language==='de'?'Troll-Panzerung':'Troll armor']);
   return options;
 }
 
+function armorHint(){
+  return lang==='de'?'Leichte Panzerung schützt einmal. Bei schwerer Panzerung zuerst Leicht, beim zweiten Treffer Schwer abstreichen.':'Light armor protects once. With heavy armor, mark Light on the first hit and Heavy on the second.';
+}
 // Original key, load, German label and optional English label. Keep saved selections across languages.
 const standardGear=[
-  ['Kommlink',0,'Kommlink','Comm'],['Armor',2,'Panzerung'],['Pistole',1,'Pistole','Pistol'],
+  ['Kommlink',0,'Kommlink','Comm'],['Pistole',1,'Pistole','Pistol'],
+  ['Light Armor',1,'Leichte Panzerung'],['Armor',2,'Schwere Panzerung','Heavy Armor'],
   ['Burglary Gear',1,'Einbruchswerkzeug'],['Climbing Gear',2,'Kletterausrüstung'],
   ['Subterfuge Supplies',1,'Täuschungsausrüstung'],['Quiet Weapon',1,'Lautlose Waffe'],
   ['Medieval Weapon',1,'Nahkampfwaffe'],['Technical Tools',1,'Technisches Werkzeug'],
   ['Demolition Tools',2,'Sprengwerkzeug'],['Lighting Gear',1,'Beleuchtung'],['Ammo',1,'Munition']
 ];
 const loadLimits={light:3,normal:5,heavy:6};
-function gearTable(R,s){
+function gearTable(R,s,loadRow=''){
   const de=lang==='de';
+  // Older saves could contain both the generic Armor and Bastion’s Light Armor.
+  if(s.packed?.includes('Armor'))s.packed=s.packed.filter(n=>n!=='Light Armor');
   const check=(name,cost,label=name)=>`<input type="checkbox" class="gearCheck" data-cost="${cost}" value="${esc(name)}" aria-label="${esc(label)}" ${s.packed?.includes(name)?'checked':''}>`;
   const listed=R.items.map(it=>it.n.replace(/^A /,''));
   const standard=standardGear.map(([n,l,german,en])=>[n,l,de?german:en||n])
     .filter(([n,,label])=>!listed.includes(label)&&!listed.includes(n)).map(([n,l,label])=>
     `<label>${l?check(n,l,label):'<span aria-hidden="true">✓</span>'} <b>${l}</b> ${label.replace(/(Einbruchs|Spreng|Kletter|Täuschungs)(werkzeug|ausrüstung)/,'$1&shy;$2')}</label>`).join('');
-  return `<p class="gearInfo">${de?'Wähle vor dem Run deinen Load (Light, Normal, Heavy). Hake erst bei Bedarf ab, was du dabei hast. ● empfohlen.':'Choose your load (Light, Normal, Heavy) before the run. Tick items only when you need them. ● recommended.'}</p>
+  return `<p class="gearInfo">${de?'Wähle vor dem Run deinen Load (Light, Normal, Heavy). Hake erst bei Bedarf ab, was du dabei hast.':'Choose your load (Light, Normal, Heavy) before the run. Tick items only when you need them.'}<br><span style="color:var(--pb)">●</span> ${de?'empfohlen.':'recommended.'}</p>
+    ${loadRow}
     <table class="items"><tbody>${R.items.map(it=>`<tr class="${it.rec?'rec':''}"><td class="ck">${check(it.en||it.n,it.l,it.n)}</td><td class="ld">${it.l}</td><td><b>${esc(it.n)}</b> ${it.t}</td></tr>`).join('')}</tbody></table>
     <h3>${de?'Standardausrüstung':'Standard gear'}</h3><div class="standardGear">${standard}</div>
     <h3>${de?'Eigene Ausrüstung':'Extra gear'}</h3>
@@ -672,13 +678,24 @@ function showLoad(el){
   const max=loadLimits[s.load]+(R.loadBonus||0);
   const out=el.querySelector('output');
   out.classList.toggle('over',used>max);
+  if(!max&&el.classList.contains('sheet')){
+    out.textContent=(used||'')+' / ';
+    return;
+  }
   out.textContent=used+' / '+(max||'–')+(used>max?(lang==='de'?' zu viel':' over'):'');
 }
 document.addEventListener('change',e=>{
   const i=e.target;
   if(!i.matches('.gearCheck,.loadChoice,.loadsel input'))return;
   const el=i.closest('.sheet,.dossier'),s=st(el.id);
-  if(i.matches('.gearCheck'))s.packed=[...el.querySelectorAll('.gearCheck:checked')].map(c=>c.value);
+  if(i.matches('.gearCheck')){
+    if(i.checked&&i.closest('.standardGear')&&['Light Armor','Armor'].includes(i.value)){
+      const other=i.value==='Armor'?'Light Armor':'Armor';
+      const box=el.querySelector('.standardGear input[value="'+other+'"]');
+      if(box)box.checked=false;
+    }
+    s.packed=[...el.querySelectorAll('.gearCheck:checked')].map(c=>c.value);
+  }
   else s.load=i.value;
   showLoad(el);
   save();
@@ -717,7 +734,7 @@ const UI={
   karma:'Karma · Rollenleiste (Playbook)',karmaPb:'Playbook:',karma2:'Du hast Überzeugung, Herkunft oder Hintergrund ausgespielt.',karma3:'Dein Laster oder Trauma hat dir Ärger gemacht.',
   actions:'Actions · {points} Punkte',resist:'Resistance',sup:'übernatürlich',
   edge:'Edge',edgeSub:'+1W6 für dich 2 · für andere 1',harm:'Harm',harmSub:'Verletzung · 4 = tödlich',lvl:'Stufe',h3:'braucht Hilfe',h2:'−1d',h1:'−1 Wirkung',
-  armor:'Armor',load:'Load',loadSub:'vor dem Run wählen',loadBonus:'durch Metatyp',
+  armor:'Panzerung',load:'Load',loadSub:'vor dem Run wählen',loadBonus:'durch Metatyp',
   abilities:'Spezialfähigkeiten',gear:'Ausrüstung · Traglast (Load)',
   shine:'So glänzt du im Meridian Spire',friend:'Freund',rival:'Rivale',why:'Warum du diesen Job nimmst',
   dice:'<b>Würfeln:</b> nur der höchste W6 zählt · 6 Erfolg · 4/5 Erfolg mit Consequence · 1–3 Fehlschlag · zwei 6en Critical · Position = Risiko · Effect = Wirkung · Vor dem Wurf mehr Risiko für mehr Wirkung',sheet:'Bogen',
@@ -745,7 +762,7 @@ function dots(n){let h='<span class="dots">';for(let i=0;i<4;i++)h+='<i class="'
 /* Sprachschicht: EN-Texte über die deutsche Basis legen (Arrays nach Index) */
 function loc(R,lang){
   if(lang!=='en'||!EN[R.id])return R;const e=EN[R.id];const o=Object.assign({},R,e);
-  o.metaTraits=R.metaTraits[0][0]==="Permutationen"?[["Permutations","Choose up to two for this run."],["□ Local knowledge","You know the delivery routes."],["□ Good manners","You know gala etiquette."],["□ Linguist","You speak an extra language."],["□ Connected","You know a staff member."]]:R.metaTraits.map((t,i)=>[t[0],(e.metaTraits||[])[i]??t[1]]);
+  o.metaTraits=R.metaTraits.map((t,i)=>[t[0],(e.metaTraits||[])[i]??t[1]]);
   o.abilities=R.abilities.map((a,i)=>Object.assign({},a,(e.abilities||[])[i]||{}));
   o.items=R.items.map((it,i)=>Object.assign({},it,{n:it.en||it.n,t:(e.items||[])[i]??it.t}));
   o.karma=e.karma||R.karma;o.shine=e.shine||R.shine;o.lore=e.lore||R.lore;o.friend=e.friend||R.friend;o.rival=e.rival||R.rival;
@@ -766,6 +783,7 @@ function renderSheet(R0,idx,total){
   const attrs=ATTRS.map(([k,acts])=>`<div class="attr"><h4><span>${k} <span class="res">· ${T.resist} ${resist(k)}d</span></span><span class="kt" title="Karma ${k}">${bx(6,'sm')}</span></h4>${acts.map(([id,en])=>`<div class="act"><div class="an">${en}<small>${T.glosses[id]}</small></div>${dots(a[id]||0)}</div>`).join('')}${k==='Willpower'?supRow:''}</div>`).join('');
   const armor=armorOptions(R.id,lang).map(([k,l])=>`<label><i class="bx${k==='extra'?' dash':''}"></i>${l}</label>`).join('');
   const load=Object.entries(loadLimits).map(([l,n])=>`<label><input type="radio" class="loadChoice" name="${R.id}-load" value="${l}" ${s.load===l?'checked':''}>${l[0].toUpperCase()+l.slice(1)} ${n+lb}</label>`).join('');
+  const loadRow=`<div class="inl sheetLoad" role="group" aria-label="${T.load}">${load}<output aria-label="${T.load}"></output></div>`;
   const pbDesc=R.pbDesc.replace(/^[^:]+:\s*/,'');
   const tips=`<section class="shinesec"><h3>${T.shine}</h3><ul class="shine">${R.shine.map(x=>`<li>${x}</li>`).join('')}</ul></section>`;
   const spells=R.spells?`<section><h3>${esc(R.spells.h)}</h3><ul class="ab">${R.spells.list.map(sp=>`<li><b>${esc(sp.n)}</b>${sp.t}</li>`).join('')}</ul></section>`:'';
@@ -794,11 +812,11 @@ function renderSheet(R0,idx,total){
         <div class="row"><div class="lv">${T.lvl} 2<small>${T.h2}</small></div><div class="cells"><div class="cell"></div><div class="cell"></div></div></div>
         <div class="row"><div class="lv">${T.lvl} 1<small>${T.h1}</small></div><div class="cells"><div class="cell"></div><div class="cell"></div></div></div>
       </div></div>
-      <div class="trk"><div class="grp"><div><h5>${T.armor}</h5><div class="inl">${armor}</div></div><div><h5>${T.load} <output></output>${lb?' (+'+lb+')':''}</h5><div class="inl">${load}</div></div></div></div>
+      <div class="trk"><h4>${T.armor}</h4><p class="gearInfo">${armorHint()}</p><div class="inl">${armor}</div></div>
     </div>
     <div class="col">
       ${spells}
-      <section><h3>${T.gear}</h3>${gearTable(R,s)}</section>
+      <section><h3>${T.gear}</h3>${gearTable(R,s,loadRow)}</section>
       ${tips}
     </div>
   </div>

@@ -14,7 +14,7 @@
  karma:['Du hast eine Herausforderung mit Gewalt oder Zwang gelöst.'],
  abilities:[{n:'Bodyguard',tag:'Start',t:'Übernimmst du eine Folge für jemanden, würfelst du beim Widerstand +1W6. Suchst du nach drohenden Gefahren, erfährst du eine Stufe mehr (+1 Effect), etwa auch den Schusswinkel des Schützen. Nur bei Ungewissheit würfeln, z. B. Survey.'}],
  items:[
-  {n:'Leichte Panzerung',en:'Light Armor',l:1,rec:true,t:'Leichter und unauffälliger als normale Panzerung, mit (echter oder gefälschter) Sicherheitslizenz. Passiert den Bogen im Foyer plausibel.'},
+  {n:'Ballistischer Schild',en:'Ballistic Shield',l:2,rec:true,t:'Mobile Deckung gegen Beschuss für dich oder eine Person hinter dir. Bindet eine Hand und fällt auf.'},
   {n:'Hochwertige Schockhandschuhe',en:'Fine Scary Weapon/Tool',l:1,rec:true,t:'Schockhandschuhe: mehr Effect beim Einschüchtern, nicht mehr Schaden. Nichttödlich, wenn es sein muss.'},
   {n:'Sicherheitsfesseln',en:'Containment Manacles',l:1,rec:true,t:'Selbstschließende Handschellen mit schlagfester Kette. Ein Souvenir aus der Sicherheitszeit.'},
   {n:'Hochwertige schwere Waffe',en:'Fine Brutal Weapon',l:2,t:'Eine verheerende schwere Waffe, hier eine Schrotflinte aus Sentinel-Bestand. Potency, wenn Kraft oder Reichweite zählen.'},
@@ -69,7 +69,7 @@
  role:'Bewegt sich, wo Sensoren stehen, und spürt Gefahr, bevor sie eintritt. Liest Menschen wie einen Puls. Löst Konflikte mit einem Griff statt mit einer Kugel.',
  feel:'Wahrnehmung, Körperbeherrschung, ruhige Überlegenheit. Du bist die Figur, die die Falle sieht, bevor jemand hineinläuft.',
  actions:{prowl:2,finesse:1,fight:2,survey:1,study:1,stalk:1},
- metaTraits:[['Mensch','Keine besonderen Merkmale. Laut Regelwerk darfst du stattdessen bis zu zwei freie Permutationen wählen. Sprecht das mit der SL ab oder lasst es weg.']],
+ metaTraits:[['Bonus','Verteile vor dem Run zwei zusätzliche Punkte auf beliebige Actions.']],
  cyber:'Keine Implantate: Cyberware würde deine Magie schwächen. Deine Tätowierungen sind hochwertige mystische Körperkunst, ein Fokus, der deinen Weg trägt.',
  karma:['Du hast eine schwere Herausforderung mit innerer Vollkommenheit oder mystischer Kraft gelöst.'],
  abilities:[

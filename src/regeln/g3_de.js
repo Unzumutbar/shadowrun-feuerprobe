@@ -38,7 +38,7 @@ const SHEETS_DE={
     ['tbl',['Edge','Beispiel'],[['0','gewöhnlich, leichte Gelegenheit: Du hast den Weg zur Garage ausgekundschaftet.'],['1','komplex oder unwahrscheinlich: Eine Waffe liegt schon im Penthouse.'],['2+','aufwendig, mit Sonderchancen: Dein Name steht auf der Gästeliste.']],'nw'],
     ['p','Danach wie jede Action: manchmal ein Action Roll, manchmal ein Fortune Roll, manchmal gar nichts. Ein Flashback ist keine Zeitreise und macht nichts ungeschehen.']]},
    {h:'Load',sm:'vor dem Run wählen',b:[
-    ['tbl',['Load','Wirkung'],[['Light 3','schneller, unauffällig, passt zur Gala. Rüstkleidung oder ein sperriges Teil.'],['Normal 4–5','sieht nach Ärger aus. Schwere Rüstung oder zwei sperrige Teile.'],['Heavy 6','langsamer, wirkt wie im Einsatz. Bis zu drei sperrige Teile.']],'nw'],
+    ['tbl',['Load','Wirkung'],[['Light 3','schneller, unauffällig, passt zur Gala. Leichte Panzerung oder ein sperriges Teil.'],['Normal 4–5','sieht nach Ärger aus. Schwere Rüstung oder zwei sperrige Teile.'],['Heavy 6','langsamer, wirkt wie im Einsatz. Bis zu drei sperrige Teile.']],'nw'],
     ['p','Hausregel · Kommlink immer dabei (0). Alles andere erst bei Bedarf abhaken, mindestens 1 Load pro Gegenstand.']]},
    {h:'Plan & Engagement',sm:'kein stundenlanges Planen',b:[
     ['p','Wählt einen Plan und nennt das Detail. Dann würfelt die SL den <b>Engagement Roll</b> und schneidet direkt in die erste Gefahr.'],
@@ -81,8 +81,8 @@ const SHEETS_DE={
    {h:'Harm',sm:'Stufe 4 = tödlich',b:[
     ['tbl',['Stufe','Folge','Beispiel'],[['1 leicht','weniger Effect','zerschrammt, verstaucht, erschöpft'],['2 mittel','−1d','tiefer Schnitt, Gehirnerschütterung'],['3 schwer','handlungsunfähig: nur mit Hilfe oder pushen','Schuss in die Brust, gebrochenes Bein, geblendet'],['4','tödlich','tot, wenn du nicht widerstehst']]],
     ['p','Stufe 1 und 2 haben je zwei Felder, Stufe 3 eines. Ist die Zeile voll, rutscht neuer Harm eine Stufe höher. Die Strafe gilt, wenn die Verletzung zur Handlung passt. Kurzfristiges wie benommen oder in Panik ist kein Harm, sondern verschlechtert Position oder Effect.']]},
-   {h:'Armor',sm:'Kästchen auf dem Bogen',b:[
-    ['ul',['<b>Armor:</b> ankreuzen, um eine passende Consequence zu senken oder zu verhindern, <b>statt</b> Resistance zu würfeln. Braucht Panzerung (2 Load) oder leichte Panzerung (1).','<b>Heavy:</b> ein zweites Kästchen, nur mit schwerer Panzerung (+2 Load). Auf der Gala kaum plausibel.','Jedes Kästchen hält einmal pro Abend.','<b>Special:</b> nur wofür deine Fähigkeit es erlaubt (Fizz: Entdeckung oder Flucht, dabei Alarm −1).','<b>Troll-Panzer:</b> Bastions Extra-Kästchen.']]]},
+   {h:'Panzerung',sm:'Hausregel',b:[
+    ['ul',['Wähle nur eine Panzerung. Pro Treffer ein Kästchen statt Resistance nutzen, um Schaden zu mindern.','<b>Leicht (1 Load):</b> einmal Leicht.','<b>Schwer (2 Load insgesamt):</b> erst Leicht, beim zweiten Treffer Schwer. Jedes Kästchen einmal pro Abend.','Bastions Schild (2 Load) gibt Deckung, kein weiteres Kästchen.','<b>Special:</b> nur wofür deine Fähigkeit es erlaubt (Fizz: Entdeckung oder Flucht, dabei Alarm −1).','<b>Troll-Panzer:</b> Bastions Extra-Kästchen.']]]},
    {h:'Johnsons Bedingungen',cls:'warnbx',b:[
     ['ul',['<b>Kein Wetwork:</b> vermeidbare Tote sind ausdrücklich unerwünscht.','<b>Dr. Venn</b> darf nicht verletzt werden.','Verletzte oder tote Gäste und Angestellte drücken die Bezahlung.','Kampf ist laut: Schüsse und Explosionen treiben die Alert Clock.']]]},
    {h:'Nichttödlich im Team',b:[

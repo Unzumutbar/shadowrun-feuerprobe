@@ -34,7 +34,7 @@ const SHEETS_EN={
     ['tbl',['Edge','Example'],[['0','ordinary, easy opportunity: you scouted the way to the garage.'],['1','complex or unlikely: a weapon is already stashed in the penthouse.'],['2+','elaborate, special opportunities: your name is on the guest list.']],'nw'],
     ['p','Then it works like any action: sometimes an action roll, sometimes a fortune roll, sometimes no roll at all. A flashback isn’t time travel and can’t undo anything.']]},
    {h:'Load',sm:'choose before the run',b:[
-    ['tbl',['Load','Effect'],[['Light 3','faster, inconspicuous, fits the gala. Armoured clothing or one bulky item.'],['Normal 4–5','looks like trouble. Heavy armour or two bulky items.'],['Heavy 6','slower, looks like an operative. Up to three bulky items.']],'nw'],
+    ['tbl',['Load','Effect'],[['Light 3','faster, inconspicuous, fits the gala. Light armor or one bulky item.'],['Normal 4–5','looks like trouble. Heavy armour or two bulky items.'],['Heavy 6','slower, looks like an operative. Up to three bulky items.']],'nw'],
     ['p','House rule · Always carry your comm (0). Tick other items as needed, at least 1 load each.']]},
    {h:'Plan & engagement',sm:'no hour-long planning',b:[
     ['p','Pick a plan and name the detail. The GM rolls the <b>engagement roll</b> and cuts straight to the first danger.'],
@@ -78,7 +78,7 @@ const SHEETS_EN={
     ['tbl',['Level','Effect','Example'],[['1 lesser','less effect','scraped, sprained, tired'],['2 moderate','−1d','deep cut, concussion'],['3 severe','incapacitated: only with help or pushing','shot in the chest, broken leg, blinded'],['4','fatal','dead unless you resist']]],
     ['p','Levels 1 and 2 have two slots each, level 3 one. If a row is full, new harm moves up a level. The penalty applies when the injury fits the action. Short-lived states like dazed or panicked are not harm; they worsen position or effect.']]},
    {h:'Armour',sm:'boxes on your sheet',b:[
-    ['ul',['<b>Armor:</b> mark to reduce or avoid a fitting consequence <b>instead of</b> rolling resistance. Needs Armor in your load (2) or Light Armor (1).','<b>Heavy:</b> a second box, heavy armour only (+2 load). Hardly plausible at the gala.','Each box works once per evening.','<b>Special:</b> only for what your ability allows (Fizz: detection or escape, also reduce alert by 1).','<b>Troll armor:</b> Bastion’s extra box.']]]},
+    ['ul',['Choose one armor type. Mark one box per hit instead of rolling resistance to reduce harm.','<b>Light (1 load):</b> mark Light once.','<b>Heavy (2 load total):</b> mark Light first, then Heavy on the second hit. Each box works once per session.','Bastion’s shield (2 load) provides cover, no extra box.','<b>Special:</b> only for what your ability allows (Fizz: detection or escape, also reduce alert by 1).','<b>Troll armor:</b> Bastion’s extra box.']]]},
    {h:'Johnson’s conditions',cls:'warnbx',b:[
     ['ul',['<b>No wetwork:</b> avoidable deaths are explicitly unwanted.','<b>Dr. Venn</b> must not be harmed.','Injured or dead guests and staff cut the pay.','Fighting is loud: gunfire and explosions push the alert clock.']]]},
    {h:'Non-lethal in the crew',b:[

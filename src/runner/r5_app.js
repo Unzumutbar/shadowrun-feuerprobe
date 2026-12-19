@@ -4,7 +4,7 @@ const UI={
   role:'Rolle im Run:',profile:'Profil',look:'Aussehen',heritage:'Herkunft',background:'Hintergrund',vice:'Laster',idn:'IDN (SIN)',contacts:'Kontakte',metatype:'Metatyp:',implants:'Implantate & Körper',
   karma:'Karma-Auslöser',karmaAlways:'Dazu immer: Überzeugung, Herkunft oder Hintergrund ausgespielt · Laster oder Trauma haben Ärger gemacht.',
   actions:'Actions · {points} Punkte',sup:'Übernatürlich',resist:'Resistance',edgeSub:'+1W6 für dich 2 · für andere 1',harm:'Harm',harmSub:'Verletzung · 4 = tödlich',lvl:'Stufe',h1:'−1 Wirkung',h2:'−1d',h3:'braucht Hilfe',
-  armor:'Armor',load:'Load',loadDefault:'Light 3 · Normal 5 · Heavy 6',loadBonus:'durch Metatyp',reset:'Tracker zurücksetzen',
+  armor:'Panzerung',load:'Load',loadDefault:'Light 3 · Normal 5 · Heavy 6',loadBonus:'durch Metatyp',reset:'Tracker zurücksetzen',
   abilities:'Spezialfähigkeiten',gear:'Ausrüstung · Load',
   friend:'Freund',rival:'Rivale',why:'Warum du diesen Job nimmst',shine:'So glänzt du im Meridian Spire',lore:'Shadowrun-Einblick:',gm:'Nur für die Spielleitung',
   name:'Name',namePh:'frei wählbar · „{s}“ ist nur der Straßenname',pron:'Pronomen',pronPh:'sie · er · dey · …',
@@ -42,7 +42,7 @@ const INTRO={
 <li><span>Flashback</span><span>Ihr müsst nicht alles vorausplanen. Erkläre mitten im Run, was du vorbereitet hattest, und zahle dafür Edge (0 bis 2, je nach Aufwand).</span></li>
 <li><span>Karma</span><span>Am Ende der Sitzung: Karma für deine Playbook-Auslöser, dafür, dass du Herkunft oder Überzeugung ausgespielt hast, und wenn dein Laster oder Trauma dir Probleme gemacht hat.</span></li></ul>
 <h3>Name, Geschlecht, Gesicht</h3><p class="small">Die Bögen legen weder Namen noch Geschlecht fest. Der große Titel ist nur der Straßenname, unter dem die Figur in den Schatten bekannt ist; Name und Pronomen trägst du oben im Bogen selbst ein. Aussehen, Herkunft und Hintergrund sind Vorschläge, die du mit der SL anpassen kannst.</p>
-<h3>Aufbau der Werte</h3><p class="small">Hausregel für die Feuerprobe · Alle Runner erhalten zusätzlich zu ihren sieben Startpunkten einen Punkt in Fight.</p></article>`,
+<h3>Aufbau der Werte</h3><p class="small">Hausregel für die Feuerprobe · Alle Runner erhalten zusätzlich zu ihren sieben Startpunkten einen Punkt in Fight. Menschen verteilen zusätzlich zwei Punkte auf beliebige Actions.</p></article>`,
  en:`<article class="card"><h2>Welcome to the shadows</h2>
 <p><b>Seattle, 2080.</b> The city belongs to the megacorporations. Their towers stand on extraterritorial ground, their security services replace the police, their advertising hangs as an AR layer over every street. In Bellevue the money glitters; in the Redmond Barrens the power goes out for hours.</p>
 <p><b>Metahumans.</b> Since the Awakening of magic (2011) and goblinization (2021) there are elves, dwarves, orks and trolls. They are neighbors, colleagues, children. Prejudice against orks and trolls is still everyday life, and some elves act as if they were something better.</p>
@@ -59,7 +59,7 @@ const INTRO={
 <li><span>Flashback</span><span>You do not have to plan everything ahead. Mid-run, explain what you had prepared and pay edge for it (0 to 2, depending on effort).</span></li>
 <li><span>Karma</span><span>At the end of the session: karma for your playbook triggers, for expressing heritage or beliefs, and when your vice or trauma caused you trouble.</span></li></ul>
 <h3>Name, gender, face</h3><p class="small">The sheets fix neither name nor gender. The big title is only the street name the character is known by in the shadows; you enter name and pronouns at the top of the sheet yourself. Look, heritage and background are suggestions you can adjust with the GM.</p>
-<h3>How the numbers work</h3><p class="small">House rule for Trial by Fire · All runners gain one dot in Fight in addition to their seven starting dots.</p></article>`,
+<h3>How the numbers work</h3><p class="small">House rule for Trial by Fire · All runners gain one dot in Fight in addition to their seven starting dots. Humans also assign two extra dots to actions of their choice.</p></article>`,
 };
 const ATTRS=[['Intuition',[['engineer','Engineer'],['interface','Interface'],['stalk','Stalk'],['survey','Survey']]],['Body',[['fight','Fight'],['finesse','Finesse'],['prowl','Prowl'],['wreck','Wreck']]],['Willpower',[['command','Command'],['consort','Consort'],['influence','Influence'],['study','Study']]]];
 const TRAUMA=['Cold','Haunted','Obsessed','Paranoid','Reckless','Soft','Unstable','Vicious'];
@@ -67,7 +67,7 @@ function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').
 function dots(n,max){let h='<span class="dots" aria-label="'+n+' / '+max+'">';for(let i=0;i<max;i++)h+='<i class="'+(i<n?'on':'')+'"></i>';return h+'</span>';}
 function loc(R,lang){
   if(lang!=='en'||typeof EN==='undefined'||!EN[R.id])return R;const e=EN[R.id];const o=Object.assign({},R,e);
-  o.metaTraits=R.metaTraits[0][0]==="Permutationen"?[["Permutations","Choose up to two for this run."],["□ Local knowledge","You know the delivery routes."],["□ Good manners","You know gala etiquette."],["□ Linguist","You speak an extra language."],["□ Connected","You know a staff member."]]:R.metaTraits.map((t,i)=>[t[0],(e.metaTraits||[])[i]??t[1]]);
+  o.metaTraits=R.metaTraits.map((t,i)=>[t[0],(e.metaTraits||[])[i]??t[1]]);
   o.abilities=R.abilities.map((a,i)=>Object.assign({},a,(e.abilities||[])[i]||{}));
   o.items=R.items.map((it,i)=>Object.assign({},it,{n:it.en||it.n,t:(e.items||[])[i]??it.t}));
   o.karma=e.karma||R.karma;o.shine=e.shine||R.shine;o.lore=e.lore||R.lore;o.friend=e.friend||R.friend;o.rival=e.rival||R.rival;
@@ -115,7 +115,7 @@ function renderDossier(R0){
       <div class="tracks">
         <div class="trk"><h4>Edge <span>${edgeMax} ${T.edgeSub}</span></h4><div class="boxes">${edgeBoxes}</div>${traumaField(s)}<div class="trauma">${TRAUMA.map(t=>`<span>${t}</span>`).join('')}</div></div>
         <div class="trk"><h4>${T.harm} <span>${T.harmSub}</span></h4><p class="gearInfo">${lang==='de'?'Wenn die Verletzung stört, erzielst du auf Stufe 1 weniger, etwa 1 statt 2 Fortschritt auf einer Uhr.':'Level 1 reduces relevant effect, e.g. 1 tick instead of 2.'}</p><div class="harm">${harmRow('l',T.lvl+' 1',T.h1,2)}${harmRow('m',T.lvl+' 2',T.h2,2)}${harmRow('h',T.lvl+' 3',T.h3,1)}</div></div>
-        <div class="trk"><h4>${T.armor}</h4><div class="armorrow">${armorHtml}</div></div>
+        <div class="trk"><h4>${T.armor}</h4><p class="gearInfo">${armorHint()}</p><div class="armorrow">${armorHtml}</div></div>
         <div class="trk"><h4>${T.load} <output></output> <span>${lb?'+'+lb+' '+T.loadBonus:T.loadDefault}</span></h4><div class="loadsel">${loadHtml}</div></div>
         <button type="button" class="badge" data-reset="${R.id}" style="cursor:pointer;justify-self:start">${T.reset}</button>
       </div>
