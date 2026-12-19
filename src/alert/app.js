@@ -32,10 +32,11 @@ function draw(){
  el('pdf').href='pdf/'+language+'/alert-clock.pdf';
  el('phases').innerHTML=names.map(([name,desc],i)=>
   `<div class="phase ${count&&i===current?'active':''}" style="--tone:${tones[i]};--tint:${tints[i]}"><span class="range">${['0–1','2–3','4–5','6'][i]}</span><b>${name}</b><span>${desc}</span></div>`).join('');
- const floor=alertFloor(clock.peak);
+ const floor=currentFloor(clock);
  el('minus').disabled=count<=floor;
  el('plus').disabled=count===6;
- el('limitsTitle').textContent=de?'Erreichte Schwellen · bis zum Ende des Runs':'Thresholds reached · for the rest of this run';
+ el('limitsTitle').textContent=de?'Optional · Hausregel für Alarmschwellen':'Optional house rule · Alert thresholds';
+ el('checks').hidden=el('reduction').hidden=clock.limitsEnabled===false;
  el('checks').innerHTML=alertLimits.map(([level,min],i)=>{
   const reached=clock.peak>=level;
   const label=level===6?'6 · Lockdown':level+(de?' erreicht · mind. ':' reached · min. ')+min;
@@ -70,6 +71,10 @@ svg.onclick=pick;
 svg.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(e)}};
 el('minus').onclick=()=>setCount(clock.alert-1);
 el('plus').onclick=()=>setCount(clock.alert+1);
+el('useLimits').onchange=e=>{
+ clock.limitsEnabled=e.target.checked;
+ setCount(clock.alert);
+};
 el('checks').onchange=e=>setCount(Number(e.target.value));
 el('reset').onclick=()=>{clock.peak=clock.alert=0;draw()};
 el('language').onclick=()=>{language=language==='de'?'en':'de';draw()};

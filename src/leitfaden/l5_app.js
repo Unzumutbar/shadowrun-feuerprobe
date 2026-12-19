@@ -153,7 +153,10 @@ function arc(i){
 }
 function renderClock(){
   state.peak=Math.max(state.peak||0,state.alert);
-  const min=alertFloor(state.peak);
+  const min=currentFloor(state);
+  $('useLimits').checked=state.limitsEnabled!==false;
+  $('alertFloor').hidden=!$('useLimits').checked;
+  $('limitsLabel').textContent=lang==='de'?'Alarmschwellen (optional)':'Alert thresholds (optional)';
   $('alertMinus').disabled=state.alert<=min;
   $('alertPlus').disabled=state.alert===6;
   $('alertFloor').textContent=(lang==='de'?'Mindestwert ':'Minimum ')+min+' · '+alertLimits.map(([n])=>(state.peak>=n?'☑ ':'☐ ')+n).join('  ');
@@ -204,6 +207,7 @@ function observe(){
 
 /* ---- Events ---- */
 $('clockSvg').addEventListener('click',e=>{const s=e.target.closest('[data-seg]');if(!s)return;const i=+s.dataset.seg;setAlert(state.alert===i+1?i:i+1);});
+$('useLimits').onchange=e=>{state.limitsEnabled=e.target.checked;setAlert(state.alert)};
 $('alertPlus').addEventListener('click',()=>setAlert(state.alert+1));
 $('alertMinus').addEventListener('click',()=>setAlert(state.alert-1));
 $('alertReset').addEventListener('click',()=>{state.peak=state.alert=0;setAlert(0)});

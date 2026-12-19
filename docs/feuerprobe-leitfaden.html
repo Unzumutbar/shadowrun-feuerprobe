@@ -438,7 +438,7 @@ details.qa .a{padding:10px 14px 4px 44px}
         <svg viewBox="0 0 100 100" id="clockSvg" role="img"></svg>
         <div><div class="lvl"><span id="alertN">0</span>/6<small id="alertName"></small></div><div class="st" id="alertDesc"></div></div>
       </div>
-      <div id="alertFloor" aria-live="polite"></div><div class="clockbtns"><button class="mini" id="alertMinus">−1</button><button class="mini" id="alertPlus">+1</button><button class="mini" id="alertReset"></button></div>
+      <label><input id="useLimits" type="checkbox" checked> <span id="limitsLabel"></span></label><div id="alertFloor" aria-live="polite"></div><div class="clockbtns"><button class="mini" id="alertMinus">−1</button><button class="mini" id="alertPlus">+1</button><button class="mini" id="alertReset"></button></div>
     </section>
     <section class="panel calc" id="calcPanel"><h3 id="calcH"></h3><div id="calcBody"></div></section>
   </aside>
@@ -463,9 +463,12 @@ const alertLimits = [[2,1],[4,3],[6,6]];
 function alertFloor(peak){
   return alertLimits.reduce((min,[level,floor])=>peak>=level?floor:min,0);
 }
+function currentFloor(state){
+  return state.limitsEnabled===false?0:alertFloor(state.peak);
+}
 function changeAlert(state,value){
   state.peak=Math.max(state.peak||0,state.alert,Math.min(6,value));
-  state.alert=Math.max(alertFloor(state.peak),Math.min(6,value));
+  state.alert=Math.max(currentFloor(state),Math.min(6,value));
 }
 const alertRule={
  de:'Pro Vorfall einmal: Erfolg −1, kritischer Erfolg −2. Alternativ einen drohenden Anstieg verhindern. Ab der höchsten erreichten Schwelle gilt für den Rest des Runs ein Mindestwert: ab 2 mindestens 1, ab 4 mindestens 3. Bei 6 bleibt der Lockdown bestehen.',
@@ -1161,7 +1164,10 @@ function arc(i){
 }
 function renderClock(){
   state.peak=Math.max(state.peak||0,state.alert);
-  const min=alertFloor(state.peak);
+  const min=currentFloor(state);
+  $('useLimits').checked=state.limitsEnabled!==false;
+  $('alertFloor').hidden=!$('useLimits').checked;
+  $('limitsLabel').textContent=lang==='de'?'Alarmschwellen (optional)':'Alert thresholds (optional)';
   $('alertMinus').disabled=state.alert<=min;
   $('alertPlus').disabled=state.alert===6;
   $('alertFloor').textContent=(lang==='de'?'Mindestwert ':'Minimum ')+min+' · '+alertLimits.map(([n])=>(state.peak>=n?'☑ ':'☐ ')+n).join('  ');
@@ -1212,6 +1218,7 @@ function observe(){
 
 /* ---- Events ---- */
 $('clockSvg').addEventListener('click',e=>{const s=e.target.closest('[data-seg]');if(!s)return;const i=+s.dataset.seg;setAlert(state.alert===i+1?i:i+1);});
+$('useLimits').onchange=e=>{state.limitsEnabled=e.target.checked;setAlert(state.alert)};
 $('alertPlus').addEventListener('click',()=>setAlert(state.alert+1));
 $('alertMinus').addEventListener('click',()=>setAlert(state.alert-1));
 $('alertReset').addEventListener('click',()=>{state.peak=state.alert=0;setAlert(0)});

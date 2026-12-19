@@ -29,6 +29,10 @@ footer{margin-top:16px;color:#51636e}
 @media(min-width:795px){main{padding:10mm 13mm}}
 @media(max-width:540px){.phase{grid-template-columns:20% 1fr;gap:4px 12px}.range{grid-row:span 2}.phase span:last-child{grid-column:2}svg{width:100%}}
 #limits{margin-top:12px}
+.ruleToggle{cursor:pointer}
+#useLimits{accent-color:#116860}
+#checks[hidden]{display:none}
+@media print{#useLimits{display:none}}
 #checks{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 #checks label{display:flex;align-items:center;gap:6px;padding:8px;flex:auto;background:var(--tint);font-weight:600}
 #checks input,#checks a{width:15px;height:15px;flex:none;margin:0;accent-color:#172c39}
@@ -223,7 +227,7 @@ footer{margin-top:16px;color:#51636e}
 <p id="hint"></p>
 <svg viewBox="-250 -250 500 500" aria-label="Alert Clock"></svg>
 <div id="phases"></div>
-<section id="limits"><strong id="limitsTitle"></strong><div id="checks"></div><p id="reduction"></p></section>
+<section id="limits"><label class="ruleToggle"><input type="checkbox" id="useLimits" checked> <strong id="limitsTitle"></strong></label><div id="checks"></div><p id="reduction"></p></section>
 <footer><span>RUNNERS IN THE SHADOWS</span><span id="foot"></span></footer>
 </main>
 
@@ -233,9 +237,12 @@ const alertLimits = [[2,1],[4,3],[6,6]];
 function alertFloor(peak){
   return alertLimits.reduce((min,[level,floor])=>peak>=level?floor:min,0);
 }
+function currentFloor(state){
+  return state.limitsEnabled===false?0:alertFloor(state.peak);
+}
 function changeAlert(state,value){
   state.peak=Math.max(state.peak||0,state.alert,Math.min(6,value));
-  state.alert=Math.max(alertFloor(state.peak),Math.min(6,value));
+  state.alert=Math.max(currentFloor(state),Math.min(6,value));
 }
 const alertRule={
  de:'Pro Vorfall einmal: Erfolg −1, kritischer Erfolg −2. Alternativ einen drohenden Anstieg verhindern. Ab der höchsten erreichten Schwelle gilt für den Rest des Runs ein Mindestwert: ab 2 mindestens 1, ab 4 mindestens 3. Bei 6 bleibt der Lockdown bestehen.',
@@ -276,10 +283,11 @@ function draw(){
  el('pdf').href='pdf/'+language+'/alert-clock.pdf';
  el('phases').innerHTML=names.map(([name,desc],i)=>
   `<div class="phase ${count&&i===current?'active':''}" style="--tone:${tones[i]};--tint:${tints[i]}"><span class="range">${['0–1','2–3','4–5','6'][i]}</span><b>${name}</b><span>${desc}</span></div>`).join('');
- const floor=alertFloor(clock.peak);
+ const floor=currentFloor(clock);
  el('minus').disabled=count<=floor;
  el('plus').disabled=count===6;
- el('limitsTitle').textContent=de?'Erreichte Schwellen · bis zum Ende des Runs':'Thresholds reached · for the rest of this run';
+ el('limitsTitle').textContent=de?'Optional · Hausregel für Alarmschwellen':'Optional house rule · Alert thresholds';
+ el('checks').hidden=el('reduction').hidden=clock.limitsEnabled===false;
  el('checks').innerHTML=alertLimits.map(([level,min],i)=>{
   const reached=clock.peak>=level;
   const label=level===6?'6 · Lockdown':level+(de?' erreicht · mind. ':' reached · min. ')+min;
@@ -314,6 +322,10 @@ svg.onclick=pick;
 svg.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(e)}};
 el('minus').onclick=()=>setCount(clock.alert-1);
 el('plus').onclick=()=>setCount(clock.alert+1);
+el('useLimits').onchange=e=>{
+ clock.limitsEnabled=e.target.checked;
+ setCount(clock.alert);
+};
 el('checks').onchange=e=>setCount(Number(e.target.value));
 el('reset').onclick=()=>{clock.peak=clock.alert=0;draw()};
 el('language').onclick=()=>{language=language==='de'?'en':'de';draw()};

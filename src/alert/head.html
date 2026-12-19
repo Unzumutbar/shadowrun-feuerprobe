@@ -24,6 +24,10 @@ footer{margin-top:16px;color:#51636e}
 @media(min-width:795px){main{padding:10mm 13mm}}
 @media(max-width:540px){.phase{grid-template-columns:20% 1fr;gap:4px 12px}.range{grid-row:span 2}.phase span:last-child{grid-column:2}svg{width:100%}}
 #limits{margin-top:12px}
+.ruleToggle{cursor:pointer}
+#useLimits{accent-color:#116860}
+#checks[hidden]{display:none}
+@media print{#useLimits{display:none}}
 #checks{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 #checks label{display:flex;align-items:center;gap:6px;padding:8px;flex:auto;background:var(--tint);font-weight:600}
 #checks input,#checks a{width:15px;height:15px;flex:none;margin:0;accent-color:#172c39}
