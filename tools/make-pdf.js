@@ -28,7 +28,7 @@ const fileUrl = (name) => 'file:///' + path.join(docs, name).replace(/\\/g, '/')
 const profile = path.join(os.tmpdir(), 'feuerprobe-pdf-profile');
 
 const all = ['mercer', 'chamaeleon', 'kessel', 'zephyr', 'bastion', 'fizz', 'stille', 'ravn'];
-const GROUPS = ['duplex', 'alert', 'boegen', 'plans', 'sheets', 'guide', 'dossiers', 'oneshot', 'mappen'];
+const GROUPS = ['duplex', 'codes', 'alert', 'boegen', 'plans', 'sheets', 'guide', 'dossiers', 'oneshot', 'mappen'];
 const args = process.argv.slice(2);
 const langs = args.filter((a) => a === 'de' || a === 'en');
 const groupsAsked = args.filter((a) => GROUPS.includes(a));
@@ -79,6 +79,10 @@ for (const lang of jobsLang) {
     }
   }
   // Pläne: SL- und Spielerversion (Druckansicht der Plan-Seite)
+  if (groups.has('codes')) {
+    need('meridian-spire-codes.html');
+    printToPdf(fileUrl('meridian-spire-codes.html')+'?lang='+lang,out(lang,'tablet-codes.pdf'),'codes-'+lang);
+  }
   if (groups.has('alert')) {
     need('alert-clock.html');
     printToPdf(fileUrl('alert-clock.html')+'?pdf=1&lang='+lang,out(lang,'alert-clock.pdf'),'alert-'+lang);

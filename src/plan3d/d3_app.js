@@ -768,7 +768,7 @@ function renderUI(){
   document.getElementById('subtitle').textContent=t.subtitle;
   if(!isTablet){
     const links=document.getElementById('tabletLinks');
-    if(links)links.innerHTML=`<a class="back" href="meridian-spire-tablet.html?lang=${lang}">${lang==='de'?'Spieler-Tablet':'Player tablet'}</a> <a class="back" href="meridian-spire-codes.html">${lang==='de'?'SL-Codewörter':'GM codes'}</a>`;
+    if(links)links.innerHTML=`<a class="back" href="meridian-spire-tablet.html?lang=${lang}">${lang==='de'?'Spieler-Tablet':'Player tablet'}</a> <a class="back" href="meridian-spire-tablet.html" download="Meridian-Spire.html">${lang==='de'?'Tablet herunterladen (HTML)':'Download tablet (HTML)'}</a> <a class="back" href="meridian-spire-codes.html?lang=${lang}">${lang==='de'?'SL-Codewörter':'GM codes'}</a>`;
   }
   document.getElementById('tabs').innerHTML=(isTablet?ORDER.map(id=>LEVELS3D.find(l=>l.id===id)):LEVELS3D).map(l=>`<button role="tab" data-id="${l.id}" aria-selected="${l.id===state.cur}">${esc(tr(l.name))}<small>${state.gm?esc(tr(l.sub)):''}</small></button>`).join('');
   const setT=(id,on,txt)=>{const b=document.getElementById(id);b.setAttribute('aria-pressed',on?'true':'false');b.lastChild.textContent=txt;};

@@ -3,13 +3,42 @@
 <title>Meridian Spire · SL-Codewörter</title>
 <style>
 body{margin:0;background:#101b25;color:#eff8ff;font:16px/1.5 system-ui}main{max-width:680px;margin:auto;padding:28px 5vw}small,td{color:#7ee3d6;letter-spacing:.1em;font-weight:700}h1{margin:4px 0 12px;line-height:1.15}table{border-collapse:collapse;width:100%;margin:16px 0}th,td{text-align:left;padding:9px;border-bottom:1px solid #405161}td{font-family:monospace;font-size:16px}a{color:#7ee3d6}nav{display:flex;gap:18px;align-items:center;flex-wrap:wrap}nav a:first-child{background:#7ee3d6;color:#102637;padding:12px 16px;border-radius:8px;font-weight:bold;text-decoration:none}
-@media print{body,small,td{color:black;background:white}nav{display:none}}
+button{background:#7ee3d6;color:#102637;padding:10px 16px;border:0;border-radius:8px;font:inherit;font-weight:bold;cursor:pointer}
+.group th{padding-top:18px;text-transform:uppercase;letter-spacing:.13em;font-size:13px;color:#7ee3d6}
+td:last-child{width:3em;text-align:center}
+.tick{display:inline-block;width:1em;height:1em;border:1.5px solid currentColor;vertical-align:middle}
+@page{size:A4 portrait;margin:16mm}
+@media print{
+ body,small,td,.group th{color:#111;background:white}
+ main{max-width:none;padding:0}
+ nav,.screen{display:none}
+ h1{font-size:25pt;margin:3mm 0 5mm}
+ table{margin:4mm 0 7mm}
+ th,td{font-size:13pt;padding:2.5mm 3mm;border-color:#aaa}
+ td{font-size:16pt}
+ .group th{color:#135751;border-bottom:2px solid;padding:5mm 3mm 1mm}
+ p{font-size:11pt}
+}
 </style>
-<main><small>FEUERPROBE · NUR FÜR DIE SPIELLEITUNG</small>
-<h1>Meridian Spire · Codewörter</h1>
-<p>Öffne diese Liste auf deinem eigenen Gerät. Auf dem Tablet nur den direkten Link zur Spieleransicht öffnen. Das erste Codewort öffnet die Tiefgarage.</p>
-<nav><a href="meridian-spire-tablet.html">Tablet-Ansicht öffnen</a><a href="meridian-spire-3d.html">Zur 3D-Ansicht</a></nav>
-<table><thead><tr><th>Freigabe</th><th>Codewort</th></tr></thead><tbody><!-- codes --></tbody></table>
-<p>Freigaben gelten bis zum Neuladen oder Beenden. Wege, Patrouillen und SL-Ansicht lassen sich nach der Freigabe beliebig umschalten. Die SL-Ansicht zeigt auch Geheimnisse der geöffneten Etagen.</p>
-<p><strong>Am Spieltisch</strong> · Das sind Spielcodes auf einer öffentlichen Website. Für eine echte Gerätesperre den Browser im Kioskmodus verwenden und Adressleiste, Zurück-Geste und Tabwechsel sperren. Diese Liste lässt sich auch ausdrucken.</p>
-</main></html>
+<main><small>FEUERPROBE · <span data-en="GM ONLY">NUR FÜR DIE SPIELLEITUNG</span></small>
+<h1>Meridian Spire · <span data-en="Codewords">Codewörter</span></h1>
+<nav><button onclick="window.print()" data-en="Print A4">A4 drucken</button>
+<a id="pdf" href="pdf/de/tablet-codes.pdf" data-en="Open PDF">PDF öffnen</a>
+<a id="lang" href="?lang=en" data-en="Deutsch">English</a></nav>
+<p data-en="Keep this list with the GM. Start in the underground garage. Tick each code as you give it to the crew.">Behalte diese Liste bei dir. Die Crew startet in der Tiefgarage. Hake ab, welche Codewörter du bereits weitergegeben hast.</p>
+<nav><a id="open" href="meridian-spire-tablet.html" data-en="Open tablet">Tablet-Ansicht öffnen</a><a id="view" href="meridian-spire-3d.html" data-en="3D view">Zur 3D-Ansicht</a><a href="meridian-spire-tablet.html" download="Meridian-Spire.html" data-en="Download tablet (HTML)">Tablet offline herunterladen (HTML)</a></nav>
+<p class="screen" data-en="Open the downloaded file in your browser. If your device only previews HTML, open the tablet online, wait for “Ready offline”, bookmark it and test in airplane mode using the same browser."><strong>Offline spielen</strong> · Öffne die heruntergeladene Datei im Browser. Falls dein Tablet nur eine Dateivorschau zeigt, öffne die Tablet-Ansicht einmal online und warte auf „Offline bereit“. Speichere die Tablet-Seite als Lesezeichen und teste sie vor dem Run im Flugmodus im selben Browser.</p>
+<table><thead><tr><th scope="col" data-en="Unlock">Freigabe</th><th scope="col" data-en="Codeword">Codewort</th><th scope="col" data-en="Given">Erteilt</th></tr></thead><tbody><!-- codes --></tbody></table>
+<p data-en="Once unlocked, routes, patrols and GM view can be toggled freely. GM view reveals secrets on unlocked floors. Keep the final two codes to yourself.">Nach der Freigabe lassen sich Wege, Patrouillen und SL-Ansicht beliebig umschalten. Die SL-Ansicht verrät Geheimnisse der geöffneten Etagen. Behalte die letzten beiden Codes für dich.</p>
+<p data-en="Reloading or ending the session resets all permissions. The game codes do not lock the device. Use kiosk mode if needed.">Neuladen oder Beenden setzt alle Freigaben zurück. Die Spielcodes sperren das Gerät selbst nicht. Nutze dafür bei Bedarf den Kioskmodus.</p>
+</main>
+<script>
+if(new URLSearchParams(location.search).get('lang')==='en'){
+ document.documentElement.lang='en';
+ document.title='Meridian Spire · GM codewords';
+ document.querySelectorAll('[data-en]').forEach(n=>n.textContent=n.dataset.en);
+ document.getElementById('lang').href='?lang=de';
+ document.getElementById('pdf').href='pdf/en/tablet-codes.pdf';
+ for(const id of ['view','open'])document.getElementById(id).href+='?lang=en';
+}
+</script></html>

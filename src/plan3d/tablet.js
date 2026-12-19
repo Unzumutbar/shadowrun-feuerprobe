@@ -20,12 +20,30 @@ function createTablet(){
   dialog.innerHTML=`<form autocomplete="off"><small>MERIDIAN SPIRE</small><h2 id="gateTitle"></h2>
     <p id="gateInfo"></p><p id="gateSecret" class="secret"></p>
     <input type="password" maxlength="64" autocomplete="off" autocapitalize="off" spellcheck="false">
-    <div role="alert"></div><footer><button type="button"></button><button type="submit" class="primary"></button></footer></form>`;
+    <p id="offlineStatus" role="status" hidden></p><div role="alert"></div><footer><button type="button"></button><button type="submit" class="primary"></button></footer></form>`;
   const field=dialog.querySelector('input'),error=dialog.querySelector('[role=alert]');
   const cancel=dialog.querySelector('button'),confirm=dialog.querySelector('.primary');
+  const status=dialog.querySelector('#offlineStatus');
+  async function prepareOffline(){
+    if(location.protocol==='file:'||location.protocol==='content:'){
+      status.textContent=text('Offline-Datei','Offline file');
+      return;
+    }
+    status.textContent=text('Speichere für den Offlinebetrieb …','Saving for offline use …');
+    try{
+      const scope='./meridian-spire-tablet.html';
+      await navigator.serviceWorker.register('./tablet-worker.js',{scope});
+      await navigator.serviceWorker.ready;
+      if(!await caches.match(new URL(scope,location.href)))throw Error('Missing tablet');
+      status.textContent=text('Offline bereit · Als Lesezeichen speichern','Ready offline · Bookmark this page');
+    }catch{
+      status.textContent=text('Offline-Speichern fehlgeschlagen. Nutze den HTML-Download.','Offline storage failed. Use the HTML download.');
+    }
+  }
   let pending=null;
   function show(title,description,secret=''){
     (document.fullscreenElement||document.body).appendChild(dialog);
+    status.hidden=pending?.id!=='garage';
     byId('gateTitle').textContent=title;
     byId('gateInfo').textContent=description;
     byId('gateSecret').hidden=!secret;
@@ -58,7 +76,7 @@ function createTablet(){
     e.preventDefault();
     const req=pending;
     if(!req)return close();
-    if(!crypto.subtle){error.textContent=text('Bitte per HTTPS öffnen.','Please use HTTPS.');return}
+    if(!crypto.subtle){error.textContent=text('Öffne die Tablet-Seite im Browser über HTTPS.','Please use HTTPS.');return}
     const bytes=new TextEncoder().encode(field.value.trim().toUpperCase());
     const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
     if(pending!==req)return;
@@ -73,15 +91,19 @@ function createTablet(){
   function requestExit(){
     if(dialog.open)return;
     ask('exit',text('Sitzung beenden','End session'),()=>{
+      if(!/^https?:$/.test(location.protocol)||!navigator.onLine){
+        location.reload();
+        return;
+      }
       location.replace('meridian-spire-3d.html?lang='+lang);
     });
   }
   exit.onclick=requestExit;
   // Handle ordinary Back navigation in this tab. The OS and browser chrome remain independent.
-  if(!history.state?.tablet)history.pushState({tablet:true},'',location.href);
+  if(!history.state?.tablet)history.pushState({tablet:true},'');
   window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
   window.addEventListener('popstate',()=>{
-    history.pushState({tablet:true},'',location.href);
+    history.pushState({tablet:true},'');
     requestExit();
   });
   const gates={btnRoutes:'routes',btnPatrol:'patrol',btnGM:'gm'};
@@ -130,6 +152,7 @@ function createTablet(){
     }
   }
   function start(){
+    prepareOffline();
     ask('garage',tr(level().name),()=>{
       document.body.classList.remove('locked');
       paint();
