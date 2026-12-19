@@ -15,10 +15,13 @@ const phases={
 const tones=['#186861','#87610a','#a54c17','#99364a'];
 const tints=['#e3f2ef','#faf1d8','#fbe8db','#f6e1e6'];
 const el=id=>document.getElementById(id);
-let language=new URLSearchParams(location.search).get('lang')==='en'?'en':'de',count=0;
+let language=new URLSearchParams(location.search).get('lang')==='en'?'en':'de';
+const clock={alert:0,peak:0};
+const pdfMode=new URLSearchParams(location.search).has('pdf');
 const point=(r,a)=>[r*Math.sin(a),-r*Math.cos(a)];
 const svg=document.querySelector('main svg');
 function draw(){
+ const count=clock.alert;
  const de=language==='de',names=phases[language],current=Math.floor(count/2);
  document.documentElement.lang=language;
  el('hint').textContent=de?'Bei 0 beginnen. Pro Alarmstufe ein Feld im Uhrzeigersinn markieren.':'Start at 0. Mark one segment clockwise for each alert level.';
@@ -29,6 +32,18 @@ function draw(){
  el('pdf').href='pdf/'+language+'/alert-clock.pdf';
  el('phases').innerHTML=names.map(([name,desc],i)=>
   `<div class="phase ${count&&i===current?'active':''}" style="--tone:${tones[i]};--tint:${tints[i]}"><span class="range">${['0–1','2–3','4–5','6'][i]}</span><b>${name}</b><span>${desc}</span></div>`).join('');
+ const floor=alertFloor(clock.peak);
+ el('minus').disabled=count<=floor;
+ el('plus').disabled=count===6;
+ el('limitsTitle').textContent=de?'Erreichte Schwellen · bis zum Ende des Runs':'Thresholds reached · for the rest of this run';
+ el('checks').innerHTML=alertLimits.map(([level,min],i)=>{
+  const reached=clock.peak>=level;
+  const label=level===6?'6 · Lockdown':level+(de?' erreicht · mind. ':' reached · min. ')+min;
+  const mark=pdfMode?`<a href="https://threshold.invalid/${level}">&nbsp;</a>`:
+    `<input type="checkbox" value="${level}" ${reached?'checked disabled':''}>`;
+  return `<label style="--tint:${tints[i+1]}">${mark}${label}</label>`;
+ }).join('');
+ el('reduction').textContent=de?'Pro Vorfall einmal: Erfolg −1, kritischer Erfolg −2, höchstens bis zum Mindestwert. Alternativ einen Anstieg verhindern. Lockdown ist endgültig.':'Once per incident: success −1, critical success −2, down to the minimum. Alternatively, prevent an increase. Lockdown is permanent.';
  let html='';
  for(let i=0;i<60;i++){
   const a=i*Math.PI/30;
@@ -44,18 +59,19 @@ function draw(){
  }
  svg.innerHTML=html+`<circle r="68" fill="white" stroke="#304753" stroke-width="1.5"/><text text-anchor="middle" y="12" font-size="34" font-weight="700" fill="#172c39">${count?count+" / 6":"ALERT"}</text><text text-anchor="middle" y="35" font-size="14" font-weight="700" fill="${tones[current]}">${count?names[current][0]:(de?"6 Segmente":"6 segments")}</text>`;
 }
-function setCount(n){count=Math.max(0,Math.min(6,n));draw()}
+function setCount(n){changeAlert(clock,n);draw()}
 function pick(e){
  const n=Number(e.target.closest('[data-n]')?.dataset.n);
  if(!n)return;
- setCount(count===n?n-1:n);
+ setCount(clock.alert===n?n-1:n);
  if(e.type==='keydown')svg.querySelector('[data-n="'+n+'"]').focus();
 }
 svg.onclick=pick;
 svg.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(e)}};
-el('minus').onclick=()=>setCount(count-1);
-el('plus').onclick=()=>setCount(count+1);
-el('reset').onclick=()=>setCount(0);
+el('minus').onclick=()=>setCount(clock.alert-1);
+el('plus').onclick=()=>setCount(clock.alert+1);
+el('checks').onchange=e=>setCount(Number(e.target.value));
+el('reset').onclick=()=>{clock.peak=clock.alert=0;draw()};
 el('language').onclick=()=>{language=language==='de'?'en':'de';draw()};
 el('go').onclick=()=>window.print();
 draw();

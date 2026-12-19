@@ -81,7 +81,7 @@ for (const lang of jobsLang) {
   // Pläne: SL- und Spielerversion (Druckansicht der Plan-Seite)
   if (groups.has('alert')) {
     need('alert-clock.html');
-    printToPdf(fileUrl('alert-clock.html')+'?lang='+lang,out(lang,'alert-clock.pdf'),'alert-'+lang);
+    printToPdf(fileUrl('alert-clock.html')+'?pdf=1&lang='+lang,out(lang,'alert-clock.pdf'),'alert-'+lang);
   }
   if (groups.has('plans')) {
     need('meridian-spire-plaene.html');
@@ -221,6 +221,13 @@ async function manifest() {
   if (!pdfLib) {
     console.log('Hinweis: pdf-lib fehlt (npm install). Gesamt-PDFs und docs/pdf/manifest.js werden nicht erzeugt.');
   } else {
+    if (!failures && groups.has('alert')) for (const lang of jobsLang) {
+      const file = out(lang,'alert-clock.pdf');
+      const clock = await pdfLib.PDFDocument.load(fs.readFileSync(file));
+      if(clock.getPageCount()!==1) throw Error('Alert Clock must fit A4');
+      require('./pdf-checkboxes')(clock,clock.getPage(0),'threshold','Alert_',3);
+      fs.writeFileSync(file,await clock.save());
+    }
     if (!failures && (groups.has('duplex') || groups.has('boegen') || groups.has('sheets'))) {
       for (const lang of jobsLang) await require('./duplex')({lang,all,docs,printToPdf,out,pdfLib});
     }

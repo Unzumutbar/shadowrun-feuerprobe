@@ -148,10 +148,9 @@ const SHEETS_DE={
     ['ladder',[['0–1 Routine',C6,'Auffälligkeiten gelten als normale Event-Abweichung.'],['2–3 Verdacht',C45,'Kameras gleichen ab, Türen fragen erneut, Personal wird befragt.'],['4–5 Alarm','var(--alert2)','Drohnen suchen, Aufzüge halten, erkannte Runner werden verfolgt.'],['6 Lockdown',C13,'Fluchtwege zu, externe Response kommt. Eskalation, kein Game Over.']]],]},
    {h:'Was Alert treibt',b:[
     ['ul',['Kameras oder Gäste sehen etwas','ein Sensor schlägt an','eine falsche Identität wird geprüft','eine Drohne sendet eine Warnung','Türen werden gewaltsam geöffnet','Schüsse, Explosionen, Geschrei','ein Hack hinterlässt eine Spur']]]},
-   {h:'Alert senken',sm:'Verdacht entkräften',b:[
-    ['p','Welchen konkreten Verdacht räumst du aus? Erkläre der Wache den Lärm (Influence), ersetze die Aufnahme (Interface) oder erkläre den Sensoralarm zum Defekt (Engineer).'],
-    ['p','<b>Jeder Vorfall zählt nur einmal.</b> Dieselbe Ausrede zieht kaum zweimal. Bei Verdacht prüft die Wache deine Geschichte. Wer beim Einbruch gefilmt wurde, braucht mehr als gute Worte.'],
-    ['p','Bei Erfolg sinkt Alert je nach Effect oder du verhinderst den drohenden Anstieg.']]},
+   {h:'Alert senken',sm:'Hausregel',b:[
+    ['p','Erkläre der Wache den Lärm (Influence), ersetze die Aufnahme (Interface) oder tarne den Alarm als Sensorfehler (Engineer). Dieselbe Ausrede zieht kaum zweimal.'],
+    ['p',alertRule.de]]},
    {h:'Interface & Matrix',b:[
     ['ul',['Einfache Dinge mit vernetzter Technik kann jede Figur mit Interface versuchen. Echtes Hacken (verborgene Geräte finden, Schwachstellen ausnutzen) braucht ein Cyberdeck.','Hacks werden nicht automatisch schwerer. Riskanter erst, wenn eine Gegenmaßnahme läuft, ein Trace begonnen hat oder ein System isoliert wurde.','Was offline ist, lässt sich nur per Kabel am versteckten Datenport hacken, oder mit Händen: Engineer, Finesse, Wreck.']]]},
    WAREZ_DE,
@@ -256,11 +255,11 @@ const SHEETS_DE={
    {h:'Alert-Stufen',sm:'6 Segmente',b:[
     ['ladder',[['0–1 Routine',C6,'Event-Abweichung. Standardpatrouillen. Niemand sucht.'],['2–3 Verdacht',C45,'Kameras gleichen ab, Türen fordern Re-Auth, Drohnen beobachten, Personal wird befragt.'],['4–5 Alarm','var(--alert2)','Drohnen suchen gezielt, Servicewege gesperrt, Aufzüge halten oder leiten um, erfasste Runner werden verfolgt.'],['6 Lockdown',C13,'Alarm bestätigt, Fluchtwege zu, externe Response verständigt.']]]]},
    {h:'Wie viel Alert?',b:[
-    ['tbl',['Auslöser','Alert'],[['kleine Complication: falscher Bereich, Watcher bemerkt Magie','+1'],['Complication: Identität geprüft und gescheitert, Drohnenmeldung','+2'],['ernste Complication: Tür aufgebrochen, Schüsse, Explosion','+3'],['Handlung wirkt direkt gegen die Clock','nach Effect 1/2/3']],'nw'],
+    ['tbl',['Auslöser','Alert'],[['kleine Complication: falscher Bereich, Watcher bemerkt Magie','+1'],['Complication: Identität geprüft und gescheitert, Drohnenmeldung','+2'],['ernste Complication: Tür aufgebrochen, Schüsse, Explosion','+3']],'nw'],
     ['p','Nicht jeder Fehlschlag erhöht Alert. Harm, verlorene Ausrüstung oder eine blockierte Tür sind oft passender.']]},
-   {h:'Alert senken',b:[
-    ['p','Welcher Verdacht ist noch offen? Pro Vorfall nur einmal Alert senken oder den Anstieg verhindern. Ohne neue Grundlage kein erneuter Wurf.'],
-    ['p','Prüfen Wachen die Geschichte nach, kann die Position schlechter sein. Bleiben Beweise, begrenze den Effect. Widerspricht das Kamerabild der Ausrede, muss die Crew erst das Bild erklären oder ersetzen.']]},
+   {h:'Alert senken',sm:'Hausregel',b:[
+    ['p','Ohne neue Grundlage kein weiterer Wurf. Prüfen Wachen die Geschichte nach, kann die Position schlechter sein. Widerspricht das Kamerabild der Ausrede, klärt zuerst diesen Widerspruch.'],
+    ['p',alertRule.de]]},
    {h:'Vernetzte Systeme',b:[
     ['tbl',['System','Hebel'],[['Gästeliste, Dienstpläne','Namen einschleusen, Schicht fälschen'],['Kameras','Loop, alte Aufnahmen, Blickwinkel'],['Aufzüge','anhalten, umleiten, Etage fälschen'],['Türprotokolle','Zugang als Wartung tarnen'],['Fassadengondel','Fahrbefehl, Andockpunkt 110'],['Drohnen','Zielerkennung täuschen, Befehle, Wartungsanschluss'],['Skycab-Transponder','Landefreigabe auf dem Dach']],'nw']]},
    {h:'Offline',b:[

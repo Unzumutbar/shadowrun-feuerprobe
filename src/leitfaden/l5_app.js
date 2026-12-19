@@ -152,13 +152,18 @@ function arc(i){
   return `M${p(r1,a0)}A${r1} ${r1} 0 0 1 ${p(r1,a1)}L${p(r0,a1)}A${r0} ${r0} 0 0 0 ${p(r0,a0)}Z`;
 }
 function renderClock(){
+  state.peak=Math.max(state.peak||0,state.alert);
+  const min=alertFloor(state.peak);
+  $('alertMinus').disabled=state.alert<=min;
+  $('alertPlus').disabled=state.alert===6;
+  $('alertFloor').textContent=(lang==='de'?'Mindestwert ':'Minimum ')+min+' · '+alertLimits.map(([n])=>(state.peak>=n?'☑ ':'☐ ')+n).join('  ');
   const a=state.alert,col=a<=1?'var(--alert0)':a<=3?'var(--alert1)':a<=5?'var(--alert2)':'var(--alert3)';
   $('clockSvg').innerHTML=[0,1,2,3,4,5].map(i=>`<path class="seg${i<a?' on':''}" d="${arc(i)}" data-seg="${i}"><title>${i+1}</title></path>`).join('')+`<text x="50" y="55" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="22" fill="currentColor">${a}</text>`;
   $('clockSvg').style.setProperty('--alertcol',col);
   $('alertN').textContent=a;$('alertName').textContent=T().alertNames[a];$('alertDesc').innerHTML=T().alertDesc[a];
   renderCalcOut();
 }
-function setAlert(n){state.alert=Math.max(0,Math.min(6,n));save();renderClock();}
+function setAlert(n){changeAlert(state,n);save();renderClock();}
 
 /* ---- Payoff-Rechner ---- */
 function renderCalc(){
@@ -201,7 +206,7 @@ function observe(){
 $('clockSvg').addEventListener('click',e=>{const s=e.target.closest('[data-seg]');if(!s)return;const i=+s.dataset.seg;setAlert(state.alert===i+1?i:i+1);});
 $('alertPlus').addEventListener('click',()=>setAlert(state.alert+1));
 $('alertMinus').addEventListener('click',()=>setAlert(state.alert-1));
-$('alertReset').addEventListener('click',()=>setAlert(0));
+$('alertReset').addEventListener('click',()=>{state.peak=state.alert=0;setAlert(0)});
 const setLang=l=>{lang=l;save();renderAll();};
 $('langDE').addEventListener('click',()=>setLang('de'));
 $('langEN').addEventListener('click',()=>setLang('en'));

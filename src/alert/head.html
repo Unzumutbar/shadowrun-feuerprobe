@@ -23,11 +23,18 @@ svg{display:block;width:78%;margin:12px auto;max-width:136mm}
 footer{margin-top:16px;color:#51636e}
 @media(min-width:795px){main{padding:10mm 13mm}}
 @media(max-width:540px){.phase{grid-template-columns:20% 1fr;gap:4px 12px}.range{grid-row:span 2}.phase span:last-child{grid-column:2}svg{width:100%}}
+#limits{margin-top:12px}
+#checks{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+#checks label{display:flex;align-items:center;gap:6px;padding:8px;flex:auto;background:var(--tint);font-weight:600}
+#checks input,#checks a{width:15px;height:15px;flex:none;margin:0;accent-color:#172c39}
+#checks a{border:1px solid}
+#reduction{margin:0}
+.tools button:disabled{opacity:.5;cursor:default}
 @page{size:A4 portrait;margin:0}
 @media print{
  .tools{display:none}body{background:white;font-size:12pt}
  main{box-shadow:none;width:210mm;margin:0;padding:10mm 13mm;print-color-adjust:exact;-webkit-print-color-adjust:exact}
  .phase{grid-template-columns:12% 27% 1fr;min-height:18mm;padding:2mm 0}
- svg{width:134mm;margin:3mm auto}
+ svg{width:111mm;margin:2mm auto} #limits{font-size:11pt} .phase{min-height:16mm} h1{margin-top:10px}
 }
 </style>

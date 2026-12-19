@@ -56,7 +56,7 @@ const pages = [
     name: 'feuerprobe-leitfaden', nav: 'guide',
     dir: 'src/leitfaden',
     html: ['l1_head.html', 'l2_body.html'],
-    js: ['l3_de.js', 'l4_en.js', 'l5_app.js'],
+    js: ['../shared/alert.js', 'l3_de.js', 'l4_en.js', 'l5_app.js'],
     // Feste NPC-Porträts: jede Datei in img/ wird als data:-URI eingebettet (Schlüssel = Dateiname = NPC-id)
     portraits: 'img',
   },
@@ -65,11 +65,11 @@ const pages = [
     name: 'feuerprobe-regeln', nav: 'rules',
     dir: 'src/regeln',
     html: ['g1_head.html', 'g2_body.html'],
-    js: ['g3_de.js', 'g4_en.js', 'g5_app.js'],
+    js: ['../shared/alert.js', 'g3_de.js', 'g4_en.js', 'g5_app.js'],
   },
   {
     name: 'alert-clock', nav: 'alert', artifact: false,
-    dir: 'src/alert', html: ['head.html','body.html'], js: ['app.js'],
+    dir: 'src/alert', html: ['head.html','body.html'], js: ['../shared/alert.js','app.js'],
   },
   {
     // Druckseite: SL-Mappe und Spielerpaket, Teile-Checkliste; Seitenzahlen aus docs/pdf/manifest.js
@@ -199,7 +199,7 @@ for (const k of P.LSCHNITT.cons || []) {
 }
 
 // Leitfaden: Kapitel, Zwischenüberschriften, Kacheln, NPCs
-const G = load('src/leitfaden', ['l3_de.js', 'l4_en.js'], 'GUIDE_DE,GUIDE_EN');
+const G = load('src/leitfaden', ['../shared/alert.js', 'l3_de.js', 'l4_en.js'], 'GUIDE_DE,GUIDE_EN');
 for (const [l, D] of [['de', G.GUIDE_DE], ['en', G.GUIDE_EN]]) {
   const u0 = 'feuerprobe-leitfaden.html';
   for (const n of D.npcs || []) add({ l, k: 'npc', t: n.name, s: n.role, x: [flat(n.tags), n.bio, flat(n.look)].join(' '), u: `${u0}#npc-${n.id}`, gm: true, w: 3 });
@@ -225,7 +225,7 @@ for (const r of R.RUNNERS) {
 }
 
 // Cheat-Sheets: Sheets und Kästen
-const S = load('src/regeln', ['g3_de.js', 'g4_en.js'], 'SHEETS_DE,SHEETS_EN');
+const S = load('src/regeln', ['../shared/alert.js', 'g3_de.js', 'g4_en.js'], 'SHEETS_DE,SHEETS_EN');
 for (const [l, D] of [['de', S.SHEETS_DE], ['en', S.SHEETS_EN]]) {
   for (const sh of D.sheets || []) {
     const u = `feuerprobe-regeln.html?aud=all#${sh.id}`;

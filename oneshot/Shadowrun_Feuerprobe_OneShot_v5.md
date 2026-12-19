@@ -798,7 +798,11 @@ Für diesen Run verwende stattdessen eine **6-segmentige Alert Clock**.
 > **Alert – Gebäudesicherheit wird auf die Eindringlinge aufmerksam**  
 > `○ ○ ○ ○ ○ ○`
 
-Eine 6er Clock ist für diesen One-Shot übersichtlicher als fünf Segmente und lässt sich gut mit Limited / Standard / Great Effect verbinden, wenn eine Handlung tatsächlich direkt auf die Clock wirkt.
+**Hausregel – Die Sicherheit vergisst nicht.** Markiere jede erreichte Schwelle bis zum Ende des Runs. Auch nach einer erfolgreichen Gegenmaßnahme bleibt der höchste erreichte Mindestwert bestehen.
+
+- Ab 2 bleibt mindestens 1 Segment.
+- Ab 4 bleiben mindestens 3 Segmente.
+- Bei 6 bleibt der Lockdown bis zum Ende des Runs bestehen.
 
 ## 0–1 Segmente: Routine
 
@@ -867,7 +871,7 @@ Andere Consequences sind genauso möglich:
 
 # 21. Kann Alert wieder sinken?
 
-Ja, wenn die Fiktion das zulässt. Behandle Alert bei Bedarf wie eine **tug-of-war Clock**.
+Ja, wenn die Fiktion das zulässt. Die erreichten Schwellen bleiben bestehen.
 
 Wichtig ist: Niemand darf einfach sagen „Ich würfle, um Alert zu senken.“ Zuerst muss klar sein, **was die Figur in der Welt tut**, um die Sicherheitslage zu beruhigen.
 
@@ -880,7 +884,7 @@ Beispiele:
 - Ein manipuliertes Türprotokoll lässt den Zugang wie einen autorisierten Wartungsvorgang aussehen.
 - Ein Partyzwischenfall liefert eine plausible Erklärung für Lärm oder Bewegung.
 
-Bei erfolgreicher Handlung kann Alert entsprechend dem Effect sinken oder ein unmittelbar drohender Anstieg ganz verhindert werden.
+Pro Vorfall ist nur eine Gegenmaßnahme wirksam. Ein Erfolg senkt Alert um 1, ein kritischer Erfolg um 2, jeweils höchstens bis zum Mindestwert. Alternativ verhindert die Crew einen unmittelbar drohenden Anstieg. Ohne neue Grundlage wird nicht erneut gewürfelt.
 
 ---
 

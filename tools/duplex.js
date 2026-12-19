@@ -64,24 +64,8 @@ function renderBacks(runners) {
   }
 }
 
-function warezFields(doc,page) {
-  const {PDFName,rgb}=require('pdf-lib');
-  const annotations=page.node.Annots();
-  const names=new Set();
-  for(let i=(annotations?.size()||0)-1;i>=0;i--){
-    const action=annotations.lookup(i).lookup(PDFName.of('A'));
-    const uri=action?.lookup(PDFName.of('URI'))?.decodeText();
-    if(!uri?.startsWith('https://warez.invalid/'))continue;
-    const name=uri.split('/').pop();
-    const rect=annotations.lookup(i).lookup(PDFName.of('Rect')).asRectangle();
-    annotations.remove(i);
-    if(names.has(name))continue;
-    names.add(name);
-    const field=doc.getForm().createCheckBox('Kessel_'+name);
-    field.addToPage(page,{...rect,borderWidth:0.8,borderColor:rgb(0.1,0.2,0.25)});
-  }
-  if(names.size!==4)throw Error('Missing Warez fields: '+[...names]);
-}
+const addCheckBoxes = require('./pdf-checkboxes');
+const warezFields = (doc,page) => addCheckBoxes(doc,page,'warez','Kessel_',4);
 
 module.exports = async function makeDuplex({lang,all,docs,printToPdf,out,pdfLib:{PDFDocument,Duplex}}) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(),'feuerprobe-backs-'));

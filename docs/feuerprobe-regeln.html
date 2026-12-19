@@ -340,6 +340,20 @@ table.tb.nw td:first-child{white-space:nowrap}
 <a href="#top" class="toplink" id="toplink">↑</a>
 
 <script>
+// Highest threshold reached this run, even after Alert drops.
+const alertLimits = [[2,1],[4,3],[6,6]];
+function alertFloor(peak){
+  return alertLimits.reduce((min,[level,floor])=>peak>=level?floor:min,0);
+}
+function changeAlert(state,value){
+  state.peak=Math.max(state.peak||0,state.alert,Math.min(6,value));
+  state.alert=Math.max(alertFloor(state.peak),Math.min(6,value));
+}
+const alertRule={
+ de:'Pro Vorfall einmal: Erfolg −1, kritischer Erfolg −2. Alternativ einen drohenden Anstieg verhindern. Ab der höchsten erreichten Schwelle gilt für den Rest des Runs ein Mindestwert: ab 2 mindestens 1, ab 4 mindestens 3. Bei 6 bleibt der Lockdown bestehen.',
+ en:'Once per incident: success −1, critical success −2. Alternatively, prevent an imminent increase. The highest threshold reached sets the minimum for the rest of the run: reach 2 and keep at least 1, reach 4 and keep at least 3. At 6, lockdown is permanent.'
+};
+
 /* ---------- Cheat-Sheets: deutsche Daten ---------- */
 // Blöcke: ['p',html] · ['ul',[..]] · ['ol',[..]] · ['tbl',[Köpfe],[[Zellen]],'nw'] · ['dice',[[Würfel,Farbe,html]]]
 //         ['ladder',[[Stufe,Farbe,html]]] · ['note',klasse,html] · ['chips',[..]]
@@ -490,10 +504,9 @@ const SHEETS_DE={
     ['ladder',[['0–1 Routine',C6,'Auffälligkeiten gelten als normale Event-Abweichung.'],['2–3 Verdacht',C45,'Kameras gleichen ab, Türen fragen erneut, Personal wird befragt.'],['4–5 Alarm','var(--alert2)','Drohnen suchen, Aufzüge halten, erkannte Runner werden verfolgt.'],['6 Lockdown',C13,'Fluchtwege zu, externe Response kommt. Eskalation, kein Game Over.']]],]},
    {h:'Was Alert treibt',b:[
     ['ul',['Kameras oder Gäste sehen etwas','ein Sensor schlägt an','eine falsche Identität wird geprüft','eine Drohne sendet eine Warnung','Türen werden gewaltsam geöffnet','Schüsse, Explosionen, Geschrei','ein Hack hinterlässt eine Spur']]]},
-   {h:'Alert senken',sm:'Verdacht entkräften',b:[
-    ['p','Welchen konkreten Verdacht räumst du aus? Erkläre der Wache den Lärm (Influence), ersetze die Aufnahme (Interface) oder erkläre den Sensoralarm zum Defekt (Engineer).'],
-    ['p','<b>Jeder Vorfall zählt nur einmal.</b> Dieselbe Ausrede zieht kaum zweimal. Bei Verdacht prüft die Wache deine Geschichte. Wer beim Einbruch gefilmt wurde, braucht mehr als gute Worte.'],
-    ['p','Bei Erfolg sinkt Alert je nach Effect oder du verhinderst den drohenden Anstieg.']]},
+   {h:'Alert senken',sm:'Hausregel',b:[
+    ['p','Erkläre der Wache den Lärm (Influence), ersetze die Aufnahme (Interface) oder tarne den Alarm als Sensorfehler (Engineer). Dieselbe Ausrede zieht kaum zweimal.'],
+    ['p',alertRule.de]]},
    {h:'Interface & Matrix',b:[
     ['ul',['Einfache Dinge mit vernetzter Technik kann jede Figur mit Interface versuchen. Echtes Hacken (verborgene Geräte finden, Schwachstellen ausnutzen) braucht ein Cyberdeck.','Hacks werden nicht automatisch schwerer. Riskanter erst, wenn eine Gegenmaßnahme läuft, ein Trace begonnen hat oder ein System isoliert wurde.','Was offline ist, lässt sich nur per Kabel am versteckten Datenport hacken, oder mit Händen: Engineer, Finesse, Wreck.']]]},
    WAREZ_DE,
@@ -598,11 +611,11 @@ const SHEETS_DE={
    {h:'Alert-Stufen',sm:'6 Segmente',b:[
     ['ladder',[['0–1 Routine',C6,'Event-Abweichung. Standardpatrouillen. Niemand sucht.'],['2–3 Verdacht',C45,'Kameras gleichen ab, Türen fordern Re-Auth, Drohnen beobachten, Personal wird befragt.'],['4–5 Alarm','var(--alert2)','Drohnen suchen gezielt, Servicewege gesperrt, Aufzüge halten oder leiten um, erfasste Runner werden verfolgt.'],['6 Lockdown',C13,'Alarm bestätigt, Fluchtwege zu, externe Response verständigt.']]]]},
    {h:'Wie viel Alert?',b:[
-    ['tbl',['Auslöser','Alert'],[['kleine Complication: falscher Bereich, Watcher bemerkt Magie','+1'],['Complication: Identität geprüft und gescheitert, Drohnenmeldung','+2'],['ernste Complication: Tür aufgebrochen, Schüsse, Explosion','+3'],['Handlung wirkt direkt gegen die Clock','nach Effect 1/2/3']],'nw'],
+    ['tbl',['Auslöser','Alert'],[['kleine Complication: falscher Bereich, Watcher bemerkt Magie','+1'],['Complication: Identität geprüft und gescheitert, Drohnenmeldung','+2'],['ernste Complication: Tür aufgebrochen, Schüsse, Explosion','+3']],'nw'],
     ['p','Nicht jeder Fehlschlag erhöht Alert. Harm, verlorene Ausrüstung oder eine blockierte Tür sind oft passender.']]},
-   {h:'Alert senken',b:[
-    ['p','Welcher Verdacht ist noch offen? Pro Vorfall nur einmal Alert senken oder den Anstieg verhindern. Ohne neue Grundlage kein erneuter Wurf.'],
-    ['p','Prüfen Wachen die Geschichte nach, kann die Position schlechter sein. Bleiben Beweise, begrenze den Effect. Widerspricht das Kamerabild der Ausrede, muss die Crew erst das Bild erklären oder ersetzen.']]},
+   {h:'Alert senken',sm:'Hausregel',b:[
+    ['p','Ohne neue Grundlage kein weiterer Wurf. Prüfen Wachen die Geschichte nach, kann die Position schlechter sein. Widerspricht das Kamerabild der Ausrede, klärt zuerst diesen Widerspruch.'],
+    ['p',alertRule.de]]},
    {h:'Vernetzte Systeme',b:[
     ['tbl',['System','Hebel'],[['Gästeliste, Dienstpläne','Namen einschleusen, Schicht fälschen'],['Kameras','Loop, alte Aufnahmen, Blickwinkel'],['Aufzüge','anhalten, umleiten, Etage fälschen'],['Türprotokolle','Zugang als Wartung tarnen'],['Fassadengondel','Fahrbefehl, Andockpunkt 110'],['Drohnen','Zielerkennung täuschen, Befehle, Wartungsanschluss'],['Skycab-Transponder','Landefreigabe auf dem Dach']],'nw']]},
    {h:'Offline',b:[
@@ -766,10 +779,9 @@ const SHEETS_EN={
     ['ladder',[['0–1 Routine',C6,'Anomalies count as normal event deviations.'],['2–3 Suspicion',C45,'Cameras cross-check, doors ask again, staff get questioned.'],['4–5 Alarm','var(--alert2)','Drones search, lifts stop, identified runners are tracked.'],['6 Lockdown',C13,'Exits sealed, external response called. Escalation, not game over.']]],]},
    {h:'What drives alert',b:[
     ['ul',['cameras or guests see something','a sensor trips','a fake identity gets checked','a drone sends a warning','doors are forced','gunfire, explosions, screams','a hack leaves a trace']]]},
-   {h:'Lowering alert',sm:'Clear a suspicion',b:[
-    ['p','What raised suspicion? Explain the noise to a guard (Influence), replace the footage (Interface) or pass a sensor trip off as a fault (Engineer).'],
-    ['p','<b>Each incident counts only once.</b> The same excuse rarely works twice. Suspicious guards check your story. If a camera caught you breaking in, words alone won’t do.'],
-    ['p','On success, reduce Alert according to effect or prevent the impending increase.']]},
+   {h:'Lowering alert',sm:'House rule',b:[
+    ['p','Explain the noise to a guard (Influence), replace the footage (Interface) or blame a faulty sensor (Engineer). The same excuse rarely works twice.'],
+    ['p',alertRule.en]]},
    {h:'Interface & Matrix',b:[
     ['ul',['Anyone can try simple things with networked tech using Interface. Real hacking (finding hidden devices, exploiting vulnerabilities) needs a cyberdeck.','Hacks don’t get harder automatically. Riskier only once a countermeasure runs, a trace has started or a system was isolated.','Offline things can only be hacked by cable at the hidden data port, or by hand: Engineer, Finesse, Wreck.']]]},
    WAREZ_EN,
@@ -874,11 +886,11 @@ const SHEETS_EN={
    {h:'Alert stages',sm:'6 segments',b:[
     ['ladder',[['0–1 Routine',C6,'event deviation. Standard patrols. Nobody searches.'],['2–3 Suspicion',C45,'cameras cross-check, doors demand re-auth, drones watch, staff are questioned.'],['4–5 Alarm','var(--alert2)','drones search, service routes closed, lifts stop or reroute, identified runners are tracked.'],['6 Lockdown',C13,'alarm confirmed, exits sealed, external response called.']]]]},
    {h:'How much alert?',b:[
-    ['tbl',['Trigger','Alert'],[['minor complication: wrong area, watcher notices magic','+1'],['complication: identity checked and failed, drone report','+2'],['serious complication: door forced, gunfire, explosion','+3'],['action works directly on the clock','by effect 1/2/3']],'nw'],
+    ['tbl',['Trigger','Alert'],[['minor complication: wrong area, watcher notices magic','+1'],['complication: identity checked and failed, drone report','+2'],['serious complication: door forced, gunfire, explosion','+3']],'nw'],
     ['p','Not every failure raises alert. Harm, lost gear or a blocked door often fit better.']]},
-   {h:'Lowering alert',b:[
-    ['p','What suspicion remains? Each incident can reduce Alert once or prevent a rise. No reroll unless something changes.'],
-    ['p','Guards checking the story can mean a worse position. Limit effect if evidence remains. If the footage contradicts the excuse, the crew must explain or replace it first.']]},
+   {h:'Lowering alert',sm:'House rule',b:[
+    ['p','No reroll unless something changes. Guards checking the story can mean a worse position. If the footage contradicts the excuse, resolve that first.'],
+    ['p',alertRule.en]]},
    {h:'Networked systems',b:[
     ['tbl',['System','Lever'],[['Guest list, rosters','slip in names, forge a shift'],['Cameras','loop, old footage, angles'],['Lifts','stop, reroute, fake the floor'],['Door logs','pass access off as maintenance'],['Façade gondola','drive command, docking point 110'],['Drones','fool target recognition, orders, maintenance port'],['Skycab transponder','landing clearance on the roof']],'nw']]},
    {h:'Offline',b:[
