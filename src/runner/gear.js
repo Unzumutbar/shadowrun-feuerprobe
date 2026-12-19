@@ -1,4 +1,25 @@
 // Use stable template IDs, including for renamed characters in the editor.
+// Shared by dossiers, A4 sheets and editor previews. Fizz uses the existing armor slot.
+function moveCheck(s,name,special=false){
+  const used=special?s.armor?.special:s.moveUsed;
+  return `<input type="checkbox" class="moveCheck" data-slot="${special?'special':'move'}" aria-label="${esc(name)} ${lang==='de'?'verbraucht':'used'}" ${used?'checked':''}>`;
+}
+function abilityList(R,s){
+  return R.abilities.map(ab=>{
+    const check=ab.once&&R.id!=='fizz'?moveCheck(s,ab.n)+' ':'';
+    const note=ab.once?(lang==='de'?' · ohne Wurf':' · no roll'):'';
+    const text=ab.once?ab.t.replace(/ (ODER|OR) /,'<br><strong>$1</strong> '):ab.t;
+    return `<li><b>${check}${esc(ab.n)}<i>${esc(ab.tag)}${note}</i></b>${text}</li>`;
+  }).join('');
+}
+document.addEventListener('change',e=>{
+  const i=e.target;
+  if(!i.matches('.moveCheck'))return;
+  const s=st(i.closest('.sheet,.dossier').id);
+  if(i.dataset.slot==='special')(s.armor??={}).special=i.checked;
+  else s.moveUsed=i.checked;
+  save();
+});
 function armorOptions(id,language){
   const options=[['armor',language==='de'?'Leicht':'Light'],['heavy',language==='de'?'Schwer':'Heavy']];
   if(id==='fizz')options.push(['special','Special']);

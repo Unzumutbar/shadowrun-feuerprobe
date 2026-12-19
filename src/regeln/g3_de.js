@@ -124,7 +124,7 @@ const SHEETS_DE={
    {h:'Magie hinterlässt Spuren',b:[
     ['p','Jeder Zauber trägt deine astrale Signatur, am Ort des Wirkens und am Ziel. Sie verblasst nach wenigen Minuten, lässt sich bis dahin aber aufspüren. Wer leise bleiben will, zaubert gezielt statt ständig.']]},
    {h:'Mundane Gegenmittel',b:[
-    ['p','Kein Erwachter dabei? Flashbacks, Study mit Wissen aus dem Netz oder Ausrüstung wie Kessels Search Protocol gleichen viel aus. Kein Hindernis im Turm verlangt zwingend Magie.']]},
+    ['p','Kein Erwachter dabei? Flashbacks, Study mit Wissen aus dem Netz oder Kessels Search Protocol gleichen viel aus. Kein Hindernis im Turm verlangt zwingend Magie.']]},
   ]},
 
  {id:'heist',aud:'player',title:'Matrix, Technik & Alert',c3:true,
@@ -141,7 +141,7 @@ const SHEETS_DE={
    {h:'Interface & Matrix',b:[
     ['ul',['Einfache Dinge mit vernetzter Technik kann jede Figur mit Interface versuchen. Echtes Hacken (verborgene Geräte finden, Schwachstellen ausnutzen) braucht ein Cyberdeck.','Hacks werden nicht automatisch schwerer. Riskanter erst, wenn eine Gegenmaßnahme läuft, ein Trace begonnen hat oder ein System isoliert wurde.','Was offline ist, lässt sich nur per Kabel am versteckten Datenport hacken, oder mit Händen: Engineer, Finesse, Wreck.']]]},
    {h:'Kessels Werkzeug',sm:'Hacker',b:[
-    ['ul',['<b>Search Protocol:</b> alle Online-Geräte in der Nähe sind dir bewusst; +1d beim Sammeln von Informationen über Hochtechnologie.','<b>Scratch-Built Cyberdeck</b> (smart: nicht gegen dich hackbar).','<b>Warez:</b> Armor, Arsenal und Mask nur in VR. Breach öffnet sofort eine Lücke, alarmiert aber das System. Mehrere Warez in einem Run ziehen Aufmerksamkeit.','<b>Blueprints:</b> sag im Run, welche Pläne du geladen hast.']]]},
+    ['ul',['<b>Search Protocol:</b> alle Online-Geräte in der Nähe sind dir bewusst.','<b>Scratch-Built Cyberdeck</b> (smart: nicht gegen dich hackbar).','<b>Warez:</b> Armor, Arsenal und Mask nur in VR. Breach öffnet sofort eine Lücke, alarmiert aber das System. Mehrere Warez in einem Run ziehen Aufmerksamkeit.','<b>Blueprints:</b> sag im Run, welche Pläne du geladen hast.']]]},
    {h:'Zephyrs Werkzeug',sm:'Rigger',b:[
     ['ul',['<b>Ace:</b> jedes Fahrzeug mit Finesse starten, steuern und landen; Potency bei schwierigen Manövern.','<b>Libelle:</b> Rotordrohne mit Kamera und Mikro, passt durch den Drohnenschacht.','<b>Utility Harness:</b> u. a. Vehicular Override, Thermite, Hyperglue.']]]},
    {h:'Wege in den Turm',b:[
@@ -170,7 +170,7 @@ const SHEETS_DE={
     ['tbl',['Größe','wofür'],[['4–5','komplex: Keycard-Kassette, Wachen im Servicetrakt'],['6–7','komplizierter: Wächterdrohnen, Alert Clock'],['8–10','abschreckend: Manabarriere durchbrechen, Tür ohne Faktoren']],'nw'],
     ['p','Limited 1 · Standard 2 · Great 3 Segmente. Clocks gelten dem Hindernis, nicht der Methode („Wächterdrohnen“, nicht „Drohnen hacken“). Einfaches ohne Clock: ein Wurf entscheidet.']]},
    {h:'Engagement Roll',sm:'Fortune Roll',b:[
-    ['p','1W6, je ±1d: kühn / zu verschachtelt · Detail trifft eine Schwäche / das Ziel ist dagegen gewappnet · Kontakte helfen / Rivalen stören. Sprawl Whisperer: +1d.'],
+    ['p','1W6, je ±1d: kühn / zu verschachtelt · Detail trifft eine Schwäche / das Ziel ist dagegen gewappnet · Kontakte helfen / Rivalen stören.'],
     ['dice',[['6 + 6',CCR,'erstes Hindernis schon überwunden, dominanter Vorteil'],['6',C6,'dominanter Vorteil oder Initiative (Controlled)'],['4/5',C45,'Risky'],['1–3',C13,'Desperate']]],
     ['p','Gilt nur für die ersten Actions. Nicht die Annäherung beschreiben, sondern direkt ins erste Hindernis schneiden.']]},
    {h:'Fortune Roll',b:[

@@ -12,7 +12,10 @@
  metaTraits:[['Thermal Senses','Du erkennst Wärmesignaturen in deiner Nähe.'],['Oversized','Du bist nie unauffällig (auch nicht bei Light Load), dafür bei Heavy Load nicht langsamer und trägst +1 Load. Leute fürchten deinesgleichen.'],['Troll Armor','Haut und Knochen sind gehärtet: ein zusätzliches Armor-Kästchen und +1d auf Resistance Rolls mit Body.'],['Horned','Hörner als Waffe. Ein Horn hast du entfernen lassen, das andere macht Leute nervös.']],
  cyber:'Keine Implantate, aus Prinzip. „Ich habe genug Chrom in Gesichtern gesehen, die nichts mehr fühlten.“ Dafür Kevlar unter dem Mantel und eine Sicherheitslizenz, die noch aussieht wie echt.',
  karma:['Du hast eine Herausforderung mit Gewalt oder Zwang gelöst.'],
- abilities:[{n:'Bodyguard',tag:'Start',t:'Übernimmst du eine Folge für jemanden, würfelst du beim Widerstand +1W6. Suchst du nach drohenden Gefahren, erfährst du eine Stufe mehr (+1 Effect), etwa auch den Schusswinkel des Schützen. Nur bei Ungewissheit würfeln, z. B. Survey.'}],
+ abilities:[
+  {n:'Bodyguard',tag:'Grundfähigkeit',t:'Übernimmst du eine Folge für jemanden, würfelst du beim Widerstand +1W6.'},
+  {n:'Alte Dienstvorschrift',once:true,tag:'1× / Run',t:'„Ich kenne dieses Spiel.“ Du erkennst ein Sicherheitsprotokoll. Die SL verrät dir, was die Wachen als Nächstes tun und wie du das umgehen oder für dich nutzen kannst.'}
+ ],
  items:[
   {n:'Ballistischer Schild',en:'Ballistic Shield',l:2,rec:true,t:'Mobile Deckung gegen Beschuss für dich oder eine Person hinter dir. Bindet eine Hand und fällt auf.'},
   {n:'Hochwertige Schockhandschuhe',en:'Fine Scary Weapon/Tool',l:1,rec:true,t:'Schockhandschuhe: mehr Effect beim Einschüchtern, nicht mehr Schaden. Nichttödlich, wenn es sein muss.'},
@@ -24,7 +27,7 @@
  friend:{n:'Doc Amsel, Straßenärztin in Tacoma',t:'Flickt Runner ohne Fragen und hat Bastions Horn amputiert. Sie kennt jeden Bodyguard der Stadt, der heute auf einer Gala Dienst hat.'},
  rival:{n:'Dorian Kade, Sicherheitschef der Gala',t:'War bei Sentinel Solutions Bastions Teamleiter und unterschrieb die Kündigung. Kade hat ein Gedächtnis für Gesichter und zwei verchromte Arme, die Bastion nie mochte.'},
  why:'Du brauchst das Geld für Tacoma, aber du nimmst den Job, weil Mr. Johnson sagte: kein Wetwork. Ein Run, bei dem niemand stirbt, in einem Turm, den Kade bewacht. Du willst beweisen, dass man Sicherheit auch ohne Schießbefehl überwinden kann.',
- shine:['<b>Foyer & Sicherheitsbogen:</b> Leichte Panzerung mit Lizenz und Oversized bedeuten: Man sieht dich, aber man erwartet dich auch. Als angeheuerter Bodyguard eines Gasts bist du plausibel.','<b>Drohnenknoten 110:</b> Wächterdrohnen blockieren zuerst und schießen zuletzt. Bodyguard gibt dir +1d, wenn du dich vor die Crew stellst, und +1 Effect, wenn du ihre Zustände liest.','<b>Kade:</b> Du kennst seine Routine, seine Zuckungen, seinen Stolz. Consort oder Command, um ihn zu lesen, Survey, um seine Runde vorherzusagen. Solange er dich nicht sieht.'],
+ shine:['<b>Foyer & Sicherheitsbogen:</b> Leichte Panzerung mit Lizenz und Oversized bedeuten: Man sieht dich, aber man erwartet dich auch. Als angeheuerter Bodyguard eines Gasts bist du plausibel.','<b>Drohnenknoten 110:</b> Wächterdrohnen blockieren zuerst und schießen zuletzt. Bodyguard gibt dir +1d, wenn du dich vor die Crew stellst, und einer Folge widerstehst.','<b>Kade:</b> Du kennst seine Routine, seine Zuckungen, seinen Stolz. Consort oder Command, um ihn zu lesen, Survey, um seine Runde vorherzusagen. Solange er dich nicht sieht.'],
  lore:{h:'Trolle, Goblinisierung und Konzernsicherheit',t:'2021 verwandelten sich weltweit Menschen über Nacht in Orks und Trolle: die Goblinisierung. Trolle sind stark, gepanzert und leben mit Türen, Stühlen und Vorurteilen, die nicht für sie gebaut sind. Konzerne heuern sie gern als Sicherheit an und geben ihnen ungern Verantwortung. Ein Troll, der einen Schießbefehl verweigert, ist in den Schatten eine Legende und in Bellevue ein Fall für die Personalabteilung.'},
  gm:'Kade erkennt Bastion sofort, wenn er die Figur unverkleidet sieht: keine Sirene, sondern ein Gespräch („Sieh an. Ich dachte, Sie machen jetzt Nachtwache in Tacoma.“). Danach lässt er Bastion nicht mehr aus den Augen (Alert +1, eine Wache bleibt in Sichtweite), aber er könnte auch etwas fragen, das der Crew nützt. Bastions Test ist nicht Gier, sondern Ehre: Veyrath bewertet besonders, ob Gewalt vermieden wird, wenn Gewalt einfacher wäre.',
 },
@@ -42,7 +45,9 @@
  metaTraits:[['Low-light Vision','Du siehst bei schwachem Licht wie bei Tag.'],['Foolish Pride','Wirfst du bei einer Desperate Action ein Critical, erhältst du 1 Edge zurück.'],['Numbskull','1 Edge: ignoriere für eine Action eine Harm-Strafe, auch Kampfunfähigkeit.']],
  cyber:'Keine Implantate, aber Cyberaugen hättest du gern. Dafür ein zerkratztes Kommlink mit Kletter-App, Gecko-Handschuhe und ein Hoverboard mit handgesprühten Flammen.',
  karma:['Du hast eine Herausforderung mit Überraschung oder Chaos gelöst.'],
- abilities:[{n:'Catch Me If You Can',tag:'Start',t:'Kreuze Special an. Wehre eine Folge von Entdeckung oder Sicherheitstechnik ab oder erhalte beim Fliehen oder Schleichen kostenlos +1W6 oder +1 Wirkung. Senke dabei den Alarm um ein Segment (bis auf 0).'}],
+ abilities:[
+  {n:'Hold My Beer',once:true,tag:'1× / Run',t:'„Was soll schon schiefgehen?“ Kreuz Special bei Panzerung an. Inszeniere ein harmloses Chaos, etwa einen stürzenden Champagnerturm. Gäste und gewöhnliche Wachen vor Ort sind abgelenkt. Die Crew kann eine Handlung unbeobachtet ausführen.'}
+ ],
  items:[
   {n:'Geckohandschuhe',en:'Gecko Gloves',l:1,rec:true,t:'Nanofaser-Handschuhe mit extremer Haftung: glatte und senkrechte Flächen erklimmen, Dinge sicher halten.'},
   {n:'Hochwertiger Tarnanzug',en:'Fine Stealth Outfit',l:1,rec:true,t:'Ganzkörperanzug aus Smart-Stoff, der dich in der Dunkelheit verschwinden lässt.'},
@@ -54,7 +59,7 @@
  friend:{n:'Mondo, Fassadenreiniger der Wartungsfirma',t:'Fährt die Gondel des Meridian Spire jeden Dienstag. Er verrät, wo der Steuerkasten sitzt, wann der Wartungsplan eine Fahrt vorsieht und dass die Terrassenkamera nur den Drohnen-Landeplatz sieht.'},
  rival:{n:'Reißzahn, Anführer der Rusted Halos',t:'Nimmt es persönlich, dass Fizz gegangen ist. Seine Gang kontrolliert die Straßen um die Zufahrt nach Bellevue.'},
  why:'Dein kleiner Bruder Teo ist elf und fängt an, die Rusted Halos cool zu finden. Sechs Nuyen sind eine Wohnung außerhalb der Barrens. Außerdem: 112 Stockwerke Glas. Du hast noch nie etwas so Hohes gesehen, das du nicht bestiegen hast.',
- shine:['<b>Steigleiter & Wartungsschacht:</b> Von der Terrasse 111 zum Dach, vom Dach durch den Schacht bis auf 110, ohne die Party zu berühren. Catch Me If You Can zahlt für den Moment, in dem ein Sensor doch anschlägt.','<b>Deckenhohlraum:</b> Aus der Umkleide über die Trennwand ins Eventbüro. Eng, dunkel, genau dein Ding. Die Keycard liegt darunter in der Kassette.','<b>Ablenkung:</b> Pepper Smoke im Salon, ein Gast fällt in den Pool, ein Tablett kippt: Du kaufst der Crew die zwei Minuten, in denen niemand hinsieht.'],
+ shine:['<b>Steigleiter & Wartungsschacht:</b> Von der Terrasse 111 zum Dach, vom Dach durch den Schacht bis auf 110, ohne die Party zu berühren. Achtung, Sensoren lassen sich von deinem Chaos nicht ablenken.','<b>Deckenhohlraum:</b> Aus der Umkleide über die Trennwand ins Eventbüro. Eng, dunkel, genau dein Ding. Die Keycard liegt darunter in der Kassette.','<b>Ablenkung:</b> Pepper Smoke im Salon, ein Gast fällt in den Pool, ein Tablett kippt: Du kaufst der Crew die zwei Minuten, in denen niemand hinsieht.'],
  lore:{h:'Die Barrens, Go-Gangs und ein Leben ohne SIN',t:'Redmond war einmal ein Technologievorort. Heute sind die Barrens ein Stadtteil ohne Strom, Polizei oder Müllabfuhr, in dem Gangs die Ordnung sind. Wer hier geboren wird, hat oft keine SIN: keine Schule, kein Arzt, kein Weg hinaus außer den Schatten. Orks werden dort geboren, wo Menschen wegziehen. Fizz hält das nicht für Schicksal, sondern für eine Wand, die man hochklettern kann.'},
  gm:'Foolish Pride ist auch ein Charakterzug: Fizz kann einer Mutprobe nicht widerstehen. Die Schatulle mit Edelsteinen liegt in der Sammlung direkt neben der Tür und passt in die Bauchtasche. Beschreibe sie, bevor du den Koffer beschreibst. Mondos Wissen über die Gondel ist echt, aber jede Fahrt wird protokolliert (Plan Dach, Ort 7). Reißzahn kann bei der Flucht durch die Barrens als Response-Clock-Komplikation auftauchen.',
 },
@@ -73,8 +78,9 @@
  cyber:'Keine Implantate: Cyberware würde deine Magie schwächen. Deine Tätowierungen sind hochwertige mystische Körperkunst, ein Fokus, der deinen Weg trägt.',
  karma:['Du hast eine schwere Herausforderung mit innerer Vollkommenheit oder mystischer Kraft gelöst.'],
  abilities:[
-  {n:'Practitioner of the Way',tag:'Pflicht',t:'Weg des Körpers · Fight, Finesse, Prowl und Wreck sind deine körperlichen Aktionen. Gegen übernatürliche Folgen würfelst du mit Body. Übermenschliche Wahrnehmung verleiht dir Adept Senses.'},
-  {n:'Adept Senses',tag:'Start',t:'1 Edge: Für mehrere Minuten nimmst du über normale Grenzen hinaus wahr. Erkenne feine Veränderungen (Temperatur, Frequenz, Druck), spüre Gefahr, sei ein lebender Lügendetektor.'},
+  {n:'Practitioner of the Way',tag:'Grundfähigkeit',t:'Weg des Körpers · Fight, Finesse, Prowl und Wreck sind deine körperlichen Aktionen. Gegen übernatürliche Folgen würfelst du mit Body. Übermenschliche Wahrnehmung verleiht dir Adept Senses.'},
+  {n:'Adept Senses',tag:'Grundfähigkeit',t:'1 Edge: Für mehrere Minuten nimmst du über normale Grenzen hinaus wahr. Erkenne feine Veränderungen (Temperatur, Frequenz, Druck), spüre Gefahr, sei ein lebender Lügendetektor.'},
+  {n:'Der Weg kennt keine Grenzen',once:true,tag:'1× / Run · wähle eins',t:'„Es gibt keinen unmöglichen Schritt.“ Vollführe eine kurze übermenschliche Bewegung. Lauf eine Wand entlang oder spring über einen Abgrund. ODER „Ich habe es bereits gesehen.“ Greif rechtzeitig ein und verhindere eine körperliche Folge für dich oder ein Crewmitglied in Reichweite.'}
  ],
  items:[
   {n:'Hochwertige mystische Körperkunst',en:'Fine Mystic Body Art',l:1,rec:true,t:'Tätowierungen, die deinen Adeptenkern bündeln. Supernatural gebunden, einzigartig, mühsam zu entfernen.'},
@@ -106,7 +112,8 @@
  cyber:'Keine Implantate: Jedes Stück Chrom würde deine Magie schwächen. Deine Foki sind Brille und Ring.',
  karma:['Du hast eine Herausforderung mit Wissen oder magischer Kraft gelöst.'],
  abilities:[
-  {n:'Sorcerer',tag:'Start',t:'Study heißt analysieren, etwa eine Formel entschlüsseln. Zum Zaubern nennst du Ziel und Wirkung. Bei Gefahr würfelst du Assense. Drain ist magische Erschöpfung. Trag „erschöpft“ bei Harm auf der Drain-Stufe ein. Nur wenn der Zauber Edge und Drain kostet, kannst du dem Drain mit Intuition widerstehen.'},
+  {n:'Sorcerer',tag:'Grundfähigkeit',t:'Study heißt analysieren, etwa eine Formel entschlüsseln. Zum Zaubern nennst du Ziel und Wirkung. Bei Gefahr würfelst du Assense. Drain ist magische Erschöpfung. Trag „erschöpft“ bei Harm auf der Drain-Stufe ein. Nur wenn der Zauber Edge und Drain kostet, kannst du dem Drain mit Intuition widerstehen.'},
+  {n:'Ich bin nicht allein',once:true,tag:'1× / Run · wähle eins',t:'„Ein alter Bekannter.“ Ein kleiner Geist, den nur du siehst, erledigt eine einfache Aufgabe, etwa jemanden verfolgen. Gib ihm einen Namen (z. B. Günter) und eine Persönlichkeit. ODER „Was hast du gesehen?“ Berühre einen Ort oder Gegenstand. Eine Vision beantwortet eine Frage zu seiner Vergangenheit wahrheitsgemäß. Beides kostet weder Edge noch Drain. Magische Barrieren bleiben wirksam.'}
  ],
  spells:{h:'Zwei gelernte Zauber',list:[
   {n:'Betäubungsblitz',t:'Wähle ein Ziel in Sichtweite. Du betäubst es lautlos und ohne Wunden. Gegen eine gewöhnliche Wache unter Gefahr würfle Assense und zahle 1 Edge oder erleide Drain 1.'},

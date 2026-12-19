@@ -221,7 +221,7 @@ for (const r of R.RUNNERS) {
   const abil = (r.abilities || []).map((a) => a.n).join(' · ');
   add({ l: 'de', k: 'runner', t: `${r.street} · ${r.pb}`, s: r.role, x: [r.meta, r.pbDesc, abil, r.look, r.feel].join(' '), u, w: 4 });
   const e = Object.assign({}, r, R.EN[r.id] || {});
-  add({ l: 'en', k: 'runner', t: `${e.street} · ${r.pb}`, s: e.role, x: [e.meta, e.pbDesc, abil, e.look, e.feel].join(' '), u, w: 4 });
+  add({ l: 'en', k: 'runner', t: `${e.street} · ${r.pb}`, s: e.role, x: [e.meta, e.pbDesc, r.abilities.map((a,i)=>e.abilities?.[i]?.n||a.n).join(" · "), e.look, e.feel].join(' '), u, w: 4 });
 }
 
 // Cheat-Sheets: Sheets und Kästen

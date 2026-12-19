@@ -37,7 +37,7 @@ const INTRO={
 <li><span>Position</span><span>Vor dem Wurf sagt die SL, wie gefährlich (Controlled, Risky, Desperate) und wie wirksam (Limited, Standard, Great) dein Ansatz ist. Du darfst tauschen: mehr Risiko für mehr Wirkung.</span></li>
 <li><span>Edge</span><span>Deine Reserve (9 Kästchen). 2 Edge: dich pushen, +1d oder mehr Effect. 1 Edge: einem Teammitglied assistieren. Eine Consequence darfst du mit einem Resistance Roll abmildern; der Wurf bestimmt, was es kostet. Volles Edge bedeutet ein Trauma.</span></li>
 <li><span>Resistance</span><span>Gewürfelt wird mit der Attributsgruppe: so viele W6, wie du dort Actions mit mindestens einem Punkt hast. Der Wert steht auf dem Bogen.</span></li>
-<li><span>Harm</span><span>Stufe 1 (leicht): weniger Effect. Stufe 2 (mittel): −1d. Stufe 3 (schwer): du brauchst Hilfe. Stufe 4 ist tödlich. Armor-Kästchen fangen Schaden ab, Special Armor nur das, was deine Fähigkeit nennt.</span></li>
+<li><span>Harm</span><span>Stufe 1 (leicht): weniger Effect. Stufe 2 (mittel): −1d. Stufe 3 (schwer): du brauchst Hilfe. Stufe 4 ist tödlich. Panzerung fängt Schaden ab. Fizz markiert Special für Hold My Beer.</span></li>
 <li><span>Load</span><span>Du legst vor dem Run nur fest, wie viel du trägst (Light 3, Normal 5, Heavy 6). Welche Gegenstände das sind, entscheidest du, wenn du sie brauchst. ● markiert unsere Empfehlung für diesen Run.</span></li>
 <li><span>Flashback</span><span>Ihr müsst nicht alles vorausplanen. Erkläre mitten im Run, was du vorbereitet hattest, und zahle dafür Edge (0 bis 2, je nach Aufwand).</span></li>
 <li><span>Karma</span><span>Am Ende der Sitzung: Karma für deine Playbook-Auslöser, dafür, dass du Herkunft oder Überzeugung ausgespielt hast, und wenn dein Laster oder Trauma dir Probleme gemacht hat.</span></li></ul>
@@ -54,7 +54,7 @@ const INTRO={
 <li><span>Position</span><span>Before the roll the GM says how dangerous (controlled, risky, desperate) and how effective (limited, standard, great) your approach is. You may trade: more risk for more effect.</span></li>
 <li><span>Edge</span><span>Your reserve (9 boxes). 2 edge: push yourself, +1d or more effect. 1 edge: assist a teammate. You may soften a consequence with a resistance roll; the roll decides what it costs. A full edge track means a trauma.</span></li>
 <li><span>Resistance</span><span>Roll with the attribute group: as many d6 as you have actions with at least one dot there. The value is on the sheet.</span></li>
-<li><span>Harm</span><span>Level 1 (lesser): less effect. Level 2 (moderate): −1d. Level 3 (severe): you need help. Level 4 is fatal. Armor boxes absorb harm; special armor only what your ability names.</span></li>
+<li><span>Harm</span><span>Level 1 (lesser): less effect. Level 2 (moderate): −1d. Level 3 (severe): you need help. Level 4 is fatal. Armor absorbs harm. Fizz ticks Special for Hold My Beer.</span></li>
 <li><span>Load</span><span>Before the run you only decide how much you carry (light 3, normal 5, heavy 6). Which items those are you decide when you need them. ● marks our recommendation for this run.</span></li>
 <li><span>Flashback</span><span>You do not have to plan everything ahead. Mid-run, explain what you had prepared and pay edge for it (0 to 2, depending on effort).</span></li>
 <li><span>Karma</span><span>At the end of the session: karma for your playbook triggers, for expressing heritage or beliefs, and when your vice or trauma caused you trouble.</span></li></ul>
@@ -106,7 +106,7 @@ function renderDossier(R0){
     <div class="col">
       <section><h3>${T.profile}</h3>${kv([[T.look,esc(R.look)],[T.heritage,esc(R.heritage)],[T.background,esc(R.background)],[T.vice,esc(R.vice)],[T.idn,esc(R.idn)]])}</section>
       <section><h3>${T.metatype} ${esc(R.meta)}</h3><ul class="traits">${R.metaTraits.map(([n,t])=>`<li><b>${esc(n)}.</b> ${esc(t)}</li>`).join('')}</ul></section>
-      <section><h3>${T.abilities}</h3><ul class="abil">${R.abilities.map(ab=>`<li><b>${esc(ab.n)}<i>${esc(ab.tag)}</i></b>${ab.t}</li>`).join('')}</ul></section>
+      <section><h3>${T.abilities}</h3><ul class="abil">${abilityList(R,s)}</ul></section>
       ${R.cyber?`<section><h3>${T.implants}</h3><p class="traits" style="margin:0">${R.cyber}</p></section>`:''}
       <section><h3>${T.karma}</h3><ul class="traits">${R.karma.map(k=>`<li>${k}</li>`).join('')}<li class="small">${T.karmaAlways}</li></ul></section>
     </div>

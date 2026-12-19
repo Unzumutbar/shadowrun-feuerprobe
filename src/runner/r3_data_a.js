@@ -13,7 +13,9 @@ const RUNNERS=[
  metaTraits:[['Low-light Vision','Du siehst bei schwachem Licht wie bei Tag.'],['Pointed Ears','Du hörst weiter als andere. 1 Edge: mehrere Minuten über normale Grenzen hinaus wahrnehmen (Flüstern im lauten Raum, Ultraschall).'],['Quick','Mit Normal Load läufst du so schnell wie mit Light Load.'],['Graceful','Widerstehst du einer Consequence aus sozialem Druck, kostet es dich nur 1 Edge, egal wie der Wurf ausgeht.']],
  cyber:'Keine Implantate. Du hältst Chrom für einen Makel und lässt es dir anmerken. Dafür trägst du ein Kommlink der Oberklasse und Kontaktlinsen mit AR-Overlay.',
  karma:['Du hast eine Herausforderung mit Charisma oder Intrige gelöst.'],
- abilities:[{n:'Sprawl Whisperer',tag:'Start',t:'Vor dem Run bekommst du beim Ausfragen deiner Kontakte (Consort) über ein Ziel +1W6. Deine Crew bekommt unabhängig vom Ergebnis einmal +1W6 auf den Startwurf (Engagement). Er bestimmt, wie gefährlich der Einstieg ist.'}],
+ abilities:[
+  {n:'Man kennt sich',once:true,tag:'1× / Run · wähle eins',t:'„Ich kenne da jemanden!“ Ein Gast deiner Wahl ist dir wohlgesonnen. Erzähl, woher ihr euch kennt. ODER „Wissen Sie, wer ich bin?“ Du kommst an einer normalen Einlasskontrolle vorbei oder wimmelst eine lästige Nachfrage ab. Technik täuschst du damit nicht.'}
+ ],
  items:[
   {n:'Edle Garderobe',en:'Fine Outfit',l:1,rec:true,t:'Kleidung, die dich als Konzernspitze, Offiziersrang oder unbestrittene Gang-Führung ausweist, samt Abzeichen und Zubehör.'},
   {n:'Exklusives Clubabo',en:'Fine Nightlife Subscription',l:1,rec:true,t:'Vorausbezahltes Guthaben in den angesagten Clubs und Restaurants der Stadt. Macht betrunken und beeindruckt.'},
@@ -25,7 +27,7 @@ const RUNNERS=[
  friend:{n:'Ines Okonkwo-Harada, Galeristin',t:'Kuratiert in Bellevue und schuldet Velvet noch etwas. Sie kann einen Namen auf die Gästeliste der Vesperline-Gala bringen oder sagen, welche Sammler heute dort sind.'},
  rival:{n:'Tobias Wren, Gesellschaftsreporter',t:'Schreibt für einen Trid-Klatschkanal, kennt jedes Gesicht der Szene und hat Velvets Sturz einst genüsslich begleitet. Er ist heute Abend eingeladen.'},
  why:'Du warst einmal drin: die Einladungen, die Empfänge, die richtigen Leute. Ein Skandal, den du nicht verursacht hast, warf dich hinaus. Sechs Nuyen sind gut, aber der eigentliche Lohn ist ein Abend, an dem du wieder oben stehst. Und vielleicht der Name, der dahinter steckt.',
- shine:['<b>Foyer & Sicherheitsbogen:</b> Mit edler Garderobe und einem Namen von Ines wirst du durchgewunken. Sprawl Whisperer gibt der Crew +1d auf den Engagement Roll, wenn du vorher recherchiert hast, auch bei einem Fehlschlag.','<b>Galerie & Wintergarten:</b> Dr. Venn redet nur mit Leuten, die Kunst ernst nehmen. Consort 2 und Study 1 reichen, um eine private Besichtigung zu erbitten. Der Abhörschutzgenerator schafft fünf ungestörte Minuten.','<b>Alert senken:</b> Wenn eine Wache eine Abweichung sieht, lieferst du die plausible Erklärung, bevor sie zum Funkgerät greift.'],
+ shine:['<b>Foyer & Sicherheitsbogen:</b> Überleg dir, ob du den Türsteher mit deinem Auftritt beeindruckst oder dir die Fähigkeit für ein Wiedersehen auf der Gala aufhebst.','<b>Galerie & Wintergarten:</b> Dr. Venn redet nur mit Leuten, die Kunst ernst nehmen. Consort 2 und Study 1 reichen, um eine private Besichtigung zu erbitten. Der Abhörschutzgenerator schafft fünf ungestörte Minuten.','<b>Alert senken:</b> Wenn eine Wache eine Abweichung sieht, lieferst du die plausible Erklärung, bevor sie zum Funkgerät greift.'],
  lore:{h:'SIN, Elfen und der Preis der Existenz',t:'Eine SIN (System-Identifikationsnummer) ist in der Sechsten Welt mehr als ein Ausweis: Konto, Wohnung, Krankenversicherung, Wahlrecht. Wer sie verliert, hört offiziell auf zu existieren. Velvet stammt aus Tír Tairngire, dem Elfenstaat südlich von Seattle, wo Abstammung über Karrieren entscheidet. Dass Velvet heute mit Ork-Punks arbeitet, gilt in der Familie als Schande.'},
  gm:'Velvets echtes Gesicht steht seit dem Galerie-Skandal auf einer Bellevue-Sperrliste, die Kades Bogen mitprüft. Betritt Velvet das Foyer ohne Verkleidung, gilt das als Abweichung (stille Prüfung, Alert +1). Tobias Wren ist der ideale Dragon’s Deal: „Die Einladung ist echt, aber jemand auf der Party erkennt deinen Alias.“ Velvet hat außerdem ein feines Gespür für Geld und spürt als Erstes, dass hinter Vesperline jemand sehr Altes und sehr Reiches steht.',
 },
@@ -43,7 +45,9 @@ const RUNNERS=[
  metaTraits:[['Bonus','Verteile vor dem Run zwei zusätzliche Punkte auf beliebige Actions.']],
  cyber:'Ein unauffälliges Stimm-Modulator-Implantat im Kehlkopf (verändert Tonlage und Akzent) und eine Datenbuchse hinter dem Ohr für Simsense-Aufnahmen aus deiner Trid-Zeit.',
  karma:['Du hast eine Herausforderung mit Täuschung oder Information gelöst.'],
- abilities:[{n:'Master of Disguise',tag:'Start',t:'Mit Verkleidung oder anderer verdeckter Irreführung erhältst du +1d auf Würfe, um Verdacht zu zerstreuen oder abzulenken. Wirfst du die Verkleidung ab, verschafft dir die Überraschung die Initiative in der Situation.'}],
+ abilities:[
+  {n:'Das war ich',once:true,tag:'1× / Run · wähle eins',t:'„Ach übrigens, das bin ich.“ Eine gerade aufgetauchte, namenlose Person vom Personal bist du in Verkleidung. Erklär, wie du dort hingekommen bist. ODER „Sie suchen den Falschen.“ Tauch kurz unter und wechsle die Identität. Die Wachen suchen weiter nach deiner alten.'}
+ ],
  items:[
   {n:'Hochwertiger Verkleidungskoffer',en:'Fine Disguise Kit',l:1,rec:true,t:'Pheromonfläschchen und Thermoplast-Maskenset mit Profi-Applikationen. Kann den Effect deiner Täuschungen erhöhen.'},
   {n:'Erstklassige Tarnidentität',en:'Fine Cover Identity',l:1,rec:true,t:'Falsche Lizenzen, Holo-Visitenkarten, gestreute Gerüchte und Beziehungen: genug, um als andere Person durchzugehen.'},
@@ -55,7 +59,7 @@ const RUNNERS=[
  friend:{n:'Nadia Feld, Schichtplanerin bei Silberkante Catering',t:'Verkauft leere Schichtplätze bei Galas gegen Bargeld. Sie weiß, dass Silberkante heute den Meridian Spire beliefert und wie die Schichtliste auf dem Tablet der Leiterin aussieht.'},
  rival:{n:'Detective Marisol Ruiz, zuständiger Polizeidienstleister',t:'Hat Chamäleon vor zwei Jahren um Haaresbreite verpasst und sammelt seitdem jede Aufnahme einer Person, die nirgends zweimal auftaucht.'},
  why:'Die Buchmacher wollen ihr Geld, und du hast dich schon zu oft aus dem Staub gemacht. Aber ehrlich: Eine Gala, ein Tresor, eine Kuratorin mit Cyberauge und ein Koffer, den niemand öffnen darf. Das ist die beste Rolle, die dir seit Jahren angeboten wurde.',
- shine:['<b>Tiefgarage & Frachtvorraum:</b> Mit Nadias Schichtplatz und Cateringuniform kommst du über die Laderampe hinein. Die Schichtleiterin scannt ihr Tablet: Master of Disguise gibt dir +1d, wenn sie stutzt.','<b>Eventbüro & Ausgabefenster:</b> In Sicherheitsuniform verlangst du die Keycard „auf Kades Anweisung für die Rückführung“. Influence 2, Risky. Bei 4/5 ruft die Eventmanagerin Kade an.','<b>Gäste-WC & Umkleide:</b> Als Gast hinein, als Personal hinaus. Mit deiner Tarnidentität kommst du als Versicherungsgutachter bis zu Dr. Venn.'],
+ shine:['<b>Tiefgarage & Frachtvorraum:</b> Mit Nadias Schichtplatz und Cateringuniform kommst du über die Laderampe hinein. Oder du bist selbst die Schichtleitung mit dem Tablet.','<b>Eventbüro & Ausgabefenster:</b> In Sicherheitsuniform verlangst du die Keycard „auf Kades Anweisung für die Rückführung“. Influence 2, Risky. Bei 4/5 ruft die Eventmanagerin Kade an.','<b>Gäste-WC & Umkleide:</b> Als Gast hinein, als Personal hinaus. Mit deiner Tarnidentität kommst du als Versicherungsgutachter bis zu Dr. Venn.'],
  lore:{h:'Trideo, Simsense und gekaufte Identitäten',t:'Trid ist das Fernsehen der Sechsten Welt: dreidimensional, überall, mit Stars, die mehr Macht haben als Senatoren. Simsense geht weiter und überspielt Gefühle und Sinneseindrücke direkt ins Gehirn. Wer in dieser Welt berühmt war, weiß, wie billig Identität ist: Eine SIN kostet auf dem Schwarzmarkt weniger als ein gutes Abendessen, hält aber nur so lange, wie niemand genau hinsieht.'},
  gm:'Die Deckidentität „Dr. Voss“ existiert wirklich: eine Züricher Kunstversicherung, mit der Dr. Venn schon E-Mails ausgetauscht hat. Venn wird höflich fragen, wie das Wetter in Zürich war. Ein Fehler hier macht Venn misstrauisch (Consequence), ein Erfolg öffnet die private Besichtigung. Detective Ruiz steht nicht im Spire, aber ihr Name eignet sich für die Heat-Abrechnung nach dem Run.',
 },
@@ -73,7 +77,10 @@ const RUNNERS=[
  metaTraits:[['Thermal Senses','Du erkennst Wärmesignaturen in deiner Nähe, die normal unsichtbar wären.'],['Fun-sized','Du bist bei Light Load nicht schnell, bleibst aber bei Normal Load unauffällig. Man unterschätzt dich, und deine Statur.'],['Tenacious','Du erleidest erst eine Harm-Strafe, wenn eine ganze Zeile voll ist.'],['Thiccblood','Alkohol hängt dir nicht nach. Widerstehst du Gift oder Krankheit, kostet es nur 1 Edge.']],
  cyber:'Datenbuchse an der linken Schläfe, Cyberaugen mit Bildlink und Restlichtverstärker. Dein Cyberdeck „Kessel“ ist aus drei Konzernkommlinks zusammengelötet und trägt einen Anhänger deiner Schwester.',
  karma:['Du hast eine Herausforderung mit Information oder Cyberkriminalität gelöst.'],
- abilities:[{n:'Search Protocol',tag:'Start',t:'Du bist dir aller Online-Geräte in deiner Nähe stets bewusst. +1d, wenn du auf beliebige Weise Informationen über Hochtechnologie sammelst.'}],
+ abilities:[
+  {n:'Search Protocol',tag:'Grundfähigkeit',t:'Du bist dir aller Online-Geräte in deiner Nähe stets bewusst.'},
+  {n:'It’s not a Bug, it’s a Feature',once:true,tag:'1× / Run · wähle eins',t:'„Das war schon so.“ Eine technische Auffälligkeit gilt als bekannter Fehler. Die Zentrale ignoriert sie. Entferne das dadurch entstandene Alarmsegment. ODER „Benutzerfehler.“ Leite eine digitale Spur auf das Konto eines Mitarbeiters um. Die Sicherheit verdächtigt zunächst ihn.'}
+ ],
  items:[
   {n:'Selbst gebautes Cyberdeck',en:'A Scratch-Built Cyberdeck',l:1,rec:true,t:'Ein umgebautes Kommlink, das versteckte Datenspuren zeigt und leise ausnutzt. Merkmal: smart (kann nicht gegen dich gehackt werden).'},
   {n:'Illegales Softwarepaket',en:'Suite of Warez',l:1,rec:true,t:'Illegale Apps fürs Cyberdeck: Armor, Arsenal, Breach, Mask. Mehrere Warez in einem Run ziehen Aufmerksamkeit.'},
@@ -103,7 +110,10 @@ const RUNNERS=[
  metaTraits:[['Bonus','Verteile vor dem Run zwei zusätzliche Punkte auf beliebige Actions.']],
  cyber:'Steuerimplantat (Control Rig) im Nacken, das dich direkt mit Drohnen und Fahrzeugen verbindet. Wenn du „rigst“, sackt dein Körper zusammen und atmet flach. Deine linke Hand ist eine schlichte Prothese aus Armeebestand.',
  karma:['Du hast eine Herausforderung mit technischem Können oder Kontrolle gelöst.'],
- abilities:[{n:'Ace',tag:'Start',t:'Mit Finesse steuerst du jedes Fahrzeug. Bei schwierigen Manövern zählt dein Können als besonderer Vorteil (Potency). Die Spielleitung kann dadurch die Wirkung erhöhen.'}],
+ abilities:[
+  {n:'Ace',tag:'Grundfähigkeit',t:'Mit Finesse steuerst du jedes Fahrzeug. Bei schwierigen Manövern zählt dein Können als besonderer Vorteil (Potency). Die Spielleitung kann dadurch die Wirkung erhöhen.'},
+  {n:'Sonderlieferung',once:true,tag:'1× / Run',t:'„Ich hab da was bestellt.“ Deine Drohne liefert dir oder jemandem aus der Crew einen kleinen, beschaffbaren Gegenstand, auch wenn er nicht auf deiner Liste steht. Die Drohne muss den Ort erreichen können.'}
+ ],
  items:[
   {n:'Konfigurierte Drohne',en:'A Configured Drone',l:1,rec:true,t:'„Libelle“: handtellergroße Rotordrohne mit Kamera und Mikrofon, passt durch den Drohnenschacht. Weitere Merkmale kosten je eine Special-Item-Wahl.'},
   {n:'Eigenes Fahrzeug',en:'A Personal Vehicle',l:1,rec:true,t:'Ein schweres Motorrad mit Beiwagen, wartet in der VIP-Vorfahrt oder an der Rampe. Für zwei Personen, autonom fahrbar.'},

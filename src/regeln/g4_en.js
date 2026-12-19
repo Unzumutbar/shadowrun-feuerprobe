@@ -120,7 +120,7 @@ const SHEETS_EN={
    {h:'Magic leaves traces',b:[
     ['p','Every spell bears your astral signature, where it was cast and on its target. It fades within minutes but can be tracked until then. If you want to stay quiet, cast deliberately rather than constantly.']]},
    {h:'Mundane answers',b:[
-    ['p','No Awakened in the crew? Flashbacks, Study with knowledge from the net, or gear like Kessel’s Search Protocol make up a lot. No obstacle in the tower strictly requires magic.']]},
+    ['p','No Awakened in the crew? Flashbacks, Study with knowledge from the net, or Kessel’s Search Protocol make up a lot. No obstacle in the tower strictly requires magic.']]},
   ]},
 
  {id:'heist',aud:'player',title:'Matrix, tech & alert',c3:true,
@@ -137,7 +137,7 @@ const SHEETS_EN={
    {h:'Interface & Matrix',b:[
     ['ul',['Anyone can try simple things with networked tech using Interface. Real hacking (finding hidden devices, exploiting vulnerabilities) needs a cyberdeck.','Hacks don’t get harder automatically. Riskier only once a countermeasure runs, a trace has started or a system was isolated.','Offline things can only be hacked by cable at the hidden data port, or by hand: Engineer, Finesse, Wreck.']]]},
    {h:'Kessel’s tools',sm:'Hacker',b:[
-    ['ul',['<b>Search Protocol:</b> you are aware of all online devices nearby; +1d to gather information about high tech.','<b>Scratch-built cyberdeck</b> (smart: can’t be hacked against you).','<b>Warez:</b> Armor, Arsenal and Mask need VR. Breach opens a gap at once but alerts the system. Several warez in one run draw attention.','<b>Blueprints:</b> say during the run which plans you loaded.']]]},
+    ['ul',['<b>Search Protocol:</b> you are aware of all online devices nearby.','<b>Scratch-built cyberdeck</b> (smart: can’t be hacked against you).','<b>Warez:</b> Armor, Arsenal and Mask need VR. Breach opens a gap at once but alerts the system. Several warez in one run draw attention.','<b>Blueprints:</b> say during the run which plans you loaded.']]]},
    {h:'Zephyr’s tools',sm:'Rigger',b:[
     ['ul',['<b>Ace:</b> start, fly and land any vehicle with Finesse; potency on difficult manoeuvres.','<b>Dragonfly:</b> rotor drone with camera and mic, fits the drone shaft.','<b>Utility harness:</b> incl. Vehicular Override, thermite, hyperglue.']]]},
    {h:'Ways into the tower',b:[
@@ -166,7 +166,7 @@ const SHEETS_EN={
     ['tbl',['Size','for'],[['4–5','complex: the keycard lockbox, guards in the service wing'],['6–7','more complicated: guardian drones, the alert clock'],['8–10','daunting: break the mana barrier, the vault door without factors']],'nw'],
     ['p','Limited 1 · standard 2 · great 3 segments. Clocks track the obstacle, not the method (“guardian drones”, not “hack the drones”). Simple things need no clock: one roll decides.']]},
    {h:'Engagement roll',sm:'fortune roll',b:[
-    ['p','1d6, ±1d each: bold / overly complex · the detail hits a weakness / the target is strong against it · contacts help / rivals interfere. Sprawl Whisperer: +1d.'],
+    ['p','1d6, ±1d each: bold / overly complex · the detail hits a weakness / the target is strong against it · contacts help / rivals interfere.'],
     ['dice',[['6 + 6',CCR,'first obstacle already overcome, dominant advantage'],['6',C6,'dominant advantage or initiative (controlled)'],['4/5',C45,'Risky'],['1–3',C13,'Desperate']]],
     ['p','Only holds for the first actions. Don’t describe the approach; cut straight to the first obstacle.']]},
    {h:'Fortune roll',b:[

@@ -54,7 +54,7 @@ function renderSheet(R0,idx,total){
   const resist=k=>ATTRS.find(x=>x[0]===k)[1].filter(([id])=>(a[id]||0)>0).length;
   const supRow=R.sup?`<div class="act sup" data-sup="${esc(T.sup)}"><div class="an">${esc(R.sup.name)}<small>${esc(R.sup.gloss)}</small></div>${dots(R.sup.dots)}</div>`:'';
   const attrs=ATTRS.map(([k,acts])=>`<div class="attr"><h4><span>${k} <span class="res">· ${T.resist} ${resist(k)}d</span></span><span class="kt" title="Karma ${k}">${bx(6,'sm')}</span></h4>${acts.map(([id,en])=>`<div class="act"><div class="an">${en}<small>${T.glosses[id]}</small></div>${dots(a[id]||0)}</div>`).join('')}${k==='Willpower'?supRow:''}</div>`).join('');
-  const armor=armorOptions(R.id,lang).map(([k,l])=>`<label><i class="bx${k==='extra'?' dash':''}"></i>${l}</label>`).join('');
+  const armor=armorOptions(R.id,lang).map(([k,l])=>`<label>${k==='special'?moveCheck(s,'Hold My Beer',true):`<i class="bx${k==='extra'?' dash':''}"></i>`}${l}</label>`).join('');
   const load=Object.entries(loadLimits).map(([l,n])=>`<label><input type="radio" class="loadChoice" name="${R.id}-load" value="${l}" ${s.load===l?'checked':''}>${l[0].toUpperCase()+l.slice(1)} ${n+lb}</label>`).join('');
   const loadRow=`<div class="inl sheetLoad" role="group" aria-label="${T.load}">${load}<output aria-label="${T.load}"></output></div>`;
   const pbDesc=R.pbDesc.replace(/^[^:]+:\s*/,'');
@@ -73,7 +73,7 @@ function renderSheet(R0,idx,total){
     <div class="col">
       <section><h3>${T.profile}</h3><dl class="kv"><dt>${T.look}</dt><dd>${esc(R.look)}</dd><dt>${T.heritage}</dt><dd>${esc(R.heritage)}</dd><dt>${T.background}</dt><dd>${esc(R.background)}</dd><dt>${T.vice}</dt><dd>${esc(R.vice)}</dd><dt>${T.idn}</dt><dd>${esc(R.idn)}</dd></dl></section>
       <section><h3>${T.metatype} · ${esc(R.meta)}</h3><ul class="tr">${R.metaTraits.map(([n,t])=>`<li><b>${esc(n)}.</b> ${esc(t)}</li>`).join('')}</ul></section>
-      <section><h3>${T.abilities}</h3><ul class="ab">${R.abilities.map(ab=>`<li><b>${esc(ab.n)}<i>${esc(ab.tag)}</i></b>${ab.t}</li>`).join('')}</ul></section>
+      <section><h3>${T.abilities}</h3><ul class="ab">${abilityList(R,s)}</ul></section>
       ${R.cyber?`<section><h3>${T.implants}</h3><p class="txt">${R.cyber}</p></section>`:''}
       <section class="karmaTrack"><h3>${T.karma} <span class="boxes" style="display:inline-flex;vertical-align:middle;margin-left:1mm">${bx(10,'xs')}</span></h3><ul class="tr"><li>${lang==='de'?'Am Spielende für diese Auslöser Karma (Erfahrung) markieren. Ist die Leiste voll, wähle eine neue Spezialfähigkeit.':'Mark karma for these triggers at session end. A full track grants a new ability.'}</li><li><b>${T.karmaPb}</b> ${R.karma.join(' ')}</li><li>${T.karma2}</li><li>${T.karma3}</li></ul></section>
     </div>
@@ -165,7 +165,7 @@ function renderAll(){
   cs.checked=sh;document.body.classList.toggle('shine-on',sh);
   cs.addEventListener('change',()=>{document.body.classList.toggle('shine-on',cs.checked);try{localStorage.setItem('fp-shine',cs.checked?'1':'0');}catch(e){}});
   chk.addEventListener('change',()=>{fillStreets(chk.checked);try{localStorage.setItem('fp-bogen-street',chk.checked?'1':'0');}catch(e){}});
-  document.getElementById('btnClear').addEventListener('click',()=>{document.querySelectorAll('.sheet input[data-k]').forEach(i=>{i.value='';delete i.dataset.auto;const s=st(i.closest('.sheet').id);delete s[i.dataset.k];});for(const r of RUNNERS){delete st(r.id).notes;delete st(r.id).packed;delete st(r.id).load;}chk.checked=false;save();renderAll();try{localStorage.setItem('fp-bogen-street','0');}catch(e){}});
+  document.getElementById('btnClear').addEventListener('click',()=>{document.querySelectorAll('.sheet input[data-k]').forEach(i=>{i.value='';delete i.dataset.auto;const s=st(i.closest('.sheet').id);delete s[i.dataset.k];});for(const r of RUNNERS){delete st(r.id).notes;delete st(r.id).packed;delete st(r.id).load;delete st(r.id).moveUsed;if(st(r.id).armor)delete st(r.id).armor.special;}chk.checked=false;save();renderAll();try{localStorage.setItem('fp-bogen-street','0');}catch(e){}});
   document.getElementById('btnPrint').addEventListener('click',()=>{try{window.print();}catch(e){}});
   const setLang=l=>{lang=l;try{localStorage.setItem('fp-lang',l);}catch(e){}renderAll();};
   document.getElementById('langDE').addEventListener('click',()=>setLang('de'));

@@ -38,7 +38,13 @@ function validate(doc){
     f.metaTraits=structuredClone(shape.metaTraits);
   }
   if(Array.isArray(f?.items))for(const item of f.items)if(item?.l===0)item.l=1;
-  check(shape,f,'');
+  // Keep the text of older saved characters, including customized abilities.
+  const legacy=Array.isArray(f?.abilities)&&f.abilities.length===Math.max(1,shape.abilities.length-1)
+    &&f.abilities.every(a=>a&&typeof a==='object'&&!Object.hasOwn(a,'once'));
+  if(legacy){
+    const abilities=f.abilities.map(()=>({n:'',tag:'',t:''}));
+    check({...shape,abilities},f,'');
+  }else check(shape,f,'');
   if(!doc.fields.street.trim())throw Error('Bitte einen Straßennamen angeben.');
   return {version:1,template:doc.template,fields:doc.fields};
 }
