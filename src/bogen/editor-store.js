@@ -3,7 +3,7 @@ const prefix='fp-character-v1:';
 const params=new URLSearchParams(location.search);
 const version=params.get('version');
 const requested=params.get('template');
-const initial=Object.hasOwn(templates,requested)?requested:'de-mercer';
+const initial=Object.hasOwn(templates,requested)?requested:(params.get('lang')==='en'?'en-mercer':'de-mercer');
 function load(name){
   const raw=localStorage.getItem(prefix+name);
   if(!raw)throw Error('Diese Version ist in diesem Browser nicht verfügbar. Zum Übertragen bitte JSON importieren.');

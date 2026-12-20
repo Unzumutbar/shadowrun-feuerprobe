@@ -1287,21 +1287,28 @@ body:not(.gm) .spots .gmn,body:not(.gm) .spots li.gmonly{display:none}
 <style>
 /* ---------- Gemeinsame Navigationsleiste (alle Seiten in docs/) ---------- */
 .fpnav{--n-bg:#0F151D;--n-bg2:#18212C;--n-ink:#E7EBF0;--n-muted:#93A0AF;--n-line:#2A3542;--n-acc:#3FC1CC;--n-gm:#CD85FF;
-  position:relative;z-index:900;background:var(--n-bg);color:var(--n-ink);border-bottom:1px solid var(--n-line);
+  display:block;padding:0;margin:0;text-align:left;position:relative;z-index:900;background:var(--n-bg);color:var(--n-ink);border-bottom:1px solid var(--n-line);
   font:500 14px/1.2 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
 .fpnav *{box-sizing:border-box}
-.fpnav .fn-in{max-width:1480px;margin:0 auto;padding:0 16px;display:flex;align-items:center;gap:6px;min-height:46px}
+
 .fpnav a{color:inherit;text-decoration:none}
 .fpnav .fn-brand{font:700 19px/1 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.02em;white-space:nowrap;margin-right:8px;display:flex;align-items:center;gap:7px}
 .fpnav .fn-brand i{width:9px;height:9px;border-radius:2px;background:var(--n-acc);transform:rotate(45deg);display:inline-block}
-.fpnav .fn-links{display:flex;align-items:center;gap:2px;flex-wrap:wrap;flex:1;min-width:0}
-.fpnav .fn-a{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border-radius:7px;color:var(--n-ink);white-space:nowrap}
-.fpnav .fn-a:hover{background:var(--n-bg2)}
-.fpnav .fn-a[aria-current="page"]{background:var(--n-bg2);box-shadow:inset 0 -2px 0 var(--n-acc)}
-.fpnav .fn-grp{display:inline-flex;align-items:center;gap:2px;padding:3px 3px 3px 10px;border-radius:8px;white-space:nowrap}
-.fpnav .fn-grp>span{color:var(--n-muted);margin-right:4px}
-.fpnav .fn-grp .fn-a{padding:5px 9px;border:1px solid var(--n-line)}
-.fpnav .fn-grp .fn-a+.fn-a{margin-left:-1px}
+.fpnav .fn-in{max-width:1480px;margin:auto;align-items:center;display:grid;grid-template-columns:auto 1fr auto minmax(180px,260px);gap:0 12px;padding:0 18px}
+.fpnav .fn-a{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:0 9px;border-radius:6px;white-space:nowrap;color:var(--n-ink)}
+.fpnav .fn-a:hover,.fpnav .fn-a[aria-current]{background:var(--n-bg2);color:white}
+.fpnav .fn-a[aria-current]{box-shadow:inset 0 -3px var(--n-acc)}
+.fpnav :is(a,button):focus-visible{outline:2px solid var(--n-acc);outline-offset:1px}
+.fpnav .fn-quick{display:flex;gap:8px;padding:7px 0}
+.fpnav .fn-quick .fn-a,.fpnav .fn-print .fn-a{border:1px solid var(--n-line);font-weight:600;padding:0 14px}
+.fpnav .fn-quick .fn-a:first-child{background:var(--n-acc);color:#082129}
+.fpnav .fn-quick .fn-a:first-child:hover{background:#80e1e6}
+.fpnav .fn-quick .fn-a:last-child{color:#e0bbff;border-color:#64477f}
+.fpnav .fn-quick .fn-a:last-child[aria-current]{box-shadow:inset 0 -3px var(--n-gm)}
+.fpnav .fn-links{grid-area:2/1/3/-1;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--n-line);padding:3px 0;gap:8px}
+.fpnav .fn-grp{display:flex;align-items:center;white-space:nowrap}
+.fpnav .fn-grp>span{font:600 11px/1.3 system-ui;text-transform:uppercase;letter-spacing:.07em;color:#a6b6c8;margin-right:6px}
+.fpnav .fn-sl>span{color:var(--n-gm)}
 .fpnav .fn-gm{font:600 9.5px/1 "IBM Plex Mono",monospace;letter-spacing:.08em;color:var(--n-gm);border:1px solid currentColor;border-radius:4px;padding:2px 4px}
 .fpnav .fn-search{position:relative;flex:0 1 260px;min-width:150px}
 .fpnav .fn-search input{width:100%;appearance:none;background:var(--n-bg2);color:var(--n-ink);border:1px solid var(--n-line);border-radius:8px;padding:8px 10px 8px 30px;font:inherit;font-size:13.5px}
@@ -1318,15 +1325,78 @@ body:not(.gm) .spots .gmn,body:not(.gm) .spots li.gmonly{display:none}
 .fpnav .fn-res a.sel,.fpnav .fn-res a:hover{background:var(--n-bg2)}
 .fpnav .fn-res p{margin:10px;color:var(--n-muted);font-size:13px}
 .fpnav .fn-menu{display:none;appearance:none;background:transparent;border:1px solid var(--n-line);color:var(--n-ink);border-radius:8px;padding:7px 10px;font:inherit;cursor:pointer;margin-left:auto}
-@media (max-width:980px){
-  .fpnav .fn-in{flex-wrap:wrap;padding-block:6px}
-  .fpnav .fn-menu{display:inline-flex}
-  .fpnav .fn-search{order:3;flex:1 1 100%;margin-bottom:2px}
-  .fpnav .fn-links{order:4;flex:1 1 100%;display:none;flex-direction:column;align-items:stretch;padding:4px 0 8px}
-  .fpnav.open .fn-links{display:flex}
-  .fpnav .fn-grp{padding-left:10px}
+
+.fpnav .fn-private,.fp-local .fn-private,.fp-fast .fn-private{color:#e0bbff}
+.fpnav .fn-player,.fp-local .fn-player{color:#78e1e6}
+.fpnav .fn-links{display:grid;grid-template-columns:auto auto auto auto;gap:8px;align-items:start}
+.fpnav .fn-grp{display:grid;grid-template-columns:repeat(2,auto);align-items:center;justify-content:start}
+.fpnav .fn-grp>span{grid-column:1/-1;margin:7px 9px 3px}
+.fpnav .fn-grp .fn-a{justify-content:flex-start;min-height:33px}
+.fpnav .fn-grp:first-child{grid-template-columns:auto}
+.fpnav .fn-grp .fn-a[aria-current]{background:#263545}
+.fpnav .fn-grp .fn-private[aria-current]{box-shadow:inset 0 -3px var(--n-gm)}
+.fpnav .fn-search{z-index:2}
+.fpnav .fn-res{max-height:min(54dvh,520px)}
+.fpnav .fn-menu{display:block;grid-column:5;grid-row:1;min-height:40px}
+.fpnav .fn-in{grid-template-columns:auto 1fr auto minmax(160px,260px) auto}
+
+.fpnav.compact:not(.open) .fn-links{display:none}
+.fpnav .fn-menu[aria-expanded=true]{background:var(--n-bg2);border-color:var(--n-acc)}
+.fpnav.open .fn-links{max-height:calc(100dvh - 165px);overflow:auto;overscroll-behavior:contain}
+.fp-local,.fp-fast,.fp-character{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+.fp-local,.fp-fast{background:#18212c;color:#e7ebf0;padding:7px 10px;font:600 14px/1.2 system-ui}
+.fp-local .fn-a,.fp-fast .fn-a,.fp-character .fn-a{display:inline-flex;align-items:center;justify-content:center;min-height:40px;box-sizing:border-box;padding:7px 12px;color:inherit;text-decoration:none;border:1px solid #435260;border-radius:7px}
+.fp-local .fn-a[aria-current],.fp-local .fn-a:hover,.fp-fast .fn-a:hover{background:#344757;border-color:#64d6dd}
+.fp-local .fn-player,.fp-fast .fn-player{color:#78e1e6}
+.fp-fast .fn-private{color:#e0bbff}
+.fp-character{justify-content:flex-start}
+.fp-character .fn-a{color:var(--ink);border-color:var(--line-2);background:var(--surface);font-size:14px}
+.fp-character .fn-a:hover{border-color:var(--accent)}
+@media screen{
+ html{scroll-padding-top:72px}
+ .fpnav{position:sticky;top:0}
+ .fpnav[data-page="guide"]~.wrap .side{top:68px;max-height:calc(100vh - 80px)}
+ .fpnav[data-page="editor"]~main aside{top:68px;max-height:calc(100vh - 80px)}
+ .fpnav[data-page="sheets"]~.toolbar{position:static}
+ .fpnav~* :is(#lnk3d,#lnk2d,#tabletLinks,#lnkDossier,#lnkEdit,#lnkDuplex){display:none!important}
 }
-@media print{.fpnav{display:none!important}}
+@media(min-width:1181px){
+ .fpnav:not(.compact) .fn-menu{display:none}
+ .fpnav.compact:not(.open){margin-bottom:100px}
+ .fpnav .fn-links{min-height:100px}
+}
+@media(max-width:1180px){
+  .fpnav .fn-in{grid-template-columns:auto 1fr auto minmax(150px,210px) auto;gap:0 8px;padding:0 12px}
+  .fpnav:not(.compact):not(.open) .fn-menu{display:block}
+  .fpnav .fn-links{display:none;grid-template-columns:repeat(2,1fr);padding:10px 0}
+  .fpnav.open .fn-links{display:grid}
+  .fpnav .fn-grp{display:flex;flex-wrap:wrap;white-space:normal}
+  .fpnav .fn-grp>span{width:100%;margin:4px 9px}
+  .fpnav .fn-a,.fpnav .fn-grp .fn-a{min-height:44px}
+}
+@media(max-width:850px){
+  .fpnav .fn-in{grid-template-columns:1fr auto auto;gap:6px;padding:7px 12px}
+  .fpnav .fn-menu{grid-column:3}
+  .fpnav .fn-quick{grid-area:2/1/3/2;padding:0}
+  .fpnav .fn-search{grid-area:2/2/3/4}
+  .fpnav .fn-links{grid-row:3}
+  .fpnav.compact:not(.open) .fn-search:not(:focus-within){display:none}
+  html{scroll-padding-top:124px}
+  .fp-local .fn-a{padding:7px 9px;font-size:13px;min-height:44px}
+  .fpnav:is([data-page="sheets"],[data-page="editor"])+.fp-local{display:grid;grid-template-columns:1fr 1fr;text-align:center}
+}
+@media(max-width:590px){
+  .fpnav .fn-in{grid-template-columns:1fr auto auto;padding-inline:8px}
+  .fpnav .fn-brand{font-size:16px;margin-right:0;gap:4px}
+  .fpnav .fn-menu{padding:7px}
+  .fpnav .fn-quick{grid-column:1/-1}
+  .fpnav .fn-quick .fn-a{flex:1;padding:0 5px}
+  .fpnav .fn-print .fn-a{padding:0 6px}
+  .fpnav .fn-search{grid-area:3/1/4/-1}
+  .fpnav .fn-links{grid-row:4;grid-template-columns:1fr}
+  .fpnav .fn-search input{font-size:16px}
+}
+@media print{.fpnav,.fp-local,.fp-fast,.fp-character{display:none!important}}
 </style>
 </head>
 <body>
@@ -1339,10 +1409,10 @@ body:not(.gm) .spots .gmn,body:not(.gm) .spots li.gmonly{display:none}
   const nav=document.getElementById('fpnav');if(!nav)return;
   const page=nav.dataset.page||'';
   const L={
-    de:{home:'Start',run:'Der Run',guide:'SL-Leitfaden',plans:'Pläne',runner:'Runner',dossiers:'Dossiers',sheets:'Bögen',rules:'Cheat-Sheets',print:'Drucken',
+    de:{home:'Startseite',tablet:'Spieler-Tablet',codes:'SL-Codewörter',tools:'Spielhilfen',master:'Spielleitung',clock:'Alarm Clock',editor:'Editor',run:'Der Run',guide:'Leitfaden',plans:'Pläne',runner:'Runner',dossiers:'Dossiers',sheets:'Bögen',rules:'Cheat-Sheets',print:'Drucken',
       search:'Suchen …  (Strg+K)',menu:'Menü',none:'Nichts gefunden.',loading:'Suche wird geladen …',gm:'SL',failed:'Suchindex nicht gefunden (search-index.js).',
       k:{plan:'Orte auf den Plänen',route:'Wege',chapter:'SL-Leitfaden',npc:'Personen',runner:'Runner',rule:'Cheat-Sheets',run:'Der Run (Text)',page:'Seiten'}},
-    en:{home:'Home',run:'The run',guide:'GM guide',plans:'Plans',runner:'Runners',dossiers:'Dossiers',sheets:'Sheets',rules:'Cheat sheets',print:'Print',
+    en:{home:'Home',tablet:'Player tablet',codes:'GM codewords',tools:'Play aids',master:'Game master',clock:'Alert Clock',editor:'Editor',run:'The run',guide:'Guide',plans:'Plans',runner:'Runners',dossiers:'Dossiers',sheets:'Sheets',rules:'Cheat sheets',print:'Print',
       search:'Search …  (Ctrl+K)',menu:'Menu',none:'No results.',loading:'Loading search …',gm:'GM',failed:'Search index not found (search-index.js).',
       k:{plan:'Places on the plans',route:'Routes',chapter:'GM guide',npc:'People',runner:'Runners',rule:'Cheat sheets',run:'The run (text)',page:'Pages'}},
   };
@@ -1357,26 +1427,86 @@ body:not(.gm) .spots .gmn,body:not(.gm) .spots li.gmonly{display:none}
     base=base.replace(/([?&])lang=[a-z]+&?/,'$1').replace(/[?&]$/,'');
     return base+(base.includes('?')?'&':'?')+'lang='+lang+hash;
   }
-  const a=(id,href,label,gm)=>`<a class="fn-a" data-href="${href}" href="${href}"${page===id?' aria-current="page"':''}>${label}${gm?` <span class="fn-gm">${L[lang].gm}</span>`:''}</a>`;
+  // One route table for the global menu, local switches and home shortcuts.
+  const routes={
+    start:'index.html',tablet:'meridian-spire-tablet.html',codes:'meridian-spire-codes.html',
+    plans:'meridian-spire-plaene.html',plans3d:'meridian-spire-3d.html',
+    runner:'feuerprobe-runner.html',sheets:'feuerprobe-runner-bogen.html',editor:'charaktereditor.html',
+    playerRules:'feuerprobe-regeln.html?aud=player',gmRules:'feuerprobe-regeln.html?aud=gm',
+    alert:'alert-clock.html',guide:'feuerprobe-leitfaden.html',npcs:'feuerprobe-leitfaden.html#people',
+    payoff:'feuerprobe-leitfaden.html#calcPanel',run:'feuerprobe-oneshot.html',print:'drucken.html'
+  };
+  Object.assign(L.de,{plans:'Karten & Pläne',plans2:'2D-Pläne',plans3d:'3D-Ansicht',sheets:'Charakterbögen',editor:'Charaktereditor',playerRules:'Spieler-Cheat-Sheets',gmRules:'SL-Cheat-Sheets',npcs:'NPCs',payoff:'Payoff-Rechner',play:'Spiel leiten',edit:'Bearbeiten',pdf:'Duplex-PDF · Vorlage',single:'Charakterbogen'});
+  Object.assign(L.en,{plans:'Maps & plans',plans2:'2D plans',plans3d:'3D view',sheets:'Character sheets',editor:'Character editor',playerRules:'Player cheat sheets',gmRules:'GM cheat sheets',npcs:'NPCs',payoff:'Payoff calculator',play:'Run the game',edit:'Edit',pdf:'Duplex PDF · template',single:'Character sheet',run:'The run (DE only)'});
+  const groups=[['plans','plans','plans3d'],['runner','runner','sheets','editor'],['tools','playerRules','gmRules','alert'],['master','guide','npcs','payoff','run']];
+  const titles={plans:'plans2',runner:'dossiers',alert:'clock'};
+  const chars=['runner','sheets','editor'], maps=['plans','plans3d'];
+  let context={};
+  function href(id,ctx=context){
+    const u=new URL(routes[id],location.href);
+    u.searchParams.set('lang',lang);
+    if(chars.includes(id)&&ctx.runner){
+      if(id==='editor'&&ctx.version)u.searchParams.set('edit',ctx.version);
+      else if(id==='editor')u.searchParams.set('template',lang+'-'+ctx.runner);
+      else u.hash=ctx.runner;
+    }
+    if(maps.includes(id)&&ctx.level){
+      u.searchParams.set('view',ctx.gm?'gm':'player');
+      if(ctx.level!=='schnitt'||id==='plans'){
+        u.searchParams.set('level',ctx.level);
+        if(ctx.spot)u.searchParams.set('spot',ctx.spot);
+      }
+    }
+    return routes[id].split(/[?#]/)[0]+u.search+u.hash;
+  }
+  function link(id,label,ctx=context){
+    const gm=['guide','npcs','payoff','run','gmRules','codes'].includes(id);
+    return `<a class="fn-a ${gm?'fn-private':id==='playerRules'||id==='tablet'?'fn-player':''}" data-route="${id}" href="${esc(href(id,ctx))}">${label||L[lang][titles[id]||id]}</a>`;
+  }
+  function runnerLinks(id){
+    const t=L[lang],ctx={runner:id,version:context.version};
+    return link('runner',t.dossiers,ctx)+link('sheets',t.single,ctx)+link('editor',t.edit,ctx)+
+      `<a class="fn-a" target="_blank" rel="noopener" href="pdf/${lang}/duplex-${esc(id||'all')}.pdf">${t.pdf} ↓</a>`;
+  }
+  function sync(){
+    const active=page==='rules'?({player:'playerRules',gm:'gmRules'})[context.aud]:
+      page==='guide'?({'#people':'npcs','#calcPanel':'payoff'}[location.hash]||page):page;
+    nav.querySelectorAll('[data-route]').forEach(a=>{
+      a.href=href(a.dataset.route);
+      if(a.dataset.route===active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+    });
+    const local=document.getElementById('fp-local');
+    if(local){
+      local.innerHTML=maps.includes(page)?['plans','plans3d','tablet'].map(id=>link(id)).join(''):runnerLinks(context.runner);
+      local.querySelector('[data-route="'+page+'"]')?.setAttribute('aria-current','page');
+    }
+    const fast=document.getElementById('shortcuts');
+    if(fast)fast.innerHTML=link('guide',L[lang].play)+['tablet','codes','print'].map(id=>link(id)).join('');
+  }
+  window.fpNav={update(data){
+    context={...context,...data};
+    if(data.lang&&lang!==data.lang){lang=data.lang;render();}else sync();
+  },runnerLinks,href};
+  if(maps.includes(page)||page==='sheets'||page==='editor'){
+    nav.insertAdjacentHTML('afterend','<div class="fp-local" id="fp-local"></div>');
+  }
   function render(){
     const t=L[lang];
-    const q=nav.querySelector('.fn-search input');const keep=q?q.value:'';
+    const keep=nav.querySelector('.fn-search input')?.value||'';
+    nav.classList.remove('open');
     nav.innerHTML=`<div class="fn-in">
-      <a class="fn-brand" data-href="index.html" href="index.html"><i></i>Feuerprobe</a>
-      <button type="button" class="fn-menu" aria-expanded="false">☰ ${t.menu}</button>
-      <div class="fn-links">
-        ${a('run','feuerprobe-oneshot.html',t.run,true)}
-        ${a('guide','feuerprobe-leitfaden.html',t.guide,true)}
-        <span class="fn-grp"><span>${t.plans}</span>${a('plans','meridian-spire-plaene.html','2D')}${a('plans3d','meridian-spire-3d.html','3D')}</span>
-        <span class="fn-grp"><span>${t.runner}</span>${a('runner','feuerprobe-runner.html',t.dossiers)}${a('sheets','feuerprobe-runner-bogen.html',t.sheets)}</span>
-        ${a('rules','feuerprobe-regeln.html',t.rules)}
-        ${a('print','drucken.html','🖨 '+t.print)}
+      <a class="fn-brand" data-route="start" href="index.html" title="${t.home}" aria-label="Feuerprobe · ${t.home}"><i></i>Feuerprobe</a>
+      <div class="fn-quick">${link('tablet')}${link('codes')}</div>
+      <button type="button" class="fn-menu" aria-expanded="false" aria-controls="fn-links">☰ ${t.menu}</button>
+      <div class="fn-links" id="fn-links">
+        ${groups.map(([group,...ids])=>`<div class="fn-grp ${group==='master'?'fn-sl':''}"><span>${t[group]}</span>${ids.map(id=>link(id)).join('')}</div>`).join('')}
       </div>
+      <div class="fn-print">${link('print')}</div>
       <div class="fn-search" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
         <input type="search" placeholder="${esc(t.search)}" aria-label="${esc(t.search)}" autocomplete="off" spellcheck="false">
         <div class="fn-res" hidden role="listbox"></div></div>
     </div>`;
-    nav.querySelectorAll('[data-href]').forEach(el=>{el.href=withLang(el.dataset.href);});
+    sync();
     const inp=nav.querySelector('.fn-search input');inp.value=keep;
     nav.querySelector('.fn-menu').addEventListener('click',e=>{const o=nav.classList.toggle('open');e.currentTarget.setAttribute('aria-expanded',o);});
     bindSearch(inp,nav.querySelector('.fn-res'));
@@ -1439,8 +1569,22 @@ body:not(.gm) .spots .gmn,body:not(.gm) .spots li.gmonly{display:none}
       else if(e.key==='Escape'){inp.value='';res.hidden=true;inp.blur();}
     });
     res.addEventListener('click',e=>{const it=e.target.closest('a');if(it){e.preventDefault();go(it.href);}});
-    document.addEventListener('click',e=>{if(!nav.contains(e.target))res.hidden=true;});
+
   }
+  function closeMenu(){
+    nav.classList.remove('open');
+    nav.querySelector('.fn-menu').setAttribute('aria-expanded','false');
+    compact();
+  }
+  document.addEventListener('click',e=>{
+    if(!e.target.closest('.fn-search'))nav.querySelector('.fn-res').hidden=true;
+    if(!nav.contains(e.target))closeMenu();
+  });
+  nav.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&nav.classList.contains('open')){
+      closeMenu();nav.querySelector('.fn-menu').focus();
+    }
+  });
   // Treffer auf derselben Seite: Hash/Query wechseln und neu laden, damit die Seiten-App den Deep Link auswertet.
   function go(href){
     const u=new URL(href,location.href);
@@ -1451,11 +1595,26 @@ body:not(.gm) .spots .gmn,body:not(.gm) .spots li.gmonly{display:none}
   }
   document.addEventListener('keydown',e=>{
     const tag=(e.target.tagName||'').toLowerCase();const typing=tag==='input'||tag==='textarea'||tag==='select'||e.target.isContentEditable;
-    if(((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k')||(!typing&&e.key==='/')){e.preventDefault();const i=nav.querySelector('.fn-search input');i.focus();i.select();}
+    if(((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k')||(!typing&&e.key==='/')){e.preventDefault();nav.classList.remove('compact');const i=nav.querySelector('.fn-search input');i.focus();i.select();}
   });
   render();
+  const compact=()=>{
+    if(nav.classList.contains('open'))return;
+    nav.classList.toggle('compact',scrollY>175);
+  };
+  window.addEventListener('scroll',compact,{passive:true});
+  window.addEventListener('hashchange',()=>{closeMenu();sync();});
+  nav.addEventListener('click',e=>{if(e.target.closest('a'))closeMenu();});
+  document.addEventListener('DOMContentLoaded',()=>{sync();compact();});
   // Sprachwechsel der Seite übernehmen
-  new MutationObserver(()=>{const h=document.documentElement.lang==='en'?'en':'de';if(h!==lang){lang=h;render();}})
+  new MutationObserver(()=>{const h=document.documentElement.lang==='en'?'en':'de';
+      if(h!==lang){lang=h;render();}
+      if(location.protocol.startsWith('http')){
+        const u=new URL(location.href);
+        if(u.searchParams.has('lang')&&u.searchParams.get('lang')!==h){
+          u.searchParams.set('lang',h);history.replaceState(history.state,'',u);
+        }
+      }})
     .observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 })();
 </script>
@@ -1517,15 +1676,15 @@ function playerSpot(id,s,lang){
   'garage:2':['Fahrgasse','Drive aisle'],'111:5':['Ausstellungsgalerie','Exhibition gallery'],
   '112:2':['Pantry','Pantry'],'110:2':['Korridor','Corridor'],'110:3':['Gesicherte Tür','Secured door']
  };
- const title=names[id+':'+s.n]?.[+en] || (publicSpots[id]?.includes(+s.n)?s.t:(en?'Service area':'Betriebsbereich'));
- const descriptions={
-  garage:['Motorengeräusche hallen zwischen den Betonpfeilern.','Engine noise echoes between concrete pillars.'],
-  111:['Musik und Stimmen dringen durch die Räume.','Music and conversation carry through the rooms.'],
-  112:['Die Geräusche der Gala sind hier gedämpft.','The sounds of the gala are muted here.'],
-  dach:['Hoch über der Stadt pfeift der Wind.','The wind whistles high above the city.'],
-  110:['Helles Licht, glatte Wände und ein leises Summen.','Bright lights, smooth walls and a low hum.']
+ const more={
+  'garage:6':['Technikraum','Plant room'],'garage:7':['Lieferdrohnen-Depot','Delivery drone depot'],
+  '112:6':['Wartungsgalerie','Maintenance gallery'],'dach:3':['Metallluke','Metal hatch'],
+  'dach:7':['Reinigungsgondel','Cleaning platform'],'dach:8':['Steigleiter','Access ladder'],
+  '110:4':['Ladenische','Charging bay'],'110:6':['Technische Schleuse','Service airlock'],
+  '110:10':['Kernvorraum','Core lobby']
  };
- return {n:s.n,t:title,p:descriptions[id]?.[+en]||'',gm:s.gm};
+ const title=(names[id+':'+s.n]||more[id+':'+s.n])?.[+en]||s.t;
+ return {n:s.n,t:title,p:'',gm:s.gm};
 }
 function playerRoomLabel(label){
  return /schacht|gondel|sammler|sensor|drohnenknoten|drohnen-?\|?knoten|sicherheits-?\|?server|authentifizierung|veyrath|wartung|glt-|privat-\|lift|löschzentrale|vault/i.test(label||'')?'':label;
@@ -2473,6 +2632,247 @@ PLAN_EN.sits['schnitt']=[
  '<b>A split crew.</b> If the group gets separated (consequence), give each part its own vertical route: one in the freight elevator, one on the access ladder, one in the gondola. They meet on 110 from three directions.',
 ];
 
+// A room may reference its numbered marker on the same floor.
+const sceneText={
+  110:{
+    "1":["Mattschwarze Wände schlucken das Licht. Wenn die Aufzugtüren schließen, verstummt das letzte Geräusch der Gala.","Matte black walls swallow the light. The lift doors close on the last trace of music from the gala."],
+    "2":["Ein schmaler Lichtstreifen läuft über den Boden des leeren Gangs. Eure Schritte klingen hier ungewöhnlich deutlich.","A narrow strip of light runs along the empty corridor. Your footsteps sound unusually distinct."],
+    "3":["Vor der massiven Tür wartet eine Konsole mit Kartenleser. Auf Augenhöhe stellt eine kleine Linse scharf.","A console with a card reader stands beside the massive door. A small lens at eye level snaps into focus."],
+    "4":["In der Wandnische stehen kompakte Drohnen auf Kontakten. Eine nach der anderen dreht kurz den Sensorkopf.","Compact drones rest on charging contacts in the recess. One after another, their sensor heads swivel."],
+    "5":["Kühle, trockene Luft. In den Lichtkegeln über den Sockeln ist kein einziges Staubkorn zu sehen.","Cool, dry air. Not a speck of dust hangs in the beams above the plinths."],
+    "6":["An der Außenseite der Schleuse sitzen breite Gummidichtungen. Hinter der Verkleidung pfeift der Wind.","Thick rubber seals line the outer airlock door. Wind whistles behind the cladding."],
+    "7":["Kondenswasser perlt an den isolierten Rohren. Eine Anzeige hält die Luftfeuchte bis auf die Nachkommastelle fest.","Condensation beads on insulated pipes. A display tracks humidity to one decimal place."],
+    "8":["Reihen schmaler Serverschränke blinken im Halbdunkel. Hinter den Türen rauschen Lüfter auf hoher Drehzahl.","Rows of slim server racks blink in the gloom. Fans race behind the cabinet doors."],
+    "9":["Auf einem Grundriss wandern Messwerte von Feld zu Feld. Bei jedem Wechsel klickt ein Relais.","Readings move across a floor diagram, one zone at a time. A relay clicks with each change."],
+    "10":["Eine Brandschutztür trennt den Treppenabsatz vom Vorraum. Hinter der Schachtwand rumpelt der Frachtaufzug.","A fire door separates the landing from the lobby. The freight lift rumbles behind the shaft wall."],
+    "11":["Druckbehälter mit roten Ventilen stehen in Reih und Glied. Auf dem Boden klebt getrockneter Löschschaum.","Pressure tanks with red valves stand in neat rows. Dried firefighting foam clings to the floor."],
+    "12":["Auf der Werkbank liegt eine halb zerlegte Drohne. Die Schrauben sind nach Größe in Magnetschalen sortiert.","A half-dismantled drone lies on the bench. Its screws sit in magnetic trays, sorted by size."],
+    "13":["Im Astralraum zeichnet sich eine flimmernde Grenze ab. Eine kleine Präsenz zieht immer wieder daran entlang.","In astral space a shimmering boundary comes into focus. A small presence traces it again and again."]
+  },
+  111:{
+    "1":["Hinter euch sinken die Lichter der Stadt aus dem Blick. Am Empfang begrüßt man die Gäste schon vor der Vorstellung mit Namen.","The city lights drop away behind you. Reception greets guests by name before they can introduce themselves."],
+    "2":["Zwischen Bar und Bühne drängen sich die Gäste. Sobald die Musik aussetzt, hört ihr ein halbes Dutzend Sprachen zugleich.","Guests crowd the space between bar and stage. When the music stops, half a dozen languages fill the gap."],
+    "3":["Regen glänzt auf den Steinplatten. An der Brüstung reißt der Wind selbst laute Worte auseinander.","Rain glistens on the paving stones. At the railing the wind tears even shouted words apart."],
+    "4":["Wasser tropft von breiten Blättern. Zwischen den Pflanzkübeln ist die Musik aus dem Salon kaum noch zu hören.","Water drips from broad leaves. Between the planters the music from the salon is barely audible."],
+    "5":["Acht Exponate stehen einzeln im Licht. Neben jedem Sockel schwebt eine AR-Tafel mit Angaben zu Herkunft und Alter.","Eight exhibits stand in individual pools of light. An AR panel beside each plinth lists its origin and age."],
+    "6":["Das Leder der tiefen Sessel knarzt. Am Kamin sprechen zwei Gäste so leise, dass ihr nur gelegentlich eine Zahl versteht.","Deep leather chairs creak. Two guests by the fire speak so softly that only the occasional number carries."],
+    "7":["„Privat“ steht auf einer schmalen Messingplatte. Vor der geschlossenen Tür endet der Teppich der Gala.","A narrow brass plate reads “Private”. The gala carpet ends at the closed door."],
+    "8":["Aus der Küche schlagen euch Hitze und Ingwerduft entgegen. Im Flur warten Servicedrohnen mit leeren Tabletts.","Heat and the scent of ginger roll out of the kitchen. Service drones wait in the corridor with empty trays."],
+    "9":["Zwischen gepolsterten Transportkisten stehen Schaumstoffformen und Werkzeugkoffer. Weiße Handschuhe liegen paarweise bereit.","Foam inserts and tool cases sit among padded shipping crates. White gloves are laid out in pairs."],
+    "10":["Am Ausgabefenster verhandelt ein Kellner über einen geänderten Tischplan. Dahinter laufen drei Funkgespräche gleichzeitig.","A waiter disputes a seating change at the service window. Behind it, three radio conversations overlap."],
+    "11":["Auf der Monitorwand laufen Bilder aus dem Foyer. Wenn Kades Stimme aus dem Funkgerät kommt, werden die Antworten knapp.","Lobby feeds fill the monitor wall. When Kade’s voice comes over the radio, the replies get short."],
+    "12":["Im Spiegelvorraum zischt ein Parfümspender. Hier prüfen Gäste diskret ihr Make-up und noch diskreter ihre Nachrichten.","A perfume dispenser hisses in the mirrored lobby. Guests discreetly check their make-up and, even more discreetly, their messages."]
+  },
+  112:{
+    "1":["Vom Geländer seht ihr auf den Salon hinab. In den Sitzgruppen genügt ein Nicken, damit der Service sich zurückzieht.","The railing overlooks the salon. In the seating alcoves a nod is enough to send the waiters away."],
+    "2":["Eis knackt im Shaker. Auf der schmalen Theke stehen Gläser in der Reihenfolge der nächsten Bestellungen.","Ice cracks in a shaker. Glasses line the narrow counter in the order the drinks are due."],
+    "3":["Dampf zieht vom beheizten Pool über die Glasbrüstung. Im Wasser spiegeln sich die Positionslichter der Skycabs.","Steam drifts from the heated pool over the glass railing. Skycab navigation lights ripple in the water."],
+    "4":["Die Ankunftstafel springt im Minutentakt um. Bei jeder Landung zittern die Gläser auf dem Empfangstresen.","The arrivals board changes every minute. Each landing rattles the glasses on the reception desk."],
+    "5":["Hinter der Tür bleibt es dunkel. Auf dem Bedienfeld leuchtet nur ein rotes „Bitte nicht stören“.","The suite beyond the door is dark. Only a red “Do not disturb” sign glows on the panel."],
+    "6":["Unter den Gitterrosten laufen dicke Luftkanäle. Das Dröhnen der Ventilatoren steckt euch in den Fußsohlen.","Broad ducts run beneath the grating. You feel the thrum of the fans through the soles of your feet."],
+    "7":["Gummispuren ziehen sich auf Höhe der Servierwagen über die Wände. Alle paar Meter springt vor euch eine Leuchte an.","Trolley wheels have left black streaks along the walls. Lights blink on a few metres ahead of you."],
+    "8":["Durch beschlagenes Glas erkennt ihr die Wipfel des Wintergartens. Darunter huschen die bunten Schemen der Gäste vorbei.","Through misted glass you can make out the conservatory canopy. Guests pass beneath it in flashes of colour."],
+    "9":["Sechs Meter unter euch kreisen die Tabletts der Kellner. Über euch trommelt der Regen auf das Glasdach.","Waiters weave through the crowd six metres below. Overhead, rain drums on the glass roof."]
+  },
+  garage:{
+    "1":["Die Schranke hebt sich ruckweise. Hinter der Scheibe der Loge wandert ein Blick vom Kennzeichen zum Fahrer.","The barrier rises in jerks. Behind the glass, a pair of eyes moves from the plate to the driver."],
+    "2":["Reifen quietschen auf dem versiegelten Beton. In den gewölbten Spiegeln an den Pfeilern verzerrt sich der Gegenverkehr.","Tyres squeal on polished concrete. Convex mirrors on the pillars bend the headlights of oncoming cars."],
+    "3":["Rollwagen poltern über die Stahlkante. Eine Frau mit Tablet ruft den Lieferanten ihre Stellplätze zu.","Carts rattle over the steel lip. A woman with a tablet calls out bay numbers to the drivers."],
+    "4":["Vor dem breiten Aufzug stauen sich Transportkisten. Eine Wache gleicht die Aufkleber mit den Lieferscheinen ab.","Crates queue up outside the wide lift. A guard checks their labels against the delivery notes."],
+    "5":["Grüne Pfeile leuchten über den Absätzen. Jeder Schritt auf dem Gitterrost hallt mehrere Stockwerke nach.","Green arrows glow above the landings. Footsteps on the grating echo across several floors."],
+    "6":["Unter der Tür mit der Aufschrift „Technik“ zieht warme Luft hervor. Der Boden vibriert leicht.","Warm air spills under a door marked “Plant room”. The floor vibrates faintly."],
+    "7":["Statuslichter springen von Gelb auf Grün. Eine Lieferdrohne nach der anderen hebt von den Ladeplatten ab.","Status lights turn from yellow to green. Delivery drones lift off their charging pads one by one."],
+    "8":["Zwischen den Spinden riecht es nach nasser Wolle. Über dem Waschbecken hängt der Schichtplan für die Gala.","The lockers smell of wet wool. Tonight’s gala rota hangs over the sink."],
+    "9":["Ein roter Teppich beginnt direkt an der Bordsteinkante. Wagenmeister halten Schirme über die offenen Limousinentüren.","A red carpet starts at the kerb. Valets hold umbrellas over open limousine doors."],
+    "10":["Leere Flaschenkisten klirren, wenn die Presse anläuft. Es riecht nach saurem Wein und Desinfektionsmittel.","Empty bottles clink in their crates whenever the compactor starts. Sour wine and disinfectant hang in the air."]
+  },
+  dach:{
+    "1":["Befeuerung blinkt im Regen. Sobald ein Skycab aufsetzt, peitscht der Luftstrom Wasser gegen das Wartehäuschen.","Landing lights blink in the rain. Each arriving skycab blasts water against the waiting shelter."],
+    "2":["Der Wind zerrt an der schweren Stahltür. Neben dem Griff leuchtet ein Kartenleser im Schutz einer kleinen Blende.","Wind tugs at the heavy steel door. A card reader glows under a small hood beside the handle."],
+    "3":["Zwischen den Aggregaten sitzt eine flache Metallluke. Regenwasser sammelt sich in den Griffmulden.","A low metal hatch sits between the machinery. Rainwater pools in its recessed handles."],
+    "4":["Ein Kreis aus blauen Lichtern markiert den Anflug. Die Rotoren der Lieferdrohnen heulen gegen den Seitenwind an.","A ring of blue lights marks the approach. Delivery drones strain against the crosswind."],
+    "5":["Die Glaspyramide leuchtet von innen. Durch die regennassen Scheiben flackern die Farben der Bühnenshow.","The glass pyramid glows from within. Stage lights flicker through the rain-streaked panes."],
+    "6":["Auf dem flachen Glas stehen dunkle Pfützen. Im Licht der Stadt zeichnen sich darunter Palmwedel ab.","Dark puddles cover the low glass roof. City light picks out palm fronds beneath it."],
+    "7":["Eine Reinigungsgondel hängt an zwei Stahlseilen über der Dachkante. Der Wind lässt sie gegen die Anschläge schlagen.","A cleaning platform hangs on steel cables over the edge. The wind knocks it against its stops."],
+    "8":["An der Nordkante ragen zwei Leiterholme über die Brüstung. Die nassen Sprossen glänzen im Streulicht.","Two ladder rails rise above the northern parapet. The wet rungs gleam in the spill of light."],
+    "9":["Im Windschatten des Masts liegt eine ebene Fläche. Hier bleibt der Regen in kleinen, fast unbewegten Pfützen stehen.","A patch of flat roof lies in the lee of the mast. Rain gathers here in small, almost motionless pools."],
+    "10":["Warme Abluft drückt durch die Lamellen der Kühltürme. Neben den laufenden Aggregaten müsst ihr euch anschreien.","Warm air pours through the cooling tower slats. Beside the running machinery you have to shout to be heard."]
+  }
+};
+const roomText={
+  110:{
+    "Zugangs-|schleuse":1,
+    "Sammler-|lift":["Im Aufzug sitzen gepolsterte Schienen für Transportgestelle. Die Luft ist trocken und kühl.","Padded rails inside the lift secure transport frames. The air is cool and dry."],
+    "Privat-|lift":["Die Kabine öffnet sich beinahe lautlos. Das dunkle Glas wirft euer Spiegelbild zurück.","The car opens almost silently. Dark glass reflects your faces."],
+    "Sensorkorridor":2,
+    "Authentifizierungspunkt":3,
+    "Sammlung":5,
+    "Drohnen-|knoten":4,
+    "Technikflur Süd":["Der Südflur ist niedrig. Unter der Decke laufen Kabelbündel in ordentlich getrennten Farben.","The south corridor has a low ceiling. Overhead cables are neatly sorted by colour."],
+    "Technikflur West":["Im Westflur schlucken Gummimatten eure Schritte. Aus den Schränken kommt ein leises Brummen.","Rubber mats soften your steps in the west corridor. Cabinets hum quietly."],
+    "Technikflur Nord · Rohrleitungen":["An der Nordwand wechseln blaue und rote Rohre. Auf den kalten Leitungen schlägt sich Feuchtigkeit nieder.","Red and blue pipes alternate along the north wall. Moisture forms on the cold lines."],
+    "Technikflur Ost":["Im Ostflur wechselt der Luftdruck spürbar. Eine Dichtung flattert im Türrahmen.","The air pressure shifts in the east corridor. A seal flutters in a door frame."],
+    "Klimatechnik Vault":7,
+    "Technische Schleuse":6,
+    "Drohnenwerkstatt":12,
+    "Sicherheits-|server":8,
+    "Kuratoren-|vorbereitung":["Auf Filzmatten liegen Lupen und feine Pinsel. Hier prüft man empfindliche Stücke vor dem Einlagern.","Loupes and fine brushes lie on felt mats. Fragile pieces are inspected here before storage."],
+    "Sensorzentrale":9,
+    "Lüftungszentrale 110":["Breite Gebläse ziehen Luft durch mehrere Filterstufen. Der Boden unter euch summt.","Wide fans draw air through layers of filters. The floor hums beneath you."],
+    "Fracht-|aufzug":["Das Stahltor hat keine Zierblende. Die Lastangabe ist direkt ins Metall geprägt.","The steel gate has no decorative trim. Its load rating is stamped into the metal."],
+    "Kernvorraum":10,
+    "Personal-|treppe":["Die Treppe läuft am Geschoss vorbei. Auf dem Absatz riecht es nach frischer Brandschutzfarbe.","The stairs continue past this floor. The landing smells of fresh fire-resistant paint."],
+    "Löschzentrale":11,
+    "USV / Notstrom":["Batterieblöcke füllen die Wandregale. Grüne Anzeigen melden volle Reserveleistung.","Battery packs fill the wall racks. Green displays show full reserve power."],
+    "Kühlwassertanks":["Unter der Isolierung der Tanks gluckert Wasser. Die Rohre sind kalt genug, um die Finger taub werden zu lassen.","Water gurgles inside the insulated tanks. The pipes are cold enough to numb your fingers."],
+    "Kabelschacht":["Glasfaserkabel verschwinden in nummerierten Bündeln unter dem Gitterboden.","Numbered bundles of fibre-optic cable disappear beneath the grille."]
+  },
+  111:{
+    "Großer Salon":2,
+    "Atrium":["Über dem Stimmengewirr schweben Lichtinstallationen. Oben lehnen Gäste am Geländer.","Light sculptures float above the chatter. Guests lean over the railing upstairs."],
+    "Gäste-WC":12,
+    "Terrasse":3,
+    "Wintergarten":4,
+    "Ausstellungsgalerie":5,
+    "Vorraum|Sammlerlift":["Die Musik wird dumpfer. Vor der schmalen Aufzugtür ist der Teppich fast unberührt.","The music fades. The carpet before the narrow lift doors looks barely trodden."],
+    "Sammler-|lift":["Ein einziger Rufknopf sitzt bündig im dunklen Metall. Eine Etagenanzeige fehlt.","A single call button sits flush with the dark metal. There is no floor indicator."],
+    "Arbeitszimmer":7,
+    "Privat-|lift":["An der polierten Tür fehlt jedes Firmenlogo. Das Bedienfeld ist in die Wand eingelassen.","The polished door carries no corporate logo. The control panel is recessed into the wall."],
+    "Privatbalkon":["Auf zwei leeren Stühlen glänzen Regentropfen. Weit unten schiebt sich Verkehr durch die Stadt.","Rain beads on two empty chairs. Traffic crawls through the city far below."],
+    "Bibliothek & Rauchsalon":6,
+    "Foyer & Empfang":1,
+    "Glasaufzug":["Die Fassade gleitet dicht am Glas vorbei. Beim Bremsen zieht es euch kurz im Magen.","The façade slides past the glass. Your stomach drops as the lift slows."],
+    "Küche":8,
+    "Personalflur":["Hier wechseln Kellner im Gehen die Tabletts. An der Wand hängen die Tischpläne.","Waiters trade trays without breaking stride. Seating plans hang on the wall."],
+    "Fracht-|aufzug":["Ein tiefer Gong kündigt die Kabine an. Zwei Rollwagen warten schon vor dem Tor.","A low chime announces the car. Two trolleys already wait outside the gate."],
+    "Kernflur":["Die Türen sehen hier alle gleich aus. Kleine Schilder weisen Personal und Lieferanten den Weg.","All the doors look alike. Small signs direct staff and suppliers."],
+    "Personal-|treppe":["Auf den Stufen klappern hastige Absätze. Hinter jeder Brandschutztür wird die Musik leiser.","Heels clatter on the steps. Each fire door muffles the music a little more."],
+    "Technik-|schacht":["Hinter dem Blech rauscht Luft. Die Halteschellen an den Leitungen zittern.","Air rushes behind the metal panels. Pipe clamps tremble."],
+    "Materiallager":9,
+    "Personalgang":["Ein enger Gang mit Stoßleisten. Zwei beladene Wagen kommen hier kaum aneinander vorbei.","A narrow passage lined with bumper rails. Two loaded carts can barely pass."],
+    "Umkleide":["Über einer Bank hängen frisch gebügelte Westen unter Klarsichthauben.","Freshly pressed waistcoats hang in clear covers above a bench."],
+    "Eventbüro":10,
+    "Sicherheitsraum":11
+  },
+  112:{
+    "VIP-Lounge & Umgang":1,
+    "Pantry & Lounge-Bar":2,
+    "Luftraum Atrium":9,
+    "Luftraum":["Jenseits der Glaswand fällt der Blick ungehindert in die Tiefe. Hier gibt es keinen Boden.","Beyond the glass the view drops straight down. There is no floor here."],
+    "Glasdach Wintergarten":8,
+    "Private Suite":5,
+    "Bad":["Die Spiegel sind beheizt. Im hellen Stein verschwindet das Wasser durch eine schmale Fuge.","The mirrors are heated. Water drains through a thin seam in pale stone."],
+    "Ankleide":["Zedernholzduft und indirektes Licht. Die Kleiderbügel tragen alle das gleiche Monogramm.","Cedar and soft lighting. Every hanger bears the same monogram."],
+    "Privatsalon":["Die schweren Vorhänge sind zugezogen. Im dunklen Fenster spiegelt sich die kleine Hausbar.","Heavy curtains are drawn. A small bar reflects in the dark glass."],
+    "Sky-Terrasse":3,
+    "Skycab-Lobby":4,
+    "Treppe|↑ Dach":["Auf den Stufen stehen nasse Schuhabdrücke. Von oben dringt das Heulen der Triebwerke herab.","Wet footprints mark the stairs. The whine of engines filters down from above."],
+    "Maschinenraum|Glasaufzug":["Ein Motor läuft an. Für Sekunden spannen sich die dicken Seile neben der Antriebsrolle.","A motor engages. Thick cables pull taut beside the drive wheel."],
+    "Wartungs-|galerie":6,
+    "Lüftung & Küchenabluft":["Die Abluft riecht nach heißem Öl. Über den Filtern flackert eine Wartungsanzeige.","The exhaust smells of hot oil. A maintenance light flickers above the filters."],
+    "Maschinen-|raum Fracht":["Beim Anfahren der schweren Kabine knackt das Getriebe hörbar.","The gears clunk as the heavy freight car starts moving."],
+    "Personal-|treppe":["Die Treppe ist schmal. Von unten dringen kurze Zurufe des Küchenpersonals herauf.","The staircase is narrow. Kitchen staff call to one another below."],
+    "Technikschacht":["Isolierte Rohre verlaufen senkrecht durch den Schacht. An einer Muffe tickt es leise.","Insulated pipes run vertically through the shaft. One joint ticks softly."],
+    "Lager":["Filtermatten, Ersatzleuchten und Kartons mit Einweghandschuhen füllen die Regale.","Filter pads, spare lights and boxes of disposable gloves fill the shelves."],
+    "Technikflur":7
+  },
+  garage:{
+    "Rampe":1,
+    "Fahrgasse":2,
+    "Stellplätze Bewohner":["Nummerierte Buchten, blank polierter Lack. Auf den Windschutzscheiben leuchten Parkberechtigungen auf.","Numbered bays and immaculate paintwork. Parking permits glow on the windscreens."],
+    "Pförtner":["Hinter dickem Glas steht ein Pappbecher auf einem Stapel Besucherausweise.","Behind thick glass a paper cup rests on a stack of visitor badges."],
+    "Umkleide":8,
+    "Sicherheits-|büro Garage":["Zwei Schreibtische teilen sich einen Funkkanal. Auf den Bildschirmen ziehen Kennzeichen vorbei.","Two desks share one radio channel. Number plates scroll across the screens."],
+    "Technikraum":6,
+    "Lieferdrohnen-Depot":7,
+    "Fracht-|aufzug":["Tiefe Schrammen im Stahl zeigen, wie knapp die Wagen durch die Türen passen.","Deep scratches in the steel show how tightly the carts fit through the doors."],
+    "Frachtvorraum":4,
+    "Personal-|treppe":5,
+    "GLT-|Verteiler":["Auf beschrifteten Modulen blinken grüne Punkte im Takt der Gebäudetechnik.","Green dots pulse on labelled modules in time with the building systems."],
+    "Laderampe":3,
+    "Kisten-|lager":["Pfandmarken und abgerissene Etiketten kleben an den hoch gestapelten Kisten.","Deposit stickers and torn labels cling to tall stacks of crates."],
+    "Müll-|raum":10,
+    "Anlieferung · Rangierfläche":["Rückfahrwarner piepen im Wechsel. Auf dem Boden kreuzen sich gelbe Fahrspuren.","Reversing alarms take turns beeping. Yellow traffic lines cross on the floor."],
+    "VIP-Vorfahrt":9,
+    "VIP-|Lobby-|aufzug":["Gebürstetes Messing und leise Klaviermusik. Über der Tür leuchtet „Lobby“.","Brushed brass and soft piano music. “Lobby” glows above the doors."],
+    "Fahrer-|Lounge":["In tiefen Sesseln verfolgen die Fahrer auf stumm geschalteten Bildschirmen das Stadtderby.","Drivers sink into armchairs to watch the local derby on muted screens."]
+  },
+  dach:{
+    "Flachdach über Lounge":["Auf der Dachhaut über der Lounge vibriert der Kies bei jeder Landung.","Gravel on the roof above the lounge shivers with every landing."],
+    "Flachdach über Suite":9,
+    "Glasdach Atrium":5,
+    "Glasdach Wintergarten":6,
+    "Luftraum":["Hinter der Kante liegt nur noch Luft. Der Wind pfeift an den Streben vorbei.","Beyond the edge is open air. Wind whistles through the struts."],
+    "Luftraum:2":["Im Dunst unter euch verschwimmen die Reklamelichter. Die letzte Trittfläche endet hier.","Neon signs blur in the haze below. This is where the last foothold ends."],
+    "Dach-|ausstieg":2,
+    "Schachtkopf":3,
+    "Drohnen-|port":4,
+    "Treppe|↓ 112":["Leuchtstreifen säumen die Stufen zur Skycab-Lobby. Der Handlauf ist eiskalt.","Luminous strips line the steps to the skycab lobby. The handrail is ice cold."],
+    "Gondel":7
+  }
+};
+const routeScenes={
+ garage:{
+ A:['Lieferbetrieb','Delivery staff','Von der Rampe rollen Wagen zur Frachtkontrolle. Das Personal hält die Papiere schon im Gehen bereit.','Carts roll from the loading bay to freight control. Staff have their papers out before they stop.'],
+ B:['Gästeankunft','Guest arrivals','Die Wagenmeister weisen die Gäste vom roten Teppich zum Lobbyaufzug. Oben übernimmt der Empfang.','Valets steer guests from the red carpet to the lobby lift. Reception takes over upstairs.'],
+ C:['Schichtwechsel','Shift change','Von der Rampe gehen die Angestellten erst zu den Spinden. In Uniform stellen sie sich am Frachtvorraum an.','Workers walk from the ramp to the lockers. Once in uniform they queue outside the freight lift.'],
+ D:['Drohnenverkehr','Drone traffic','Zwischen den Ladeplätzen und der schmalen Öffnung fliegen Pakete dicht über euren Köpfen.','Parcels skim overhead between the charging pads and the narrow opening.'],
+ E:['Personalaufgang','Staff stairs','Die Pfeile im Treppenhaus weisen zur Lobby. Jede Tür fällt mit einem satten Klacken ins Schloss.','Stairwell signs point to the lobby. Each door closes with a solid click.'],
+ F:['Transportkisten','Shipping crates','Die großen Kisten fahren einzeln nach oben. Auf jeder klebt ein Etikett mit der Zielabteilung.','Large crates go upstairs one at a time. Each label names a receiving department.']
+ },
+ 111:{
+ A:['Galerierundgang','Gallery tour','Vom Empfang zieht die Gruppe durch den Salon zur Galerie. Dr. Venn bleibt vor jedem Sockel kurz stehen.','The group moves from reception through the salon to the gallery. Dr Venn pauses at each plinth.'],
+ B:['Personalweg','Staff passage','Zwischen Küche und Eventbüro pendeln Angestellte mit Klemmbrettern. Im Flur wird im Gehen verhandelt.','Staff shuttle between the kitchen and event office with clipboards. Discussions happen on the move.'],
+ C:['Privattrakt','Private wing','Hinter der Bibliothek wird der Teppich dicker. Vor dem Arbeitszimmer endet die Beschilderung für Gäste.','The carpet thickens past the library. Signs for guests end at the study.'],
+ D:['Hinter dem Depot','Behind the storeroom','Hinter den Kisten ist nur ein schmaler Streifen Boden frei. Durch das Blech dringt ein gleichmäßiger Luftzug.','Only a narrow strip of floor remains clear behind the crates. A steady draught seeps through the panels.'],
+ E:['Terrassenrunde','Terrace circuit','Von der Küche führt der Weg über die nasse Terrasse zum Wintergarten. Erst vor der Galerie wird es wieder laut.','From the kitchen the path crosses the wet terrace to the conservatory. The noise picks up again outside the gallery.'],
+ F:['Über der Zwischendecke','Above the ceiling','Über dem Eventbüro bleibt zwischen Kabeln und Platten kaum Platz. Die Stimmen von unten klingen blechern.','Little space remains between the cables and ceiling tiles above the event office. Voices below sound tinny.']
+ },
+ 112:{
+ A:['Ankunft aus der Luft','Arrival by air','Aus der Skycab-Lobby führt ein Läufer zur Lounge. Von der Freitreppe aus seht ihr die ganze Gala.','A carpet runner leads from the skycab lobby to the lounge. The grand staircase overlooks the gala.'],
+ B:['Rückzug in die Suite','Suite access','Vom Rand der Lounge führt ein stiller Gang zur Suite. Hinter der Tür beginnt der Privatbereich.','A quiet passage leads from the edge of the lounge to the suite. Private quarters begin beyond the door.'],
+ C:['Versorgungsgang','Service corridor','Hinter der Pantry geht der Teppich in Gitterrost über. Die Lüfter der Wartungsgalerie übertönen jeden Schritt.','Behind the pantry the carpet gives way to grating. Fans drown out footsteps near the maintenance gallery.'],
+ D:['Außenkante','Outside edge','Unter dem Pooldeck ragt ein Balkon hervor. Der Wind drückt den Regen schräg gegen die Fassade.','A balcony projects below the pool deck. Wind drives the rain sideways against the façade.'],
+ E:['Zugang für Personal','Staff entrance','Die Treppe mündet im Technikflur. Hinter der nächsten Tür mischt sich Gläserklirren in das Lüfterrauschen.','The stairs end in the utility corridor. Beyond the next door clinking glasses mingle with the hum of fans.']
+ },
+ dach:{
+ A:['Vom Landeplatz','From the landing pad','Leuchtpfeile führen vom Wartehäuschen zur Treppe. Unten wartet das Personal der Skycab-Lobby.','Lighted arrows lead from the shelter to the stairs. Skycab staff greet arrivals at the bottom.'],
+ B:['Ins Treppenhaus','Into the stairwell','Am Dachausstieg endet der Wind abrupt. Dahinter führen schmale Treppenläufe abwärts.','The wind cuts out abruptly at the roof door. Narrow flights of stairs descend inside.'],
+ C:['Unter die Dachhaut','Below the roof','Unter der Luke verschwinden Rohre senkrecht in der Dunkelheit. Warme Luft steigt euch entgegen.','Pipes vanish into darkness below the hatch. Warm air rises to meet you.'],
+ D:['Über dem Wintergarten','Above the conservatory','Die Stahlstreben unter dem flachen Glas zeichnen ein enges Raster über die Pflanzen.','Steel ribs beneath the flat glass cast a tight grid across the plants.'],
+ E:['Fassadenfahrt','Along the façade','Die Gondel hängt vor der Ostfassade. Jede Böe drückt den Korb ein Stück vom Gebäude weg.','The platform hangs off the east façade. Each gust pushes the cradle away from the building.'],
+ F:['An der Nordkante','Northern edge','Die Leiter verschwindet unter der Dachkante. Weiter unten zeichnet sich die beleuchtete Terrasse ab.','The ladder slips below the parapet. The illuminated terrace stands out farther down.'],
+ G:['Östlicher Dachweg','Eastern roof path','Vom Mast führt ein schmaler Wartungsweg um die Glaspyramide. Auf der anderen Seite steht die Stahltür.','A narrow maintenance path skirts the glass pyramid from the mast. A steel door stands on the far side.'],
+ H:['Über dem Salon','Above the salon','Durch die Pyramide blickt ihr direkt auf die Bühne. Zwischen Glas und Salon liegen mehrere Meter freie Luft.','The pyramid looks straight down onto the stage. Several metres of open air separate the glass from the salon.']
+ },
+ 110:{
+ A:['Hauptzugang','Main entrance','Von der Schleuse führt der beleuchtete Gang gerade auf die schwere Tür zu. Es gibt keine Sitzgelegenheiten.','The lit corridor runs straight from the airlock to the heavy door. There is nowhere to sit.'],
+ B:['Ostseite','East side','An der äußeren Schleuse beginnt der östliche Technikflur. Die Sohlen quietschen auf dem glatten Boden.','The eastern utility corridor starts at the outer airlock. Soles squeak against the polished floor.'],
+ C:['Technikring','Utility loop','Vom Schacht führt ein niedriger Gang an roten Druckbehältern vorbei. Weiter vorn summen Ladestationen.','A low passage runs from the shaft past red pressure tanks. Charging stations hum farther ahead.'],
+ D:['Luftführung','Air duct','Die Klimaanlage presst kalte Luft durch einen engen Kanal. Am Gitter bildet sich ein feiner Wasserfilm.','The climate system forces cold air through a narrow duct. Moisture films the grille.'],
+ E:['Brandschutzweg','Fire access','Vom Treppenabsatz zeigt ein Fluchtplan den Weg durch den Kernvorraum. Die Brandschutztür sitzt fest im Rahmen.','An evacuation plan on the landing shows the way through the core lobby. The fire door sits tight in its frame.']
+ }
+};
+const figureScenes={
+ guard:['Die Wache mustert Gesichter und Hände. Aus dem Ohrhörer dringt ein kurzes Knacken.','The guard watches faces and hands. A burst of static leaks from the earpiece.'],
+ kade:['Kade hält sich am Rand der Menge. Seine Chromarme bleiben ruhig, während sein Blick den Raum absucht.','Kade stays at the edge of the crowd. His chrome arms are still as his eyes sweep the room.'],
+ venn:['Dr. Venn erklärt die Exponate mit ruhiger Stimme. Bei Nachfragen richtet sie den Blick direkt auf ihr Gegenüber.','Dr Venn explains the exhibits in a calm voice. She meets each questioner’s eyes.'],
+ d:['Eine kleine Drohne korrigiert ihren Kurs mit kurzen Schüben. Die Positionslichter blinken.','A small drone corrects course in short bursts. Its navigation lights blink.'],
+ L:['Die Schichtleitung zählt Lieferungen auf einem Tablet ab und winkt den nächsten Wagen heran.','The shift supervisor checks deliveries on a tablet and waves the next vehicle forward.'],
+ V:['Ein Wagenmeister nimmt die Schlüssel entgegen und reicht eine nummerierte Marke zurück.','A valet accepts the keys and hands back a numbered token.'],
+ G:['Am Empfang werden Einladungen geprüft. Das Lächeln bleibt, selbst wenn der Scanner ein zweites Mal piept.','Reception checks invitations. The smile stays in place even when the scanner beeps twice.'],
+ C:['Das Catering portioniert die nächsten Gänge. Jemand ruft die Tischnummern über den Küchenlärm hinweg.','The catering crew plates the next course. Someone calls table numbers over the kitchen noise.'],
+ E:['Das Eventteam vergleicht Gästeliste und Tischplan. Eine Stimme im Headset verlangt eine weitere Änderung.','Event staff compare the guest list with the seating plan. A voice on the headset requests another change.']
+};
+
+function describeRoom(L,room,lang){
+ const name=room.label;
+ const key=name==='Luftraum'&&L.id==='dach'&&room.y>500?name+':2':name;
+ const entry=roomText[L.id][key];
+ const pair=typeof entry==='number'?sceneText[L.id][entry]:entry;
+ return pair[lang==='en'?1:0];
+}
+
 /* ---------- 3-D-Ansicht der Ebenen (Three.js), gebaut aus denselben Daten wie die 2-D-Pläne ---------- */
 const isTablet=typeof TABLET_KEYS!=='undefined';
 let lang='de';
@@ -2539,7 +2939,7 @@ if(!isTablet)try{const s=JSON.parse(localStorage.getItem('ms-3d')||'{}');if(s&&t
 let startAt=null,startSpot=null; // ?spot=<n>: diesen Ort beim Laden auswählen (Deep Link aus 2D, Suche, Leitfaden)
 try{const q=new URLSearchParams(location.search),l=q.get('lang'),lv=q.get('level');if(l==='en'||l==='de')lang=l;if(!isTablet&&lv&&LEVELS3D.some(L=>L.id===lv))state.cur=lv;
   const pos=(q.get('pos')||'').split(',').map(Number);if(pos.length===2&&pos.every(Number.isFinite))startAt={x:pos[0],z:pos[1],dir:+q.get('dir')||0};
-  if(q.get('walk')==='1'&&!startAt)startAt={};if(q.get('view')==='player')state.gm=false;
+  if(q.get('walk')==='1'&&!startAt)startAt={};if(q.get('view')==='player')state.gm=false;else if(q.get('view')==='gm')state.gm=true;
   const sp=+q.get('spot');if(sp)startSpot=sp;}catch(e){}
 if(isTablet){
   Object.assign(state,{gm:false,routes:false,cur:'garage'});
@@ -2551,7 +2951,8 @@ const level=()=>LEVELS3D.find(L=>L.id===state.cur)||LEVELS3D[0];
 const spotOf=(L,s)=>{
   const e=lang==='en'?PLAN_EN.spots[L.id]?.[s.n]:null;
   const spot=e?{...s,...e}:s;
-  return state.gm?spot:playerSpot(L.id,spot,lang);
+  if(state.gm&&!isTablet)return spot;
+  return {...playerSpot(L.id,spot,lang),p:sceneText[L.id][s.n][lang==='en'?1:0]};
 };
 
 /* ---------- Szene ---------- */
@@ -2740,6 +3141,7 @@ function buildLevel(L,primary=true,below=false){
   if(state.labels)rooms.forEach(r=>{if(!r.label)return;
     if(!state.gm&&!playerRoomLabel(r.label))return;
     const s=sprite(g,tr(r.label),{world:r.small?11:16,bg:css('surface'),fg:css('ink'),depthTest:walk.on});
+    if(isTablet){s.userData.room=r;pickables.push(s);}
     s.position.set(r.lx??(r.x+r.w/2),walk.on?2.55*S:top+(r.small?14:22),r.ly??(r.y+r.h/2));s.renderOrder=20;
   });
 
@@ -3090,7 +3492,8 @@ function updateStorm(dt){
 function shareLink(){
   const c=camera.position,u=new URL(location.href);u.search='';
   const q={lang,level:state.cur};if(walk.on){Object.assign(q,{pos:Math.round(c.x)+','+Math.round(c.z),dir:Math.round(walk.yaw*180/Math.PI),walk:'1'});}
-  if(!state.gm)q.view='player';
+  q.view=state.gm?'gm':'player';
+  if(selected)q.spot=selected;
   Object.entries(q).forEach(([k,v])=>u.searchParams.set(k,v));const url=u.toString(),b=document.getElementById('vShare');
   const done=()=>{b.textContent=UI[lang].shared;setTimeout(()=>{b.textContent=UI[lang].share;},1800);};
   try{navigator.clipboard.writeText(url).then(done,()=>window.prompt(UI[lang].share,url));}catch(e){window.prompt(UI[lang].share,url);}
@@ -3197,7 +3600,8 @@ function initGL(){
   renderer.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;
     const r=renderer.domElement.getBoundingClientRect();const v=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
     const rc=new THREE.Raycaster();rc.setFromCamera(v,camera);const hits=rc.intersectObjects(pickables);
-    const hit=hits.find(h=>!h.object.userData.person)||hits[0];
+    const hit=hits.find(h=>!h.object.userData.person&&!h.object.userData.room)||
+      hits.find(h=>h.object.userData.person)||hits[0];
     if(hit){if(isTablet)tablet.marker(hit.object.userData);else select(hit.object.userData.n,true);return;}
     if(state.gm){const d=rc.intersectObjects(doorPicks)[0];if(d)toggleDoor(d.object.userData.door);}});
   // Begehen: umsehen per Ziehen, gehen per Tastatur oder Steuerkreuz, Doppelklick springt
@@ -3237,7 +3641,13 @@ function select(n,scroll){
   link2d();
 }
 // Zurück nach 2D: gleiche Ebene, gewählter Ort
-function link2d(){const a=document.getElementById('lnk2d');if(a)a.href='meridian-spire-plaene.html?lang='+lang+'&level='+state.cur+(selected?'&spot='+selected:'');}
+function link2d(){
+  if(isTablet)return;
+  const spot=state.gm||publicSpots[state.cur]?.includes(+selected)?selected:null;
+  window.fpNav?.update({lang,level:state.cur,gm:state.gm,spot});
+  document.getElementById('lnk2d').href=window.fpNav?.href('plans')||
+    'meridian-spire-plaene.html?lang='+lang+'&view='+(state.gm?'gm':'player')+'&level='+state.cur+(spot?'&spot='+spot:'');
+}
 function renderUI(){
   const t=UI[lang],L=level();document.documentElement.lang=lang;document.body.classList.toggle('gm',state.gm);
   document.getElementById('subtitle').textContent=t.subtitle;
@@ -3262,7 +3672,7 @@ function renderUI(){
   document.getElementById('mapTitle').innerHTML=`${esc(tr(L.name))}<span>${state.gm?esc(tr(L.sub)):''}</span>`;
   if(!isTablet)document.getElementById('chips').innerHTML=(state.gm?L.chips||[]:[]).map(c=>`<span class="chip">${esc(tr(c))}</span>`).join('');
   const sw={glass:'glass',guard:'guard',staff:'r-staff',guest:'muted',venn:'venn',kade:'kade',sec:'sec',hidden:'hidden',drone:'drone',astral:'astral'};
-  document.getElementById('legend').innerHTML=t.lg.filter(([k])=>state.gm||!['private','vault','kade','astral','hidden'].includes(k)).map(([k,n,round,g])=>`<span class="lg${g?' gm':''}"><span class="sw${round?' round':''}" style="background:${k==='guest'?`conic-gradient(${GUEST_TONES.join(',')})`:`var(--${sw[k]||'floor-'+k})`}"></span>${esc(n)}</span>`).join('');
+  document.getElementById('legend').innerHTML=t.lg.filter(([k])=>(state.gm&&!isTablet)||!['private','vault','kade','astral','hidden'].includes(k)).map(([k,n,round,g])=>`<span class="lg${g?' gm':''}"><span class="sw${round?' round':''}" style="background:${k==='guest'?`conic-gradient(${GUEST_TONES.join(',')})`:`var(--${sw[k]||'floor-'+k})`}"></span>${esc(n)}</span>`).join('');
   document.getElementById('spotsHead').textContent=t.spots;
   if(!isTablet)document.getElementById('spots').innerHTML=(L.spots||[]).map(s=>spotOf(L,s)).map(s=>`<li data-n="${s.n}" tabindex="0" class="${s.gm?'gmonly':''}${selected===s.n?' hl':''}"><span class="n">${s.n}</span><div><b>${esc(s.t)}</b><p>${esc(s.p)}</p>${s.g?`<div class="gmn" data-l="${t.gmTag}">${esc(s.g)}</div>`:''}</div></li>`).join('');
   document.getElementById('fine').innerHTML=t.fine;

@@ -142,6 +142,10 @@ table.tb.nw td:first-child{white-space:nowrap}
   .bx,.note,.sheet,.chip,.ladder>div{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   a{color:inherit;text-decoration:none}
 }
+#rulePdfs{display:inline-flex;flex-wrap:wrap;gap:6px}
+#rulePdfs a{font-size:14px;padding:10px;color:var(--accent-ink);text-decoration:none;border:1px solid currentColor;border-radius:8px}
+#rulePdfs .gm{color:var(--gm)}
+@media print{#rulePdfs{display:none}}
 </style>
 
 <div class="wrap">
@@ -153,6 +157,7 @@ table.tb.nw td:first-child{white-space:nowrap}
   <div class="tog">
     <span class="seg" role="group" aria-label="Sprache / Language"><button type="button" id="langDE" aria-pressed="true">DE</button><button type="button" id="langEN" aria-pressed="false">EN</button></span>
     <span class="seg" role="group" id="audGroup"><button type="button" data-aud="all" id="audAll"></button><button type="button" data-aud="player" id="audPlayer"></button><button type="button" data-aud="gm" class="gm" id="audGm"></button></span>
+    <span id="rulePdfs"></span>
     <button type="button" id="btnPrint"></button>
   </div>
 </header>
@@ -796,13 +801,18 @@ function render(){
   $('btnPrint').textContent=U.print;$('fine').innerHTML=U.fine;
   $('langDE').setAttribute('aria-pressed',lang==='de');$('langEN').setAttribute('aria-pressed',lang==='en');
   document.querySelectorAll('#audGroup button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.aud===aud));
+  window.fpNav?.update({lang,aud});
+  const files=lang==='en'?{player:'cheatsheets-players',gm:'cheatsheets-gm'}:{player:'cheatsheets-spieler',gm:'cheatsheets-sl'};
+  $('rulePdfs').innerHTML=Object.keys(files).filter(k=>aud==='all'||aud===k).map(k=>
+    `<a class="${k}" href="pdf/${lang}/${files[k]}.pdf" target="_blank" rel="noopener">${k==='gm'?U.gm:U.player} PDF ↓</a>`).join(' ');
   const shown=d.sheets.filter(s=>only?s.id===only:(aud==='all'||s.aud===aud));
   $('sheets').innerHTML=shown.map((s,i)=>sheet(s,i,shown.length)).join('');
   $('index').innerHTML=shown.map(s=>`<a href="#${s.id}"${s.aud==='gm'?' class="gm"':''}><i>${s.aud==='gm'?U.gm:U.player}</i>${s.title}</a>`).join('');
 }
 $('langDE').addEventListener('click',()=>{lang='de';save();render();});
 $('langEN').addEventListener('click',()=>{lang='en';save();render();});
-document.querySelectorAll('#audGroup button').forEach(b=>b.addEventListener('click',()=>{aud=b.dataset.aud;save();render();}));
+document.querySelectorAll('#audGroup button').forEach(b=>b.addEventListener('click',()=>{aud=b.dataset.aud;save();render();
+  const url=new URL(location.href);url.searchParams.set('aud',aud);url.hash='';history.replaceState(null,'',url);}));
 $('btnPrint').addEventListener('click',()=>window.print());
 addEventListener('scroll',()=>$('toplink').classList.toggle('show',scrollY>600),{passive:true});
 render();

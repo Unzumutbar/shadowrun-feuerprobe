@@ -34,7 +34,7 @@ function createTablet(){
     if(!list.value)return;
     const [kind,key]=list.value.split(':');
     list.selectedIndex=0;
-    marker(kind==='route'?{route:key}:{n:Number(key)});
+    marker(kind==='route'?{route:key}:kind==='room'?{room:level().rooms[Number(key)]}:{n:Number(key)});
   };
   const dialog=document.createElement('dialog');
   dialog.className='gate';
@@ -42,7 +42,7 @@ function createTablet(){
   dialog.innerHTML=`<form autocomplete="off"><small>MERIDIAN SPIRE</small><h2 id="gateTitle"></h2>
     <p id="gateInfo"></p><p id="gateSecret" class="secret"></p>
     <input type="password" maxlength="64" autocomplete="off" autocapitalize="off" spellcheck="false">
-    <p id="offlineStatus" role="status" hidden></p><div role="alert"></div><footer><button type="button"></button><button type="submit" class="primary"></button></footer></form>`;
+    <a id="freshTablet" hidden></a><p id="offlineStatus" role="status" hidden></p><div role="alert"></div><footer><button type="button"></button><button type="submit" class="primary"></button></footer></form>`;
   const field=dialog.querySelector('input'),error=dialog.querySelector('[role=alert]');
   const cancel=dialog.querySelector('button'),confirm=dialog.querySelector('.primary');
   const status=dialog.querySelector('#offlineStatus');
@@ -66,6 +66,11 @@ function createTablet(){
   function show(title,description,secret=''){
     (document.fullscreenElement||document.body).appendChild(dialog);
     status.hidden=pending?.id!=='garage';
+    const fresh=byId('freshTablet');
+    fresh.hidden=status.hidden||!fresh.href;
+    if(!status.hidden&&!fresh.href&&/^https?:$/.test(location.protocol)){
+      prepareTabletDownload(fresh,lang).then(()=>{fresh.hidden=status.hidden;}).catch(()=>{fresh.hidden=true;});
+    }
     byId('gateTitle').textContent=title;
     byId('gateInfo').textContent=description;
     byId('gateSecret').hidden=!secret;
@@ -149,8 +154,9 @@ function createTablet(){
     }).join(', ');
   }
   qr.onclick=()=>{
+    const params=sessionParams();
     showShareQR(lang,{
-      path:'meridian-spire-tablet.html?lang='+lang+'#'+sessionParams(),
+      params,path:'meridian-spire-tablet.html?lang='+lang+'#'+params,
       description:text('Wer diesen QR-Code scannt, erhält diese Freigaben dauerhaft über den Link: ',
         'Anyone with this QR code can reuse these permissions: ')+permissions()+'.'
     });
@@ -187,6 +193,16 @@ function createTablet(){
     if(state.routes)for(const r of L.routeText){
       if(!r.gm||state.gm)list.add(new Option(r.id+' · '+routeInfo(L,r).t,'route:'+r.id));
     }
+    if(state.labels){
+      const rooms=document.createElement('optgroup');
+      rooms.label=text('Räume','Rooms');
+      L.rooms.forEach((room,i)=>{
+        if(room.label&&(state.gm||(!room.gm&&playerRoomLabel(room.label)))){
+          rooms.append(new Option(roomTitle(room),'room:'+i));
+        }
+      });
+      list.append(rooms);
+    }
     exit.textContent=text('Beenden','Exit');
     byId('hint').textContent=text('Ziehen zum Drehen · Zwei Finger zum Zoomen · Marker antippen','Drag to orbit · Pinch to zoom · Tap a marker');
     for(const b of document.querySelectorAll('#tabs button'))b.dataset.locked=!unlocked.has(b.dataset.id);
@@ -204,8 +220,12 @@ function createTablet(){
   }
   tabs.addEventListener('click',checkGate,true);
   features.addEventListener('click',checkGate,true);
+  function roomTitle(room){
+    return tr(room.label).replace(/-\|/g,'').replace(/\|/g,' ');
+  }
   function routeInfo(L,r){
-    return lang==='en'?PLAN_EN.routes[L.id]?.[r.id]||r:r;
+    const [de,en,d,e]=routeScenes[L.id][r.id];
+    return {t:text(de,en),d:text(d,e)};
   }
   function marker(data){
     const L=level();
@@ -213,15 +233,21 @@ function createTablet(){
       const r=(L.routeText||[]).find(r=>r.id===data.route);
       if(!r||!state.routes||(r.gm&&!state.gm))return;
       const info=routeInfo(L,r);
-      show(r.id+' · '+(info?.t||r.t),info?.d||r.d);
+      show(r.id+' · '+info.t,info.d);
+    }else if(data.room){
+      const room=data.room;
+      if(!L.rooms.includes(room)||!room.label||(!state.gm&&(room.gm||!playerRoomLabel(room.label))))return;
+      show(roomTitle(room),describeRoom(L,room,lang));
     }else if(data.person){
       const entry=UI[lang].lg.find(([id])=>id===data.person);
-      if(entry)show(data.letter+' · '+entry[1],tr(L.name));
+      const pair=figureScenes[data.person]||figureScenes[data.letter];
+      const title=data.letter==='d'?text('Drohne','Drone'):entry[1];
+      show(data.letter+' · '+title,text(...pair));
     }else{
       const spot=L.spots.find(s=>s.n===data.n);
       if(!spot||(spot.gm&&!state.gm))return;
       const s=spotOf(L,spot);
-      show(s.n+' · '+s.t,s.p,state.gm&&s.g?UI[lang].gmTag+' · '+s.g:'');
+      show(s.n+' · '+s.t,s.p);
     }
   }
   function enter(){
@@ -245,23 +271,12 @@ function createTablet(){
     const open=box.querySelector('button'),link=box.querySelector('a');
     open.textContent=text('Anzeigen','View');
     open.onclick=()=>{
-      if(link.href)URL.revokeObjectURL(link.href);
+      releaseTabletDownload(link);
       box.remove();enter();
     };
     document.body.append(box);
     try{
-      const response=await fetch('meridian-spire-tablet.html');
-      const html=await response.text();
-      const marker='<meta name="tablet-session" content="">';
-      if(!response.ok||!html.includes(marker))throw Error('Missing tablet template');
-      if(!box.isConnected)return;
-      // Only serialize validated passes and whitelisted state, never the incoming fragment.
-      const params='lang='+lang+'&'+sessionParams();
-      const file=html.replace(marker,marker.replace('content=""','content="'+params.replaceAll('&','&amp;')+'"'));
-      link.href=URL.createObjectURL(new Blob([file],{type:'text/html;charset=utf-8'}));
-      link.download='Meridian-Spire-'+lang+'.html';
-      link.textContent='Download (HTML)';
-      link.hidden=false;
+      await prepareTabletDownload(link,lang,sessionParams());
     }catch{
       note.textContent=text('Download nicht verfügbar. Du kannst die Ansicht direkt öffnen.',
         'Download unavailable. You can still open the tablet view.');

@@ -169,6 +169,19 @@ body:not(.shine-on) .shinesec{display:none}
 .tog button.shinetog[aria-pressed="true"] .dot{background:var(--accent)}
 .fine{font-size:12.5px;color:var(--muted);margin-top:22px;max-width:90ch}
 .fine a{color:var(--accent)}
+@media screen{
+ .dhead .fp-character{grid-column:1/-1}
+ .dhead .fp-character .fn-a:first-child{border-color:var(--pb);font-weight:700}
+}
+@media screen and (max-width:760px){
+ .dhead{grid-template-columns:minmax(0,1fr);padding:16px;gap:12px}
+ .dhead .badges{justify-content:flex-start}
+ .dhead .badge{white-space:normal;overflow-wrap:anywhere}
+ .dhead .fp-character{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .dhead .fp-character .fn-a{min-height:44px;padding:6px 3px;font-size:13px;text-align:center;overflow-wrap:anywhere}
+ .ident{display:grid;grid-template-columns:minmax(0,1fr)}
+ .ident input{min-width:0;width:100%}
+}
 @media print{
   a.badge.tosheet{display:none}
   @page{size:A4 landscape;margin:9mm}

@@ -860,8 +860,8 @@ const state={alert:0,done:{},calc:{}};
 let printMode=false; // ?print=1: Druckfassung für tools/make-pdf.js (alle Antworten aufgeklappt)
 (function(){try{
   const q=new URLSearchParams(location.search).get('lang');
-  if(q==='en'||q==='de')lang=q;
-  if(new URLSearchParams(location.search).get('print')==='1')printMode=true;else{const v=localStorage.getItem('fp-lang');if(v==='en'||v==='de')lang=v;}
+  if(q==='en'||q==='de')lang=q;else{const v=localStorage.getItem('fp-lang');if(v==='en'||v==='de')lang=v;}
+  if(new URLSearchParams(location.search).get('print')==='1')printMode=true;
   const s=JSON.parse(localStorage.getItem('fp-guide')||'{}');if(s&&typeof s==='object')Object.assign(state,s);
 }catch(e){}})();
 function save(){try{localStorage.setItem('fp-guide',JSON.stringify(state));localStorage.setItem('fp-lang',lang);}catch(e){}}
@@ -892,7 +892,7 @@ function block(b){
     case 'deals':return list('ul',a,'deals');
     case 'chips':return `<div class="chips">${a.map(x=>`<span class="chip">${x}</span>`).join('')}</div>`;
     case 'qr':return `<div class="qr">${a.map(x=>`<div class="tile"><h4>${x.h}</h4>${list('ul',x.items)}</div>`).join('')}</div>`;
-    case 'npcs':return `<div class="npcs">${G().npcs.map(npc).join('')}</div>`;
+    case 'npcs':return `<div class="npcs" id="people">${G().npcs.map(npc).join('')}</div>`;
   }
   return '';
 }
@@ -979,8 +979,8 @@ const XL={
 const NPCL={johnson:'Johnson (A)','johnson-rookie':'Johnson (B)',kade:'Kade (A)','kade-troll':'Kade (B)',venn:'Dr. Venn',veyrath:'Veyrath'};
 function xref(id){
   const x=XREF[id];if(!x)return '';const t=XL[lang],q='?lang='+lang;const out=[];
-  (x.plans||[]).forEach(l=>out.push(`<span class="xp">${t.plan} ${t.lv[l]}: <a href="meridian-spire-plaene.html${q}&level=${l}">2D</a>${l!=='schnitt'?` · <a href="meridian-spire-3d.html${q}&level=${l}">3D</a>`:''}</span>`));
-  (x.sheets||[]).forEach(s=>out.push(`<a href="feuerprobe-regeln.html${q}&aud=all#${s}">${t.sheet} ${t.sh[s]}</a>`));
+  (x.plans||[]).forEach(l=>out.push(`<span class="xp">${t.plan} ${t.lv[l]}: <a href="meridian-spire-plaene.html${q}&view=gm&level=${l}">2D</a>${l!=='schnitt'?` · <a href="meridian-spire-3d.html${q}&view=gm&level=${l}">3D</a>`:''}</span>`));
+  (x.sheets||[]).forEach(s=>out.push(`<a href="feuerprobe-regeln.html${q}&aud=${s.startsWith('sl-')?'gm':'player'}#${s}">${t.sheet} ${t.sh[s]}</a>`));
   if(x.runner)out.push(`<a href="feuerprobe-runner.html${q}">${t.runner}</a>`,`<a href="feuerprobe-runner-bogen.html${q}">${t.sheets}</a>`);
   (x.npcs||[]).forEach(n=>out.push(`<a href="#npc-${n}">${NPCL[n]}</a>`));
   return out.length?`<nav class="xref" aria-label="${t.see}"><b>${t.see}</b>${out.join('')}</nav>`:'';

@@ -60,13 +60,18 @@ function render(){
   $('btnPrint').textContent=U.print;$('fine').innerHTML=U.fine;
   $('langDE').setAttribute('aria-pressed',lang==='de');$('langEN').setAttribute('aria-pressed',lang==='en');
   document.querySelectorAll('#audGroup button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.aud===aud));
+  window.fpNav?.update({lang,aud});
+  const files=lang==='en'?{player:'cheatsheets-players',gm:'cheatsheets-gm'}:{player:'cheatsheets-spieler',gm:'cheatsheets-sl'};
+  $('rulePdfs').innerHTML=Object.keys(files).filter(k=>aud==='all'||aud===k).map(k=>
+    `<a class="${k}" href="pdf/${lang}/${files[k]}.pdf" target="_blank" rel="noopener">${k==='gm'?U.gm:U.player} PDF ↓</a>`).join(' ');
   const shown=d.sheets.filter(s=>only?s.id===only:(aud==='all'||s.aud===aud));
   $('sheets').innerHTML=shown.map((s,i)=>sheet(s,i,shown.length)).join('');
   $('index').innerHTML=shown.map(s=>`<a href="#${s.id}"${s.aud==='gm'?' class="gm"':''}><i>${s.aud==='gm'?U.gm:U.player}</i>${s.title}</a>`).join('');
 }
 $('langDE').addEventListener('click',()=>{lang='de';save();render();});
 $('langEN').addEventListener('click',()=>{lang='en';save();render();});
-document.querySelectorAll('#audGroup button').forEach(b=>b.addEventListener('click',()=>{aud=b.dataset.aud;save();render();}));
+document.querySelectorAll('#audGroup button').forEach(b=>b.addEventListener('click',()=>{aud=b.dataset.aud;save();render();
+  const url=new URL(location.href);url.searchParams.set('aud',aud);url.hash='';history.replaceState(null,'',url);}));
 $('btnPrint').addEventListener('click',()=>window.print());
 addEventListener('scroll',()=>$('toplink').classList.toggle('show',scrollY>600),{passive:true});
 render();

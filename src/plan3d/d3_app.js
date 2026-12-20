@@ -64,7 +64,7 @@ if(!isTablet)try{const s=JSON.parse(localStorage.getItem('ms-3d')||'{}');if(s&&t
 let startAt=null,startSpot=null; // ?spot=<n>: diesen Ort beim Laden auswählen (Deep Link aus 2D, Suche, Leitfaden)
 try{const q=new URLSearchParams(location.search),l=q.get('lang'),lv=q.get('level');if(l==='en'||l==='de')lang=l;if(!isTablet&&lv&&LEVELS3D.some(L=>L.id===lv))state.cur=lv;
   const pos=(q.get('pos')||'').split(',').map(Number);if(pos.length===2&&pos.every(Number.isFinite))startAt={x:pos[0],z:pos[1],dir:+q.get('dir')||0};
-  if(q.get('walk')==='1'&&!startAt)startAt={};if(q.get('view')==='player')state.gm=false;
+  if(q.get('walk')==='1'&&!startAt)startAt={};if(q.get('view')==='player')state.gm=false;else if(q.get('view')==='gm')state.gm=true;
   const sp=+q.get('spot');if(sp)startSpot=sp;}catch(e){}
 if(isTablet){
   Object.assign(state,{gm:false,routes:false,cur:'garage'});
@@ -76,7 +76,8 @@ const level=()=>LEVELS3D.find(L=>L.id===state.cur)||LEVELS3D[0];
 const spotOf=(L,s)=>{
   const e=lang==='en'?PLAN_EN.spots[L.id]?.[s.n]:null;
   const spot=e?{...s,...e}:s;
-  return state.gm?spot:playerSpot(L.id,spot,lang);
+  if(state.gm&&!isTablet)return spot;
+  return {...playerSpot(L.id,spot,lang),p:sceneText[L.id][s.n][lang==='en'?1:0]};
 };
 
 /* ---------- Szene ---------- */
@@ -265,6 +266,7 @@ function buildLevel(L,primary=true,below=false){
   if(state.labels)rooms.forEach(r=>{if(!r.label)return;
     if(!state.gm&&!playerRoomLabel(r.label))return;
     const s=sprite(g,tr(r.label),{world:r.small?11:16,bg:css('surface'),fg:css('ink'),depthTest:walk.on});
+    if(isTablet){s.userData.room=r;pickables.push(s);}
     s.position.set(r.lx??(r.x+r.w/2),walk.on?2.55*S:top+(r.small?14:22),r.ly??(r.y+r.h/2));s.renderOrder=20;
   });
 
@@ -615,7 +617,8 @@ function updateStorm(dt){
 function shareLink(){
   const c=camera.position,u=new URL(location.href);u.search='';
   const q={lang,level:state.cur};if(walk.on){Object.assign(q,{pos:Math.round(c.x)+','+Math.round(c.z),dir:Math.round(walk.yaw*180/Math.PI),walk:'1'});}
-  if(!state.gm)q.view='player';
+  q.view=state.gm?'gm':'player';
+  if(selected)q.spot=selected;
   Object.entries(q).forEach(([k,v])=>u.searchParams.set(k,v));const url=u.toString(),b=document.getElementById('vShare');
   const done=()=>{b.textContent=UI[lang].shared;setTimeout(()=>{b.textContent=UI[lang].share;},1800);};
   try{navigator.clipboard.writeText(url).then(done,()=>window.prompt(UI[lang].share,url));}catch(e){window.prompt(UI[lang].share,url);}
@@ -722,7 +725,8 @@ function initGL(){
   renderer.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;
     const r=renderer.domElement.getBoundingClientRect();const v=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
     const rc=new THREE.Raycaster();rc.setFromCamera(v,camera);const hits=rc.intersectObjects(pickables);
-    const hit=hits.find(h=>!h.object.userData.person)||hits[0];
+    const hit=hits.find(h=>!h.object.userData.person&&!h.object.userData.room)||
+      hits.find(h=>h.object.userData.person)||hits[0];
     if(hit){if(isTablet)tablet.marker(hit.object.userData);else select(hit.object.userData.n,true);return;}
     if(state.gm){const d=rc.intersectObjects(doorPicks)[0];if(d)toggleDoor(d.object.userData.door);}});
   // Begehen: umsehen per Ziehen, gehen per Tastatur oder Steuerkreuz, Doppelklick springt
@@ -762,7 +766,13 @@ function select(n,scroll){
   link2d();
 }
 // Zurück nach 2D: gleiche Ebene, gewählter Ort
-function link2d(){const a=document.getElementById('lnk2d');if(a)a.href='meridian-spire-plaene.html?lang='+lang+'&level='+state.cur+(selected?'&spot='+selected:'');}
+function link2d(){
+  if(isTablet)return;
+  const spot=state.gm||publicSpots[state.cur]?.includes(+selected)?selected:null;
+  window.fpNav?.update({lang,level:state.cur,gm:state.gm,spot});
+  document.getElementById('lnk2d').href=window.fpNav?.href('plans')||
+    'meridian-spire-plaene.html?lang='+lang+'&view='+(state.gm?'gm':'player')+'&level='+state.cur+(spot?'&spot='+spot:'');
+}
 function renderUI(){
   const t=UI[lang],L=level();document.documentElement.lang=lang;document.body.classList.toggle('gm',state.gm);
   document.getElementById('subtitle').textContent=t.subtitle;
@@ -787,7 +797,7 @@ function renderUI(){
   document.getElementById('mapTitle').innerHTML=`${esc(tr(L.name))}<span>${state.gm?esc(tr(L.sub)):''}</span>`;
   if(!isTablet)document.getElementById('chips').innerHTML=(state.gm?L.chips||[]:[]).map(c=>`<span class="chip">${esc(tr(c))}</span>`).join('');
   const sw={glass:'glass',guard:'guard',staff:'r-staff',guest:'muted',venn:'venn',kade:'kade',sec:'sec',hidden:'hidden',drone:'drone',astral:'astral'};
-  document.getElementById('legend').innerHTML=t.lg.filter(([k])=>state.gm||!['private','vault','kade','astral','hidden'].includes(k)).map(([k,n,round,g])=>`<span class="lg${g?' gm':''}"><span class="sw${round?' round':''}" style="background:${k==='guest'?`conic-gradient(${GUEST_TONES.join(',')})`:`var(--${sw[k]||'floor-'+k})`}"></span>${esc(n)}</span>`).join('');
+  document.getElementById('legend').innerHTML=t.lg.filter(([k])=>(state.gm&&!isTablet)||!['private','vault','kade','astral','hidden'].includes(k)).map(([k,n,round,g])=>`<span class="lg${g?' gm':''}"><span class="sw${round?' round':''}" style="background:${k==='guest'?`conic-gradient(${GUEST_TONES.join(',')})`:`var(--${sw[k]||'floor-'+k})`}"></span>${esc(n)}</span>`).join('');
   document.getElementById('spotsHead').textContent=t.spots;
   if(!isTablet)document.getElementById('spots').innerHTML=(L.spots||[]).map(s=>spotOf(L,s)).map(s=>`<li data-n="${s.n}" tabindex="0" class="${s.gm?'gmonly':''}${selected===s.n?' hl':''}"><span class="n">${s.n}</span><div><b>${esc(s.t)}</b><p>${esc(s.p)}</p>${s.g?`<div class="gmn" data-l="${t.gmTag}">${esc(s.g)}</div>`:''}</div></li>`).join('');
   document.getElementById('fine').innerHTML=t.fine;

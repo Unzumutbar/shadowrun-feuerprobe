@@ -5,10 +5,10 @@
   const nav=document.getElementById('fpnav');if(!nav)return;
   const page=nav.dataset.page||'';
   const L={
-    de:{home:'Start',run:'Der Run',guide:'SL-Leitfaden',plans:'Pläne',runner:'Runner',dossiers:'Dossiers',sheets:'Bögen',rules:'Cheat-Sheets',print:'Drucken',
+    de:{home:'Startseite',tablet:'Spieler-Tablet',codes:'SL-Codewörter',tools:'Spielhilfen',master:'Spielleitung',clock:'Alarm Clock',editor:'Editor',run:'Der Run',guide:'Leitfaden',plans:'Pläne',runner:'Runner',dossiers:'Dossiers',sheets:'Bögen',rules:'Cheat-Sheets',print:'Drucken',
       search:'Suchen …  (Strg+K)',menu:'Menü',none:'Nichts gefunden.',loading:'Suche wird geladen …',gm:'SL',failed:'Suchindex nicht gefunden (search-index.js).',
       k:{plan:'Orte auf den Plänen',route:'Wege',chapter:'SL-Leitfaden',npc:'Personen',runner:'Runner',rule:'Cheat-Sheets',run:'Der Run (Text)',page:'Seiten'}},
-    en:{home:'Home',run:'The run',guide:'GM guide',plans:'Plans',runner:'Runners',dossiers:'Dossiers',sheets:'Sheets',rules:'Cheat sheets',print:'Print',
+    en:{home:'Home',tablet:'Player tablet',codes:'GM codewords',tools:'Play aids',master:'Game master',clock:'Alert Clock',editor:'Editor',run:'The run',guide:'Guide',plans:'Plans',runner:'Runners',dossiers:'Dossiers',sheets:'Sheets',rules:'Cheat sheets',print:'Print',
       search:'Search …  (Ctrl+K)',menu:'Menu',none:'No results.',loading:'Loading search …',gm:'GM',failed:'Search index not found (search-index.js).',
       k:{plan:'Places on the plans',route:'Routes',chapter:'GM guide',npc:'People',runner:'Runners',rule:'Cheat sheets',run:'The run (text)',page:'Pages'}},
   };
@@ -23,26 +23,86 @@
     base=base.replace(/([?&])lang=[a-z]+&?/,'$1').replace(/[?&]$/,'');
     return base+(base.includes('?')?'&':'?')+'lang='+lang+hash;
   }
-  const a=(id,href,label,gm)=>`<a class="fn-a" data-href="${href}" href="${href}"${page===id?' aria-current="page"':''}>${label}${gm?` <span class="fn-gm">${L[lang].gm}</span>`:''}</a>`;
+  // One route table for the global menu, local switches and home shortcuts.
+  const routes={
+    start:'index.html',tablet:'meridian-spire-tablet.html',codes:'meridian-spire-codes.html',
+    plans:'meridian-spire-plaene.html',plans3d:'meridian-spire-3d.html',
+    runner:'feuerprobe-runner.html',sheets:'feuerprobe-runner-bogen.html',editor:'charaktereditor.html',
+    playerRules:'feuerprobe-regeln.html?aud=player',gmRules:'feuerprobe-regeln.html?aud=gm',
+    alert:'alert-clock.html',guide:'feuerprobe-leitfaden.html',npcs:'feuerprobe-leitfaden.html#people',
+    payoff:'feuerprobe-leitfaden.html#calcPanel',run:'feuerprobe-oneshot.html',print:'drucken.html'
+  };
+  Object.assign(L.de,{plans:'Karten & Pläne',plans2:'2D-Pläne',plans3d:'3D-Ansicht',sheets:'Charakterbögen',editor:'Charaktereditor',playerRules:'Spieler-Cheat-Sheets',gmRules:'SL-Cheat-Sheets',npcs:'NPCs',payoff:'Payoff-Rechner',play:'Spiel leiten',edit:'Bearbeiten',pdf:'Duplex-PDF · Vorlage',single:'Charakterbogen'});
+  Object.assign(L.en,{plans:'Maps & plans',plans2:'2D plans',plans3d:'3D view',sheets:'Character sheets',editor:'Character editor',playerRules:'Player cheat sheets',gmRules:'GM cheat sheets',npcs:'NPCs',payoff:'Payoff calculator',play:'Run the game',edit:'Edit',pdf:'Duplex PDF · template',single:'Character sheet',run:'The run (DE only)'});
+  const groups=[['plans','plans','plans3d'],['runner','runner','sheets','editor'],['tools','playerRules','gmRules','alert'],['master','guide','npcs','payoff','run']];
+  const titles={plans:'plans2',runner:'dossiers',alert:'clock'};
+  const chars=['runner','sheets','editor'], maps=['plans','plans3d'];
+  let context={};
+  function href(id,ctx=context){
+    const u=new URL(routes[id],location.href);
+    u.searchParams.set('lang',lang);
+    if(chars.includes(id)&&ctx.runner){
+      if(id==='editor'&&ctx.version)u.searchParams.set('edit',ctx.version);
+      else if(id==='editor')u.searchParams.set('template',lang+'-'+ctx.runner);
+      else u.hash=ctx.runner;
+    }
+    if(maps.includes(id)&&ctx.level){
+      u.searchParams.set('view',ctx.gm?'gm':'player');
+      if(ctx.level!=='schnitt'||id==='plans'){
+        u.searchParams.set('level',ctx.level);
+        if(ctx.spot)u.searchParams.set('spot',ctx.spot);
+      }
+    }
+    return routes[id].split(/[?#]/)[0]+u.search+u.hash;
+  }
+  function link(id,label,ctx=context){
+    const gm=['guide','npcs','payoff','run','gmRules','codes'].includes(id);
+    return `<a class="fn-a ${gm?'fn-private':id==='playerRules'||id==='tablet'?'fn-player':''}" data-route="${id}" href="${esc(href(id,ctx))}">${label||L[lang][titles[id]||id]}</a>`;
+  }
+  function runnerLinks(id){
+    const t=L[lang],ctx={runner:id,version:context.version};
+    return link('runner',t.dossiers,ctx)+link('sheets',t.single,ctx)+link('editor',t.edit,ctx)+
+      `<a class="fn-a" target="_blank" rel="noopener" href="pdf/${lang}/duplex-${esc(id||'all')}.pdf">${t.pdf} ↓</a>`;
+  }
+  function sync(){
+    const active=page==='rules'?({player:'playerRules',gm:'gmRules'})[context.aud]:
+      page==='guide'?({'#people':'npcs','#calcPanel':'payoff'}[location.hash]||page):page;
+    nav.querySelectorAll('[data-route]').forEach(a=>{
+      a.href=href(a.dataset.route);
+      if(a.dataset.route===active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+    });
+    const local=document.getElementById('fp-local');
+    if(local){
+      local.innerHTML=maps.includes(page)?['plans','plans3d','tablet'].map(id=>link(id)).join(''):runnerLinks(context.runner);
+      local.querySelector('[data-route="'+page+'"]')?.setAttribute('aria-current','page');
+    }
+    const fast=document.getElementById('shortcuts');
+    if(fast)fast.innerHTML=link('guide',L[lang].play)+['tablet','codes','print'].map(id=>link(id)).join('');
+  }
+  window.fpNav={update(data){
+    context={...context,...data};
+    if(data.lang&&lang!==data.lang){lang=data.lang;render();}else sync();
+  },runnerLinks,href};
+  if(maps.includes(page)||page==='sheets'||page==='editor'){
+    nav.insertAdjacentHTML('afterend','<div class="fp-local" id="fp-local"></div>');
+  }
   function render(){
     const t=L[lang];
-    const q=nav.querySelector('.fn-search input');const keep=q?q.value:'';
+    const keep=nav.querySelector('.fn-search input')?.value||'';
+    nav.classList.remove('open');
     nav.innerHTML=`<div class="fn-in">
-      <a class="fn-brand" data-href="index.html" href="index.html"><i></i>Feuerprobe</a>
-      <button type="button" class="fn-menu" aria-expanded="false">☰ ${t.menu}</button>
-      <div class="fn-links">
-        ${a('run','feuerprobe-oneshot.html',t.run,true)}
-        ${a('guide','feuerprobe-leitfaden.html',t.guide,true)}
-        <span class="fn-grp"><span>${t.plans}</span>${a('plans','meridian-spire-plaene.html','2D')}${a('plans3d','meridian-spire-3d.html','3D')}</span>
-        <span class="fn-grp"><span>${t.runner}</span>${a('runner','feuerprobe-runner.html',t.dossiers)}${a('sheets','feuerprobe-runner-bogen.html',t.sheets)}</span>
-        ${a('rules','feuerprobe-regeln.html',t.rules)}
-        ${a('print','drucken.html','🖨 '+t.print)}
+      <a class="fn-brand" data-route="start" href="index.html" title="${t.home}" aria-label="Feuerprobe · ${t.home}"><i></i>Feuerprobe</a>
+      <div class="fn-quick">${link('tablet')}${link('codes')}</div>
+      <button type="button" class="fn-menu" aria-expanded="false" aria-controls="fn-links">☰ ${t.menu}</button>
+      <div class="fn-links" id="fn-links">
+        ${groups.map(([group,...ids])=>`<div class="fn-grp ${group==='master'?'fn-sl':''}"><span>${t[group]}</span>${ids.map(id=>link(id)).join('')}</div>`).join('')}
       </div>
+      <div class="fn-print">${link('print')}</div>
       <div class="fn-search" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
         <input type="search" placeholder="${esc(t.search)}" aria-label="${esc(t.search)}" autocomplete="off" spellcheck="false">
         <div class="fn-res" hidden role="listbox"></div></div>
     </div>`;
-    nav.querySelectorAll('[data-href]').forEach(el=>{el.href=withLang(el.dataset.href);});
+    sync();
     const inp=nav.querySelector('.fn-search input');inp.value=keep;
     nav.querySelector('.fn-menu').addEventListener('click',e=>{const o=nav.classList.toggle('open');e.currentTarget.setAttribute('aria-expanded',o);});
     bindSearch(inp,nav.querySelector('.fn-res'));
@@ -105,8 +165,22 @@
       else if(e.key==='Escape'){inp.value='';res.hidden=true;inp.blur();}
     });
     res.addEventListener('click',e=>{const it=e.target.closest('a');if(it){e.preventDefault();go(it.href);}});
-    document.addEventListener('click',e=>{if(!nav.contains(e.target))res.hidden=true;});
+
   }
+  function closeMenu(){
+    nav.classList.remove('open');
+    nav.querySelector('.fn-menu').setAttribute('aria-expanded','false');
+    compact();
+  }
+  document.addEventListener('click',e=>{
+    if(!e.target.closest('.fn-search'))nav.querySelector('.fn-res').hidden=true;
+    if(!nav.contains(e.target))closeMenu();
+  });
+  nav.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&nav.classList.contains('open')){
+      closeMenu();nav.querySelector('.fn-menu').focus();
+    }
+  });
   // Treffer auf derselben Seite: Hash/Query wechseln und neu laden, damit die Seiten-App den Deep Link auswertet.
   function go(href){
     const u=new URL(href,location.href);
@@ -117,10 +191,25 @@
   }
   document.addEventListener('keydown',e=>{
     const tag=(e.target.tagName||'').toLowerCase();const typing=tag==='input'||tag==='textarea'||tag==='select'||e.target.isContentEditable;
-    if(((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k')||(!typing&&e.key==='/')){e.preventDefault();const i=nav.querySelector('.fn-search input');i.focus();i.select();}
+    if(((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k')||(!typing&&e.key==='/')){e.preventDefault();nav.classList.remove('compact');const i=nav.querySelector('.fn-search input');i.focus();i.select();}
   });
   render();
+  const compact=()=>{
+    if(nav.classList.contains('open'))return;
+    nav.classList.toggle('compact',scrollY>175);
+  };
+  window.addEventListener('scroll',compact,{passive:true});
+  window.addEventListener('hashchange',()=>{closeMenu();sync();});
+  nav.addEventListener('click',e=>{if(e.target.closest('a'))closeMenu();});
+  document.addEventListener('DOMContentLoaded',()=>{sync();compact();});
   // Sprachwechsel der Seite übernehmen
-  new MutationObserver(()=>{const h=document.documentElement.lang==='en'?'en':'de';if(h!==lang){lang=h;render();}})
+  new MutationObserver(()=>{const h=document.documentElement.lang==='en'?'en':'de';
+      if(h!==lang){lang=h;render();}
+      if(location.protocol.startsWith('http')){
+        const u=new URL(location.href);
+        if(u.searchParams.has('lang')&&u.searchParams.get('lang')!==h){
+          u.searchParams.set('lang',h);history.replaceState(history.state,'',u);
+        }
+      }})
     .observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 })();

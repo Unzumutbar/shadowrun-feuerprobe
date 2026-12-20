@@ -98,7 +98,8 @@ function renderDossier(R0){
   return `<article class="dossier" id="${R.id}" style="--pb:var(--pb-${R.color})">
   <div class="dhead">
     <div class="name">${esc(R.street)}<small>${esc(R.pbDesc)}</small></div>
-    <div class="badges"><span class="badge pb">${esc(R.pb)}</span><span class="badge">${esc(R.meta)}</span><span class="badge">${esc(R.idnShort)}</span><a class="badge tosheet" href="feuerprobe-runner-bogen.html?lang=${lang}#${R.id}">${T.toSheet}</a><a class="badge tosheet" href="charaktereditor.html?template=${lang}-${R.id}">${lang==='de'?'Bearbeiten & Versionen':'Edit & versions'}</a></div>
+    <div class="badges"><span class="badge pb">${esc(R.pb)}</span><span class="badge">${esc(R.meta)}</span><span class="badge">${esc(R.idnShort)}</span></div>
+    <div class="fp-character">${window.fpNav?window.fpNav.runnerLinks(R.id):`<a class="badge tosheet" href="feuerprobe-runner-bogen.html?lang=${lang}#${R.id}">${T.toSheet}</a><a class="badge tosheet" href="charaktereditor.html?template=${lang}-${R.id}">${lang==='de'?'Bearbeiten & Versionen':'Edit & versions'}</a>`}</div>
     <div class="ident"><label for="${R.id}-name">${T.name}</label><input type="text" id="${R.id}-name" data-k="name" value="${esc(s.name||'')}" placeholder="${esc(T.namePh.replace('{s}',R.street))}"><label for="${R.id}-pron">${T.pron}</label><input type="text" id="${R.id}-pron" data-k="pron" value="${esc(s.pron||'')}" placeholder="${T.pronPh}"></div>
     <p class="role"><b>${T.role}</b> ${R.role}</p>
   </div>
@@ -136,6 +137,7 @@ function renderDossier(R0){
 
 function renderAll(){
   const T=UI[lang];document.documentElement.lang=lang;
+  window.fpNav?.update({lang,runner:RUNNERS.find(r=>'#'+r.id===location.hash)?.id||''});
   document.getElementById('subtitle').textContent=T.subtitle;
   document.getElementById('langDE').setAttribute('aria-pressed',lang==='de'?'true':'false');document.getElementById('langEN').setAttribute('aria-pressed',lang==='en'?'true':'false');
   document.getElementById('intro').innerHTML=INTRO[lang];
@@ -167,3 +169,18 @@ function bind(){
   // Deep Link #runner-id: nach dem Laden der Schriften erneut hinscrollen
   if(location.hash){const go=()=>{const el=document.getElementById(decodeURIComponent(location.hash.slice(1)));if(el)el.scrollIntoView({block:'start',behavior:'instant'});};go();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(go);}
 })();
+
+// Follow the dossier the reader is viewing, even when scrolling past a hash link.
+if(window.fpNav){
+  let active,queued=false;
+  function followRunner(){
+    queued=false;
+    const y=Math.min(260,innerHeight*.42);
+    const current=[...document.querySelectorAll('.dossier')].find(el=>{
+      const r=el.getBoundingClientRect();return r.top<=y&&r.bottom>y;
+    })?.id||'';
+    if(current!==active){active=current;window.fpNav.update({lang,runner:current});}
+  }
+  window.addEventListener('scroll',()=>{if(!queued){queued=true;requestAnimationFrame(followRunner);}},{passive:true});
+  window.addEventListener('hashchange',()=>window.fpNav.update({runner:RUNNERS.find(r=>'#'+r.id===location.hash)?.id||''}));
+}

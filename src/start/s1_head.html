@@ -22,7 +22,7 @@ p.sub{color:var(--ink-2);margin:0;max-width:62ch}
 section.grp{margin-top:34px}
 section.grp>h2{font:700 26px/1 "Barlow Condensed",sans-serif;margin:0 0 4px;display:flex;align-items:center;gap:10px}
 section.grp>p{margin:0 0 14px;color:var(--muted);font-size:14.5px}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:14px}
 .card{display:flex;flex-direction:column;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;text-decoration:none;color:var(--ink);position:relative}
 a.card:hover{border-color:var(--accent)}
 .card b{font:700 22px/1.05 "Barlow Condensed",sans-serif;display:flex;align-items:center;gap:8px}
@@ -32,10 +32,18 @@ a.card:hover{border-color:var(--accent)}
 .card .btns a:hover{border-color:var(--accent);color:var(--accent)}
 .card .btns a.pri{background:var(--accent);border-color:var(--accent);color:#fff}
 .gmb{font:600 10px/1 "IBM Plex Mono",monospace;letter-spacing:.08em;color:var(--gm);border:1px solid currentColor;border-radius:4px;padding:3px 5px;background:var(--gm-soft)}
-.faq{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:0 22px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px 18px}
+.faq{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:0 22px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px 18px}
 .faq div{display:flex;justify-content:space-between;gap:14px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--line)}
 .faq div span{color:var(--ink-2)}
 .faq div a{white-space:nowrap;font-weight:600;font-size:14px;text-decoration:none}
 .faq div a:hover{text-decoration:underline}
 p.fine{font-size:12.5px;color:var(--muted);margin-top:34px;max-width:90ch}
+#shortcuts{margin-top:20px;display:grid;grid-template-columns:repeat(4,1fr);padding:0;background:none;gap:10px}
+#shortcuts a{min-height:54px;background:var(--surface);color:var(--ink);border-color:var(--line-2);text-align:center}
+#shortcuts a:hover{border-color:currentColor}
+#shortcuts .fn-player{color:var(--accent);background:var(--accent-soft)}
+#shortcuts .fn-private{color:var(--gm);background:var(--gm-soft)}
+.faqBox{margin-top:32px}
+.faqBox summary{cursor:pointer;font:700 22px system-ui}
+@media(max-width:680px){#shortcuts{grid-template-columns:repeat(2,1fr)}.faq div{flex-wrap:wrap}}
 </style>

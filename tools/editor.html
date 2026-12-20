@@ -13,7 +13,7 @@ main{display:grid;grid-template-columns:minmax(360px,1fr) minmax(420px,1.35fr);g
 aside{position:sticky;top:10px;max-height:97vh;overflow:auto}iframe{display:block;width:820px;height:1160px;border:none;transform-origin:top left}
 #page{overflow:hidden}details{background:white;border-radius:8px;margin-bottom:10px;padding:0 16px 10px}
 summary{font-size:16px;font-weight:650;color:#135b63;padding:12px 0 4px}label{display:block;margin:10px 0;font-weight:600;font-size:13px}
-input:not([type=checkbox]),textarea{width:100%;display:block;font-size:15px;font-weight:400;margin-top:3px}
+input:not([type=checkbox]):not([hidden]),textarea{width:100%;display:block;font-size:15px;font-weight:400;margin-top:3px}
 textarea{resize:vertical}input[type=checkbox]{accent-color:#147982}fieldset{border:0;border-left:3px solid #cedee3;margin:10px 0;padding:0 10px}
 legend{font-weight:bold;font-size:13px;color:#516674}.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 #caption{display:flex;justify-content:space-between;font-size:13px;color:#3b5361;margin-bottom:6px}
@@ -40,6 +40,8 @@ const web=typeof browserStore==='undefined'?null:browserStore;
 const $=s=>document.querySelector(s),statusText=s=>$('#status').textContent=s;
 let templates,doc,dirty=false,timer,revision=0;
 const labels={name:'Name',pron:'Pronomen',showKarma:'Karma anzeigen',showRival:'Rivale anzeigen',showTips:'Spieltipps anzeigen',edgeMax:'Edge-Kästchen',loadBonus:'Load-Bonus',street:'Straßenname',pb:'Playbook',pbDesc:'Kurzbeschreibung',meta:'Metatyp',role:'Rolle',look:'Aussehen',heritage:'Herkunft',background:'Hintergrund',vice:'Laster',idn:'Identität / SIN',friendsLabel:'Kontakte',metaTraits:'Merkmale',cyber:'Implantate & Körper',karma:'Karma-Auslöser',abilities:'Fähigkeiten',items:'Ausrüstung',friend:'Freund',rival:'Rivale',why:'Motivation',shine:'Spieltipps',lore:'Hintergrundwissen',n:'Bezeichnung',t:'Beschreibung',once:'Einmal pro Run',tag:'Zusatz',l:'Load',rec:'Empfohlen',h:'Überschrift',list:'Liste',dots:'Würfel',gloss:'Erklärung',spells:'Zauber',sup:'Übernatürliche Action'};
+const enLabels={name:'Name',pron:'Pronouns',showKarma:'Show Karma',showRival:'Show rival',showTips:'Show play tips',edgeMax:'Edge boxes',loadBonus:'Load bonus',street:'Street name',pb:'Playbook',pbDesc:'Short description',meta:'Metatype',role:'Role',look:'Appearance',heritage:'Heritage',background:'Background',vice:'Vice',idn:'Identity / SIN',friendsLabel:'Contacts',metaTraits:'Traits',cyber:'Implants & body',karma:'Karma triggers',abilities:'Abilities',items:'Gear',friend:'Friend',rival:'Rival',why:'Motivation',shine:'Play tips',lore:'Background knowledge',n:'Name',t:'Description',once:'Once per run',tag:'Note',l:'Load',rec:'Recommended',h:'Heading',list:'List',dots:'Dice',gloss:'Explanation',spells:'Spells',sup:'Supernatural action'};
+const enGroups=['Identity & printing','Actions & ratings','Profile','Metatype & advancement','Abilities & spells','Gear','Contacts & history'];
 const groups=[
  ['Identität & Druck',['street','name','pron','pb','pbDesc','meta','role','showKarma','showRival','showTips']],
  ['Actions & Werte',['actions','sup','edgeMax','loadBonus']],
@@ -58,7 +60,7 @@ function add(parent,tag,text){
 }
 function field(parent,obj,k){
  if(!Object.hasOwn(obj,k)||k==='attr')return;
- const value=obj[k],label=labels[k]||(/^\d+$/.test(k)?String(Number(k)+1):k[0].toUpperCase()+k.slice(1));
+ const value=obj[k],label=(english?enLabels:labels)[k]||(/^\d+$/.test(k)?String(Number(k)+1):k[0].toUpperCase()+k.slice(1));
  if(typeof value==='object'){
    const section=add(parent,'fieldset');add(section,'legend',label);
    if(k==='actions')section.className='nums';
@@ -76,13 +78,13 @@ function field(parent,obj,k){
  }
  input.oninput=()=>{
    obj[k]=input.type==='checkbox'?input.checked:input.type==='number'?input.valueAsNumber:input.value;
-   dirty=true;$('#pdf').hidden=true;statusText('Ungespeicherte Änderungen');preview();
+   dirty=true;$('#pdf').hidden=true;statusText(english?'Unsaved changes':'Ungespeicherte Änderungen');preview();
  };
 }
 function preview(){
  const current=++revision;clearTimeout(timer);
  const f=doc.fields;
- $('#points').textContent=(Object.values(f.actions).reduce((a,b)=>a+b,0)+(f.sup?.dots||0))+' Action-Punkte';
+ $('#points').textContent=(Object.values(f.actions).reduce((a,b)=>a+b,0)+(f.sup?.dots||0))+(english?' action points':' Action-Punkte');
  timer=setTimeout(async()=>{
    try{const html=await api('/preview',doc);if(current===revision)$('iframe').srcdoc=html}
    catch(e){if(current===revision)statusText(e.message)}
@@ -91,11 +93,31 @@ function preview(){
 function showVersion(name){
  const link=$('#pdf');
  link.hidden=false;
- link.href=web?'?version='+encodeURIComponent(name):'/'+name.slice(0,-5)+'.pdf';
+ link.href=web?'?lang='+doc.template.slice(0,2)+'&version='+encodeURIComponent(name):'/'+name.slice(0,-5)+'.pdf';
+}
+let english=false;
+function editorNavigation(){
+  const [language,runner]=doc.template.split('-');
+  english=language==='en';
+  document.documentElement.lang=language;
+  window.fpNav?.update({lang:language,runner,version:web?.version||null});
+  if(!web)return;
+  const T=(de,en)=>english?en:de;
+  document.title='Feuerprobe · '+T('Charaktereditor','Character editor');
+  $('header strong').lastChild.textContent=T('Charaktereditor','Character editor');
+  $('#importBtn').textContent=T('JSON importieren','Import JSON');
+  $('#exportBtn').textContent=T('JSON exportieren','Export JSON');
+  $('#save').textContent=T('Als neue Version speichern','Save new version');
+  $('#pdf').textContent=T('Spielerbogen A4 öffnen ↗','Open A4 sheet ↗');
+  $('#back').textContent=T('Zum Dossier','Back to dossier');
+  $('#caption b').textContent=T('Vorschau · DIN A4','A4 preview');
+  $('#notice').textContent=T('Versionen bleiben in diesem Browser auf diesem Gerät. Für eine Sicherung oder zum Teilen bitte JSON exportieren.','Versions stay in this browser on this device. Export JSON to share or back up your work.');
+  if($('#template').options.length)$('#template').options[0].textContent=T('Neue Vorlage wählen …','Choose a new template …');
+  if($('#historyList').options.length)$('#historyList').options[0].textContent=T('Gespeicherte Version laden …','Load a saved version …');
 }
 function openDoc(next,changed=false,name=''){
- if(dirty&&!confirm('Ungespeicherte Änderungen verwerfen?'))return;
- doc=next;dirty=changed;$('#pdf').hidden=true;
+ if(dirty&&!confirm(english?'Discard unsaved changes?':'Ungespeicherte Änderungen verwerfen?'))return;
+ doc=next;editorNavigation();dirty=changed;$('#pdf').hidden=true;
  if(name)showVersion(name);
  if(web){
    const [lang,id]=doc.template.split('-');
@@ -103,7 +125,7 @@ function openDoc(next,changed=false,name=''){
  }
  $('#fields').replaceChildren();
  for(const [title,keys] of groups){
-   const section=add($('#fields'),'details');section.open=title===groups[0][0];add(section,'summary',title);
+   const section=add($('#fields'),'details');section.open=title===groups[0][0];add(section,'summary',english?enGroups[groups.findIndex(g=>g[0]===title)]:title);
    for(const k of keys)field(section,doc.fields,k);
  }
  statusText(changed?'Importierter Entwurf':doc.template);preview();
@@ -117,7 +139,7 @@ function stamp(name){
  return name.slice(8,10)+'.'+name.slice(5,7)+'.'+name.slice(0,4)+' · '+name.slice(11,19).replaceAll('-',':')+' UTC';
 }
 async function historyList(){
- const list=$('#historyList');list.replaceChildren(new Option('Gespeicherte Version laden …',''));
+ const list=$('#historyList');list.replaceChildren(new Option(english?'Load a saved version …':'Gespeicherte Version laden …',''));
  for(const n of JSON.parse(await api('/history'))){
    const label=n.slice(25,-5).replace(/_(de|en)-/, ' · $1 · ');
    list.add(new Option(label+' · '+stamp(n),n));
@@ -137,10 +159,10 @@ $('#exportBtn').onclick=()=>{
  link.href=URL.createObjectURL(new Blob([JSON.stringify(doc,null,2)],{type:'application/json'}));link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
 };
 $('#save').onclick=async()=>{
- const current=revision;$('#save').disabled=true;statusText(web?'Version wird gespeichert …':'PDF wird erzeugt …');
+ const current=revision;$('#save').disabled=true;statusText(web?(english?'Saving version …':'Version wird gespeichert …'):'PDF wird erzeugt …');
  try{
   const base=await api('/save',doc);
-  if(current===revision){dirty=false;statusText(web?'Neue Version gespeichert':'Gespeichert in Charaktere');showVersion(base+'.json')}
+  if(current===revision){dirty=false;statusText(web?(english?'Version saved':'Neue Version gespeichert'):'Gespeichert in Charaktere');showVersion(base+'.json')}
   await historyList();
  }catch(e){statusText(e.message)}finally{$('#save').disabled=false}
 };
@@ -155,17 +177,17 @@ async function init(){
      document.body.classList.add('printSheet');
      $('#importBtn').hidden=true;
      $('#historyList').hidden=true;$('#template').hidden=true;
-     $('#save').disabled=true;$('#save').textContent='Drucken / PDF speichern';
+     $('#save').disabled=true;$('#save').textContent=english?'Print / Save PDF':'Drucken / PDF speichern';
      $('#fields').hidden=true;$('main').style.display='block';
      $('aside').style.cssText='max-width:820px;margin:auto;position:static;max-height:none';
      $('#caption').hidden=true;$('#caption').style.display='none';
-     doc=web.display(web.version);
-     $('#back').textContent='Version bearbeiten';
-     $('#back').href='?edit='+encodeURIComponent(web.version);
+     doc=web.display(web.version);editorNavigation();
+     $('#back').textContent=english?'Edit version':'Version bearbeiten';
+     $('#back').href='?lang='+doc.template.slice(0,2)+'&edit='+encodeURIComponent(web.version);
      $('#save').onclick=()=>$('iframe').contentWindow.postMessage('print-sheet','*');
      $('#save').disabled=false;
      statusText(doc.fields.street+' · '+stamp(web.version));
-     $('#notice').textContent='Die Ausrüstung lässt sich hier für den Ausdruck abhaken. Diese Markierungen ändern die gespeicherte Version nicht.';
+     $('#notice').textContent=english?'Tick gear for printing. This does not change the saved version.':'Die Ausrüstung lässt sich hier für den Ausdruck abhaken. Diese Markierungen ändern die gespeicherte Version nicht.';
      return;
    }
  }

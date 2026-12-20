@@ -26,7 +26,7 @@ function playerPlan(L){
 function spotOf(L,s){
   const localized=lang==='en'?(PLAN_EN.spots[L.id]||{})[s.n]:null;
   const spot=localized?{...s,...localized}:s;
-  return L.publicPlan?{...playerSpot(L.id,spot,lang),p:''}:spot;
+  return L.publicPlan?playerSpot(L.id,spot,lang):spot;
 }
 function routeOf(L,r){if(lang==='en'){const e=(PLAN_EN.routes[L.id]||{})[r.id];if(e)return Object.assign({},r,e);}return r;}
 function sitsOf(L){return (lang==='en'&&PLAN_EN.sits[L.id])||L.sits||[];}
@@ -36,8 +36,9 @@ try{const s=JSON.parse(localStorage.getItem('ms-plaene')||'{}');if(s&&typeof s==
 let printMode=false;
 let focusSpot=null; // ?spot=<n>: Ort nach dem Laden hervorheben (Deep Link aus Suche, Leitfaden, 3D)
 (function(){try{const q=new URLSearchParams(location.search);const l=q.get('lang');if(l==='en'||l==='de')lang=l;const p=q.get('print');if(p==='gm'||p==='player'){printMode=true;state.variant=p;state.gm=p==='gm';}
+  if(q.get('view')==='gm'){state.gm=true;state.variant='gm';}
   if(q.get('view')==='player'){state.gm=false;state.variant='player';}
-  const lv=q.get('level');if(lv)state.cur=lv;const sp=q.get('spot');if(sp)focusSpot=sp;}catch(e){}})();
+  const lv=q.get('level');if(lv)state.cur=lv;const sp=Number(q.get('spot'));if(Number.isInteger(sp)&&sp>0)focusSpot=sp;}catch(e){}})();
 if(!LEVELS.some(l=>l.id===state.cur))state.cur='111';
 function save(){try{localStorage.setItem('ms-plaene',JSON.stringify({gm:state.gm,routes:state.routes,cur:state.cur,variant:state.variant}));localStorage.setItem('fp-lang',lang);}catch(e){}}
 function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;');}
@@ -46,7 +47,7 @@ function card(title,cls){const c=document.createElement('section');c.className='
 function buildSpots(L,forPrint){
   const t=T();const c=card(t.spots);const ol=document.createElement('ol');ol.className='spots'+(forPrint?' keygrid':'');
   (L.spots||[]).map(s=>spotOf(L,s)).forEach(s=>{const li=document.createElement('li');li.dataset.n=s.n;if(s.gm)li.classList.add('gmonly');
-    const to3d=!forPrint&&L.kind!=='section'?`<a class="to3d" href="meridian-spire-3d.html?lang=${lang}&level=${L.id}&spot=${s.n}${L.publicPlan?'&view=player':''}" title="${esc(t.to3dSpot)}">3D</a>`:'';
+    const to3d=!forPrint&&L.kind!=='section'?`<a class="to3d" href="meridian-spire-3d.html?lang=${lang}&level=${L.id}&spot=${s.n}&view=${L.publicPlan?'player':'gm'}" title="${esc(t.to3dSpot)}">3D</a>`:'';
     li.innerHTML=`<span class="n">${s.n}</span><div>${to3d}<b>${esc(s.t)}</b>${s.p?`<p>${esc(s.p)}</p>`:''}${s.g?`<div class="gmn" data-l="${t.gmTag}">${esc(s.g)}</div>`:''}</div>`;ol.appendChild(li);});
   c.appendChild(ol);return c;
 }
@@ -73,21 +74,27 @@ function bindHover(box,key){
   const mks=[...box.querySelectorAll('.mk')],lis=[...key.querySelectorAll('.spots li')];
   const set=(n,on)=>{mks.forEach(m=>m.classList.toggle('hl',on&&m.dataset.n===n));lis.forEach(l=>l.classList.toggle('hl',on&&l.dataset.n===n));};
   mks.forEach(m=>{m.addEventListener('mouseenter',()=>set(m.dataset.n,true));m.addEventListener('mouseleave',()=>set(m.dataset.n,false));
-    m.addEventListener('click',()=>{const li=lis.find(l=>l.dataset.n===m.dataset.n);if(li){li.scrollIntoView({behavior:'smooth',block:'center'});set(m.dataset.n,true);setTimeout(()=>set(m.dataset.n,false),1800);}});});
-  lis.forEach(l=>{l.tabIndex=0;l.addEventListener('mouseenter',()=>set(l.dataset.n,true));l.addEventListener('mouseleave',()=>set(l.dataset.n,false));l.addEventListener('focus',()=>set(l.dataset.n,true));l.addEventListener('blur',()=>set(l.dataset.n,false));});
+    m.addEventListener('click',()=>{const li=lis.find(l=>l.dataset.n===m.dataset.n);if(li){focusSpot=m.dataset.n;link3d();li.scrollIntoView({behavior:'smooth',block:'center'});set(m.dataset.n,true);setTimeout(()=>set(m.dataset.n,false),1800);}});});
+  lis.forEach(l=>{l.tabIndex=0;l.addEventListener('click',()=>{focusSpot=l.dataset.n;link3d();});l.addEventListener('mouseenter',()=>set(l.dataset.n,true));l.addEventListener('mouseleave',()=>set(l.dataset.n,false));l.addEventListener('focus',()=>set(l.dataset.n,true));l.addEventListener('blur',()=>set(l.dataset.n,false));});
 }
 function renderChrome(){
   const t=T();document.documentElement.lang=lang;
   document.getElementById('subtitle').textContent=t.subtitle;
   document.getElementById('langDE').setAttribute('aria-pressed',lang==='de'?'true':'false');document.getElementById('langEN').setAttribute('aria-pressed',lang==='en'?'true':'false');
   const tabs=document.getElementById('tabs');tabs.innerHTML='';
-  LEVELS.forEach(L=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.id='tab-'+L.id;b.innerHTML=`${esc(t.short[L.id]||L.short)}<small>${esc(t.tabs[L.id]||'')}</small>`;b.addEventListener('click',()=>{state.cur=L.id;renderMain();});tabs.appendChild(b);});
+  LEVELS.forEach(L=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.id='tab-'+L.id;b.innerHTML=`${esc(t.short[L.id]||L.short)}<small>${esc(t.tabs[L.id]||'')}</small>`;b.addEventListener('click',()=>{if(state.cur!==L.id)focusSpot=null;state.cur=L.id;renderMain();});tabs.appendChild(b);});
   document.getElementById('btnRoutes').lastChild.textContent=t.routes;document.getElementById('btnPrint').lastChild.textContent=t.print;
   document.getElementById('lnk3d').textContent=t.to3d;link3d();
   document.getElementById('fine').innerHTML=t.fine;
 }
 // Die 3-D-Ansicht kennt alle Ebenen außer dem Schnitt; dorthin geht es mit der gerade gewählten
-function link3d(){const a=document.getElementById('lnk3d');if(!a)return;a.href='meridian-spire-3d.html?lang='+lang+(state.gm?'':'&view=player')+(state.cur!=='schnitt'?'&level='+state.cur:'');}
+function link3d(){
+  const level=state.cur,gm=state.gm;
+  if(focusSpot&&!LEVELS.find(l=>l.id===level)?.spots?.some(s=>+s.n===+focusSpot&&(gm||publicSpots[level]?.includes(+s.n))))focusSpot=null;
+  window.fpNav?.update({lang,level,gm,spot:focusSpot});
+  document.getElementById('lnk3d').href=window.fpNav?.href('plans3d')||
+    'meridian-spire-3d.html?lang='+lang+'&view='+(gm?'gm':'player')+'&level='+level+(focusSpot?'&spot='+focusSpot:'');
+}
 function renderMain(){
   const t=T();const raw=LEVELS.find(l=>l.id===state.cur);const L=state.gm?raw:playerPlan(raw);link3d();
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.id==='tab-'+L.id?'true':'false'));
@@ -105,7 +112,7 @@ function renderMain(){
   document.getElementById('btnRoutes').disabled=!state.gm;
   save();
   // Gewählte Ebene in der Adresse festhalten, damit der Link geteilt werden kann
-  if(!printMode){try{const u=new URL(location.href);u.searchParams.set('level',state.cur);u.searchParams.delete('spot');history.replaceState(null,'',u.href);}catch(e){}}
+  if(!printMode){try{const u=new URL(location.href);u.searchParams.set('level',state.cur);u.searchParams.set('lang',lang);u.searchParams.set('view',state.gm?'gm':'player');if(focusSpot)u.searchParams.set('spot',focusSpot);else u.searchParams.delete('spot');history.replaceState(null,'',u.href);}catch(e){}}
 }
 // Ort aus ?spot= hervorheben: Liste hinscrollen, Marker und Eintrag einige Sekunden markieren
 function showSpot(n){

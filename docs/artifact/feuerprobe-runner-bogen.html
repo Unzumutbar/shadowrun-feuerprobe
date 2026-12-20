@@ -169,6 +169,7 @@ body:not(.rivals) .band{grid-template-columns:1fr 1.2fr 1.35fr}
 .sheet .act .an small{display:inline;margin-left:1mm}
 .sheet .trauma{display:none}
 body:not(.karma-on) .sheet :is(.karmaTrack,.kt){display:none}
+@media screen{body.only .sheet:target{scroll-margin-top:100vh}}
 </style>
 
 <div class="toolbar" id="toolbar">
@@ -868,6 +869,7 @@ function renderSheet(R0,idx,total){
 function applyHash(){
   const id=(location.hash||'').replace('#','');
   const ok=RUNNERS.some(r=>r.id===id);
+  window.fpNav?.update({lang,runner:ok?id:''});
   document.body.classList.toggle('only',ok);
   document.querySelectorAll('.sheet').forEach(s=>s.classList.toggle('show',s.id===id));
   const sel=document.getElementById('selRunner');if(sel)sel.value=ok?id:'';

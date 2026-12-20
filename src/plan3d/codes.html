@@ -1,39 +1,60 @@
 <!doctype html>
-<html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Meridian Spire · SL-Codewörter</title>
 <style>
-body{margin:0;background:#101b25;color:#eff8ff;font:16px/1.5 system-ui}main{max-width:680px;margin:auto;padding:28px 5vw}small,td{color:#7ee3d6;letter-spacing:.1em;font-weight:700}h1{margin:4px 0 12px;line-height:1.15}table{border-collapse:collapse;width:100%;margin:16px 0}th,td{text-align:left;padding:9px;border-bottom:1px solid #405161}td{font-family:monospace;font-size:16px}a{color:#7ee3d6}nav{display:flex;gap:18px;align-items:center;flex-wrap:wrap}nav a:first-child{background:#7ee3d6;color:#102637;padding:12px 16px;border-radius:8px;font-weight:bold;text-decoration:none}
+body{margin:0;background:#101b25;color:#eff8ff;font:16px/1.5 system-ui}main{max-width:680px;margin:auto;padding:28px 5vw}small,td{color:#7ee3d6;letter-spacing:.1em;font-weight:700}h1{margin:4px 0 12px;line-height:1.15}table{border-collapse:collapse;width:100%;margin:16px 0}th,td{text-align:left;padding:9px;border-bottom:1px solid #405161}td{font-family:monospace;font-size:16px}a{color:#7ee3d6}nav{display:flex;gap:18px;align-items:center;flex-wrap:wrap}main nav a:first-child{background:#7ee3d6;color:#102637;padding:12px 16px;border-radius:8px;font-weight:bold;text-decoration:none}
 button{background:#7ee3d6;color:#102637;padding:10px 16px;border:0;border-radius:8px;font:inherit;font-weight:bold;cursor:pointer}
 .group th{padding-top:18px;text-transform:uppercase;letter-spacing:.13em;font-size:13px;color:#7ee3d6}
 td:last-child{width:3em;text-align:center}
 .tick{display:inline-block;width:1em;height:1em;border:1.5px solid currentColor;vertical-align:middle}
-@page{size:A4 portrait;margin:16mm}
+.qrPair{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;break-inside:avoid}
+.qrPair a{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:2px solid currentColor;text-decoration:none}
+.qrPair canvas{width:128px;height:128px;image-rendering:pixelated}
+.qrPair span{display:block;color:#eff8ff;font-size:14px;margin-top:4px}
+@media screen and (max-width:670px){.qrPair{grid-template-columns:1fr}}
+@page{size:A4 portrait;margin:14mm 16mm}
 @media print{
  body,small,td,.group th{color:#111;background:white}
  main{max-width:none;padding:0}
  nav,.screen{display:none}
  h1{font-size:25pt;margin:3mm 0 5mm}
- table{margin:4mm 0 7mm}
- th,td{font-size:13pt;padding:2.5mm 3mm;border-color:#aaa}
+ table{margin:2mm 0 4mm}
+ th,td{font-size:13pt;padding:1.9mm 3mm;border-color:#aaa}
  td{font-size:16pt}
- .group th{color:#135751;border-bottom:2px solid;padding:5mm 3mm 1mm}
- p{font-size:11pt}
+ .group th{color:#135751;border-bottom:2px solid;padding:3mm 3mm 1mm}
+ p{font-size:11pt;margin:3mm 0}
+ .qrPair{margin-top:5mm;gap:8mm}
+ .qrPair a{color:#135751;font-size:12pt;padding:3mm 0 0;gap:3mm}
+ .qrPair span{color:#111;font-size:10pt}
+ .qrPair canvas{width:34mm;height:34mm}
 }
-</style>
+</style></head><body>
 <main><small>FEUERPROBE · <span data-en="GM ONLY">NUR FÜR DIE SPIELLEITUNG</span></small>
 <h1>Meridian Spire · <span data-en="Codewords">Codewörter</span></h1>
 <nav><button onclick="window.print()" data-en="Print A4">A4 drucken</button>
 <a id="pdf" href="pdf/de/tablet-codes.pdf" data-en="Open PDF">PDF öffnen</a>
 <a id="lang" href="?lang=en" data-en="Deutsch">English</a></nav>
 <p data-en="Keep this list with the GM. Start in the underground garage. Tick each code as you give it to the crew.">Behalte diese Liste bei dir. Die Crew startet in der Tiefgarage. Hake ab, welche Codewörter du bereits weitergegeben hast.</p>
-<nav><a id="open" href="meridian-spire-tablet.html" data-en="Open tablet">Tablet-Ansicht öffnen</a><a id="view" href="meridian-spire-3d.html" data-en="3D view">Zur 3D-Ansicht</a><a href="meridian-spire-tablet.html" download="Meridian-Spire.html" data-en="Download tablet (HTML)">Tablet offline herunterladen (HTML)</a></nav>
+<nav><a id="open" href="meridian-spire-tablet.html" data-en="Open tablet">Tablet-Ansicht öffnen</a><a id="view" href="meridian-spire-3d.html" data-en="3D view">Zur 3D-Ansicht</a><a id="fresh" href="meridian-spire-tablet.html" download="Meridian-Spire.html" data-en="Download tablet (HTML)">Tablet offline herunterladen (HTML)</a></nav>
 <p class="screen" data-en="Open the downloaded file in your browser. If your device only previews HTML, open the tablet online, wait for “Ready offline”, bookmark it and test in airplane mode using the same browser."><strong>Offline spielen</strong> · Öffne die heruntergeladene Datei im Browser. Falls dein Tablet nur eine Dateivorschau zeigt, öffne die Tablet-Ansicht einmal online und warte auf „Offline bereit“. Speichere die Tablet-Seite als Lesezeichen und teste sie vor dem Run im Flugmodus im selben Browser.</p>
 <table><thead><tr><th scope="col" data-en="Unlock">Freigabe</th><th scope="col" data-en="Codeword">Codewort</th><th scope="col" data-en="Given">Erteilt</th></tr></thead><tbody><!-- codes --></tbody></table>
-<p data-en="Once unlocked, routes, patrols and GM view can be toggled freely. GM view reveals secrets on unlocked floors. Keep the final two codes to yourself.">Nach der Freigabe lassen sich Wege, Patrouillen und SL-Ansicht beliebig umschalten. Die SL-Ansicht verrät Geheimnisse der geöffneten Etagen. Behalte die letzten beiden Codes für dich.</p>
-<p data-en="Reloading or ending the session resets all permissions. The game codes do not lock the device. Use kiosk mode if needed.">Neuladen oder Beenden setzt alle Freigaben zurück. Die Spielcodes sperren das Gerät selbst nicht. Nutze dafür bei Bedarf den Kioskmodus.</p>
+<p data-en="Keep the last two codes to yourself. SecAdmin Access reveals secrets on unlocked floors. Reloading resets access.">Behalte die letzten beiden Codes für dich. SecAdmin Zugriff zeigt Geheimnisse der geöffneten Etagen. Neuladen setzt die Freigaben zurück.</p>
+<p class="screen" data-en="The game codes do not lock the device. Use kiosk mode if needed.">Die Spielcodes sperren das Gerät selbst nicht. Nutze dafür bei Bedarf den Kioskmodus.</p>
+<div class="qrPair">
+ <a id="homeLink"><canvas aria-hidden="true"></canvas><div><b data-en="Home page">Startseite</b><span data-en="Includes GM links.">Mit Links zu den SL-Unterlagen.</span></div></a>
+ <a id="tabletLink"><canvas aria-hidden="true"></canvas><div><b data-en="Player tablet">Spieler-Tablet</b><span data-en="No permissions. Enter the garage code to start.">Ohne Freigaben. Zum Start den Code für die Tiefgarage eingeben.</span></div></a>
+</div>
 </main>
+<!-- qr -->
 <script>
-if(new URLSearchParams(location.search).get('lang')==='en'){
+const language=new URLSearchParams(location.search).get('lang')==='en'?'en':'de';
+for(const [id,path] of [['homeLink',''],['tabletLink','meridian-spire-tablet.html?lang='+language]]){
+ const link=document.getElementById(id);
+ link.href=shareURL(language,path);
+ drawShareQR(link.querySelector('canvas'),link.href);
+}
+if(/^https?:$/.test(location.protocol))prepareTabletDownload(document.getElementById('fresh'),language).catch(()=>{});
+if(language==='en'){
  document.documentElement.lang='en';
  document.title='Meridian Spire · GM codewords';
  document.querySelectorAll('[data-en]').forEach(n=>n.textContent=n.dataset.en);
@@ -41,4 +62,4 @@ if(new URLSearchParams(location.search).get('lang')==='en'){
  document.getElementById('pdf').href='pdf/en/tablet-codes.pdf';
  for(const id of ['view','open'])document.getElementById(id).href+='?lang=en';
 }
-</script></html>
+</script></body></html>

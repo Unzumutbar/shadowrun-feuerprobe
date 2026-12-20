@@ -36,7 +36,7 @@ const pages = [
     name: 'meridian-spire-3d', nav: 'plans3d',
     dir: 'src/plan3d',
     html: ['d1_head.html', 'd2_body.html'],
-    js: ['../shared/player-map.js', '../plaene/p4_111.js', '../plaene/p5_112.js', '../plaene/p6_dach.js', '../plaene/p7_110.js', '../plaene/p8_garage.js', '../plaene/p11_en_dict.js', '../plaene/p12_en_111_112.js', '../plaene/p13_en_dach_110.js', '../plaene/p14_en_garage_schnitt.js', 'd3_app.js'],
+    js: ['../shared/player-map.js', '../plaene/p4_111.js', '../plaene/p5_112.js', '../plaene/p6_dach.js', '../plaene/p7_110.js', '../plaene/p8_garage.js', '../plaene/p11_en_dict.js', '../plaene/p12_en_111_112.js', '../plaene/p13_en_dach_110.js', '../plaene/p14_en_garage_schnitt.js', 'scene-text.js', 'd3_app.js'],
   },
   {
     name: 'feuerprobe-runner', nav: 'runner',
@@ -106,7 +106,7 @@ const qrScript = '<script>\n' + read('node_modules/qrcode-generator','qrcode.js'
   '\n' + read('src/shared','share-qr.js') + '\n</script>';
 const editor = require('./tools/editor-model').browserEditor();
 for (const dir of ['docs', 'docs/artifact']) {
-  fs.writeFileSync(path.join(__dirname, dir, 'charaktereditor.html'), editor);
+  fs.writeFileSync(path.join(__dirname, dir, 'charaktereditor.html'), dir==='docs'?withNav(editor.replace('<header>', '</head><body><header>'),'editor'):editor);
 }
 
 for (const p of pages) {
@@ -135,7 +135,7 @@ for (const p of pages) {
   if (p.nav === 'plans3d') {
     const {tablet, gm, worker} = require('./src/plan3d/build-tablet')(doc, read, qrScript);
     fs.writeFileSync(path.join(__dirname,'docs','meridian-spire-tablet.html'),tablet);
-    fs.writeFileSync(path.join(__dirname,'docs','meridian-spire-codes.html'),gm);
+    fs.writeFileSync(path.join(__dirname,'docs','meridian-spire-codes.html'),withNav(gm,'codes'));
     fs.writeFileSync(path.join(__dirname,'docs','tablet-worker.js'),worker);
   }
   fs.writeFileSync(path.join(__dirname, 'docs', p.name + '.html'), withNav(p.nav==='start'?doc.replace('</head>',()=>qrScript+'</head>'):doc, p.nav));
@@ -165,6 +165,14 @@ const add = (e) => { e.s = cutTo(e.s, 150); e.x = cutTo(e.x, 600); if (!e.x) del
 
 // Seiten selbst
 [
+  ['de','Spieler-Tablet','3D-Ansicht mit gesperrten Etagen. Zum Start das Codewort der Tiefgarage eingeben.','meridian-spire-tablet.html','tablett offline spieleransicht qr'],
+  ['de','SL-Codewörter','Freigaben für das Spieler-Tablet und QR-Codes zum Drucken.','meridian-spire-codes.html','codes codewort codewoerter passwort tablet tablett qr druck'],
+  ['de','Alarm Clock','Alarmphasen und optionale Schwellen zum Abhaken.','alert-clock.html','alert alarmuhr'],
+  ['de','Charaktereditor','Runner bearbeiten und als A4-Bogen anzeigen.','charaktereditor.html','editor charakterbogen'],
+  ['en','Player tablet','3D map with locked floors. Enter the garage code to start.','meridian-spire-tablet.html','offline player view qr'],
+  ['en','GM codewords','Tablet permissions and printable QR codes.','meridian-spire-codes.html','codes password tablet qr print'],
+  ['en','Alert Clock','Alert phases and optional thresholds.','alert-clock.html','alarm'],
+  ['en','Character editor','Edit runners and view A4 sheets.','charaktereditor.html','editor sheets'],
   ['de', 'Pläne 2D', 'Grundrisse aller Ebenen: Schnitt, Tiefgarage, 111, 112, Dach, 110 · Wege · Spielsituationen', 'meridian-spire-plaene.html', 'karte grundriss map'],
   ['de', 'Pläne 3D', 'Die Ebenen in 3-D: drehen, zoomen, begehen, Patrouillen, Nachtmodus', 'meridian-spire-3d.html', 'karte dreidimensional begehen walk'],
   ['de', 'SL-Leitfaden', 'Der Run Schritt für Schritt mit NPCs, Alert Clock und Payoff-Rechner', 'feuerprobe-leitfaden.html', 'spielleitung ablauf'],
@@ -181,7 +189,7 @@ const add = (e) => { e.s = cutTo(e.s, 150); e.x = cutTo(e.x, 600); if (!e.x) del
   ['en', 'Cheat sheets', 'Rules at a glance: core rules, combat, magic, Matrix, alert', 'feuerprobe-regeln.html', 'rules'],
   ['en', 'The run (text)', 'The complete one-shot text (German only)', 'feuerprobe-oneshot.html', 'adventure'],
   ['en', 'Print', 'GM binder and player pack as PDF, single PDFs, print tips', 'drucken.html', 'pdf binder'],
-].forEach(([l, t, s, u, x]) => add({ l, k: 'page', t, s, x, u, w: 6 }));
+].forEach(([l, t, s, u, x]) => add({ l, k: 'page', t, s, x, u, gm:['meridian-spire-codes.html','feuerprobe-leitfaden.html','feuerprobe-oneshot.html'].includes(u), w: 6 }));
 
 // Pläne: Orte, Wege, vertikale Verbindungen
 const P = load('src/plaene', ['p4_111.js', 'p5_112.js', 'p6_dach.js', 'p7_110.js', 'p8_garage.js', 'p9_schnitt.js', 'p11_en_dict.js', 'p12_en_111_112.js', 'p13_en_dach_110.js', 'p14_en_garage_schnitt.js'], 'LSCHNITT,LGARAGE,L111,L112,LDACH,L110,PLAN_EN');
@@ -238,7 +246,7 @@ for (const r of R.RUNNERS) {
 const S = load('src/regeln', ['../shared/alert.js', 'g3_de.js', 'g4_en.js'], 'SHEETS_DE,SHEETS_EN');
 for (const [l, D] of [['de', S.SHEETS_DE], ['en', S.SHEETS_EN]]) {
   for (const sh of D.sheets || []) {
-    const u = `feuerprobe-regeln.html?aud=all#${sh.id}`;
+    const u = `feuerprobe-regeln.html?aud=${sh.aud}#${sh.id}`;
     const gm = sh.aud === 'gm';
     add({ l, k: 'rule', t: sh.title, s: sh.lead, x: (sh.boxes || []).map((b) => b.h).join(' · '), u, gm, w: 3 });
     for (const b of sh.boxes || []) add({ l, k: 'rule', t: strip(b.h), s: `${sh.title}${b.sm ? ' · ' + strip(b.sm) : ''}`, x: flat(b.b), u, gm });

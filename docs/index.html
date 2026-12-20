@@ -27,7 +27,7 @@ p.sub{color:var(--ink-2);margin:0;max-width:62ch}
 section.grp{margin-top:34px}
 section.grp>h2{font:700 26px/1 "Barlow Condensed",sans-serif;margin:0 0 4px;display:flex;align-items:center;gap:10px}
 section.grp>p{margin:0 0 14px;color:var(--muted);font-size:14.5px}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:14px}
 .card{display:flex;flex-direction:column;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;text-decoration:none;color:var(--ink);position:relative}
 a.card:hover{border-color:var(--accent)}
 .card b{font:700 22px/1.05 "Barlow Condensed",sans-serif;display:flex;align-items:center;gap:8px}
@@ -37,12 +37,20 @@ a.card:hover{border-color:var(--accent)}
 .card .btns a:hover{border-color:var(--accent);color:var(--accent)}
 .card .btns a.pri{background:var(--accent);border-color:var(--accent);color:#fff}
 .gmb{font:600 10px/1 "IBM Plex Mono",monospace;letter-spacing:.08em;color:var(--gm);border:1px solid currentColor;border-radius:4px;padding:3px 5px;background:var(--gm-soft)}
-.faq{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:0 22px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px 18px}
+.faq{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:0 22px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px 18px}
 .faq div{display:flex;justify-content:space-between;gap:14px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--line)}
 .faq div span{color:var(--ink-2)}
 .faq div a{white-space:nowrap;font-weight:600;font-size:14px;text-decoration:none}
 .faq div a:hover{text-decoration:underline}
 p.fine{font-size:12.5px;color:var(--muted);margin-top:34px;max-width:90ch}
+#shortcuts{margin-top:20px;display:grid;grid-template-columns:repeat(4,1fr);padding:0;background:none;gap:10px}
+#shortcuts a{min-height:54px;background:var(--surface);color:var(--ink);border-color:var(--line-2);text-align:center}
+#shortcuts a:hover{border-color:currentColor}
+#shortcuts .fn-player{color:var(--accent);background:var(--accent-soft)}
+#shortcuts .fn-private{color:var(--gm);background:var(--gm-soft)}
+.faqBox{margin-top:32px}
+.faqBox summary{cursor:pointer;font:700 22px system-ui}
+@media(max-width:680px){#shortcuts{grid-template-columns:repeat(2,1fr)}.faq div{flex-wrap:wrap}}
 </style>
 <script>
 //---------------------------------------------------------------------
@@ -2343,10 +2351,46 @@ var qrcode = function() {
     return qrcode;
 }));
 
+function shareURL(lang,path){
+  const root='https://unzumutbar.github.io/shadowrun-feuerprobe/';
+  return root+(path||(lang==='en'?'?lang=en':''));
+}
+function drawShareQR(canvas,url){
+  const qr=qrcode(0,'M');
+  qr.addData(url);qr.make();
+  const count=qr.getModuleCount(),scale=12;
+  canvas.width=canvas.height=(count+8)*scale;
+  const ctx=canvas.getContext('2d');
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle='#000';
+  for(let y=0;y<count;y++)for(let x=0;x<count;x++){
+    if(qr.isDark(y,x))ctx.fillRect((x+4)*scale,(y+4)*scale,scale,scale);
+  }
+}
+function releaseTabletDownload(link){
+  if(link.protocol==='blob:')URL.revokeObjectURL(link.href);
+  link.removeAttribute('href');
+}
+// Always start from the locked template. Only the tablet supplies validated passes.
+async function prepareTabletDownload(link,lang,params=''){
+  const response=await fetch('meridian-spire-tablet.html');
+  const html=await response.text();
+  const marker='<meta name="tablet-session" content="">';
+  if(!response.ok||!html.includes(marker))throw Error('Missing tablet template');
+  if(!link.isConnected)return;
+  const meta=document.createElement('meta');
+  meta.name='tablet-session';
+  meta.content='lang='+lang+(params?'&'+params:'');
+  const file=html.replace(marker,()=>meta.outerHTML);
+  releaseTabletDownload(link);
+  link.href=URL.createObjectURL(new Blob([file],{type:'text/html;charset=utf-8'}));
+  link.download='Meridian-Spire-'+lang+'.html';
+  link.textContent=lang==='en'?'Download tablet (HTML)':'Tablet herunterladen (HTML)';
+  link.hidden=false;
+}
 /* Generate locally, including from the downloaded tablet file. */
 function showShareQR(lang,session){
   const en=lang==='en';
-  const root='https://unzumutbar.github.io/shadowrun-feuerprobe/';
   const dialog=document.createElement('dialog');
   dialog.className='qrShare';
   dialog.innerHTML=`<style>
@@ -2357,34 +2401,25 @@ function showShareQR(lang,session){
     .qrShare .actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
     .qrShare :is(button,a){display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink);font:600 14px system-ui;border-radius:8px;text-decoration:none;cursor:pointer}
     .qrShare [aria-pressed=true],.qrShare a{background:var(--ink);color:var(--surface)}
+    .qrShare [hidden]{display:none}
     .qrShare p{margin:10px 0}
   </style>
   <h2 id="qrTitle"></h2><div class="actions"></div>
   <canvas role="img"></canvas><p></p><div class="actions">
-  <a>Download (PNG)</a><button type="button" class="closeQR">${en?'Close':'Schließen'}</button></div>`;
+  <a hidden></a><button type="button" class="closeQR">${en?'Close':'Schließen'}</button></div>`;
   dialog.setAttribute('aria-labelledby','qrTitle');
   const canvas=dialog.querySelector('canvas'),download=dialog.querySelector('a');
   const titles=[en?'Home page':'Startseite',en?'Player tablet':'Spieler-Tablet'];
   function display(index){
-    const url=root+(index?session.path:(en?'?lang=en':''));
-    const qr=qrcode(0,'M');
-    qr.addData(url);qr.make();
-    const count=qr.getModuleCount(),scale=12;
-    canvas.width=canvas.height=(count+8)*scale;
-    const ctx=canvas.getContext('2d');
-    ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
-    ctx.fillStyle='#000';
-    for(let y=0;y<count;y++)for(let x=0;x<count;x++){
-      if(qr.isDark(y,x))ctx.fillRect((x+4)*scale,(y+4)*scale,scale,scale);
-    }
+    const url=shareURL(lang,index?session.path:'');
+    drawShareQR(canvas,url);
     const label='QR · '+titles[index];
     canvas.setAttribute('aria-label',label);
     dialog.querySelector('h2').textContent=label;
     dialog.querySelector('p').textContent=index?session.description:
       (en?'Opens the project home page, including GM links.':'Öffnet die Startseite mit Links zu SL-Inhalten.');
     dialog.querySelectorAll('[aria-pressed]').forEach((b,i)=>b.setAttribute('aria-pressed',i===index));
-    download.href=canvas.toDataURL('image/png');
-    download.download=index?'Meridian-Spire-Tablet-QR.png':'Feuerprobe-QR.png';
+    download.hidden=!index||!download.href;
   }
   if(session)titles.forEach((title,i)=>{
     const b=document.createElement('button');b.textContent=title;b.type='button';
@@ -2392,30 +2427,42 @@ function showShareQR(lang,session){
     dialog.querySelector('.actions').append(b);
   });
   dialog.querySelector('.closeQR').onclick=()=>dialog.close();
-  dialog.onclose=()=>dialog.remove();
+  dialog.onclose=()=>{releaseTabletDownload(download);dialog.remove();};
   display(session?1:0);
   (document.fullscreenElement||document.body).append(dialog);
   dialog.showModal();
+  if(session&&/^https?:$/.test(location.protocol)){
+    prepareTabletDownload(download,lang,session.params).then(()=>{
+      download.hidden=!dialog.querySelectorAll('[aria-pressed]')[1].matches('[aria-pressed=true]');
+    }).catch(()=>{download.hidden=true;});
+  }
 }
 
 </script><style>
 /* ---------- Gemeinsame Navigationsleiste (alle Seiten in docs/) ---------- */
 .fpnav{--n-bg:#0F151D;--n-bg2:#18212C;--n-ink:#E7EBF0;--n-muted:#93A0AF;--n-line:#2A3542;--n-acc:#3FC1CC;--n-gm:#CD85FF;
-  position:relative;z-index:900;background:var(--n-bg);color:var(--n-ink);border-bottom:1px solid var(--n-line);
+  display:block;padding:0;margin:0;text-align:left;position:relative;z-index:900;background:var(--n-bg);color:var(--n-ink);border-bottom:1px solid var(--n-line);
   font:500 14px/1.2 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
 .fpnav *{box-sizing:border-box}
-.fpnav .fn-in{max-width:1480px;margin:0 auto;padding:0 16px;display:flex;align-items:center;gap:6px;min-height:46px}
+
 .fpnav a{color:inherit;text-decoration:none}
 .fpnav .fn-brand{font:700 19px/1 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.02em;white-space:nowrap;margin-right:8px;display:flex;align-items:center;gap:7px}
 .fpnav .fn-brand i{width:9px;height:9px;border-radius:2px;background:var(--n-acc);transform:rotate(45deg);display:inline-block}
-.fpnav .fn-links{display:flex;align-items:center;gap:2px;flex-wrap:wrap;flex:1;min-width:0}
-.fpnav .fn-a{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border-radius:7px;color:var(--n-ink);white-space:nowrap}
-.fpnav .fn-a:hover{background:var(--n-bg2)}
-.fpnav .fn-a[aria-current="page"]{background:var(--n-bg2);box-shadow:inset 0 -2px 0 var(--n-acc)}
-.fpnav .fn-grp{display:inline-flex;align-items:center;gap:2px;padding:3px 3px 3px 10px;border-radius:8px;white-space:nowrap}
-.fpnav .fn-grp>span{color:var(--n-muted);margin-right:4px}
-.fpnav .fn-grp .fn-a{padding:5px 9px;border:1px solid var(--n-line)}
-.fpnav .fn-grp .fn-a+.fn-a{margin-left:-1px}
+.fpnav .fn-in{max-width:1480px;margin:auto;align-items:center;display:grid;grid-template-columns:auto 1fr auto minmax(180px,260px);gap:0 12px;padding:0 18px}
+.fpnav .fn-a{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:0 9px;border-radius:6px;white-space:nowrap;color:var(--n-ink)}
+.fpnav .fn-a:hover,.fpnav .fn-a[aria-current]{background:var(--n-bg2);color:white}
+.fpnav .fn-a[aria-current]{box-shadow:inset 0 -3px var(--n-acc)}
+.fpnav :is(a,button):focus-visible{outline:2px solid var(--n-acc);outline-offset:1px}
+.fpnav .fn-quick{display:flex;gap:8px;padding:7px 0}
+.fpnav .fn-quick .fn-a,.fpnav .fn-print .fn-a{border:1px solid var(--n-line);font-weight:600;padding:0 14px}
+.fpnav .fn-quick .fn-a:first-child{background:var(--n-acc);color:#082129}
+.fpnav .fn-quick .fn-a:first-child:hover{background:#80e1e6}
+.fpnav .fn-quick .fn-a:last-child{color:#e0bbff;border-color:#64477f}
+.fpnav .fn-quick .fn-a:last-child[aria-current]{box-shadow:inset 0 -3px var(--n-gm)}
+.fpnav .fn-links{grid-area:2/1/3/-1;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--n-line);padding:3px 0;gap:8px}
+.fpnav .fn-grp{display:flex;align-items:center;white-space:nowrap}
+.fpnav .fn-grp>span{font:600 11px/1.3 system-ui;text-transform:uppercase;letter-spacing:.07em;color:#a6b6c8;margin-right:6px}
+.fpnav .fn-sl>span{color:var(--n-gm)}
 .fpnav .fn-gm{font:600 9.5px/1 "IBM Plex Mono",monospace;letter-spacing:.08em;color:var(--n-gm);border:1px solid currentColor;border-radius:4px;padding:2px 4px}
 .fpnav .fn-search{position:relative;flex:0 1 260px;min-width:150px}
 .fpnav .fn-search input{width:100%;appearance:none;background:var(--n-bg2);color:var(--n-ink);border:1px solid var(--n-line);border-radius:8px;padding:8px 10px 8px 30px;font:inherit;font-size:13.5px}
@@ -2432,15 +2479,78 @@ function showShareQR(lang,session){
 .fpnav .fn-res a.sel,.fpnav .fn-res a:hover{background:var(--n-bg2)}
 .fpnav .fn-res p{margin:10px;color:var(--n-muted);font-size:13px}
 .fpnav .fn-menu{display:none;appearance:none;background:transparent;border:1px solid var(--n-line);color:var(--n-ink);border-radius:8px;padding:7px 10px;font:inherit;cursor:pointer;margin-left:auto}
-@media (max-width:980px){
-  .fpnav .fn-in{flex-wrap:wrap;padding-block:6px}
-  .fpnav .fn-menu{display:inline-flex}
-  .fpnav .fn-search{order:3;flex:1 1 100%;margin-bottom:2px}
-  .fpnav .fn-links{order:4;flex:1 1 100%;display:none;flex-direction:column;align-items:stretch;padding:4px 0 8px}
-  .fpnav.open .fn-links{display:flex}
-  .fpnav .fn-grp{padding-left:10px}
+
+.fpnav .fn-private,.fp-local .fn-private,.fp-fast .fn-private{color:#e0bbff}
+.fpnav .fn-player,.fp-local .fn-player{color:#78e1e6}
+.fpnav .fn-links{display:grid;grid-template-columns:auto auto auto auto;gap:8px;align-items:start}
+.fpnav .fn-grp{display:grid;grid-template-columns:repeat(2,auto);align-items:center;justify-content:start}
+.fpnav .fn-grp>span{grid-column:1/-1;margin:7px 9px 3px}
+.fpnav .fn-grp .fn-a{justify-content:flex-start;min-height:33px}
+.fpnav .fn-grp:first-child{grid-template-columns:auto}
+.fpnav .fn-grp .fn-a[aria-current]{background:#263545}
+.fpnav .fn-grp .fn-private[aria-current]{box-shadow:inset 0 -3px var(--n-gm)}
+.fpnav .fn-search{z-index:2}
+.fpnav .fn-res{max-height:min(54dvh,520px)}
+.fpnav .fn-menu{display:block;grid-column:5;grid-row:1;min-height:40px}
+.fpnav .fn-in{grid-template-columns:auto 1fr auto minmax(160px,260px) auto}
+
+.fpnav.compact:not(.open) .fn-links{display:none}
+.fpnav .fn-menu[aria-expanded=true]{background:var(--n-bg2);border-color:var(--n-acc)}
+.fpnav.open .fn-links{max-height:calc(100dvh - 165px);overflow:auto;overscroll-behavior:contain}
+.fp-local,.fp-fast,.fp-character{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+.fp-local,.fp-fast{background:#18212c;color:#e7ebf0;padding:7px 10px;font:600 14px/1.2 system-ui}
+.fp-local .fn-a,.fp-fast .fn-a,.fp-character .fn-a{display:inline-flex;align-items:center;justify-content:center;min-height:40px;box-sizing:border-box;padding:7px 12px;color:inherit;text-decoration:none;border:1px solid #435260;border-radius:7px}
+.fp-local .fn-a[aria-current],.fp-local .fn-a:hover,.fp-fast .fn-a:hover{background:#344757;border-color:#64d6dd}
+.fp-local .fn-player,.fp-fast .fn-player{color:#78e1e6}
+.fp-fast .fn-private{color:#e0bbff}
+.fp-character{justify-content:flex-start}
+.fp-character .fn-a{color:var(--ink);border-color:var(--line-2);background:var(--surface);font-size:14px}
+.fp-character .fn-a:hover{border-color:var(--accent)}
+@media screen{
+ html{scroll-padding-top:72px}
+ .fpnav{position:sticky;top:0}
+ .fpnav[data-page="guide"]~.wrap .side{top:68px;max-height:calc(100vh - 80px)}
+ .fpnav[data-page="editor"]~main aside{top:68px;max-height:calc(100vh - 80px)}
+ .fpnav[data-page="sheets"]~.toolbar{position:static}
+ .fpnav~* :is(#lnk3d,#lnk2d,#tabletLinks,#lnkDossier,#lnkEdit,#lnkDuplex){display:none!important}
 }
-@media print{.fpnav{display:none!important}}
+@media(min-width:1181px){
+ .fpnav:not(.compact) .fn-menu{display:none}
+ .fpnav.compact:not(.open){margin-bottom:100px}
+ .fpnav .fn-links{min-height:100px}
+}
+@media(max-width:1180px){
+  .fpnav .fn-in{grid-template-columns:auto 1fr auto minmax(150px,210px) auto;gap:0 8px;padding:0 12px}
+  .fpnav:not(.compact):not(.open) .fn-menu{display:block}
+  .fpnav .fn-links{display:none;grid-template-columns:repeat(2,1fr);padding:10px 0}
+  .fpnav.open .fn-links{display:grid}
+  .fpnav .fn-grp{display:flex;flex-wrap:wrap;white-space:normal}
+  .fpnav .fn-grp>span{width:100%;margin:4px 9px}
+  .fpnav .fn-a,.fpnav .fn-grp .fn-a{min-height:44px}
+}
+@media(max-width:850px){
+  .fpnav .fn-in{grid-template-columns:1fr auto auto;gap:6px;padding:7px 12px}
+  .fpnav .fn-menu{grid-column:3}
+  .fpnav .fn-quick{grid-area:2/1/3/2;padding:0}
+  .fpnav .fn-search{grid-area:2/2/3/4}
+  .fpnav .fn-links{grid-row:3}
+  .fpnav.compact:not(.open) .fn-search:not(:focus-within){display:none}
+  html{scroll-padding-top:124px}
+  .fp-local .fn-a{padding:7px 9px;font-size:13px;min-height:44px}
+  .fpnav:is([data-page="sheets"],[data-page="editor"])+.fp-local{display:grid;grid-template-columns:1fr 1fr;text-align:center}
+}
+@media(max-width:590px){
+  .fpnav .fn-in{grid-template-columns:1fr auto auto;padding-inline:8px}
+  .fpnav .fn-brand{font-size:16px;margin-right:0;gap:4px}
+  .fpnav .fn-menu{padding:7px}
+  .fpnav .fn-quick{grid-column:1/-1}
+  .fpnav .fn-quick .fn-a{flex:1;padding:0 5px}
+  .fpnav .fn-print .fn-a{padding:0 6px}
+  .fpnav .fn-search{grid-area:3/1/4/-1}
+  .fpnav .fn-links{grid-row:4;grid-template-columns:1fr}
+  .fpnav .fn-search input{font-size:16px}
+}
+@media print{.fpnav,.fp-local,.fp-fast,.fp-character{display:none!important}}
 </style>
 </head>
 <body>
@@ -2453,10 +2563,10 @@ function showShareQR(lang,session){
   const nav=document.getElementById('fpnav');if(!nav)return;
   const page=nav.dataset.page||'';
   const L={
-    de:{home:'Start',run:'Der Run',guide:'SL-Leitfaden',plans:'Pläne',runner:'Runner',dossiers:'Dossiers',sheets:'Bögen',rules:'Cheat-Sheets',print:'Drucken',
+    de:{home:'Startseite',tablet:'Spieler-Tablet',codes:'SL-Codewörter',tools:'Spielhilfen',master:'Spielleitung',clock:'Alarm Clock',editor:'Editor',run:'Der Run',guide:'Leitfaden',plans:'Pläne',runner:'Runner',dossiers:'Dossiers',sheets:'Bögen',rules:'Cheat-Sheets',print:'Drucken',
       search:'Suchen …  (Strg+K)',menu:'Menü',none:'Nichts gefunden.',loading:'Suche wird geladen …',gm:'SL',failed:'Suchindex nicht gefunden (search-index.js).',
       k:{plan:'Orte auf den Plänen',route:'Wege',chapter:'SL-Leitfaden',npc:'Personen',runner:'Runner',rule:'Cheat-Sheets',run:'Der Run (Text)',page:'Seiten'}},
-    en:{home:'Home',run:'The run',guide:'GM guide',plans:'Plans',runner:'Runners',dossiers:'Dossiers',sheets:'Sheets',rules:'Cheat sheets',print:'Print',
+    en:{home:'Home',tablet:'Player tablet',codes:'GM codewords',tools:'Play aids',master:'Game master',clock:'Alert Clock',editor:'Editor',run:'The run',guide:'Guide',plans:'Plans',runner:'Runners',dossiers:'Dossiers',sheets:'Sheets',rules:'Cheat sheets',print:'Print',
       search:'Search …  (Ctrl+K)',menu:'Menu',none:'No results.',loading:'Loading search …',gm:'GM',failed:'Search index not found (search-index.js).',
       k:{plan:'Places on the plans',route:'Routes',chapter:'GM guide',npc:'People',runner:'Runners',rule:'Cheat sheets',run:'The run (text)',page:'Pages'}},
   };
@@ -2471,26 +2581,86 @@ function showShareQR(lang,session){
     base=base.replace(/([?&])lang=[a-z]+&?/,'$1').replace(/[?&]$/,'');
     return base+(base.includes('?')?'&':'?')+'lang='+lang+hash;
   }
-  const a=(id,href,label,gm)=>`<a class="fn-a" data-href="${href}" href="${href}"${page===id?' aria-current="page"':''}>${label}${gm?` <span class="fn-gm">${L[lang].gm}</span>`:''}</a>`;
+  // One route table for the global menu, local switches and home shortcuts.
+  const routes={
+    start:'index.html',tablet:'meridian-spire-tablet.html',codes:'meridian-spire-codes.html',
+    plans:'meridian-spire-plaene.html',plans3d:'meridian-spire-3d.html',
+    runner:'feuerprobe-runner.html',sheets:'feuerprobe-runner-bogen.html',editor:'charaktereditor.html',
+    playerRules:'feuerprobe-regeln.html?aud=player',gmRules:'feuerprobe-regeln.html?aud=gm',
+    alert:'alert-clock.html',guide:'feuerprobe-leitfaden.html',npcs:'feuerprobe-leitfaden.html#people',
+    payoff:'feuerprobe-leitfaden.html#calcPanel',run:'feuerprobe-oneshot.html',print:'drucken.html'
+  };
+  Object.assign(L.de,{plans:'Karten & Pläne',plans2:'2D-Pläne',plans3d:'3D-Ansicht',sheets:'Charakterbögen',editor:'Charaktereditor',playerRules:'Spieler-Cheat-Sheets',gmRules:'SL-Cheat-Sheets',npcs:'NPCs',payoff:'Payoff-Rechner',play:'Spiel leiten',edit:'Bearbeiten',pdf:'Duplex-PDF · Vorlage',single:'Charakterbogen'});
+  Object.assign(L.en,{plans:'Maps & plans',plans2:'2D plans',plans3d:'3D view',sheets:'Character sheets',editor:'Character editor',playerRules:'Player cheat sheets',gmRules:'GM cheat sheets',npcs:'NPCs',payoff:'Payoff calculator',play:'Run the game',edit:'Edit',pdf:'Duplex PDF · template',single:'Character sheet',run:'The run (DE only)'});
+  const groups=[['plans','plans','plans3d'],['runner','runner','sheets','editor'],['tools','playerRules','gmRules','alert'],['master','guide','npcs','payoff','run']];
+  const titles={plans:'plans2',runner:'dossiers',alert:'clock'};
+  const chars=['runner','sheets','editor'], maps=['plans','plans3d'];
+  let context={};
+  function href(id,ctx=context){
+    const u=new URL(routes[id],location.href);
+    u.searchParams.set('lang',lang);
+    if(chars.includes(id)&&ctx.runner){
+      if(id==='editor'&&ctx.version)u.searchParams.set('edit',ctx.version);
+      else if(id==='editor')u.searchParams.set('template',lang+'-'+ctx.runner);
+      else u.hash=ctx.runner;
+    }
+    if(maps.includes(id)&&ctx.level){
+      u.searchParams.set('view',ctx.gm?'gm':'player');
+      if(ctx.level!=='schnitt'||id==='plans'){
+        u.searchParams.set('level',ctx.level);
+        if(ctx.spot)u.searchParams.set('spot',ctx.spot);
+      }
+    }
+    return routes[id].split(/[?#]/)[0]+u.search+u.hash;
+  }
+  function link(id,label,ctx=context){
+    const gm=['guide','npcs','payoff','run','gmRules','codes'].includes(id);
+    return `<a class="fn-a ${gm?'fn-private':id==='playerRules'||id==='tablet'?'fn-player':''}" data-route="${id}" href="${esc(href(id,ctx))}">${label||L[lang][titles[id]||id]}</a>`;
+  }
+  function runnerLinks(id){
+    const t=L[lang],ctx={runner:id,version:context.version};
+    return link('runner',t.dossiers,ctx)+link('sheets',t.single,ctx)+link('editor',t.edit,ctx)+
+      `<a class="fn-a" target="_blank" rel="noopener" href="pdf/${lang}/duplex-${esc(id||'all')}.pdf">${t.pdf} ↓</a>`;
+  }
+  function sync(){
+    const active=page==='rules'?({player:'playerRules',gm:'gmRules'})[context.aud]:
+      page==='guide'?({'#people':'npcs','#calcPanel':'payoff'}[location.hash]||page):page;
+    nav.querySelectorAll('[data-route]').forEach(a=>{
+      a.href=href(a.dataset.route);
+      if(a.dataset.route===active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+    });
+    const local=document.getElementById('fp-local');
+    if(local){
+      local.innerHTML=maps.includes(page)?['plans','plans3d','tablet'].map(id=>link(id)).join(''):runnerLinks(context.runner);
+      local.querySelector('[data-route="'+page+'"]')?.setAttribute('aria-current','page');
+    }
+    const fast=document.getElementById('shortcuts');
+    if(fast)fast.innerHTML=link('guide',L[lang].play)+['tablet','codes','print'].map(id=>link(id)).join('');
+  }
+  window.fpNav={update(data){
+    context={...context,...data};
+    if(data.lang&&lang!==data.lang){lang=data.lang;render();}else sync();
+  },runnerLinks,href};
+  if(maps.includes(page)||page==='sheets'||page==='editor'){
+    nav.insertAdjacentHTML('afterend','<div class="fp-local" id="fp-local"></div>');
+  }
   function render(){
     const t=L[lang];
-    const q=nav.querySelector('.fn-search input');const keep=q?q.value:'';
+    const keep=nav.querySelector('.fn-search input')?.value||'';
+    nav.classList.remove('open');
     nav.innerHTML=`<div class="fn-in">
-      <a class="fn-brand" data-href="index.html" href="index.html"><i></i>Feuerprobe</a>
-      <button type="button" class="fn-menu" aria-expanded="false">☰ ${t.menu}</button>
-      <div class="fn-links">
-        ${a('run','feuerprobe-oneshot.html',t.run,true)}
-        ${a('guide','feuerprobe-leitfaden.html',t.guide,true)}
-        <span class="fn-grp"><span>${t.plans}</span>${a('plans','meridian-spire-plaene.html','2D')}${a('plans3d','meridian-spire-3d.html','3D')}</span>
-        <span class="fn-grp"><span>${t.runner}</span>${a('runner','feuerprobe-runner.html',t.dossiers)}${a('sheets','feuerprobe-runner-bogen.html',t.sheets)}</span>
-        ${a('rules','feuerprobe-regeln.html',t.rules)}
-        ${a('print','drucken.html','🖨 '+t.print)}
+      <a class="fn-brand" data-route="start" href="index.html" title="${t.home}" aria-label="Feuerprobe · ${t.home}"><i></i>Feuerprobe</a>
+      <div class="fn-quick">${link('tablet')}${link('codes')}</div>
+      <button type="button" class="fn-menu" aria-expanded="false" aria-controls="fn-links">☰ ${t.menu}</button>
+      <div class="fn-links" id="fn-links">
+        ${groups.map(([group,...ids])=>`<div class="fn-grp ${group==='master'?'fn-sl':''}"><span>${t[group]}</span>${ids.map(id=>link(id)).join('')}</div>`).join('')}
       </div>
+      <div class="fn-print">${link('print')}</div>
       <div class="fn-search" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
         <input type="search" placeholder="${esc(t.search)}" aria-label="${esc(t.search)}" autocomplete="off" spellcheck="false">
         <div class="fn-res" hidden role="listbox"></div></div>
     </div>`;
-    nav.querySelectorAll('[data-href]').forEach(el=>{el.href=withLang(el.dataset.href);});
+    sync();
     const inp=nav.querySelector('.fn-search input');inp.value=keep;
     nav.querySelector('.fn-menu').addEventListener('click',e=>{const o=nav.classList.toggle('open');e.currentTarget.setAttribute('aria-expanded',o);});
     bindSearch(inp,nav.querySelector('.fn-res'));
@@ -2553,8 +2723,22 @@ function showShareQR(lang,session){
       else if(e.key==='Escape'){inp.value='';res.hidden=true;inp.blur();}
     });
     res.addEventListener('click',e=>{const it=e.target.closest('a');if(it){e.preventDefault();go(it.href);}});
-    document.addEventListener('click',e=>{if(!nav.contains(e.target))res.hidden=true;});
+
   }
+  function closeMenu(){
+    nav.classList.remove('open');
+    nav.querySelector('.fn-menu').setAttribute('aria-expanded','false');
+    compact();
+  }
+  document.addEventListener('click',e=>{
+    if(!e.target.closest('.fn-search'))nav.querySelector('.fn-res').hidden=true;
+    if(!nav.contains(e.target))closeMenu();
+  });
+  nav.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&nav.classList.contains('open')){
+      closeMenu();nav.querySelector('.fn-menu').focus();
+    }
+  });
   // Treffer auf derselben Seite: Hash/Query wechseln und neu laden, damit die Seiten-App den Deep Link auswertet.
   function go(href){
     const u=new URL(href,location.href);
@@ -2565,11 +2749,26 @@ function showShareQR(lang,session){
   }
   document.addEventListener('keydown',e=>{
     const tag=(e.target.tagName||'').toLowerCase();const typing=tag==='input'||tag==='textarea'||tag==='select'||e.target.isContentEditable;
-    if(((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k')||(!typing&&e.key==='/')){e.preventDefault();const i=nav.querySelector('.fn-search input');i.focus();i.select();}
+    if(((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k')||(!typing&&e.key==='/')){e.preventDefault();nav.classList.remove('compact');const i=nav.querySelector('.fn-search input');i.focus();i.select();}
   });
   render();
+  const compact=()=>{
+    if(nav.classList.contains('open'))return;
+    nav.classList.toggle('compact',scrollY>175);
+  };
+  window.addEventListener('scroll',compact,{passive:true});
+  window.addEventListener('hashchange',()=>{closeMenu();sync();});
+  nav.addEventListener('click',e=>{if(e.target.closest('a'))closeMenu();});
+  document.addEventListener('DOMContentLoaded',()=>{sync();compact();});
   // Sprachwechsel der Seite übernehmen
-  new MutationObserver(()=>{const h=document.documentElement.lang==='en'?'en':'de';if(h!==lang){lang=h;render();}})
+  new MutationObserver(()=>{const h=document.documentElement.lang==='en'?'en':'de';
+      if(h!==lang){lang=h;render();}
+      if(location.protocol.startsWith('http')){
+        const u=new URL(location.href);
+        if(u.searchParams.has('lang')&&u.searchParams.get('lang')!==h){
+          u.searchParams.set('lang',h);history.replaceState(history.state,'',u);
+        }
+      }})
     .observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 })();
 </script>
@@ -2584,9 +2783,10 @@ function showShareQR(lang,session){
   </div>
   <span class="langs" role="group" aria-label="Sprache / Language"><button type="button" id="langDE">DE</button><button type="button" id="langEN">EN</button><button type="button" id="homeQR">QR</button></span>
 </header>
+<div class="fp-fast" id="shortcuts"></div>
 <p class="tip" data-h="tip"></p>
 <div id="groups"></div>
-<section class="grp"><h2 data-t="faqH"></h2><p data-t="faqD"></p><div class="faq" id="faq"></div></section>
+<details class="faqBox"><summary data-t="faqH"></summary><p data-t="faqD"></p><div class="faq" id="faq"></div></details>
 <p class="fine" data-t="fine"></p>
 </main>
 
@@ -2597,46 +2797,56 @@ const START={
   tip:'Tipp: <kbd>Strg</kbd> + <kbd>K</kbd> oder <kbd>/</kbd> durchsucht alles: Orte auf den Plänen, Personen, Runner, Regeln und Kapitel.',
   gm:'SL',faqH:'Wo finde ich was?',faqD:'Typische Fragen am Spieltisch und wo die Antwort steht.',
   groups:[
-   {h:'Vorbereiten',gm:true,d:'Für die Spielleitung, vor dem Abend. Enthält die Auflösung.',cards:[
-    {t:'SL-Leitfaden',gm:true,d:'Der Run Schritt für Schritt: Einstieg, Johnson, Recherche, Party, Tresorgeschoss, Flucht, Enthüllung, Payoff. Mit NPCs und Porträts.',u:'feuerprobe-leitfaden.html',btns:[['Öffnen','feuerprobe-leitfaden.html',1],['Personen','feuerprobe-leitfaden.html#npc-johnson']]},
+   {h:'Spiel vorbereiten',gm:true,d:'Für die Spielleitung, vor dem Abend. Enthält die Auflösung.',cards:[
+    {t:'SL-Codewörter',gm:true,d:'Etagen und Funktionen auf dem Spieler-Tablet freischalten. Die A4-Liste enthält auch die QR-Codes für Startseite und Tablet.',u:'meridian-spire-codes.html'},
+    {t:'SL-Leitfaden',gm:true,d:'Der Run Schritt für Schritt: Einstieg, Johnson, Recherche, Party, Tresorgeschoss, Flucht, Enthüllung, Payoff. Mit NPCs und Porträts.',u:'feuerprobe-leitfaden.html',btns:[['Öffnen','feuerprobe-leitfaden.html',1],['Personen','feuerprobe-leitfaden.html#people']]},
     {t:'Der Run',gm:true,d:'Der vollständige Oneshot-Text zum Durchlesen (nur auf Deutsch).',u:'feuerprobe-oneshot.html'},
     {t:'SL-Cheat-Sheets',gm:true,d:'Würfe leiten, Kampf & Gegner, Magie im Turm, Alert/Matrix/Payoff. Je eine A4-Seite.',u:'feuerprobe-regeln.html?aud=gm'}]},
-   {h:'Am Tisch',d:'Was während des Spiels offen liegt.',cards:[
+   {h:'Während des Runs',d:'Was während des Spiels offen liegt.',cards:[
+    {t:'Spieler-Tablet',d:'Starte in der Tiefgarage. Die Spielleitung gibt weitere Etagen, Wege und Patrouillen per Codewort frei.',btns:[['Tablet öffnen','meridian-spire-tablet.html',1]]},
     {t:'Pläne des Meridian Spire',d:'Schnitt, Tiefgarage, Ebene 111 und 112, Dach, Tresorgeschoss 110. Als Grundriss mit Orten und Wegen oder in 3-D zum Drehen und Begehen. Beide mit SL- und Spieleransicht.',btns:[['2D-Pläne','meridian-spire-plaene.html',1],['3D-Ansicht','meridian-spire-3d.html'],['Ebene 110','meridian-spire-plaene.html?level=110']]},
-    {t:'Runner-Dossiers',d:'Acht vorgefertigte Runner mit Werten, Fähigkeiten, Ausrüstung, Kontakten. Spieltipps und interaktive Tracker.',u:'feuerprobe-runner.html'},
     {t:'Cheat-Sheets',d:'Grundregeln, Welche Action?, Kampf, Magie, Matrix/Technik/Alert für alle am Tisch.',u:'feuerprobe-regeln.html?aud=player'},
     {t:'Alert Clock & Payoff',gm:true,d:'Klickbare Alert Clock und Payoff-Rechner in der Seitenleiste des Leitfadens.',btns:[['Alert Clock','feuerprobe-leitfaden.html#alertPanel',1],['Alert Clock A4','alert-clock.html'],['Payoff-Rechner','feuerprobe-leitfaden.html#calcPanel']]}]},
-   {h:'Austeilen & Drucken',d:'Alles auf Papier: fertige Mappen oder einzeln.',cards:[
+   {h:'Charaktere',d:'Wähle einen Runner, passe den Bogen an oder drucke eine Vorlage.',cards:[
+    {t:'Runner-Dossiers',d:'Acht vorgefertigte Runner mit Werten, Fähigkeiten, Ausrüstung, Kontakten. Spieltipps und interaktive Tracker.',u:'feuerprobe-runner.html'},
+    {t:'Charakterbögen',d:'Ein Runner pro A4 zum Austeilen, ohne SL-Notizen. Straßenname, Name und Pronomen tragen die Spielenden selbst ein.',u:'feuerprobe-runner-bogen.html'},
+    {t:'Charaktereditor',d:'Texte und Werte anpassen und als eigene Version speichern.',u:'charaktereditor.html'}]},
+   {h:'Drucken & Offline',d:'Druckmappen und Tablet für den Spielabend vorbereiten.',cards:[
     {t:'Druckmappen',d:'SL-Mappe und Spielerpaket als je eine PDF, dazu alle Einzel-PDFs, Checkliste und Drucktipps.',u:'drucken.html',btns:[['Zur Druckseite','drucken.html',1]]},
-    {t:'Runnerbögen',d:'Ein Runner pro A4 zum Austeilen, ohne SL-Notizen. Straßenname, Name und Pronomen tragen die Spielenden selbst ein.',u:'feuerprobe-runner-bogen.html'}]}],
+    {t:'Spieler-Tablet offline',d:'Öffne das Tablet und wähle vor der Codeworteingabe „Tablet herunterladen (HTML)“.',u:'meridian-spire-tablet.html'}]}],
   faq:[['Wie sieht Ebene 110 aus?','Pläne 2D','meridian-spire-plaene.html?level=110'],['Kann ich durch den Turm laufen?','3D-Ansicht','meridian-spire-3d.html?level=111'],
    ['Wie kommt man vom Dach nach unten?','Schnitt','meridian-spire-plaene.html?level=schnitt'],['Wer ist Dorian Kade?','Leitfaden','feuerprobe-leitfaden.html#npc-kade'],
    ['Wer ist Dr. Venn?','Leitfaden','feuerprobe-leitfaden.html#npc-venn'],['Was steht im Briefing?','Leitfaden','feuerprobe-leitfaden.html#johnson'],
-   ['Welche Werte hat Ravn?','Dossier','feuerprobe-runner.html#ravn'],['Wie funktioniert ein Action Roll?','Cheat-Sheet','feuerprobe-regeln.html?aud=all#grundregeln'],
-   ['Wie läuft Kampf?','Cheat-Sheet','feuerprobe-regeln.html?aud=all#kampf'],['Was passiert bei Alert 4?','Alert Clock','feuerprobe-leitfaden.html#alertPanel'],
+   ['Welche Werte hat Ravn?','Dossier','feuerprobe-runner.html#ravn'],['Wie funktioniert ein Action Roll?','Cheat-Sheet','feuerprobe-regeln.html?aud=player#grundregeln'],
+   ['Wie läuft Kampf?','Cheat-Sheet','feuerprobe-regeln.html?aud=player#kampf'],['Was passiert bei Alert 4?','Alert Clock','feuerprobe-leitfaden.html#alertPanel'],
    ['Wie viel zahlt Johnson?','Payoff','feuerprobe-leitfaden.html#payoff'],['Was drucke ich für die Runde?','Drucken','drucken.html']],
   fine:'Fan-Material für den privaten Spieltisch. Runners in the Shadows ist ein Spiel von Mark Cleveland Massengale; Shadowrun ist eine Marke von The Topps Company / Catalyst Game Labs.'},
  en:{sub:'One-shot for Runners in the Shadows in the Meridian Spire. During a gala a crew is hired to steal a briefcase from the vault level, unaware of who owns the tower and the case.',
   tip:'Tip: <kbd>Ctrl</kbd> + <kbd>K</kbd> or <kbd>/</kbd> searches everything: places on the plans, people, runners, rules and chapters.',
   gm:'GM',faqH:'Where do I find …?',faqD:'Typical questions at the table and where the answer is.',
   groups:[
-   {h:'Prepare',gm:true,d:'For the GM, before the session. Contains the reveal.',cards:[
-    {t:'GM guide',gm:true,d:'The run step by step: entry, Johnson, legwork, party, vault level, escape, reveal, payoff. With NPCs and portraits.',u:'feuerprobe-leitfaden.html',btns:[['Open','feuerprobe-leitfaden.html',1],['People','feuerprobe-leitfaden.html#npc-johnson']]},
+   {h:'Prepare the game',gm:true,d:'For the GM, before the session. Contains the reveal.',cards:[
+    {t:'GM codewords',gm:true,d:'Unlock floors and features on the player tablet. The A4 list includes QR codes for the home page and tablet.',u:'meridian-spire-codes.html'},
+    {t:'GM guide',gm:true,d:'The run step by step: entry, Johnson, legwork, party, vault level, escape, reveal, payoff. With NPCs and portraits.',u:'feuerprobe-leitfaden.html',btns:[['Open','feuerprobe-leitfaden.html',1],['People','feuerprobe-leitfaden.html#people']]},
     {t:'The run',gm:true,d:'The complete one-shot text to read through (German only).',u:'feuerprobe-oneshot.html'},
     {t:'GM cheat sheets',gm:true,d:'Running rolls, combat & opposition, magic in the tower, alert/Matrix/payoff. One A4 page each.',u:'feuerprobe-regeln.html?aud=gm'}]},
-   {h:'At the table',d:'What stays open during play.',cards:[
+   {h:'During the run',d:'What stays open during play.',cards:[
+    {t:'Player tablet',d:'Start in the parking garage. The GM provides codewords for other floors, routes and patrols.',btns:[['Open tablet','meridian-spire-tablet.html',1]]},
     {t:'Plans of the Meridian Spire',d:'Section, parking garage, levels 111 and 112, roof, vault level 110. As floor plans with places and routes or in 3D to rotate and walk. Both with GM and player view.',btns:[['2D plans','meridian-spire-plaene.html',1],['3D view','meridian-spire-3d.html'],['Level 110','meridian-spire-plaene.html?level=110']]},
-    {t:'Runner dossiers',d:'Eight pregenerated runners with stats, abilities, gear, contacts. Play tips and interactive trackers.',u:'feuerprobe-runner.html'},
     {t:'Cheat sheets',d:'Core rules, which action?, combat, magic, Matrix/tech/alert for everyone at the table.',u:'feuerprobe-regeln.html?aud=player'},
     {t:'Alert clock & payoff',gm:true,d:'Clickable alert clock and payoff calculator in the guide’s sidebar.',btns:[['Alert clock','feuerprobe-leitfaden.html#alertPanel',1],['Alert clock A4','alert-clock.html'],['Payoff calculator','feuerprobe-leitfaden.html#calcPanel']]}]},
-   {h:'Hand out & print',d:'Everything on paper: ready-made binders or one by one.',cards:[
+   {h:'Characters',d:'Choose a runner, customize a sheet or print a template.',cards:[
+    {t:'Runner dossiers',d:'Eight pregenerated runners with stats, abilities, gear, contacts. Play tips and interactive trackers.',u:'feuerprobe-runner.html'},
+    {t:'Character sheets',d:'One runner per A4 page to hand out, without GM notes. Players fill in street name, name and pronouns.',u:'feuerprobe-runner-bogen.html'},
+    {t:'Character editor',d:'Edit stats and text, then save a new version.',u:'charaktereditor.html'}]},
+   {h:'Print & offline',d:'Prepare the binders and tablet for game night.',cards:[
     {t:'Print binders',d:'GM binder and player pack as one PDF each, plus all single PDFs, a checklist and print tips.',u:'drucken.html',btns:[['Go to print page','drucken.html',1]]},
-    {t:'Runner sheets',d:'One runner per A4 page to hand out, without GM notes. Players fill in street name, name and pronouns.',u:'feuerprobe-runner-bogen.html'}]}],
+    {t:'Offline player tablet',d:'Open the tablet and select “Download tablet (HTML)” before entering the codeword.',u:'meridian-spire-tablet.html'}]}],
   faq:[['What does level 110 look like?','Plans 2D','meridian-spire-plaene.html?level=110'],['Can I walk through the tower?','3D view','meridian-spire-3d.html?level=111'],
    ['How do you get down from the roof?','Section','meridian-spire-plaene.html?level=schnitt'],['Who is Dorian Kade?','Guide','feuerprobe-leitfaden.html#npc-kade'],
    ['Who is Dr. Venn?','Guide','feuerprobe-leitfaden.html#npc-venn'],['What is in the briefing?','Guide','feuerprobe-leitfaden.html#johnson'],
-   ['What are Ravn’s stats?','Dossier','feuerprobe-runner.html#ravn'],['How does an action roll work?','Cheat sheet','feuerprobe-regeln.html?aud=all#grundregeln'],
-   ['How does combat work?','Cheat sheet','feuerprobe-regeln.html?aud=all#kampf'],['What happens at alert 4?','Alert clock','feuerprobe-leitfaden.html#alertPanel'],
+   ['What are Ravn’s stats?','Dossier','feuerprobe-runner.html#ravn'],['How does an action roll work?','Cheat sheet','feuerprobe-regeln.html?aud=player#grundregeln'],
+   ['How does combat work?','Cheat sheet','feuerprobe-regeln.html?aud=player#kampf'],['What happens at alert 4?','Alert clock','feuerprobe-leitfaden.html#alertPanel'],
    ['How much does Johnson pay?','Payoff','feuerprobe-leitfaden.html#payoff'],['What do I print for the group?','Print','drucken.html']],
   fine:'Fan material for the private gaming table. Runners in the Shadows is a game by Mark Cleveland Massengale; Shadowrun is a trademark of The Topps Company / Catalyst Game Labs.'},
 };

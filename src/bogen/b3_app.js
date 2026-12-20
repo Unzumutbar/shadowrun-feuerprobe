@@ -106,6 +106,7 @@ function renderSheet(R0,idx,total){
 function applyHash(){
   const id=(location.hash||'').replace('#','');
   const ok=RUNNERS.some(r=>r.id===id);
+  window.fpNav?.update({lang,runner:ok?id:''});
   document.body.classList.toggle('only',ok);
   document.querySelectorAll('.sheet').forEach(s=>s.classList.toggle('show',s.id===id));
   const sel=document.getElementById('selRunner');if(sel)sel.value=ok?id:'';

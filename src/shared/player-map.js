@@ -9,15 +9,15 @@ function playerSpot(id,s,lang){
   'garage:2':['Fahrgasse','Drive aisle'],'111:5':['Ausstellungsgalerie','Exhibition gallery'],
   '112:2':['Pantry','Pantry'],'110:2':['Korridor','Corridor'],'110:3':['Gesicherte Tür','Secured door']
  };
- const title=names[id+':'+s.n]?.[+en] || (publicSpots[id]?.includes(+s.n)?s.t:(en?'Service area':'Betriebsbereich'));
- const descriptions={
-  garage:['Motorengeräusche hallen zwischen den Betonpfeilern.','Engine noise echoes between concrete pillars.'],
-  111:['Musik und Stimmen dringen durch die Räume.','Music and conversation carry through the rooms.'],
-  112:['Die Geräusche der Gala sind hier gedämpft.','The sounds of the gala are muted here.'],
-  dach:['Hoch über der Stadt pfeift der Wind.','The wind whistles high above the city.'],
-  110:['Helles Licht, glatte Wände und ein leises Summen.','Bright lights, smooth walls and a low hum.']
+ const more={
+  'garage:6':['Technikraum','Plant room'],'garage:7':['Lieferdrohnen-Depot','Delivery drone depot'],
+  '112:6':['Wartungsgalerie','Maintenance gallery'],'dach:3':['Metallluke','Metal hatch'],
+  'dach:7':['Reinigungsgondel','Cleaning platform'],'dach:8':['Steigleiter','Access ladder'],
+  '110:4':['Ladenische','Charging bay'],'110:6':['Technische Schleuse','Service airlock'],
+  '110:10':['Kernvorraum','Core lobby']
  };
- return {n:s.n,t:title,p:descriptions[id]?.[+en]||'',gm:s.gm};
+ const title=(names[id+':'+s.n]||more[id+':'+s.n])?.[+en]||s.t;
+ return {n:s.n,t:title,p:'',gm:s.gm};
 }
 function playerRoomLabel(label){
  return /schacht|gondel|sammler|sensor|drohnenknoten|drohnen-?\|?knoten|sicherheits-?\|?server|authentifizierung|veyrath|wartung|glt-|privat-\|lift|löschzentrale|vault/i.test(label||'')?'':label;
