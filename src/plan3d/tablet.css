@@ -22,7 +22,9 @@ main.app{display:block;margin-top:8px}
 .gate footer{display:flex;justify-content:flex-end;gap:8px;margin-top:15px}
 .gate button.primary{background:var(--accent);color:white}
 .gate [role=alert]{color:var(--sec);font-size:14px}
-.gate .secret{border-left:3px solid var(--gmnote);padding-left:12px}
+#johnsonNote{margin:16px 0;padding:12px 14px;border-left:3px solid #d59424;background:rgba(222,154,31,.12)}
+#johnsonNote strong{display:block;font:700 12px/1.45 monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+#johnsonNote blockquote{margin:6px 0 0;font-style:italic}
 @media(orientation:portrait){.stage{height:calc(100dvh - 340px)}}
 
 .maphead{padding:5px 12px}

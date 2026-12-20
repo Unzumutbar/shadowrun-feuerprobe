@@ -40,7 +40,8 @@ function createTablet(){
   dialog.className='gate';
   dialog.setAttribute('aria-labelledby','gateTitle');
   dialog.innerHTML=`<form autocomplete="off"><small>MERIDIAN SPIRE</small><h2 id="gateTitle"></h2>
-    <p id="gateInfo"></p><p id="gateSecret" class="secret"></p>
+    <p id="gateInfo"></p>
+    <aside id="johnsonNote" hidden><strong></strong><blockquote></blockquote></aside>
     <input type="password" maxlength="64" autocomplete="off" autocapitalize="off" spellcheck="false">
     <a id="freshTablet" hidden></a><p id="offlineStatus" role="status" hidden></p><div role="alert"></div><footer><button type="button"></button><button type="submit" class="primary"></button></footer></form>`;
   const field=dialog.querySelector('input'),error=dialog.querySelector('[role=alert]');
@@ -63,7 +64,7 @@ function createTablet(){
     }
   }
   let pending=null;
-  function show(title,description,secret=''){
+  function show(title,description,note){
     (document.fullscreenElement||document.body).appendChild(dialog);
     status.hidden=pending?.id!=='garage';
     const fresh=byId('freshTablet');
@@ -73,8 +74,10 @@ function createTablet(){
     }
     byId('gateTitle').textContent=title;
     byId('gateInfo').textContent=description;
-    byId('gateSecret').hidden=!secret;
-    byId('gateSecret').textContent=secret;
+    const aside=byId('johnsonNote');
+    aside.hidden=!note;
+    aside.querySelector('strong').textContent=text('J. // Persönliche Einschätzung','J. // Personal assessment');
+    aside.querySelector('blockquote').textContent=note?text('„'+note[0]+'“','“'+note[1]+'”'):'';
     field.value='';error.textContent='';
     field.hidden=confirm.hidden=!pending;
     field.setAttribute('aria-label',text('Codewort','Codeword'));
@@ -227,6 +230,35 @@ function createTablet(){
     const [de,en,d,e]=routeScenes[L.id][r.id];
     return {t:text(de,en),d:text(d,e)};
   }
+  const johnsonNotes={
+    garage:{
+      1:['Ein Pförtner kennt die Stammgäste. Und meistens auch deren Affären.','A doorman knows the regulars. And usually their lovers.'],
+      3:['Auch die exklusivste Gesellschaft braucht jemanden, der den Müll rausbringt.','Even the most exclusive crowd needs someone to take out the rubbish.'],
+      8:['Eine Uniform erspart Ihnen viele Fragen. Zum Beispiel die nach Ihrem Namen.','A uniform saves you a lot of questions. Your name, for instance.'],
+      9:['Das Trinkgeld für den Wagenmeister zahlen Sie bitte selbst.','Please keep the valet’s tip off your expense report.']
+    },
+    110:{
+      1:['Ab hier wäre mir eine ausgesprochen langweilige Aufzeichnung des Abends lieb.','From here on, I’d like the footage of this evening to be exceptionally dull.'],
+      3:['Was diese Tür gekostet hat? Hoffentlich mehr, als ich Ihnen zahle.','What did that door cost? More than I’m paying you, I hope.']
+    },
+    111:{
+      2:['Sollte man Ihnen das Mikrofon reichen, haben Sie es mit der Tarnung womöglich übertrieben.','If someone hands you the microphone, you may have taken your cover a little too far.'],
+      4:['Wer auf einer Gala ungestört reden möchte, geht selten auf die Tanzfläche.','People who want a private word at a gala rarely head for the dance floor.'],
+      5:['Man darf hier über Kunst streiten. Über die Besitzverhältnisse lieber nicht.','Feel free to debate the art. I’d leave the question of ownership alone.'],
+      6:['Ich habe in Rauchsalons bessere Angebote bekommen als in so manchem Vorstandszimmer.','I’ve had better offers in smoking rooms than in most boardrooms.'],
+      10:['Die Sitzordnung einer Gala verrät oft mehr als das Organigramm eines Konzerns.','A gala seating plan often tells you more than a corporate org chart.'],
+      11:['Ich bezahle Sie dafür, dass sich hier heute Abend niemand an Sie erinnert.','I’m paying you to make sure nobody in this room remembers you tonight.']
+    },
+    112:{
+      1:['Ein kleiner Rat unter uns. Wer hier sitzt, fragt nie, was der Champagner kostet.','A word to the wise. Nobody here asks how much the champagne costs.'],
+      3:['Wasserschäden an Ihrer Ausrüstung sind mit dem Honorar abgegolten.','Your fee already covers water damage to your equipment.'],
+      5:['Privatsphäre ist ein Luxusgut. Bitte wahren Sie zumindest den Anschein.','Privacy is a luxury. Do keep up appearances.']
+    },
+    dach:{
+      1:['Eine spektakuläre Ankunft ist selten die Voraussetzung für einen erfolgreichen Abend.','A successful evening rarely calls for a spectacular entrance.'],
+      7:['Für diesen Ausblick zahlen andere ein Vermögen. Die haben allerdings auch einen Fußboden aus Marmor.','People pay a fortune for this view. Admittedly, they get marble floors.']
+    }
+  };
   function marker(data){
     const L=level();
     if(data.route){
@@ -237,7 +269,10 @@ function createTablet(){
     }else if(data.room){
       const room=data.room;
       if(!L.rooms.includes(room)||!room.label||(!state.gm&&(room.gm||!playerRoomLabel(room.label))))return;
-      show(roomTitle(room),describeRoom(L,room,lang));
+      const entry=roomEntry(L,room);
+      if(typeof entry==='number'){
+        show(roomTitle(room),text(...sceneText[L.id][entry]),johnsonNotes[L.id]?.[entry]);
+      }else show(roomTitle(room),text(...entry));
     }else if(data.person){
       const entry=UI[lang].lg.find(([id])=>id===data.person);
       const pair=figureScenes[data.person]||figureScenes[data.letter];
@@ -247,7 +282,7 @@ function createTablet(){
       const spot=L.spots.find(s=>s.n===data.n);
       if(!spot||(spot.gm&&!state.gm))return;
       const s=spotOf(L,spot);
-      show(s.n+' · '+s.t,s.p);
+      show(s.n+' · '+s.t,s.p,johnsonNotes[L.id]?.[s.n]);
     }
   }
   function enter(){
