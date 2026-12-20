@@ -53,6 +53,7 @@ function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').
 // Sprache an interne Links anhängen (Hash bleibt hinten)
 function L(u){if(/\.pdf(#|$)/.test(u))return u;const h=u.indexOf('#');const hash=h>=0?u.slice(h):'';const b=h>=0?u.slice(0,h):u;return b+(b.includes('?')?'&':'?')+'lang='+lang+hash;}
 function render(){
+  document.getElementById('homeQR').title=lang==='de'?'QR-Code der Startseite anzeigen':'Show home page QR code';
   const t=START[lang];document.documentElement.lang=lang;
   document.querySelectorAll('[data-t]').forEach(el=>{el.textContent=t[el.dataset.t]||'';});
   document.querySelectorAll('[data-h]').forEach(el=>{el.innerHTML=t[el.dataset.h]||'';});
@@ -64,6 +65,7 @@ function render(){
   document.getElementById('faq').innerHTML=t.faq.map(([q,l,u])=>`<div><span>${esc(q)}</span><a href="${esc(L(u))}">${esc(l)} →</a></div>`).join('');
   document.getElementById('langDE').setAttribute('aria-pressed',lang==='de');document.getElementById('langEN').setAttribute('aria-pressed',lang==='en');
 }
+document.getElementById('homeQR').onclick=()=>showShareQR(lang);
 document.getElementById('langDE').addEventListener('click',()=>{lang='de';try{localStorage.setItem('fp-lang','de');}catch(e){}render();});
 document.getElementById('langEN').addEventListener('click',()=>{lang='en';try{localStorage.setItem('fp-lang','en');}catch(e){}render();});
 render();

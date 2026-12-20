@@ -102,6 +102,8 @@ const withNav = (html, id) => html
 
 fs.mkdirSync(path.join(__dirname, 'docs', 'artifact'), { recursive: true });
 
+const qrScript = '<script>\n' + read('node_modules/qrcode-generator','qrcode.js').replace(/[ \t]+$/gm,'') +
+  '\n' + read('src/shared','share-qr.js') + '\n</script>';
 const editor = require('./tools/editor-model').browserEditor();
 for (const dir of ['docs', 'docs/artifact']) {
   fs.writeFileSync(path.join(__dirname, dir, 'charaktereditor.html'), editor);
@@ -131,12 +133,12 @@ for (const p of pages) {
     '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n' +
     head + '\n</head>\n<body>\n' + body + '\n</body>\n</html>\n';
   if (p.nav === 'plans3d') {
-    const {tablet, gm, worker} = require('./src/plan3d/build-tablet')(doc, read);
+    const {tablet, gm, worker} = require('./src/plan3d/build-tablet')(doc, read, qrScript);
     fs.writeFileSync(path.join(__dirname,'docs','meridian-spire-tablet.html'),tablet);
     fs.writeFileSync(path.join(__dirname,'docs','meridian-spire-codes.html'),gm);
     fs.writeFileSync(path.join(__dirname,'docs','tablet-worker.js'),worker);
   }
-  fs.writeFileSync(path.join(__dirname, 'docs', p.name + '.html'), withNav(doc, p.nav));
+  fs.writeFileSync(path.join(__dirname, 'docs', p.name + '.html'), withNav(p.nav==='start'?doc.replace('</head>',()=>qrScript+'</head>'):doc, p.nav));
   console.log('gebaut:', 'docs/' + p.name + '.html');
 }
 

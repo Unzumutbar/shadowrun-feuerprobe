@@ -45,3 +45,13 @@ main.app{display:block;margin-top:8px}
 .tabletToolbar #tabs button{background:var(--surface);color:var(--ink);border:1px solid var(--line-2);font:600 13px/1 system-ui;letter-spacing:0;text-transform:none;padding:6px 10px;align-items:center}
 .tabletToolbar #tabs button[aria-selected="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
 .tabletToolbar #tabs button:hover{border-color:var(--accent)}
+
+.tabletToolbar .tabletFeatures{pointer-events:auto;gap:5px}
+.tabletToolbar .tabletFeatures button{border-radius:7px;padding:7px 10px;gap:5px}
+.tabletToolbar .tabletFeatures button[data-locked="true"] .dot{display:none}
+.tabletToolbar .tabletFeatures button[aria-pressed="true"]{font-weight:700}
+.tabletToolbar{z-index:2}
+
+.sessionChoice{margin:10vh auto}
+.sessionChoice footer{flex-wrap:wrap}
+.sessionChoice a:not([hidden]){display:inline-flex;align-items:center;padding:8px 14px;min-height:44px;font:600 15px system-ui;color:var(--ink);border:1px solid var(--line);border-radius:8px;text-decoration:none}

@@ -1,5 +1,13 @@
 function createTablet(){
-  const unlocked=new Set();
+  const unlocked=new Set(), passes=new Map();
+  const saved=document.querySelector('meta[name="tablet-session"]').content;
+  const incoming=new URLSearchParams(saved&&!history.state?.tablet?saved:location.hash.slice(1));
+  if(saved)lang=saved.startsWith('lang=en')?'en':'de';
+  if(!saved&&incoming.has('share'))history.replaceState(null,'',location.pathname+location.search);
+  async function digest(value){
+    const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value));
+    return Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
+  }
   const byId=id=>document.getElementById(id);
   const text=(de,en)=>lang==='en'?en:de;
   const exit=document.createElement('button');
@@ -12,6 +20,13 @@ function createTablet(){
   toolbar.className='tabletToolbar';
   views.before(toolbar);
   toolbar.append(views);
+  const row=controls.querySelector('.toprow');
+  const features=document.createElement('div');
+  features.className='tog tabletFeatures';
+  const qr=document.createElement('button');
+  qr.id='tabletQR';qr.type='button';
+  row.insertBefore(features,byId('btnGM'));
+  features.append(byId('btnRoutes'),byId('btnPatrol'),byId('btnGM'),qr);
   const list=document.createElement('select');
   list.id='markerList';
   byId('chips').replaceWith(list);
@@ -85,14 +100,18 @@ function createTablet(){
     const req=pending;
     if(!req)return close();
     if(!crypto.subtle){error.textContent=text('Öffne die Tablet-Seite im Browser über HTTPS.','Please use HTTPS.');return}
-    const bytes=new TextEncoder().encode(field.value.trim().toUpperCase());
-    const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
+    const word=field.value.trim().toUpperCase();
+    const hex=await digest(word);
     if(pending!==req)return;
-    const hex=Array.from(digest,b=>b.toString(16).padStart(2,'0')).join('');
     field.value='';
     if(hex!==TABLET_KEYS[req.id]){
       error.textContent=text('Falsches Codewort. Erneut versuchen.','Incorrect codeword. Try again.');
       field.focus();return;
+    }
+    if(req.id!=='exit'){
+      const pass=(await digest('tablet:'+req.id+':'+word)).slice(0,24);
+      if(pending!==req)return;
+      passes.set(req.id,pass);
     }
     dialog.close();pending=null;unlocked.add(req.id);req.done();
   };
@@ -118,7 +137,43 @@ function createTablet(){
     requestExit();
   });
   const gates={btnRoutes:'routes',btnPatrol:'patrol',btnGM:'gm'};
+  function sessionParams(){
+    const active=Object.values(gates).filter(id=>state[id]);
+    const share=Array.from(passes,([id,pass])=>id+'.'+pass).join('-');
+    return 'share='+share+'&floor='+state.cur+'&on='+active.join('.');
+  }
+  function permissions(){
+    return Array.from(passes.keys(),id=>{
+      const floor=LEVELS3D.find(l=>l.id===id);
+      return floor?tr(floor.name):byId(Object.keys(gates).find(key=>gates[key]===id)).textContent;
+    }).join(', ');
+  }
+  qr.onclick=()=>{
+    showShareQR(lang,{
+      path:'meridian-spire-tablet.html?lang='+lang+'#'+sessionParams(),
+      description:text('Wer diesen QR-Code scannt, erhält diese Freigaben dauerhaft über den Link: ',
+        'Anyone with this QR code can reuse these permissions: ')+permissions()+'.'
+    });
+  };
+  async function restoreShare(){
+    if(!incoming.has('share')||!crypto.subtle)return false;
+    const tokens=new Map();
+    for(const entry of incoming.get('share').split('-').slice(0,8)){
+      const [id,pass]=entry.split('.');
+      if(!Object.hasOwn(TABLET_PASSES,id)||!/^[a-f0-9]{24}$/.test(pass))continue;
+      if(await digest(pass)===TABLET_PASSES[id])tokens.set(id,pass);
+    }
+    if(!tokens.has('garage'))return false;
+    for(const [id,pass] of tokens){unlocked.add(id);passes.set(id,pass);}
+    const floor=incoming.get('floor');
+    if(ORDER.includes(floor)&&unlocked.has(floor))state.cur=floor;
+    const active=(incoming.get('on')||'').split('.');
+    for(const key of Object.values(gates))state[key]=unlocked.has(key)&&active.includes(key);
+    return true;
+  }
   function paint(){
+    if(isFull()&&features.parentElement!==toolbar)toolbar.insertBefore(features,views);
+    if(!isFull()&&features.parentElement!==row)row.insertBefore(features,byId('walls'));
     const host=isFull()?toolbar:controls;
     if(tabs.parentElement!==host)host.prepend(tabs);
     tabs.setAttribute('aria-label',text('Etage wählen','Select floor'));
@@ -136,7 +191,8 @@ function createTablet(){
     byId('hint').textContent=text('Ziehen zum Drehen · Zwei Finger zum Zoomen · Marker antippen','Drag to orbit · Pinch to zoom · Tap a marker');
     for(const b of document.querySelectorAll('#tabs button'))b.dataset.locked=!unlocked.has(b.dataset.id);
     for(const [id,key] of Object.entries(gates))byId(id).dataset.locked=!unlocked.has(key);
-    byId('btnGM').lastChild.textContent=UI[lang].gmOn;
+    byId('btnGM').lastChild.textContent=text('SecAdmin Zugriff','SecAdmin Access');
+    qr.textContent=text('QR anzeigen','Show QR');
   }
   function checkGate(e){
     const b=e.target.closest('button');
@@ -147,7 +203,7 @@ function createTablet(){
     ask(id,b.textContent.trim(),()=>b.click());
   }
   tabs.addEventListener('click',checkGate,true);
-  controls.querySelector('.toprow').addEventListener('click',checkGate,true);
+  features.addEventListener('click',checkGate,true);
   function routeInfo(L,r){
     return lang==='en'?PLAN_EN.routes[L.id]?.[r.id]||r:r;
   }
@@ -168,13 +224,54 @@ function createTablet(){
       show(s.n+' · '+s.t,s.p,state.gm&&s.g?UI[lang].gmTag+' · '+s.g:'');
     }
   }
+  function enter(){
+    document.body.classList.remove('locked');
+    renderUI();
+    requestAnimationFrame(initGL);
+  }
   function start(){
     prepareOffline();
-    ask('garage',tr(level().name),()=>{
-      document.body.classList.remove('locked');
-      paint();
-      requestAnimationFrame(initGL);
-    });
+    ask('garage',tr(level().name),enter);
   }
-  return {paint,start,marker};
+  async function offerSession(){
+    const box=document.createElement('section');
+    box.className='gate sessionChoice';
+    box.innerHTML='<small>MERIDIAN SPIRE</small><h2></h2><p></p><p></p><footer><button type="button" class="primary"></button><a hidden></a></footer>';
+    box.querySelector('h2').textContent=tr(level().name);
+    box.querySelector('p').textContent=text('Freigaben: ','Access: ')+permissions();
+    const note=box.querySelector('p:last-of-type');
+    note.textContent=text('Die Offline-Datei enthält diese Freigaben. Gib sie nur an deine Gruppe weiter.',
+      'The offline file includes these permissions. Only share it with your group.');
+    const open=box.querySelector('button'),link=box.querySelector('a');
+    open.textContent=text('Anzeigen','View');
+    open.onclick=()=>{
+      if(link.href)URL.revokeObjectURL(link.href);
+      box.remove();enter();
+    };
+    document.body.append(box);
+    try{
+      const response=await fetch('meridian-spire-tablet.html');
+      const html=await response.text();
+      const marker='<meta name="tablet-session" content="">';
+      if(!response.ok||!html.includes(marker))throw Error('Missing tablet template');
+      if(!box.isConnected)return;
+      // Only serialize validated passes and whitelisted state, never the incoming fragment.
+      const params='lang='+lang+'&'+sessionParams();
+      const file=html.replace(marker,marker.replace('content=""','content="'+params.replaceAll('&','&amp;')+'"'));
+      link.href=URL.createObjectURL(new Blob([file],{type:'text/html;charset=utf-8'}));
+      link.download='Meridian-Spire-'+lang+'.html';
+      link.textContent='Download (HTML)';
+      link.hidden=false;
+    }catch{
+      note.textContent=text('Download nicht verfügbar. Du kannst die Ansicht direkt öffnen.',
+        'Download unavailable. You can still open the tablet view.');
+    }
+  }
+  async function boot(){
+    if(!await restoreShare())return start();
+    byId('tabletStart')?.remove();
+    prepareOffline();
+    if(saved)enter();else offerSession();
+  }
+  return {paint,start:boot,marker};
 }
