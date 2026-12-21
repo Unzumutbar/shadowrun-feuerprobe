@@ -48,6 +48,9 @@ main.app{display:block;margin-top:8px}
 .tabletToolbar #tabs button[aria-selected="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
 .tabletToolbar #tabs button:hover{border-color:var(--accent)}
 
+.tabletFeatures{flex-wrap:wrap;max-width:100%}
+.tabletFeatures #tabletCode{min-height:44px;background:var(--ink);color:var(--surface)}
+.tabletNotice{position:fixed;bottom:12%;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--surface);padding:10px 16px;border-radius:8px;z-index:100;pointer-events:none}
 .tabletToolbar .tabletFeatures{pointer-events:auto;gap:5px}
 .tabletToolbar .tabletFeatures button{border-radius:7px;padding:7px 10px;gap:5px}
 .tabletToolbar .tabletFeatures button[data-locked="true"] .dot{display:none}

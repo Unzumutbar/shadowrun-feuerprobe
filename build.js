@@ -165,11 +165,11 @@ const add = (e) => { e.s = cutTo(e.s, 150); e.x = cutTo(e.x, 600); if (!e.x) del
 
 // Seiten selbst
 [
-  ['de','Spieler-Tablet','3D-Ansicht mit gesperrten Etagen. Zum Start das Codewort der Tiefgarage eingeben.','meridian-spire-tablet.html','tablett offline spieleransicht qr'],
+  ['de','Spieler-Tablet','3D-Ansicht mit gesperrten Etagen. Zum Start Etagen- oder Sammelcode eingeben.','meridian-spire-tablet.html','tablett offline spieleransicht qr'],
   ['de','SL-Codewörter','Freigaben für das Spieler-Tablet und QR-Codes zum Drucken.','meridian-spire-codes.html','codes codewort codewoerter passwort tablet tablett qr druck'],
   ['de','Alarm Clock','Alarmphasen und optionale Schwellen zum Abhaken.','alert-clock.html','alert alarmuhr'],
   ['de','Charaktereditor','Runner bearbeiten und als A4-Bogen anzeigen.','charaktereditor.html','editor charakterbogen'],
-  ['en','Player tablet','3D map with locked floors. Enter the garage code to start.','meridian-spire-tablet.html','offline player view qr'],
+  ['en','Player tablet','3D map with locked floors. Enter a floor or group code to start.','meridian-spire-tablet.html','offline player view qr'],
   ['en','GM codewords','Tablet permissions and printable QR codes.','meridian-spire-codes.html','codes password tablet qr print'],
   ['en','Alert Clock','Alert phases and optional thresholds.','alert-clock.html','alarm'],
   ['en','Character editor','Edit runners and view A4 sheets.','charaktereditor.html','editor sheets'],

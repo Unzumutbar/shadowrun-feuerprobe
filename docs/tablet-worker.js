@@ -1,7 +1,7 @@
 // Only cache the player document. Language is selected client-side.
 const page=new URL('meridian-spire-tablet.html',self.location.href);
 const prefix='meridian-tablet-'+page.pathname+'-';
-const version=prefix+'dd132655720778a0';
+const version=prefix+'a0a6efb7e9335def';
 self.addEventListener('install',event=>event.waitUntil((async()=>{
   const cache=await caches.open(version);
   await cache.add(new Request(page,{cache:'reload'}));

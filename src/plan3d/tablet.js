@@ -23,6 +23,14 @@ function createTablet(){
   const row=controls.querySelector('.toprow');
   const features=document.createElement('div');
   features.className='tog tabletFeatures';
+  const code=document.createElement('button');
+  code.id='tabletCode';
+  code.onclick=()=>ask('unlock',code.textContent);
+  features.append(code);
+  const notice=document.createElement('div');
+  notice.className='tabletNotice';
+  notice.setAttribute('role','status');
+  let timer;
   const qr=document.createElement('button');
   qr.id='tabletQR';qr.type='button';
   row.insertBefore(features,byId('btnGM'));
@@ -66,7 +74,7 @@ function createTablet(){
   let pending=null;
   function show(title,description,note){
     (document.fullscreenElement||document.body).appendChild(dialog);
-    status.hidden=pending?.id!=='garage';
+    status.hidden=pending?.id!=='start';
     const fresh=byId('freshTablet');
     fresh.hidden=status.hidden||!fresh.href;
     if(!status.hidden&&!fresh.href&&/^https?:$/.test(location.protocol)){
@@ -82,24 +90,24 @@ function createTablet(){
     field.hidden=confirm.hidden=!pending;
     field.setAttribute('aria-label',text('Codewort','Codeword'));
     cancel.textContent=pending?text('Abbrechen','Cancel'):text('Schließen','Close');
-    if(pending?.id==='garage')cancel.textContent=text('Sitzung beenden','End session');
+    if(pending?.id==='start')cancel.textContent=text('Sitzung beenden','End session');
     confirm.textContent=pending?.id==='exit'?text('Beenden','Exit'):text('Freischalten','Unlock');
     dialog.showModal();
     byId('tabletStart')?.remove();
     if(pending)field.focus();
   }
   function ask(id,title,done){
-    if(unlocked.has(id))return done();
+
     pending={id,done};
-    show(title,text('Codewort eingeben','Enter codeword'));
+    show(title,id==='start'?text('Etagen- oder Sammelcode eingeben','Enter a floor or group code'):text('Codewort eingeben','Enter codeword'));
   }
   function close(){
-    if(pending?.id==='garage')return;
+    if(pending?.id==='start')return;
     dialog.close();field.value='';pending=null;
-    if(!unlocked.has('garage'))start();
+    if(!ORDER.some(id=>unlocked.has(id)))start();
   }
   cancel.onclick=()=>{
-    if(pending?.id!=='garage')return close();
+    if(pending?.id!=='start')return close();
     dialog.close();pending=null;requestExit();
   };
   dialog.oncancel=e=>{e.preventDefault();close()};
@@ -112,16 +120,36 @@ function createTablet(){
     const hex=await digest(word);
     if(pending!==req)return;
     field.value='';
-    if(hex!==TABLET_KEYS[req.id]){
+    const id=Object.keys(TABLET_KEYS).find(key=>TABLET_KEYS[key]===hex);
+    if(!id||(req.id==='exit')!==(id==='exit')||
+       (req.id==='start'&&!ORDER.includes(id)&&id!=='bundle')){
       error.textContent=text('Falsches Codewort. Erneut versuchen.','Incorrect codeword. Try again.');
       field.focus();return;
     }
-    if(req.id!=='exit'){
-      const pass=(await digest('tablet:'+req.id+':'+word)).slice(0,24);
-      if(pending!==req)return;
-      passes.set(req.id,pass);
+    if(id==='exit'){
+      dialog.close();pending=null;return req.done();
     }
-    dialog.close();pending=null;unlocked.add(req.id);req.done();
+    const pass=(await digest('tablet:'+id+':'+word)).slice(0,24);
+    if(pending!==req)return;
+    const known=unlocked.has(id)||passes.has(id);
+    dialog.close();pending=null;
+    grant(id,pass);
+    const floor=ORDER.includes(id);
+    if(id==='bundle')state.routes=state.patrol=true;
+    else if(!floor)state[id]=true;
+    if(req.id==='start'){
+      state.cur=floor?id:'garage';
+      enter();
+    }else if(floor&&state.cur!==id){
+      tabs.querySelector('[data-id="'+id+'"]').click();
+    }else{
+      renderUI();rebuild();
+    }
+    const label=id==='bundle'?text('Sammelcode','Group code'):permissionName(id);
+    notice.textContent=(known?text('Bereits freigeschaltet: ','Already unlocked: '):text('Freigeschaltet: ','Unlocked: '))+label;
+    (document.fullscreenElement||document.body).append(notice);
+    clearTimeout(timer);
+    timer=setTimeout(()=>notice.remove(),2400);
   };
   function requestExit(){
     if(dialog.open)return;
@@ -150,11 +178,25 @@ function createTablet(){
     const share=Array.from(passes,([id,pass])=>id+'.'+pass).join('-');
     return 'share='+share+'&floor='+state.cur+'&on='+active.join('.');
   }
+  const bundle=['garage','111','112','dach','routes','patrol'];
+  function grant(id,pass){
+    if(id==='bundle'){
+      for(const key of bundle){
+        unlocked.add(key);
+        passes.delete(key);
+      }
+    }else{
+      unlocked.add(id);
+      if(passes.has('bundle')&&bundle.includes(id))return;
+    }
+    passes.set(id,pass);
+  }
+  function permissionName(id){
+    const floor=LEVELS3D.find(l=>l.id===id);
+    return floor?tr(floor.name):byId(Object.keys(gates).find(key=>gates[key]===id)).textContent;
+  }
   function permissions(){
-    return Array.from(passes.keys(),id=>{
-      const floor=LEVELS3D.find(l=>l.id===id);
-      return floor?tr(floor.name):byId(Object.keys(gates).find(key=>gates[key]===id)).textContent;
-    }).join(', ');
+    return Array.from(unlocked,permissionName).join(', ');
   }
   qr.onclick=()=>{
     const params=sessionParams();
@@ -167,15 +209,15 @@ function createTablet(){
   async function restoreShare(){
     if(!incoming.has('share')||!crypto.subtle)return false;
     const tokens=new Map();
-    for(const entry of incoming.get('share').split('-').slice(0,8)){
+    for(const entry of incoming.get('share').split('-').slice(0,Object.keys(TABLET_PASSES).length)){
       const [id,pass]=entry.split('.');
       if(!Object.hasOwn(TABLET_PASSES,id)||!/^[a-f0-9]{24}$/.test(pass))continue;
       if(await digest(pass)===TABLET_PASSES[id])tokens.set(id,pass);
     }
-    if(!tokens.has('garage'))return false;
-    for(const [id,pass] of tokens){unlocked.add(id);passes.set(id,pass);}
+    if(!tokens.has('bundle')&&!ORDER.some(id=>tokens.has(id)))return false;
+    for(const [id,pass] of tokens)grant(id,pass);
     const floor=incoming.get('floor');
-    if(ORDER.includes(floor)&&unlocked.has(floor))state.cur=floor;
+    state.cur=ORDER.includes(floor)&&unlocked.has(floor)?floor:ORDER.find(id=>unlocked.has(id));
     const active=(incoming.get('on')||'').split('.');
     for(const key of Object.values(gates))state[key]=unlocked.has(key)&&active.includes(key);
     return true;
@@ -211,6 +253,7 @@ function createTablet(){
     for(const b of document.querySelectorAll('#tabs button'))b.dataset.locked=!unlocked.has(b.dataset.id);
     for(const [id,key] of Object.entries(gates))byId(id).dataset.locked=!unlocked.has(key);
     byId('btnGM').lastChild.textContent=text('SecAdmin Zugriff','SecAdmin Access');
+    code.textContent=text('Code eingeben','Enter code');
     qr.textContent=text('QR anzeigen','Show QR');
   }
   function checkGate(e){
@@ -219,7 +262,7 @@ function createTablet(){
     const id=b.dataset.id||gates[b.id];
     if(!id||unlocked.has(id))return;
     e.stopPropagation();
-    ask(id,b.textContent.trim(),()=>b.click());
+    code.click();
   }
   tabs.addEventListener('click',checkGate,true);
   features.addEventListener('click',checkGate,true);
@@ -263,7 +306,7 @@ function createTablet(){
   }
   function start(){
     prepareOffline();
-    ask('garage',tr(level().name),enter);
+    ask('start',text('Zugang','Access'));
   }
   async function offerSession(){
     const box=document.createElement('section');

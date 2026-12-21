@@ -3720,6 +3720,9 @@ main.app{display:block;margin-top:8px}
 .tabletToolbar #tabs button[aria-selected="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
 .tabletToolbar #tabs button:hover{border-color:var(--accent)}
 
+.tabletFeatures{flex-wrap:wrap;max-width:100%}
+.tabletFeatures #tabletCode{min-height:44px;background:var(--ink);color:var(--surface)}
+.tabletNotice{position:fixed;bottom:12%;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--surface);padding:10px 16px;border-radius:8px;z-index:100;pointer-events:none}
 .tabletToolbar .tabletFeatures{pointer-events:auto;gap:5px}
 .tabletToolbar .tabletFeatures button{border-radius:7px;padding:7px 10px;gap:5px}
 .tabletToolbar .tabletFeatures button[data-locked="true"] .dot{display:none}
@@ -3759,7 +3762,7 @@ main.app{display:block;margin-top:8px}
   };
 })();
 </script>
-<script>const TABLET_KEYS={"110":"a06f19d1bc5671859ca84de386efe36898edc5eb5f6900dc00ca7be91044ba66","111":"79d61496cbd7488bb24023c95bd70c61188581514bc581520e93859899dde9b9","112":"9fd5b4727fc97e309170855018ae55b64cbe0e0f0ce02bfbb53ae2b541f27a24","garage":"77d8476b214700c04d018f8acefac796702ac2a9f41375aa6f8c3ac259ed8704","dach":"4701c895ba1dc8e2b727c3dfa154563f5b3c5b6e7f91a9c95bd00b5fe9085edf","routes":"f7396553c6cea5acc33147e445bf09970f7746bc495732893cce22a21c7f08e1","patrol":"f37f041e4f36342d93f82a03a7650ee2a3c31ae9898239b12765cb5fd7153909","gm":"fb55e0bb21acebf011af52fbf98210826532c527bd49969d43eb5bbe160b1964","exit":"424d07e581ea00406e68b92d8daccf063db5f28f0bd9c81a3337bafaecd9c776"}, TABLET_PASSES={"110":"530202fb4c931aebd424ffdb855bf4cea102d730b1b92b383327d135bc6e887b","111":"5f9a76e833631d2d6f21102f35b7b6881e80d2976f98751190a066d4b1bef660","112":"4452966cd6b54b096ff7270de052c97c06b7fee5ea9400997d7d5df9ed1ab2bb","garage":"377b68726003245af68545699f937b76fa34e6fb8b7ae57e8a46f3331e9be4a3","dach":"98a1fd28f4916d8714caa9b901f16c00156a4a9f970aa89506d2eb761ef4aa05","routes":"77f2dbca826838721ebf15a7ef9ac82b387747c6ea77348a6675f49e6389200e","patrol":"039be22ed9e3efaa0a1614fefcc0ee2f6161b332f65de4aed4d9d290a126c878","gm":"227d58f0e2ff84f79f443c9ed6f19668b621d2e5bf6a2035c0cdebb1f72b4d58"};
+<script>const TABLET_KEYS={"110":"a06f19d1bc5671859ca84de386efe36898edc5eb5f6900dc00ca7be91044ba66","111":"79d61496cbd7488bb24023c95bd70c61188581514bc581520e93859899dde9b9","112":"9fd5b4727fc97e309170855018ae55b64cbe0e0f0ce02bfbb53ae2b541f27a24","garage":"77d8476b214700c04d018f8acefac796702ac2a9f41375aa6f8c3ac259ed8704","dach":"4701c895ba1dc8e2b727c3dfa154563f5b3c5b6e7f91a9c95bd00b5fe9085edf","routes":"f7396553c6cea5acc33147e445bf09970f7746bc495732893cce22a21c7f08e1","patrol":"f37f041e4f36342d93f82a03a7650ee2a3c31ae9898239b12765cb5fd7153909","bundle":"bcd646097a48ac571c051a72e09d71abcbc77e7fc8eeb7c871b475f7e7f4d05e","gm":"fb55e0bb21acebf011af52fbf98210826532c527bd49969d43eb5bbe160b1964","exit":"424d07e581ea00406e68b92d8daccf063db5f28f0bd9c81a3337bafaecd9c776"}, TABLET_PASSES={"110":"530202fb4c931aebd424ffdb855bf4cea102d730b1b92b383327d135bc6e887b","111":"5f9a76e833631d2d6f21102f35b7b6881e80d2976f98751190a066d4b1bef660","112":"4452966cd6b54b096ff7270de052c97c06b7fee5ea9400997d7d5df9ed1ab2bb","garage":"377b68726003245af68545699f937b76fa34e6fb8b7ae57e8a46f3331e9be4a3","dach":"98a1fd28f4916d8714caa9b901f16c00156a4a9f970aa89506d2eb761ef4aa05","routes":"77f2dbca826838721ebf15a7ef9ac82b387747c6ea77348a6675f49e6389200e","patrol":"039be22ed9e3efaa0a1614fefcc0ee2f6161b332f65de4aed4d9d290a126c878","bundle":"d97cc9381fad8127c4d183e9f5ea6b686f1d458acd569ae93ebf6d72a73b8e73","gm":"227d58f0e2ff84f79f443c9ed6f19668b621d2e5bf6a2035c0cdebb1f72b4d58"};
 function createTablet(){
   const unlocked=new Set(), passes=new Map();
   const saved=document.querySelector('meta[name="tablet-session"]').content;
@@ -3785,6 +3788,14 @@ function createTablet(){
   const row=controls.querySelector('.toprow');
   const features=document.createElement('div');
   features.className='tog tabletFeatures';
+  const code=document.createElement('button');
+  code.id='tabletCode';
+  code.onclick=()=>ask('unlock',code.textContent);
+  features.append(code);
+  const notice=document.createElement('div');
+  notice.className='tabletNotice';
+  notice.setAttribute('role','status');
+  let timer;
   const qr=document.createElement('button');
   qr.id='tabletQR';qr.type='button';
   row.insertBefore(features,byId('btnGM'));
@@ -3828,7 +3839,7 @@ function createTablet(){
   let pending=null;
   function show(title,description,note){
     (document.fullscreenElement||document.body).appendChild(dialog);
-    status.hidden=pending?.id!=='garage';
+    status.hidden=pending?.id!=='start';
     const fresh=byId('freshTablet');
     fresh.hidden=status.hidden||!fresh.href;
     if(!status.hidden&&!fresh.href&&/^https?:$/.test(location.protocol)){
@@ -3844,24 +3855,24 @@ function createTablet(){
     field.hidden=confirm.hidden=!pending;
     field.setAttribute('aria-label',text('Codewort','Codeword'));
     cancel.textContent=pending?text('Abbrechen','Cancel'):text('Schließen','Close');
-    if(pending?.id==='garage')cancel.textContent=text('Sitzung beenden','End session');
+    if(pending?.id==='start')cancel.textContent=text('Sitzung beenden','End session');
     confirm.textContent=pending?.id==='exit'?text('Beenden','Exit'):text('Freischalten','Unlock');
     dialog.showModal();
     byId('tabletStart')?.remove();
     if(pending)field.focus();
   }
   function ask(id,title,done){
-    if(unlocked.has(id))return done();
+
     pending={id,done};
-    show(title,text('Codewort eingeben','Enter codeword'));
+    show(title,id==='start'?text('Etagen- oder Sammelcode eingeben','Enter a floor or group code'):text('Codewort eingeben','Enter codeword'));
   }
   function close(){
-    if(pending?.id==='garage')return;
+    if(pending?.id==='start')return;
     dialog.close();field.value='';pending=null;
-    if(!unlocked.has('garage'))start();
+    if(!ORDER.some(id=>unlocked.has(id)))start();
   }
   cancel.onclick=()=>{
-    if(pending?.id!=='garage')return close();
+    if(pending?.id!=='start')return close();
     dialog.close();pending=null;requestExit();
   };
   dialog.oncancel=e=>{e.preventDefault();close()};
@@ -3874,16 +3885,36 @@ function createTablet(){
     const hex=await digest(word);
     if(pending!==req)return;
     field.value='';
-    if(hex!==TABLET_KEYS[req.id]){
+    const id=Object.keys(TABLET_KEYS).find(key=>TABLET_KEYS[key]===hex);
+    if(!id||(req.id==='exit')!==(id==='exit')||
+       (req.id==='start'&&!ORDER.includes(id)&&id!=='bundle')){
       error.textContent=text('Falsches Codewort. Erneut versuchen.','Incorrect codeword. Try again.');
       field.focus();return;
     }
-    if(req.id!=='exit'){
-      const pass=(await digest('tablet:'+req.id+':'+word)).slice(0,24);
-      if(pending!==req)return;
-      passes.set(req.id,pass);
+    if(id==='exit'){
+      dialog.close();pending=null;return req.done();
     }
-    dialog.close();pending=null;unlocked.add(req.id);req.done();
+    const pass=(await digest('tablet:'+id+':'+word)).slice(0,24);
+    if(pending!==req)return;
+    const known=unlocked.has(id)||passes.has(id);
+    dialog.close();pending=null;
+    grant(id,pass);
+    const floor=ORDER.includes(id);
+    if(id==='bundle')state.routes=state.patrol=true;
+    else if(!floor)state[id]=true;
+    if(req.id==='start'){
+      state.cur=floor?id:'garage';
+      enter();
+    }else if(floor&&state.cur!==id){
+      tabs.querySelector('[data-id="'+id+'"]').click();
+    }else{
+      renderUI();rebuild();
+    }
+    const label=id==='bundle'?text('Sammelcode','Group code'):permissionName(id);
+    notice.textContent=(known?text('Bereits freigeschaltet: ','Already unlocked: '):text('Freigeschaltet: ','Unlocked: '))+label;
+    (document.fullscreenElement||document.body).append(notice);
+    clearTimeout(timer);
+    timer=setTimeout(()=>notice.remove(),2400);
   };
   function requestExit(){
     if(dialog.open)return;
@@ -3912,11 +3943,25 @@ function createTablet(){
     const share=Array.from(passes,([id,pass])=>id+'.'+pass).join('-');
     return 'share='+share+'&floor='+state.cur+'&on='+active.join('.');
   }
+  const bundle=['garage','111','112','dach','routes','patrol'];
+  function grant(id,pass){
+    if(id==='bundle'){
+      for(const key of bundle){
+        unlocked.add(key);
+        passes.delete(key);
+      }
+    }else{
+      unlocked.add(id);
+      if(passes.has('bundle')&&bundle.includes(id))return;
+    }
+    passes.set(id,pass);
+  }
+  function permissionName(id){
+    const floor=LEVELS3D.find(l=>l.id===id);
+    return floor?tr(floor.name):byId(Object.keys(gates).find(key=>gates[key]===id)).textContent;
+  }
   function permissions(){
-    return Array.from(passes.keys(),id=>{
-      const floor=LEVELS3D.find(l=>l.id===id);
-      return floor?tr(floor.name):byId(Object.keys(gates).find(key=>gates[key]===id)).textContent;
-    }).join(', ');
+    return Array.from(unlocked,permissionName).join(', ');
   }
   qr.onclick=()=>{
     const params=sessionParams();
@@ -3929,15 +3974,15 @@ function createTablet(){
   async function restoreShare(){
     if(!incoming.has('share')||!crypto.subtle)return false;
     const tokens=new Map();
-    for(const entry of incoming.get('share').split('-').slice(0,8)){
+    for(const entry of incoming.get('share').split('-').slice(0,Object.keys(TABLET_PASSES).length)){
       const [id,pass]=entry.split('.');
       if(!Object.hasOwn(TABLET_PASSES,id)||!/^[a-f0-9]{24}$/.test(pass))continue;
       if(await digest(pass)===TABLET_PASSES[id])tokens.set(id,pass);
     }
-    if(!tokens.has('garage'))return false;
-    for(const [id,pass] of tokens){unlocked.add(id);passes.set(id,pass);}
+    if(!tokens.has('bundle')&&!ORDER.some(id=>tokens.has(id)))return false;
+    for(const [id,pass] of tokens)grant(id,pass);
     const floor=incoming.get('floor');
-    if(ORDER.includes(floor)&&unlocked.has(floor))state.cur=floor;
+    state.cur=ORDER.includes(floor)&&unlocked.has(floor)?floor:ORDER.find(id=>unlocked.has(id));
     const active=(incoming.get('on')||'').split('.');
     for(const key of Object.values(gates))state[key]=unlocked.has(key)&&active.includes(key);
     return true;
@@ -3973,6 +4018,7 @@ function createTablet(){
     for(const b of document.querySelectorAll('#tabs button'))b.dataset.locked=!unlocked.has(b.dataset.id);
     for(const [id,key] of Object.entries(gates))byId(id).dataset.locked=!unlocked.has(key);
     byId('btnGM').lastChild.textContent=text('SecAdmin Zugriff','SecAdmin Access');
+    code.textContent=text('Code eingeben','Enter code');
     qr.textContent=text('QR anzeigen','Show QR');
   }
   function checkGate(e){
@@ -3981,7 +4027,7 @@ function createTablet(){
     const id=b.dataset.id||gates[b.id];
     if(!id||unlocked.has(id))return;
     e.stopPropagation();
-    ask(id,b.textContent.trim(),()=>b.click());
+    code.click();
   }
   tabs.addEventListener('click',checkGate,true);
   features.addEventListener('click',checkGate,true);
@@ -4025,7 +4071,7 @@ function createTablet(){
   }
   function start(){
     prepareOffline();
-    ask('garage',tr(level().name),enter);
+    ask('start',text('Zugang','Access'));
   }
   async function offerSession(){
     const box=document.createElement('section');

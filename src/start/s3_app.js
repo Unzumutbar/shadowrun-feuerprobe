@@ -10,7 +10,7 @@ const START={
     {t:'Der Run',gm:true,d:'Der vollständige Oneshot-Text zum Durchlesen (nur auf Deutsch).',u:'feuerprobe-oneshot.html'},
     {t:'SL-Cheat-Sheets',gm:true,d:'Würfe leiten, Kampf & Gegner, Magie im Turm, Alert/Matrix/Payoff. Je eine A4-Seite.',u:'feuerprobe-regeln.html?aud=gm'}]},
    {h:'Während des Runs',d:'Was während des Spiels offen liegt.',cards:[
-    {t:'Spieler-Tablet',d:'Starte in der Tiefgarage. Die Spielleitung gibt weitere Etagen, Wege und Patrouillen per Codewort frei.',btns:[['Tablet öffnen','meridian-spire-tablet.html',1]]},
+    {t:'Spieler-Tablet',d:'Starte mit einem Etagencode oder dem Sammelcode. Die Spielleitung gibt weitere Etagen, Wege und Patrouillen per Codewort frei.',btns:[['Tablet öffnen','meridian-spire-tablet.html',1]]},
     {t:'Pläne des Meridian Spire',d:'Schnitt, Tiefgarage, Ebene 111 und 112, Dach, Tresorgeschoss 110. Als Grundriss mit Orten und Wegen oder in 3-D zum Drehen und Begehen. Beide mit SL- und Spieleransicht.',btns:[['2D-Pläne','meridian-spire-plaene.html',1],['3D-Ansicht','meridian-spire-3d.html'],['Ebene 110','meridian-spire-plaene.html?level=110']]},
     {t:'Cheat-Sheets',d:'Grundregeln, Welche Action?, Kampf, Magie, Matrix/Technik/Alert für alle am Tisch.',u:'feuerprobe-regeln.html?aud=player'},
     {t:'Alert Clock & Payoff',gm:true,d:'Klickbare Alert Clock und Payoff-Rechner in der Seitenleiste des Leitfadens.',btns:[['Alert Clock','feuerprobe-leitfaden.html#alertPanel',1],['Alert Clock A4','alert-clock.html'],['Payoff-Rechner','feuerprobe-leitfaden.html#calcPanel']]}]},
@@ -38,7 +38,7 @@ const START={
     {t:'The run',gm:true,d:'The complete one-shot text to read through (German only).',u:'feuerprobe-oneshot.html'},
     {t:'GM cheat sheets',gm:true,d:'Running rolls, combat & opposition, magic in the tower, alert/Matrix/payoff. One A4 page each.',u:'feuerprobe-regeln.html?aud=gm'}]},
    {h:'During the run',d:'What stays open during play.',cards:[
-    {t:'Player tablet',d:'Start in the parking garage. The GM provides codewords for other floors, routes and patrols.',btns:[['Open tablet','meridian-spire-tablet.html',1]]},
+    {t:'Player tablet',d:'Start with a floor or group code. The GM provides codewords for other floors, routes and patrols.',btns:[['Open tablet','meridian-spire-tablet.html',1]]},
     {t:'Plans of the Meridian Spire',d:'Section, parking garage, levels 111 and 112, roof, vault level 110. As floor plans with places and routes or in 3D to rotate and walk. Both with GM and player view.',btns:[['2D plans','meridian-spire-plaene.html',1],['3D view','meridian-spire-3d.html'],['Level 110','meridian-spire-plaene.html?level=110']]},
     {t:'Cheat sheets',d:'Core rules, which action?, combat, magic, Matrix/tech/alert for everyone at the table.',u:'feuerprobe-regeln.html?aud=player'},
     {t:'Alert clock & payoff',gm:true,d:'Clickable alert clock and payoff calculator in the guide’s sidebar.',btns:[['Alert clock','feuerprobe-leitfaden.html#alertPanel',1],['Alert clock A4','alert-clock.html'],['Payoff calculator','feuerprobe-leitfaden.html#calcPanel']]}]},

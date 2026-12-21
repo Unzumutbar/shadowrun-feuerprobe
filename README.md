@@ -113,7 +113,7 @@ Fan-Material für den privaten Spieltisch. *Runners in the Shadows* ist ein Spie
 
 Die [Tablet-Ansicht](docs/meridian-spire-tablet.html) und die [SL-Codewörter](docs/meridian-spire-codes.html) sind über den 3D-Plan erreichbar. Öffne den Tablet-Link direkt auf dem Spielgerät und die Codewortliste auf einem separaten Gerät. Für Three.js braucht der Browser Netzwerkzugriff und WebGL. Die Codeprüfung benötigt HTTPS oder localhost.
 
-Zuerst die Tiefgarage freigeben. Die übrigen Etagen sowie Wege, Patrouillen und SL-Ansicht lassen sich einzeln freischalten. Freigaben gelten bis zum Neuladen oder Beenden. Ein Tipp auf eine Nummer oder einen Wegbuchstaben öffnet die Beschreibung. Bei überlappenden Markern hilft das Auswahlmenü.
+Ein Etagencode öffnet direkt die jeweilige Etage. Der Sammelcode startet auf P2 oder behält die aktuelle Etage bei und öffnet P2, 111, 112 und Dach mit Wegen und Patrouillen. Für 110, SecAdmin und Beenden gelten eigene Codes. „Code eingeben“ und gesperrte Schaltflächen öffnen dieselbe Eingabe. Freigaben gelten bis zum Neuladen oder Beenden. Ein Tipp auf eine Nummer oder einen Wegbuchstaben öffnet die Beschreibung. Bei überlappenden Markern hilft das Auswahlmenü.
 
 Die Codewörter dienen als Spielmechanik. Die Website ist statisch und enthält auch die SL-Daten. Für eine verbindliche Sperre des Tablets muss der Kioskmodus des Geräts auch die Browsernavigation einschränken.
 

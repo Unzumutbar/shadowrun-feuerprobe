@@ -7,12 +7,15 @@ const codes = [
   ['dach','Dach','FALKE'],
   ['routes','Wege','KOMPASS'],
   ['patrol','Patrouillen','TAKT'],
+  ['bundle','Sammelcode: P2, 111, 112, Dach, Wege und Patrouillen','PANORAMA'],
   ['gm','SecAdmin Zugriff','ORAKEL'],
   ['exit','Sitzung beenden','FEIERABEND']
 ];
 
 module.exports = function tabletPages(doc, read, qrScript) {
   const {createHash}=require('node:crypto');
+  if(new Set(codes.map(([, ,word])=>word.trim().toUpperCase())).size!==codes.length)
+    throw Error('Duplicate tablet codeword');
   const hashes=Object.fromEntries(codes.map(([id,,word])=>[id,createHash('sha256').update(word).digest('hex')]));
   // The QR link carries separate per-gate passes. Never issue an exit pass.
   const hash=s=>createHash('sha256').update(s).digest('hex');
@@ -26,7 +29,7 @@ module.exports = function tabletPages(doc, read, qrScript) {
     .replace('</head>',()=>qrScript+'<style>'+read('src/plan3d','tablet.css')+'</style></head>')
     .replace('<body>',()=>'<body class="locked">'+read('src/plan3d','tablet-start.html')+'<script>const TABLET_KEYS='+JSON.stringify(hashes)+', TABLET_PASSES='+JSON.stringify(passes)+';\n'+read('src/plan3d','tablet.js')+'</script>');
   const groups={garage:['Etagen','Floors'],routes:['Funktionen','Features'],gm:['Nur für die SL','GM only']};
-  const labels={garage:'Underground garage P2',dach:'Roof',routes:'Routes',patrol:'Patrols',gm:'SecAdmin Access',exit:'End session'};
+  const labels={bundle:'Group code: P2, 111, 112, roof, routes and patrols',garage:'Underground garage P2',dach:'Roof',routes:'Routes',patrol:'Patrols',gm:'SecAdmin Access',exit:'End session'};
   const gm=read('src/plan3d','codes.html').replace('<!-- qr -->',()=>qrScript).replace('<!-- codes -->',codes.map(([id,label,word])=>{
     const group=groups[id];
     const heading=group?`<tr class="group"><th colspan="3" data-en="${group[1]}">${group[0]}</th></tr>`:'';
