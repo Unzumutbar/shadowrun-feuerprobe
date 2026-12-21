@@ -19,7 +19,7 @@ main.app{display:block;margin-top:8px}
 .gate p{margin:12px 0;white-space:pre-line}
 .gate small{font:bold 12px monospace;letter-spacing:.12em;color:var(--accent-ink)}
 .gate input{box-sizing:border-box;width:100%;padding:12px;font:18px monospace;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
-.gate footer{display:flex;justify-content:flex-end;gap:8px;margin-top:15px}
+.gate footer{display:flex;justify-content:flex-end;gap:8px;margin-top:15px;flex-wrap:wrap}
 .gate button.primary{background:var(--accent);color:white}
 .gate [role=alert]{color:var(--sec);font-size:14px}
 #johnsonNote{margin:16px 0;padding:12px 14px;border-left:3px solid #d59424;background:rgba(222,154,31,.12)}

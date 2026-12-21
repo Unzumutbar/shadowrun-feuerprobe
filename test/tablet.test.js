@@ -31,6 +31,9 @@ test('Tablet access, sharing and offline use',async t=>{
   for(const [word,id] of Object.entries({BASALT:'110',KUPPLUNG:'garage',ORCHIDEE:'111',FALKE:'dach',SAPHIR:'112'})){
     await p.goto(url);
     await enter(word);
+    await p.waitForFunction(()=>typeof renderer!=='undefined'&&renderer?.info.render.calls>0);
+    assert.ok(await p.evaluate(()=>spire.outside));
+    await p.click('#tabs [data-id="'+id+'"]');
     assert.equal(await current(),id);
     assert.equal(await p.locator('#tabs [data-locked=false]').count(),1);
     if(id==='110'){
@@ -78,11 +81,13 @@ test('Tablet access, sharing and offline use',async t=>{
     await p.waitForSelector('.gate [role=alert]:not(:empty)');
   }
   await enter('PANORAMA');
+  await p.waitForFunction(()=>renderer?.info.render.calls>0);
+  await p.click('[data-id="garage"]');
   assert.equal(await current(),'garage');
   await code('PANORAMA');
   assert.equal(await p.locator('#tabs [data-locked=false]').count(),4);
   await p.click('#exitTablet');
-  await p.click('dialog.gate button[type=button]');
+  await p.click('dialog.gate button[type=button]:visible');
   assert.equal(await current(),'garage');
   await p.evaluate(async()=>{await navigator.serviceWorker.ready});
   await p.context().setOffline(true);

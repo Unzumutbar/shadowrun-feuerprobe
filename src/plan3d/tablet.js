@@ -52,8 +52,12 @@ function createTablet(){
     <aside id="johnsonNote" hidden><strong></strong><blockquote></blockquote></aside>
     <input type="password" maxlength="64" autocomplete="off" autocapitalize="off" spellcheck="false">
     <a id="freshTablet" hidden></a><p id="offlineStatus" role="status" hidden></p><div role="alert"></div><footer><button type="button"></button><button type="submit" class="primary"></button></footer></form>`;
-  const field=dialog.querySelector('input'),error=dialog.querySelector('[role=alert]');
   const cancel=dialog.querySelector('button'),confirm=dialog.querySelector('.primary');
+  const preview=document.createElement('button');
+  preview.type='button';preview.textContent=text('Gesamtansicht','Exterior');
+  preview.onclick=()=>{pending=null;dialog.close();enter()};
+  dialog.querySelector('footer').prepend(preview);
+  const field=dialog.querySelector('input'),error=dialog.querySelector('[role=alert]');
   const status=dialog.querySelector('#offlineStatus');
   async function prepareOffline(){
     if(location.protocol==='file:'||location.protocol==='content:'){
@@ -74,6 +78,7 @@ function createTablet(){
   let pending=null;
   function show(title,description,note){
     (document.fullscreenElement||document.body).appendChild(dialog);
+    preview.hidden=pending?.id!=='start';
     status.hidden=pending?.id!=='start';
     const fresh=byId('freshTablet');
     fresh.hidden=status.hidden||!fresh.href;
@@ -104,7 +109,7 @@ function createTablet(){
   function close(){
     if(pending?.id==='start')return;
     dialog.close();field.value='';pending=null;
-    if(!ORDER.some(id=>unlocked.has(id)))start();
+    if(document.body.classList.contains('locked')&&!ORDER.some(id=>unlocked.has(id)))start();
   }
   cancel.onclick=()=>{
     if(pending?.id!=='start')return close();
@@ -140,7 +145,7 @@ function createTablet(){
     if(req.id==='start'){
       state.cur=floor?id:'garage';
       enter();
-    }else if(floor&&state.cur!==id){
+    }else if(floor&&(state.cur!==id||spire.outside)){
       tabs.querySelector('[data-id="'+id+'"]').click();
     }else{
       renderUI();rebuild();
@@ -231,6 +236,17 @@ function createTablet(){
     const L=level();
     list.setAttribute('aria-label',UI[lang].spots);
     list.options.length=0;
+    if(unlocked.has(state.cur)&&!spire.outside)fillMarkers(L);
+    qr.disabled=!ORDER.some(id=>unlocked.has(id));
+    exit.textContent=text('Beenden','Exit');
+    byId('hint').textContent=text('Ziehen zum Drehen · Zwei Finger zum Zoomen · Marker antippen','Drag to orbit · Pinch to zoom · Tap a marker');
+    for(const b of document.querySelectorAll('#tabs button'))b.dataset.locked=!unlocked.has(b.dataset.id);
+    for(const [id,key] of Object.entries(gates))byId(id).dataset.locked=!unlocked.has(key);
+    byId('btnGM').lastChild.textContent=text('SecAdmin Zugriff','SecAdmin Access');
+    code.textContent=text('Code eingeben','Enter code');
+    qr.textContent=text('QR anzeigen','Show QR');
+  }
+  function fillMarkers(L){
     list.add(new Option(text('Marker wählen','Select marker'),''));
     for(const s of L.spots){
       if(!s.gm||state.gm)list.add(new Option(s.n+' · '+spotOf(L,s).t,'spot:'+s.n));
@@ -248,13 +264,6 @@ function createTablet(){
       });
       list.append(rooms);
     }
-    exit.textContent=text('Beenden','Exit');
-    byId('hint').textContent=text('Ziehen zum Drehen · Zwei Finger zum Zoomen · Marker antippen','Drag to orbit · Pinch to zoom · Tap a marker');
-    for(const b of document.querySelectorAll('#tabs button'))b.dataset.locked=!unlocked.has(b.dataset.id);
-    for(const [id,key] of Object.entries(gates))byId(id).dataset.locked=!unlocked.has(key);
-    byId('btnGM').lastChild.textContent=text('SecAdmin Zugriff','SecAdmin Access');
-    code.textContent=text('Code eingeben','Enter code');
-    qr.textContent=text('QR anzeigen','Show QR');
   }
   function checkGate(e){
     const b=e.target.closest('button');
@@ -274,6 +283,7 @@ function createTablet(){
     return {t:text(de,en),d:text(d,e)};
   }
   function marker(data){
+    if(!unlocked.has(state.cur)||spire.outside)return;
     const L=level();
     if(data.route){
       const r=(L.routeText||[]).find(r=>r.id===data.route);
@@ -302,10 +312,12 @@ function createTablet(){
   function enter(){
     document.body.classList.remove('locked');
     renderUI();
-    requestAnimationFrame(initGL);
+    if(renderer)rebuild();
+    else requestAnimationFrame(()=>{if(!renderer)initGL()});
   }
   function start(){
     prepareOffline();
+    enter();
     ask('start',text('Zugang','Access'));
   }
   async function offerSession(){
@@ -337,5 +349,5 @@ function createTablet(){
     prepareOffline();
     if(saved)enter();else offerSession();
   }
-  return {paint,start:boot,marker};
+  return {paint,start:boot,marker,allows:id=>unlocked.has(id),shared:()=>!!passes.size&&incoming.has('share')};
 }

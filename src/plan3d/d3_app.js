@@ -168,7 +168,7 @@ function roomAt(rooms,x,y){
 // primary: die gewählte Ebene (Beschriftung, Nummern, Kollision, Sensoren); sonst nur Bauwerk und Figuren.
 // below: die Ebene darunter wird mitgezeichnet, Lufträume und Treppenöffnungen bleiben dann offen.
 function buildLevel(L,primary=true,below=false){
-  const S=L.scale||20,X=EXTRA3D[L.id]||{},gm=state.gm;
+  const S=L.scale||20,X=EXTRA3D[L.id]||{},gm=primary&&state.gm;
   const H={wall:3.2*S,low:1.15*S,mid:2.0*S,door:2.3*S,sill:.9*S,rail:1.1*S,open:2.8*S,eye:2.7*S};
   // Wandstufen: niedrig = Blick in jeden Raum, halb = Türöffnungen erkennbar, voll = echte Sichtlinien
   const top=walk.on||!primary?H.wall:{low:H.low,mid:H.mid,full:H.wall}[state.walls],T=6;
@@ -191,10 +191,10 @@ function buildLevel(L,primary=true,below=false){
     const y1=0.2+i*0.06;
     if(isVoid(r)){colliders.push([r.x,r.y,r.x+r.w,r.y+r.h,0]);if(below)return;const p=box(g,r.x,r.y,r.x+r.w,r.y+r.h,slab-2*S,slab-1.95*S,mat('floor-void',{opacity:.85}),false);if(p)p.renderOrder=1;return;}
     if(r.t==='glass'){
-      if((X.pyramids||[]).includes(r.label)){const mn=Math.min(r.w,r.h),py=new THREE.Mesh(new THREE.ConeGeometry(mn/2*Math.SQRT2,3*S,4,1,true),mat('glass',{opacity:.3,roughness:.1,side:THREE.DoubleSide}));
-        py.rotation.y=Math.PI/4;py.position.set(r.x+r.w/2,1.5*S,r.y+r.h/2);g.add(py);
+      if((X.pyramids||[]).includes(r.label)){const mn=Math.min(r.w,r.h),py=new THREE.Mesh(new THREE.ConeGeometry(mn/2*Math.SQRT2,4*S,4,1,true),mat('glass',{opacity:.3,roughness:.1,side:THREE.DoubleSide}));
+        py.rotation.y=Math.PI/4;py.position.set(r.x+r.w/2,2*S,r.y+r.h/2);g.add(py);
         const ed=new THREE.LineSegments(new THREE.EdgesGeometry(py.geometry),new THREE.LineBasicMaterial({color:col('ink-2')}));ed.rotation.copy(py.rotation);ed.position.copy(py.position);g.add(ed);}
-      const p=box(g,r.x,r.y,r.x+r.w,r.y+r.h,0,y1,mat('floor-glass',{opacity:.55,roughness:.1}),false);if(p)p.renderOrder=2;return;}
+      const p=box(g,r.x,r.y,r.x+r.w,r.y+r.h,0,y1,mat('floor-glass',{opacity:.17,roughness:.1}),false);if(p)p.renderOrder=2;return;}
     const ftype=r.t==='void'?'void':r.t;
     const m=r.gm?mat('floor-'+ftype,{roughness:.95,emissive:col('hidden'),emissiveIntensity:.18}):mat('floor-'+ftype,{roughness:.95});
     if((X.ramps||[]).includes(r.label)){
@@ -240,9 +240,13 @@ function buildLevel(L,primary=true,below=false){
   }
 
   // Einrichtung, Personen, Sensoren
-  (L.items||[]).forEach(it=>{if(it.gm&&!gm)return;item(g,it,{S,H,top,gm,L,flights,below,primary});});
+  const tactical=new Set(['guard','kade','venn','staff','droneR','droneW','cam','motion','blind','key','text','plate','beam','rfid','barrier']);
+  (L.items||[]).forEach(it=>{
+    if((it.gm&&!gm)||(!primary&&tactical.has(it.k)))return;
+    item(g,it,{S,H,top,gm,L,flights,below,primary});
+  });
 
-  if(!primary)return g;
+  if(!primary){spire.ambient(g,L.id);return g;}
   // Wege
   if(state.routes)(L.routes||[]).forEach(r=>{if(r.gm&&!gm)return;
     const path=new THREE.CurvePath();const y=0.35*S;
@@ -524,7 +528,7 @@ function setWalk(on){
   walk.on=on;walk.keys.clear();walk.pad.clear();controls.enabled=!on;
   camera.fov=on?72:38;camera.near=on?2:5;camera.updateProjectionMatrix();
   rebuild();if(on){spawn();renderer.domElement.focus();}else{camera.rotation.order='XYZ';frameView(false);}
-  det.seen=null;noteN=null;renderUI();renderAlert();renderNote();applyMood();
+  det.seen=null;noteN=null;renderUI();renderAlert();renderNote();
 }
 function stepWalk(dt){
   const S=level().scale||20,k=walk.keys,p=walk.pad,has=(...c)=>c.some(x=>k.has(x)||p.has(x));
@@ -603,17 +607,7 @@ function updatePatrols(dt){
   });
 }
 /* ---------- Nacht: wenig Grundlicht, Laterne beim Gehen, Blitze über Glasdach und Terrassen ---------- */
-let hemi=null,sun=null,lantern=null;const storm={next:4,flash:0};
-function applyMood(){
-  if(!hemi)return;const n=state.night;
-  hemi.intensity=n?.2:.75;sun.intensity=n?.1:.75;lantern.intensity=n&&walk.on?1.1:0;
-  scene.background=n?new THREE.Color('#05070c'):col('bg');
-}
-function updateStorm(dt){
-  if(!state.night||!hemi||!['111','112','dach'].includes(state.cur))return;
-  storm.next-=dt;if(storm.next<=0){storm.flash=.32;storm.next=6+Math.random()*14;}
-  if(storm.flash>0){storm.flash-=dt;const on=storm.flash>.22||(storm.flash>0&&storm.flash<.1);hemi.intensity=on?1.5:.2;scene.background=new THREE.Color(on?'#3a4766':'#05070c');}
-}
+let hemi=null,sun=null,lantern=null;
 function shareLink(){
   const c=camera.position,u=new URL(location.href);u.search='';
   const q={lang,level:state.cur};if(walk.on){Object.assign(q,{pos:Math.round(c.x)+','+Math.round(c.z),dir:Math.round(walk.yaw*180/Math.PI),walk:'1'});}
@@ -686,17 +680,25 @@ function frameView(top){
 }
 function rebuild(){
   if(!scene)return;
-  matCache.forEach(m=>m.dispose());matCache.clear();
-  if(world){scene.remove(world);world.traverse(o=>{if(o.geometry&&!o.geometry.userData.keep)o.geometry.dispose();if(o.material&&o.material.map)o.material.map.dispose();});}
+  const materials=new Set(matCache.values());matCache.clear();
+  if(world){
+    scene.remove(world);
+    world.traverse(o=>{
+      if(o.geometry&&!o.geometry.userData.keep&&!o.isSprite)o.geometry.dispose();
+      if(o.material)materials.add(o.material);
+    });
+  }
+  materials.forEach(m=>{m.map?.dispose();m.dispose()});
   scene.background=col('bg');
   world=new THREE.Group();scene.add(world);
   const L=level(),S=L.scale||20,cur=L.id,inTower=TOWER.includes(cur);
   // Begehen: der ganze Turm; Ansicht von außen: gewählte Ebene und alles darunter (darüber abgeschnitten)
-  const ids=isTablet||!inTower?[cur]:TOWER.filter(id=>walk.on||ELEV[id]<=ELEV[cur]);
+  if(!spire.allowed(cur)){pickables=[];actors=[];doorPicks=[];return;}
+  const ids=!inTower?[cur]:TOWER.filter(id=>walk.on||ELEV[id]<=ELEV[cur]);
   const has=id=>ids.includes(id),below=id=>{const i=TOWER.indexOf(id);return i>0&&has(TOWER[i-1]);};
-  ids.filter(id=>id!==cur).forEach(id=>{const o=LEVELS3D.find(l=>l.id===id);const g=buildLevel(o,false,below(id));g.position.y=(ELEV[id]-ELEV[cur])*S;world.add(g);});
-  world.add(buildLevel(L,true,inTower&&below(cur)));// zuletzt, damit Kollision, Sensoren und Figuren zur gewählten Ebene gehören
-  updatePatrols(0);applyMood();
+  ids.filter(id=>id!==cur).forEach(id=>{const o=LEVELS3D.find(l=>l.id===id);const g=spire.allowed(id)?buildLevel(o,false,below(id)):spire.mask(id);g.name=id;g.position.y=(ELEV[id]-ELEV[cur])*S;world.add(g);});
+  const active=buildLevel(L,true,inTower&&below(cur));active.name=cur;world.add(active);// zuletzt, damit Kollision, Sensoren und Figuren zur gewählten Ebene gehören
+  updatePatrols(0);
   if(walk.on)drawMiniBase();
 }
 function initGL(){
@@ -707,7 +709,7 @@ function initGL(){
   renderer.outputEncoding=THREE.sRGBEncoding;
   stage.prepend(renderer.domElement);renderer.domElement.tabIndex=0;renderer.domElement.setAttribute('aria-label',ariaLabel());
   scene=new THREE.Scene();
-  camera=new THREE.PerspectiveCamera(38,1,5,20000);
+  camera=new THREE.PerspectiveCamera(38,1,5,95000);
   controls=new THREE.OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.08;controls.maxPolarAngle=Math.PI*.47;controls.minDistance=120;controls.maxDistance=4000;controls.screenSpacePanning=false;
   const L=level(),[px,py,pw,ph]=L.plate;
   hemi=new THREE.HemisphereLight(0xffffff,0x8892a0,.75);scene.add(hemi);
@@ -715,14 +717,15 @@ function initGL(){
   sun=new THREE.DirectionalLight(0xffffff,.75);sun.position.set(px-300,900,py-200);sun.target.position.set(px+pw/2,0,py+ph/2);
   sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-800,right:800,top:800,bottom:-800,near:10,far:3000});sun.shadow.bias=-.0005;
   scene.add(sun,sun.target);
+  spire.init();
   rebuild();
   if(startAt)setTimeout(()=>{setWalk(true);if(startAt.x!==undefined){placeAt(startAt.x,startAt.z);walk.yaw=startAt.dir*Math.PI/180;}startAt=null;},0);
   const resize=()=>{const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();};
-  new ResizeObserver(resize).observe(stage);resize();frameView(false);
+  new ResizeObserver(resize).observe(stage);resize();spire.start();
   // Klick auf eine Nummer (nicht beim Ziehen)
   let down=null;
   renderer.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];});
-  renderer.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;
+  renderer.domElement.addEventListener('pointerup',e=>{if(spire.busy()||spire.outside||!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;
     const r=renderer.domElement.getBoundingClientRect();const v=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
     const rc=new THREE.Raycaster();rc.setFromCamera(v,camera);const hits=rc.intersectObjects(pickables);
     const hit=hits.find(h=>!h.object.userData.person&&!h.object.userData.room)||
@@ -751,8 +754,12 @@ function initGL(){
   pad.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b){walk.pad.add(b.dataset.d);e.preventDefault();}});
   ['pointerup','pointerleave','pointercancel'].forEach(t=>pad.addEventListener(t,()=>walk.pad.clear()));
   (function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,((t||0)-walk.last)/1000)||0;walk.last=t||0;
-    updatePatrols(dt);updateStorm(dt);
-    if(walk.on)stepWalk(dt);else controls.update();renderer.render(scene,camera);})();
+    if(!spire.outside)updatePatrols(dt);
+    if(walk.on)stepWalk(dt);
+    else if(!spire.busy())controls.update();
+    spire.tick(t,dt);
+    renderer.render(scene,camera);
+  })();
   try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',rebuild);}catch(e){}
   document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement)document.getElementById('stage').classList.remove('max');renderUI();if(walk.on)setTimeout(drawMiniBase,100);});
 }
@@ -803,6 +810,7 @@ function renderUI(){
   document.getElementById('fine').innerHTML=t.fine;
   if(isTablet)tablet.paint();
   if(renderer)renderer.domElement.setAttribute('aria-label',ariaLabel());
+  spire.ui();
 }
 function set(k,v){state[k]=v;save();renderUI();rebuild();}
 document.getElementById('btnGM').addEventListener('click',()=>set('gm',!state.gm));
@@ -816,14 +824,15 @@ document.getElementById('vShare').addEventListener('click',shareLink);
 document.getElementById('alerthud').addEventListener('click',()=>{det.count=0;renderAlert();});
 document.getElementById('langDE').addEventListener('click',()=>{lang='de';save();renderUI();rebuild();});
 document.getElementById('langEN').addEventListener('click',()=>{lang='en';save();renderUI();rebuild();});
-document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.id===state.cur)return;state.cur=b.dataset.id;selected=null;save();renderUI();rebuild();if(controls){if(walk.on)spawn();else frameView(false);}});
-document.getElementById('vReset').addEventListener('click',()=>{setWalk(false);frameView(false);});
-document.getElementById('vTop').addEventListener('click',()=>{setWalk(false);frameView(true);});
-document.getElementById('vWalk').addEventListener('click',()=>setWalk(!walk.on));
+document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)spire.go(b.dataset.id);});
+document.getElementById('vReset').addEventListener('click',()=>spire.reset(false));
+document.getElementById('vTop').addEventListener('click',()=>spire.reset(true));
+document.getElementById('vWalk').addEventListener('click',()=>{if(!spire.outside&&!spire.busy())setWalk(!walk.on)});
 document.getElementById('vFull').addEventListener('click',()=>setFull(!isFull()));
 window.addEventListener('keydown',e=>{if(e.code==='Escape'&&document.getElementById('stage').classList.contains('max')&&!walk.on)setMax(false);});
 document.getElementById('spots').addEventListener('click',e=>{const li=e.target.closest('li');if(li)select(+li.dataset.n,false);});
 document.getElementById('spots').addEventListener('keydown',e=>{const li=e.target.closest('li');if(li&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(+li.dataset.n,false);}});
+const spire=createTour();
 const tablet=isTablet?createTablet():null;
 if(startSpot&&(level().spots||[]).some(s=>s.n===startSpot))selected=startSpot;
 renderUI();
