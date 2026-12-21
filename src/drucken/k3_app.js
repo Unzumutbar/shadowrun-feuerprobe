@@ -41,7 +41,7 @@ function render(){
         <input type="checkbox" data-id="${id}"${on?' checked':''} aria-label="${esc(p.t[lang])}">
         <div><b>${esc(p.t[lang])}</b><span class="n">${esc(p.n[lang])}</span></div>
         <div class="meta"><span class="cp">${esc(p.copies[lang])}</span>${p.land?t.land:t.port}${info(p.file[lang])?' · '+info(p.file[lang]):''}</div>
-        <div class="lk"><a href="pdf/${lang}/${p.file[lang]}" target="_blank" rel="noopener">${t.pdf}</a><a href="${esc(L(p.src))}">${t.web}</a></div></li>`;}).join('')}</ol>
+        <div class="lk"><a href="pdf/${lang}/${p.file[lang]}" target="_blank" rel="noopener">${t.pdf}</a><a href="${esc(L(p.src))}">${t.web}</a>${p.id==='plans-player'?`<a href="pdf/${lang}/plans-dossier.pdf">Dossier PDF</a><a href="pdf/${lang}/plans-briefing.pdf">${lang==='de'?'Einsatzunterlagen · beidseitig':'Mission briefing · duplex'} PDF</a>`:''}</div></li>`;}).join('')}</ol>
       <button type="button" class="reset" data-reset="${key}">${t.reset}</button></section>`;}).join('');
   document.getElementById('duplex').innerHTML=[['all','Alle acht','All eight'],...SINGLE_SHEETS].map(([id,de,en])=>
     `<a href="pdf/${lang}/duplex-${id}.pdf" target="_blank" rel="noopener">${esc(lang==='de'?de:en)}</a>`).join('');

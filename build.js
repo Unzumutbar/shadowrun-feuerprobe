@@ -29,14 +29,14 @@ const pages = [
     name: 'meridian-spire-plaene', nav: 'plans',
     dir: 'src/plaene',
     html: ['p1_head.html', 'p2_body.html'],
-    js: ['../shared/player-map.js', 'p3_render.js', 'p4_111.js', 'p5_112.js', 'p6_dach.js', 'p7_110.js', 'p8_garage.js', 'p9_schnitt.js', 'p11_en_dict.js', 'p12_en_111_112.js', 'p13_en_dach_110.js', 'p14_en_garage_schnitt.js', 'p10_app.js'],
+    js: ['../shared/player-map.js', '../shared/johnson.js', '../plan3d/scene-text.js', 'p3_render.js', 'p4_111.js', 'p5_112.js', 'p6_dach.js', 'p7_110.js', 'p8_garage.js', 'p9_schnitt.js', 'p11_en_dict.js', 'p12_en_111_112.js', 'p13_en_dach_110.js', 'p14_en_garage_schnitt.js', 'p10_app.js'],
   },
   {
     // 3-D-Ansicht der Ebenen aus denselben Plandaten (Three.js vom CDN)
     name: 'meridian-spire-3d', nav: 'plans3d',
     dir: 'src/plan3d',
     html: ['d1_head.html', 'd2_body.html'],
-    js: ['../shared/player-map.js', '../plaene/p4_111.js', '../plaene/p5_112.js', '../plaene/p6_dach.js', '../plaene/p7_110.js', '../plaene/p8_garage.js', '../plaene/p11_en_dict.js', '../plaene/p12_en_111_112.js', '../plaene/p13_en_dach_110.js', '../plaene/p14_en_garage_schnitt.js', 'scene-text.js', 'd3_app.js'],
+    js: ['../shared/player-map.js', '../shared/johnson.js', '../plaene/p4_111.js', '../plaene/p5_112.js', '../plaene/p6_dach.js', '../plaene/p7_110.js', '../plaene/p8_garage.js', '../plaene/p11_en_dict.js', '../plaene/p12_en_111_112.js', '../plaene/p13_en_dach_110.js', '../plaene/p14_en_garage_schnitt.js', 'scene-text.js', 'd3_app.js'],
   },
   {
     name: 'feuerprobe-runner', nav: 'runner',

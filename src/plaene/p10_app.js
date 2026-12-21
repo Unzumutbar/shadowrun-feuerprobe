@@ -31,16 +31,23 @@ function spotOf(L,s){
 function routeOf(L,r){if(lang==='en'){const e=(PLAN_EN.routes[L.id]||{})[r.id];if(e)return Object.assign({},r,e);}return r;}
 function sitsOf(L){return (lang==='en'&&PLAN_EN.sits[L.id])||L.sits||[];}
 function ariaOf(L){return (lang==='en'&&PLAN_EN.aria[L.id])||L.aria||L.name;}
-const state={gm:true,routes:true,cur:'111',variant:'gm'};
+const pick=(de,en)=>lang==='en'?en:de;
+const description=(L,s)=>pick(...sceneText[L.id][s.n]);
+function assessment(L,s){
+  const pair=johnsonNotes[L.id]?.[s.n];
+  if(!pair)return '';
+  return '<blockquote class="assessment"><strong>J. // '+pick('Persönliche Einschätzung','Personal assessment')+'</strong>'+esc(pick('„'+pair[0]+'“','“'+pair[1]+'”'))+'</blockquote>';
+}
+const state={rooms:false,notes:false,gm:true,routes:true,cur:'111',variant:'gm'};
 try{const s=JSON.parse(localStorage.getItem('ms-plaene')||'{}');if(s&&typeof s==='object')Object.assign(state,s);const v=localStorage.getItem('fp-lang');if(v==='en'||v==='de')lang=v;}catch(e){}
 let printMode=false;
 let focusSpot=null; // ?spot=<n>: Ort nach dem Laden hervorheben (Deep Link aus Suche, Leitfaden, 3D)
-(function(){try{const q=new URLSearchParams(location.search);const l=q.get('lang');if(l==='en'||l==='de')lang=l;const p=q.get('print');if(p==='gm'||p==='player'){printMode=true;state.variant=p;state.gm=p==='gm';}
+(function(){try{const q=new URLSearchParams(location.search);const l=q.get('lang');if(l==='en'||l==='de')lang=l;const p=q.get('print');if(['gm','player','briefing','dossier'].includes(p)){printMode=true;state.variant=p;state.gm=p==='gm';}
   if(q.get('view')==='gm'){state.gm=true;state.variant='gm';}
   if(q.get('view')==='player'){state.gm=false;state.variant='player';}
   const lv=q.get('level');if(lv)state.cur=lv;const sp=Number(q.get('spot'));if(Number.isInteger(sp)&&sp>0)focusSpot=sp;}catch(e){}})();
 if(!LEVELS.some(l=>l.id===state.cur))state.cur='111';
-function save(){try{localStorage.setItem('ms-plaene',JSON.stringify({gm:state.gm,routes:state.routes,cur:state.cur,variant:state.variant}));localStorage.setItem('fp-lang',lang);}catch(e){}}
+function save(){try{localStorage.setItem('ms-plaene',JSON.stringify({gm:state.gm,routes:state.routes,cur:state.cur,rooms:state.rooms,notes:state.notes,variant:state.variant}));localStorage.setItem('fp-lang',lang);}catch(e){}}
 function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;');}
 
 function card(title,cls){const c=document.createElement('section');c.className='card'+(cls?' '+cls:'');const h=document.createElement('h3');h.textContent=title;c.appendChild(h);return c;}
@@ -48,7 +55,7 @@ function buildSpots(L,forPrint){
   const t=T();const c=card(t.spots);const ol=document.createElement('ol');ol.className='spots'+(forPrint?' keygrid':'');
   (L.spots||[]).map(s=>spotOf(L,s)).forEach(s=>{const li=document.createElement('li');li.dataset.n=s.n;if(s.gm)li.classList.add('gmonly');
     const to3d=!forPrint&&L.kind!=='section'?`<a class="to3d" href="meridian-spire-3d.html?lang=${lang}&level=${L.id}&spot=${s.n}&view=${L.publicPlan?'player':'gm'}" title="${esc(t.to3dSpot)}">3D</a>`:'';
-    li.innerHTML=`<span class="n">${s.n}</span><div>${to3d}<b>${esc(s.t)}</b>${s.p?`<p>${esc(s.p)}</p>`:''}${s.g?`<div class="gmn" data-l="${t.gmTag}">${esc(s.g)}</div>`:''}</div>`;ol.appendChild(li);});
+    li.innerHTML=`<span class="n">${s.n}</span><div>${to3d}<b>${esc(s.t)}</b>${state.rooms?`<p>${esc(description(L,s))}</p>`:s.p?`<p>${esc(s.p)}</p>`:''}${state.notes?assessment(L,s):''}${s.g?`<div class="gmn" data-l="${t.gmTag}">${esc(s.g)}</div>`:''}</div>`;ol.appendChild(li);});
   c.appendChild(ol);return c;
 }
 function buildRoutes(L){
@@ -74,7 +81,14 @@ function bindHover(box,key){
   const mks=[...box.querySelectorAll('.mk')],lis=[...key.querySelectorAll('.spots li')];
   const set=(n,on)=>{mks.forEach(m=>m.classList.toggle('hl',on&&m.dataset.n===n));lis.forEach(l=>l.classList.toggle('hl',on&&l.dataset.n===n));};
   mks.forEach(m=>{m.addEventListener('mouseenter',()=>set(m.dataset.n,true));m.addEventListener('mouseleave',()=>set(m.dataset.n,false));
-    m.addEventListener('click',()=>{const li=lis.find(l=>l.dataset.n===m.dataset.n);if(li){focusSpot=m.dataset.n;link3d();li.scrollIntoView({behavior:'smooth',block:'center'});set(m.dataset.n,true);setTimeout(()=>set(m.dataset.n,false),1800);}});});
+    m.addEventListener('click',()=>{const li=lis.find(l=>l.dataset.n===m.dataset.n);if(li){focusSpot=m.dataset.n;link3d();if(state.rooms||state.notes){
+      const d=document.getElementById('spotDialog');
+      d.querySelector('h2').textContent=m.dataset.n+' · '+li.querySelector('b').textContent;
+      d.querySelector('div').replaceChildren(...Array.from(li.querySelectorAll('p,.assessment,.gmn'),e=>e.cloneNode(true)));
+      d.querySelector('button').ariaLabel=pick('Schließen','Close');
+      d.showModal();return;
+    }
+    li.scrollIntoView({behavior:'smooth',block:'center'});set(m.dataset.n,true);setTimeout(()=>set(m.dataset.n,false),1800);}});});
   lis.forEach(l=>{l.tabIndex=0;l.addEventListener('click',()=>{focusSpot=l.dataset.n;link3d();});l.addEventListener('mouseenter',()=>set(l.dataset.n,true));l.addEventListener('mouseleave',()=>set(l.dataset.n,false));l.addEventListener('focus',()=>set(l.dataset.n,true));l.addEventListener('blur',()=>set(l.dataset.n,false));});
 }
 function renderChrome(){
@@ -105,6 +119,13 @@ function renderMain(){
   if(L.kind==='section'){key.appendChild(buildSectionTable(L,false));if(state.gm)key.appendChild(buildSits(L));}
   else{key.appendChild(buildSpots(L,false));if(state.gm)key.appendChild(buildRoutes(L));if(state.gm)key.appendChild(buildSits(L));}
   bindHover(box,key);
+  for(const [id,title] of [['rooms',pick('Raumbeschreibungen','Room descriptions')],['notes',pick('Johnsons Einschätzungen','Johnson’s notes')]]){
+    const button=document.getElementById(id);
+    button.disabled=L.kind==='section';
+    button.textContent=title;
+    button.setAttribute('aria-pressed',state[id]);
+    button.onclick=()=>{state[id]=!state[id];renderMain();};
+  }
   document.body.classList.toggle('player',!state.gm);
   const bg=document.getElementById('btnGM');bg.setAttribute('aria-pressed',state.gm?'true':'false');bg.lastChild.textContent=state.gm?t.gmOn:t.gmOff;
   document.getElementById('btnRoutes').setAttribute('aria-pressed',state.routes?'true':'false');
@@ -131,6 +152,7 @@ function printSheets(variant){
   const head=(L,extra)=>`<header class="ph"><div><div class="pe">Meridian Spire · Feuerprobe</div><h2>${esc(tr(L.name))}<span>${esc(tr(L.sub))}${extra?' · '+extra:''}</span></h2></div><div class="pbadge ${gm?'g':'p'}">${gm?t.gmBadge:t.playerBadge}</div></header>`;
   const foot=()=>`<footer class="pf"><span>Shadowrun · Feuerprobe · Runners in the Shadows</span><span>${t.pageOf} ${++n}</span></footer>`;
   for(const raw of LEVELS){
+    if(variant==='briefing'&&raw.kind==='section')continue;
     const L=gm?raw:playerPlan(raw);
     const svg=renderLevel(L,{gm,routes:gm});const wrap=document.createElement('div');wrap.appendChild(svg);
     if(L.kind==='section'){
@@ -139,10 +161,15 @@ function printSheets(variant){
     }
     const spots=(L.spots||[]).map(s=>spotOf(L,s)).filter(s=>gm||!s.gm);
     const routes=(L.routeText||[]).map(r=>routeOf(L,r)).filter(r=>gm||!r.gm);
+    if(variant==='dossier')for(const s of spots)s.p=description(L,s).split(/(?<=\.) /)[0];
     const side=gm
       ?`${(L.chips||[]).length?`<div class="pchips">${L.chips.map(c=>`<span>${esc(tr(c))}</span>`).join('')}</div>`:''}<h3>${t.orte}</h3><ol class="pspots titles">${spots.map(s=>`<li><span class="n">${s.n}</span><b>${esc(s.t)}</b></li>`).join('')}</ol><h3>${t.wege}</h3><ul class="proutes">${routes.map(r=>`<li><span class="rl" style="background:${rcol(r.c)}">${r.id}</span><span><b>${esc(r.t)}</b></span></li>`).join('')}</ul>`
       :`<h3>${t.orte}</h3><ol class="pspots">${spots.map(s=>`<li><span class="n">${s.n}</span><div><b>${esc(s.t)}</b>${s.p?`<p>${esc(s.p)}</p>`:''}</div></li>`).join('')}</ol>`;
-    out.push(`<section class="psheet"><div class="pin">${head(L)}<div class="pbody"><div class="pmap">${wrap.innerHTML}${gm?'':legendStrip(true)}</div><aside class="pside">${side}</aside></div>${gm?legendStrip(false):''}${foot()}</div></section>`);
+    out.push(`<section class="psheet ${variant}"><div class="pin">${head(L)}<div class="pbody"><div class="pmap">${wrap.innerHTML}${gm?'':legendStrip(true)}</div><aside class="pside">${side}</aside></div>${gm?legendStrip(false):''}${foot()}</div></section>`);
+    if(variant==='briefing'){
+      const entries=spots.map(s=>`<article><b><span class="n">${s.n}</span> ${esc(s.t)}</b> · ${esc(description(L,s))}${assessment(L,s)}</article>`).join('');
+      out.push(`<section class="psheet auto briefingBack"><div class="pin">${head(L,pick('Einsatzunterlagen','Mission briefing'))}<div class="briefEntries">${entries}</div>${foot()}</div></section>`);
+    }
     if(gm){
       out.push(`<section class="psheet auto"><div class="pin">${head(L,t.notesTitle)}<div class="pnotes"><h3>${t.orte}</h3>${spots.map(s=>`<div class="pn"><b><span class="n">${s.n}</span>${esc(s.t)}</b>${s.p?`<p>${esc(s.p)}</p>`:''}${s.g?`<p class="g"><i>${t.gmTag}</i> ${esc(s.g)}</p>`:''}</div>`).join('')}<h3>${t.wege}</h3>${routes.map(r=>`<div class="pn"><b><span class="rl" style="background:${rcol(r.c)}">${r.id}</span>${esc(r.t)}</b><p>${esc(r.d)}</p></div>`).join('')}<h3>${t.sits}</h3>${sitsOf(L).map(s=>`<p class="pn">${s}</p>`).join('')}</div>${foot()}</div></section>`);
     }
@@ -155,6 +182,10 @@ function fitPlans(){
   if(!sheets[0]?.offsetWidth)return;
   function fit(sheet,prop,max,within){
     let lo=20,hi=max*4;
+    if(prop==='--copy'){
+      if(sheet.classList.contains('dossier'))lo=40;
+      if(sheet.classList.contains('briefingBack'))lo=44;
+    }
     while(lo<hi){
       const mid=Math.ceil((lo+hi)/2);
       sheet.style.setProperty(prop,mid/4+'pt');
@@ -170,7 +201,7 @@ function fitPlans(){
       fit(sheet,'--copy',10.5,()=>side.offsetHeight<=body.clientHeight-2);
     }else{
       const pin=sheet.querySelector('.pin');
-      fit(sheet,'--copy',10,()=>pin.offsetHeight<=209*96/25.4+0.5);
+      fit(sheet,'--copy',sheet.classList.contains('briefingBack')?12:10,()=>pin.offsetHeight<=209*96/25.4+0.5);
     }
   }
 }
@@ -179,6 +210,16 @@ function renderPrint(){
   const t=T();
   document.getElementById('pvGm').setAttribute('aria-pressed',state.variant==='gm'?'true':'false');document.getElementById('pvPlayer').setAttribute('aria-pressed',state.variant==='player'?'true':'false');
   document.getElementById('pvGm').textContent=t.printGm;document.getElementById('pvPlayer').textContent=t.printPlayer;document.getElementById('btnPrintNow').textContent=t.printBtn;document.getElementById('btnBack').textContent=t.back;document.getElementById('pvHint').textContent=t.printHint;
+  document.getElementById('pvPlayer').textContent=pick('Kompakt','Compact');
+  for(const id of ['dossier','briefing']){
+    const b=document.getElementById(id);
+    b.textContent=id==='dossier'?'Dossier':pick('Einsatzunterlagen','Mission briefing');
+    b.setAttribute('aria-pressed',state.variant===id);
+    b.onclick=()=>{state.variant=id;save();renderPrint();};
+  }
+  if(state.variant!=='gm')document.getElementById('pvHint').textContent=state.variant==='briefing'
+    ?pick('5 Blatt A4 quer · Beidseitig an der kurzen Kante wenden · Plan vorne, Beschreibungen und Johnsons Einschätzungen hinten.','5 landscape A4 sheets · Flip on short edge · Map on front, descriptions and Johnson’s notes on back.')
+    :pick('A4 quer · Gebäudeschnitt und eine Seite pro Ebene. Dossier ergänzt kurze Raumbeschreibungen.','Landscape A4 · Building section and one page per floor. Dossier adds short room descriptions.');
   document.getElementById('psheets').innerHTML=printSheets(state.variant);
   if(printMode){fitPlans();document.fonts.ready.then(fitPlans);}
 }

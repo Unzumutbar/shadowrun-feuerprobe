@@ -10,6 +10,8 @@
       <span class="langs" role="group" aria-label="Sprache / Language"><button type="button" id="langDE" aria-pressed="true">DE</button><button type="button" id="langEN" aria-pressed="false">EN</button></span>
       <button id="btnGM" class="gmtog" aria-pressed="true" type="button"><span class="dot"></span>SL-Ansicht</button>
       <button id="btnRoutes" aria-pressed="true" type="button"><span class="dot"></span>Wege einblenden</button>
+      <button id="rooms" type="button"></button>
+      <button id="notes" type="button"></button>
       <button id="btnPrint" type="button"><span class="dot"></span>Druckansicht</button>
       <a id="lnk3d" class="lnk3d" href="meridian-spire-3d.html">3-D-Ansicht →</a>
     </div>
@@ -25,7 +27,7 @@
 </main>
 <div id="printview" hidden>
   <div class="ptoolbar">
-    <span class="seg2" role="group"><button type="button" id="pvGm" aria-pressed="true">SL-Pläne</button><button type="button" id="pvPlayer" aria-pressed="false">Spielerpläne</button></span>
+    <span class="seg2" role="group"><button type="button" id="pvGm" aria-pressed="true">SL-Pläne</button><button type="button" id="pvPlayer" aria-pressed="false">Spielerpläne</button><button type="button" id="dossier"></button><button type="button" id="briefing"></button></span>
     <button type="button" class="primary" id="btnPrintNow">Drucken</button>
     <button type="button" id="btnBack">Zurück zu den Plänen</button>
     <p class="hint" id="pvHint"></p>
@@ -34,3 +36,5 @@
 </div>
 <p class="fine" id="fine"></p>
 </div>
+
+<dialog id="spotDialog"><form method="dialog"><button>×</button></form><h2></h2><div></div></dialog>

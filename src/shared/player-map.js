@@ -1,7 +1,7 @@
 // Player handouts show orientation points, not answers to investigation questions.
 const publicSpots={
  garage:[1,2,3,4,5,8,9,10],111:[1,2,3,4,5,6,7,8,9,10,11,12],
- 112:[1,2,3,4,5,7,8,9],dach:[1,2,4,5,6,10],110:[1,2,3]
+ 112:[1,2,3,4,5,7,8,9],dach:[1,2,4,5,6,7,10],110:[1,2,3]
 };
 function playerSpot(id,s,lang){
  const en=lang==='en';

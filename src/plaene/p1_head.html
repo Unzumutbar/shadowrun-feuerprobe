@@ -283,4 +283,19 @@ body.printmode main.app{display:none}
   .psheet:last-child{break-after:auto;page-break-after:auto}
   .psheet *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+.ptoolbar .seg2{flex-wrap:wrap}
+#spotDialog{width:min(420px,90vw);border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);padding:22px}
+#spotDialog::backdrop{background:#071521b8}
+#spotDialog button{float:right;color:inherit;background:none;border:none;font-size:26px;cursor:pointer}
+#spotDialog h2{margin:0;font-size:21px}
+.assessment{margin:10px 0 0;padding:8px 12px;border-left:3px solid #d59424;background:#de9a1f20;font-style:italic}
+.assessment strong{display:block;font:700 12px monospace;text-transform:uppercase;letter-spacing:.06em}
+.briefEntries{columns:2;column-gap:7mm;font:var(--copy,11pt)/1.2 Arial,sans-serif}
+.briefEntries article{break-inside:avoid;padding:1.6mm 0;border-top:.5pt solid var(--pline)}
+.briefEntries .assessment{margin:1mm 0 0;padding:1mm 2mm}
+.briefEntries strong{display:inline;font-size:8pt;letter-spacing:0;margin-right:2mm}
+.psheet.dossier .pspots li{line-height:1.16;font-family:Arial,sans-serif}
+.psheet.dossier .pspots p{display:inline;margin-left:1mm}
+.psheet.dossier .pspots p::before{content:"· "}
+@media print{#spotDialog{display:none}}
 </style>

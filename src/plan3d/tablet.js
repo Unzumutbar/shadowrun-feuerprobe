@@ -230,35 +230,6 @@ function createTablet(){
     const [de,en,d,e]=routeScenes[L.id][r.id];
     return {t:text(de,en),d:text(d,e)};
   }
-  const johnsonNotes={
-    garage:{
-      1:['Ein Pförtner kennt die Stammgäste. Und meistens auch deren Affären.','A doorman knows the regulars. And usually their lovers.'],
-      3:['Auch die exklusivste Gesellschaft braucht jemanden, der den Müll rausbringt.','Even the most exclusive crowd needs someone to take out the rubbish.'],
-      8:['Eine Uniform erspart Ihnen viele Fragen. Zum Beispiel die nach Ihrem Namen.','A uniform saves you a lot of questions. Your name, for instance.'],
-      9:['Das Trinkgeld für den Wagenmeister zahlen Sie bitte selbst.','Please keep the valet’s tip off your expense report.']
-    },
-    110:{
-      1:['Ab hier wäre mir eine ausgesprochen langweilige Aufzeichnung des Abends lieb.','From here on, I’d like the footage of this evening to be exceptionally dull.'],
-      3:['Was diese Tür gekostet hat? Hoffentlich mehr, als ich Ihnen zahle.','What did that door cost? More than I’m paying you, I hope.']
-    },
-    111:{
-      2:['Sollte man Ihnen das Mikrofon reichen, haben Sie es mit der Tarnung womöglich übertrieben.','If someone hands you the microphone, you may have taken your cover a little too far.'],
-      4:['Wer auf einer Gala ungestört reden möchte, geht selten auf die Tanzfläche.','People who want a private word at a gala rarely head for the dance floor.'],
-      5:['Man darf hier über Kunst streiten. Über die Besitzverhältnisse lieber nicht.','Feel free to debate the art. I’d leave the question of ownership alone.'],
-      6:['Ich habe in Rauchsalons bessere Angebote bekommen als in so manchem Vorstandszimmer.','I’ve had better offers in smoking rooms than in most boardrooms.'],
-      10:['Die Sitzordnung einer Gala verrät oft mehr als das Organigramm eines Konzerns.','A gala seating plan often tells you more than a corporate org chart.'],
-      11:['Ich bezahle Sie dafür, dass sich hier heute Abend niemand an Sie erinnert.','I’m paying you to make sure nobody in this room remembers you tonight.']
-    },
-    112:{
-      1:['Ein kleiner Rat unter uns. Wer hier sitzt, fragt nie, was der Champagner kostet.','A word to the wise. Nobody here asks how much the champagne costs.'],
-      3:['Wasserschäden an Ihrer Ausrüstung sind mit dem Honorar abgegolten.','Your fee already covers water damage to your equipment.'],
-      5:['Privatsphäre ist ein Luxusgut. Bitte wahren Sie zumindest den Anschein.','Privacy is a luxury. Do keep up appearances.']
-    },
-    dach:{
-      1:['Eine spektakuläre Ankunft ist selten die Voraussetzung für einen erfolgreichen Abend.','A successful evening rarely calls for a spectacular entrance.'],
-      7:['Für diesen Ausblick zahlen andere ein Vermögen. Die haben allerdings auch einen Fußboden aus Marmor.','People pay a fortune for this view. Admittedly, they get marble floors.']
-    }
-  };
   function marker(data){
     const L=level();
     if(data.route){

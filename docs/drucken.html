@@ -39,7 +39,7 @@ ol.parts b{display:block}
 ol.parts .n{color:var(--muted);font-size:13.5px}
 ol.parts .meta{font:500 12px "IBM Plex Mono",monospace;color:var(--muted);text-align:right;white-space:nowrap}
 ol.parts .meta .cp{display:block;color:var(--ink-2)}
-ol.parts .lk{grid-column:2/4;display:flex;gap:14px;font-size:13.5px}
+ol.parts .lk{grid-column:2/4;display:flex;flex-wrap:wrap;gap:14px;font-size:13.5px}
 ol.parts li.done b{text-decoration:line-through;color:var(--muted)}
 .gmb{font:600 10px/1 "IBM Plex Mono",monospace;letter-spacing:.08em;color:var(--gm);border:1px solid currentColor;border-radius:4px;padding:3px 5px;background:var(--gm-soft)}
 section.box{margin-top:22px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 20px}
@@ -496,7 +496,7 @@ function render(){
         <input type="checkbox" data-id="${id}"${on?' checked':''} aria-label="${esc(p.t[lang])}">
         <div><b>${esc(p.t[lang])}</b><span class="n">${esc(p.n[lang])}</span></div>
         <div class="meta"><span class="cp">${esc(p.copies[lang])}</span>${p.land?t.land:t.port}${info(p.file[lang])?' · '+info(p.file[lang]):''}</div>
-        <div class="lk"><a href="pdf/${lang}/${p.file[lang]}" target="_blank" rel="noopener">${t.pdf}</a><a href="${esc(L(p.src))}">${t.web}</a></div></li>`;}).join('')}</ol>
+        <div class="lk"><a href="pdf/${lang}/${p.file[lang]}" target="_blank" rel="noopener">${t.pdf}</a><a href="${esc(L(p.src))}">${t.web}</a>${p.id==='plans-player'?`<a href="pdf/${lang}/plans-dossier.pdf">Dossier PDF</a><a href="pdf/${lang}/plans-briefing.pdf">${lang==='de'?'Einsatzunterlagen · beidseitig':'Mission briefing · duplex'} PDF</a>`:''}</div></li>`;}).join('')}</ol>
       <button type="button" class="reset" data-reset="${key}">${t.reset}</button></section>`;}).join('');
   document.getElementById('duplex').innerHTML=[['all','Alle acht','All eight'],...SINGLE_SHEETS].map(([id,de,en])=>
     `<a href="pdf/${lang}/duplex-${id}.pdf" target="_blank" rel="noopener">${esc(lang==='de'?de:en)}</a>`).join('');

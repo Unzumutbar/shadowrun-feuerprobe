@@ -3992,35 +3992,6 @@ function createTablet(){
     const [de,en,d,e]=routeScenes[L.id][r.id];
     return {t:text(de,en),d:text(d,e)};
   }
-  const johnsonNotes={
-    garage:{
-      1:['Ein Pförtner kennt die Stammgäste. Und meistens auch deren Affären.','A doorman knows the regulars. And usually their lovers.'],
-      3:['Auch die exklusivste Gesellschaft braucht jemanden, der den Müll rausbringt.','Even the most exclusive crowd needs someone to take out the rubbish.'],
-      8:['Eine Uniform erspart Ihnen viele Fragen. Zum Beispiel die nach Ihrem Namen.','A uniform saves you a lot of questions. Your name, for instance.'],
-      9:['Das Trinkgeld für den Wagenmeister zahlen Sie bitte selbst.','Please keep the valet’s tip off your expense report.']
-    },
-    110:{
-      1:['Ab hier wäre mir eine ausgesprochen langweilige Aufzeichnung des Abends lieb.','From here on, I’d like the footage of this evening to be exceptionally dull.'],
-      3:['Was diese Tür gekostet hat? Hoffentlich mehr, als ich Ihnen zahle.','What did that door cost? More than I’m paying you, I hope.']
-    },
-    111:{
-      2:['Sollte man Ihnen das Mikrofon reichen, haben Sie es mit der Tarnung womöglich übertrieben.','If someone hands you the microphone, you may have taken your cover a little too far.'],
-      4:['Wer auf einer Gala ungestört reden möchte, geht selten auf die Tanzfläche.','People who want a private word at a gala rarely head for the dance floor.'],
-      5:['Man darf hier über Kunst streiten. Über die Besitzverhältnisse lieber nicht.','Feel free to debate the art. I’d leave the question of ownership alone.'],
-      6:['Ich habe in Rauchsalons bessere Angebote bekommen als in so manchem Vorstandszimmer.','I’ve had better offers in smoking rooms than in most boardrooms.'],
-      10:['Die Sitzordnung einer Gala verrät oft mehr als das Organigramm eines Konzerns.','A gala seating plan often tells you more than a corporate org chart.'],
-      11:['Ich bezahle Sie dafür, dass sich hier heute Abend niemand an Sie erinnert.','I’m paying you to make sure nobody in this room remembers you tonight.']
-    },
-    112:{
-      1:['Ein kleiner Rat unter uns. Wer hier sitzt, fragt nie, was der Champagner kostet.','A word to the wise. Nobody here asks how much the champagne costs.'],
-      3:['Wasserschäden an Ihrer Ausrüstung sind mit dem Honorar abgegolten.','Your fee already covers water damage to your equipment.'],
-      5:['Privatsphäre ist ein Luxusgut. Bitte wahren Sie zumindest den Anschein.','Privacy is a luxury. Do keep up appearances.']
-    },
-    dach:{
-      1:['Eine spektakuläre Ankunft ist selten die Voraussetzung für einen erfolgreichen Abend.','A successful evening rarely calls for a spectacular entrance.'],
-      7:['Für diesen Ausblick zahlen andere ein Vermögen. Die haben allerdings auch einen Fußboden aus Marmor.','People pay a fortune for this view. Admittedly, they get marble floors.']
-    }
-  };
   function marker(data){
     const L=level();
     if(data.route){
@@ -4138,7 +4109,7 @@ function createTablet(){
 // Player handouts show orientation points, not answers to investigation questions.
 const publicSpots={
  garage:[1,2,3,4,5,8,9,10],111:[1,2,3,4,5,6,7,8,9,10,11,12],
- 112:[1,2,3,4,5,7,8,9],dach:[1,2,4,5,6,10],110:[1,2,3]
+ 112:[1,2,3,4,5,7,8,9],dach:[1,2,4,5,6,7,10],110:[1,2,3]
 };
 function playerSpot(id,s,lang){
  const en=lang==='en';
@@ -4159,6 +4130,87 @@ function playerSpot(id,s,lang){
 function playerRoomLabel(label){
  return /schacht|gondel|sammler|sensor|drohnenknoten|drohnen-?\|?knoten|sicherheits-?\|?server|authentifizierung|veyrath|wartung|glt-|privat-\|lift|löschzentrale|vault/i.test(label||'')?'':label;
 }
+
+const johnsonNotes={
+  "110": {
+    "1": [
+      "Ab hier wäre mir eine ausgesprochen langweilige Aufzeichnung des Abends lieb.",
+      "From here on, I’d like the footage of this evening to be exceptionally dull."
+    ],
+    "3": [
+      "Bei Sicherheitsanlagen dieser Preisklasse verlässt man sich ungern auf eine einzige gute Idee. Das sollten Sie übrigens auch nicht.",
+      "At this price point, security designers rarely rely on a single good idea. Neither should you."
+    ]
+  },
+  "111": {
+    "2": [
+      "Menschenmengen sind hervorragend darin, einzelne Personen zu verbergen. Maschinen fehlt diese gesellschaftliche Höflichkeit.",
+      "Crowds are excellent at concealing individuals. Machines lack that particular social grace."
+    ],
+    "4": [
+      "Wer auf einer Gala ungestört reden möchte, geht selten auf die Tanzfläche.",
+      "People who want a private word at a gala rarely head for the dance floor."
+    ],
+    "5": [
+      "Eine Ausstellung ist erstaunlich viel in Bewegung für etwas, das hauptsächlich herumsteht.",
+      "For something that mostly stands still, an exhibition moves around a remarkable amount."
+    ],
+    "6": [
+      "Die interessantesten Gespräche einer Gala finden gewöhnlich dort statt, wo die Gastgeber keine Reden mehr halten.",
+      "The most interesting conversations at a gala usually take place well out of earshot of the speeches."
+    ],
+    "10": [
+      "Die Sitzordnung einer Gala verrät oft mehr als das Organigramm eines Konzerns.",
+      "A gala seating plan often tells you more than a corporate org chart."
+    ],
+    "11": [
+      "Sicherheitspersonal hat einen bemerkenswerten Hang dazu, Probleme zuerst auf einem Bildschirm zu suchen.",
+      "Security staff have a remarkable tendency to look for trouble on a screen first."
+    ]
+  },
+  "112": {
+    "1": [
+      "Je exklusiver der Kreis, desto wahrscheinlicher ist es, dass jemand Ihren Namen wissen möchte. Haben Sie einen.",
+      "The more exclusive the circle, the more likely someone is to ask your name. Have one."
+    ],
+    "3": [
+      "Architekten planen Terrassen für die Aussicht. In Ihrer Branche dürfte auch der Blick nach unten von Interesse sein.",
+      "Architects design terraces for the view. In your line of work, looking down may also prove worthwhile."
+    ],
+    "5": [
+      "Wer Wert auf Privatsphäre legt, lässt sich ungern filmen. Auf seine Sicherheit verzichtet er deshalb noch lange nicht.",
+      "People who value their privacy dislike being filmed. That hardly means they dispense with security."
+    ]
+  },
+  "garage": {
+    "1": [
+      "Ein Pförtner wird dafür bezahlt, Abweichungen vom Tagesablauf zu bemerken. Machen Sie ihm die Arbeit nicht zu leicht.",
+      "A doorman gets paid to spot departures from routine. Don’t make his job too easy."
+    ],
+    "3": [
+      "Bei einer Veranstaltung dieser Größenordnung fehlt grundsätzlich Personal. Gelegentlich sogar welches, von dem die Schichtleitung noch nichts weiß.",
+      "An event this size is always short of staff. Occasionally even staff the shift supervisor hasn’t heard of yet."
+    ],
+    "8": [
+      "Eine Uniform macht noch keinen Angestellten. Erfahrungsgemäß gehören ein Namensschild und eine gewisse Unzufriedenheit dazu.",
+      "A uniform alone doesn’t make an employee. In my experience, it takes a name badge and a certain air of resentment."
+    ],
+    "9": [
+      "Ein geladener Gast fragt selten, ob er hier richtig ist. Und seinen Fahrer fragt ohnehin niemand, was er den ganzen Abend hört.",
+      "An invited guest rarely asks if he’s in the right place. And nobody ever asks his driver what he hears all evening."
+    ]
+  },
+  "dach": {
+    "1": [
+      "Die Höflichkeit eines automatisierten Empfangs hängt maßgeblich davon ab, ob man Sie erwartet.",
+      "The courtesy of an automated welcome depends largely on whether you’re expected."
+    ],
+    "7": [
+      "Fensterputzer genießen in diesem Gebäude eine bemerkenswerte Bewegungsfreiheit. Und ausgesprochen wenig gesellschaftliche Aufmerksamkeit.",
+      "Window cleaners enjoy remarkable freedom of movement in this building. And precious little social attention."
+    ]
+  }
+};
 
 const L111={
 id:'111',name:'Ebene 111',short:'111',sub:'Penthouse · Gala-Ebene',tb:'EBENE 111 · GALA-EBENE',view:[1040,790],plate:[40,40,920,680],scale:20,

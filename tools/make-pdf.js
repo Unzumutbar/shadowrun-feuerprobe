@@ -89,7 +89,7 @@ for (const lang of jobsLang) {
   }
   if (groups.has('plans')) {
     need('meridian-spire-plaene.html');
-    for (const v of ['gm', 'player']) printToPdf(fileUrl('meridian-spire-plaene.html') + '?print=' + v + '&lang=' + lang, out(lang, partFile('plans-' + v, lang)), 'plan-' + lang + '-' + v, 15000);
+    for (const v of ['gm', 'player', 'dossier', 'briefing']) printToPdf(fileUrl('meridian-spire-plaene.html') + '?print=' + v + '&lang=' + lang, out(lang, partFile('plans-' + v, lang) || 'plans-' + v + '.pdf'), 'plan-' + lang + '-' + v, 15000);
   }
   // Cheat-Sheets: Spieler- und SL-Version, jedes Sheet eine A4-Seite
   if (groups.has('sheets')) {
