@@ -19,6 +19,11 @@ test('Gala, roof crane, manual controls, docking and masked storeys',async t=>{
   await shot('gala');
   await p.evaluate(()=>{state.walls='full';spire.go('112',true);controls.target.set(823,-33,452);camera.position.set(1450,190,755);controls.update()});
   await shot('fenster');
+  await p.evaluate(()=>{controls.target.set(960,15,720);camera.position.set(1090,78,830);controls.update()});
+  await shot('eckprofil');
+  for(const id of ['111','112']){
+    assert.equal(await p.evaluate(id=>world.getObjectByName(id).children.filter(o=>o.name==='Fenster · Anschluss'&&o.position.x===960&&o.position.z===720).length,id),1);
+  }
   assert.ok(await p.evaluate(()=>['111','112'].every(id=>world.getObjectByName(id).getObjectByName('Panoramafenster'))));
   assert.ok(await p.evaluate(()=>blocked(960,300)&&blocked(960,520)&&!blocked(450,570)));
   await p.evaluate(()=>{state.walls='low';spire.go('111',true)});
@@ -50,6 +55,16 @@ test('Gala, roof crane, manual controls, docking and masked storeys',async t=>{
   await p.waitForFunction(()=>document.querySelector('#gStatus').textContent.includes('Unterwegs'));
   await p.click('#gPause');
   await p.waitForFunction(()=>!document.querySelector('#gStatus').textContent.includes('Unterwegs'));
+  await p.click('#gView');await p.click('#gGround');
+  await p.waitForFunction(()=>document.querySelector('#gStatus').textContent.includes('Straßenniveau'),null,{timeout:45000});
+  await shot('strasse');
+  assert.ok(await p.evaluate(()=>{
+    const b=scene.getObjectByName('Wartungskorb');
+    return b.position.y===-8958&&b.position.x>1350&&b.position.z===380;
+  }));
+  assert.equal(await p.isVisible('#dockExit'),false);
+  await p.click('#gRoof');
+  await p.waitForFunction(()=>document.querySelector('#gStatus').textContent.includes('Geparkt'),null,{timeout:45000});
   await p.click('#leaveGondola');
   await p.goto(pathToFileURL('docs/meridian-spire-tablet.html').href);
   await p.fill('.gate input','FALKE');await p.click('.gate .primary');

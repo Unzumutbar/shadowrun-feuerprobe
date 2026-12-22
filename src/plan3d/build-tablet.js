@@ -11,6 +11,7 @@ const codes = [
   ['fields','Kamera-Sichtfelder','BLICKWINKEL'],
   ['bundle','Sammelcode: P2, 111, 112 und Dach','PANORAMA'],
   ['gm','Admin','ORAKEL'],
+  ['all','Alle Etagen und Funktionen inkl. Admin','ZENIT'],
   ['exit','Sitzung beenden','FEIERABEND']
 ];
 
@@ -31,11 +32,11 @@ module.exports = function tabletPages(doc, read, qrScript) {
     .replace('</head>',()=>qrScript+'<style>'+read('src/plan3d','tablet.css')+'</style></head>')
     .replace('<body>',()=>'<body class="locked">'+read('src/plan3d','tablet-start.html')+'<script>const TABLET_KEYS='+JSON.stringify(hashes)+', TABLET_PASSES='+JSON.stringify(passes)+';\n'+read('src/plan3d','tablet.js')+'</script>');
   const groups={garage:['Etagen','Floors'],routes:['Funktionen','Features'],gm:['Nur für die SL','GM only']};
-  const labels={bundle:'Group code: P2, 111, 112 and roof',garage:'Underground garage P2',dach:'Roof',routes:'Routes',patrol:'Patrols',cameras:'Cameras',fields:'Camera fields of view',gm:'Admin',exit:'End session'};
+  const labels={all:'All floors and features incl. Admin',bundle:'Group code: P2, 111, 112 and roof',garage:'Underground garage P2',dach:'Roof',routes:'Routes',patrol:'Patrols',cameras:'Cameras',fields:'Camera fields of view',gm:'Admin',exit:'End session'};
   const gm=read('src/plan3d','codes.html').replace('<!-- qr -->',()=>qrScript).replace('<!-- codes -->',codes.map(([id,label,word])=>{
     const group=groups[id];
     const heading=group?`<tr class="group"><th colspan="3" data-en="${group[1]}">${group[0]}</th></tr>`:'';
-    const tick=['gm','exit'].includes(id)?'':'<span class="tick"></span>';
+    const tick=['gm','all','exit'].includes(id)?'':'<span class="tick"></span>';
     return heading+`<tr><th scope="row" data-en="${labels[id]||'Floor '+id}">${label}</th><td>${word}</td><td>${tick}</td></tr>`;
   }).join('\n'));
   if(/<(script|link) [^>]*(src|href)="https?:/.test(tablet))throw Error('External tablet dependency');

@@ -144,6 +144,19 @@ function spireEnvironment(scene){
   block(crown,19,20,7,.38,24,.38,metal);light(crown,19,32,7,5,rose);
   const pad=mesh(crown,new T.RingGeometry(4,4.25,36),ice,-17,8.23,11);pad.rotation.x=-Math.PI/2;
   for(const x of [-22.35,-18.15])block(building,x,-222.3,18,.28,451.4,.45,metal);
+  // Anchored rails and a recessed, glazed landing at the level 111 foyer.
+  const landing=group(building);
+  landing.name='Glasaufzug · Fassadenanschluss';
+  landing.position.set(-20.25,0,17);
+  for(const s of [-1,1]){
+    block(landing,s*2.1,1.7,.45,.28,3.4,.9,metal);
+    block(landing,s*1.93,1.7,.2,.06,3.4,.4,gold);
+    for(let y=-3.6;y<=3.3;y+=3.4)block(landing,s*2.1,y,.4,.32,.22,.85,dark);
+    block(landing,s*1.47,1.65,.19,.94,3.3,.36,new T.MeshPhongMaterial({color:0x6498af,transparent:true,opacity:.48}));
+  }
+  block(landing,0,-.1,.2,4.2,.2,.4,metal);
+  block(landing,0,3.59,.66,4.5,.28,1.32,dark);
+  block(landing,0,3.56,1.33,4.45,.055,.04,gold);
   cabin.name='Glasaufzug';
   cabin.position.set(-20.25,-2,18.75);
   const pane=new T.MeshPhongMaterial({color:0x92dbff,transparent:true,opacity:.18,depthWrite:false,side:T.DoubleSide});
@@ -173,6 +186,15 @@ function spireEnvironment(scene){
   reception.visible=false;
   // Stable landmarks in world space, including water to the west.
   city.position.y=-448;
+  const apron=group(city);
+  apron.name='Gondel · Straßenpodest';
+  block(apron,45,-.25,0,10,.5,39,metal);
+  block(apron,43.85,.01,0,3.8,.02,4.6,dark);
+  for(const s of [-1,1]){
+    block(apron,43.85,.03,s*2.3,3.8,.025,.11,gold);
+    block(apron,43.85+s*1.9,.03,0,.11,.025,4.6,gold);
+    block(apron,49.5,.02,s*10,.12,.04,18,ice);
+  }
   const streets=canvasMap(2048,2048,(c,w,h)=>{
     c.fillStyle='#070e20';c.fillRect(0,0,w,h);
     const r=seeded(323);

@@ -43,14 +43,27 @@ function createGondola(root){
   bar(basket,-9,21,-24,11,9,4,navy);
   bar(basket,-9,22,-21.9,8,4,.35,led);
   bar(basket,16,6,0,1,1,45,led);
-  const stops={dach:[620,160],110:[320,-80]};
+  // The street landing is at -448 m. Keep the grating just above its deck.
+  const ground=-448*20+2;
+  const stops={dach:[620,160],110:[320,-80],eg:[380,ground]};
+  // Extend before each setback. Even the inner cable must clear the widest
+  // part of the building above the basket, including the diagonal braces.
+  function outreach(height){
+    const depth=-height/20;
+    let reach=0;
+    for(const [ledge,extra] of [[68,1.5],[159,1.5],[250,1.5],[346,3],[422,11]]){
+      const f=Math.min(1,Math.max(0,(depth-ledge+45)/42));
+      reach+=extra*f*f*(3-2*f);
+    }
+    return reach*20;
+  }
   let z=620,y=160,targetZ=z,targetY=y,extension=0,locked=false,t=0;
   const at=id=>z===stops[id][0]&&y===stops[id][1];
   const moving=()=>z!==targetZ||y!==targetY;
   const halt=()=>{targetZ=z;targetY=y};
   function aim(nextZ,nextY){
     if(locked)return;
-    targetZ=Math.max(86,Math.min(674,nextZ));targetY=Math.max(-80,Math.min(160,nextY));
+    targetZ=Math.max(86,Math.min(674,nextZ));targetY=Math.max(ground,Math.min(160,nextY));
   }
   function tick(dt,effects,short){
     t+=dt;
@@ -59,12 +72,14 @@ function createGondola(root){
     if(!locked){
       extension=Math.max(0,Math.min(1,extension+(deploy?1:-1)*dt*rate*1.25));
       if(extension===1&&moving()){
-        const f=Math.min(1,dt*rate*32/Math.hypot(targetZ-z,targetY-y));
+        const distance=Math.hypot(targetZ-z,targetY-y);
+        const speed=Math.min(400,32+Math.max(0,-80-y)*.65,32+distance*.7,32+(y-ground)*.8);
+        const f=Math.min(1,dt*rate*speed/distance);
         z=f===1?targetZ:z+(targetZ-z)*f;y=f===1?targetY:y+(targetY-y)*f;
       }
     }
-    const sway=effects&&!locked?extension*Math.sin(t*1.55)*(.35+(160-y)*.009):0;
-    const x=981+extension*26;
+    const sway=effects&&!locked?extension*Math.sin(t*1.55)*Math.min(4,.35+(160-y)*.009,(y-ground)*.03):0;
+    const x=981+extension*26+outreach(y);
     truck.position.z=z;basket.position.set(x+sway,y,z);
     for(const arm of arms){arm.position.x=(970+x+17)/2;arm.scale.x=x+17-970}
     basket.rotation.z=sway*.008;
@@ -76,7 +91,8 @@ function createGondola(root){
     lamp.color.setHex(locked?0xff4924:moving()&&Math.sin(t*6)<0?0xa35a05:0xffcf39);
   }
   return {rig,basket,tick,aim,halt,moving,go:id=>aim(...stops[id]),
-    get dock(){return extension===0?(at('110')?'110':at('dach')?'dach':null):null},
+    get dock(){return !moving()&&at('eg')?'eg':extension===0?(at('110')?'110':at('dach')?'dach':null):null},
+    ground,
     get y(){return y},get z(){return z},get locked(){return locked},
     lock(value){halt();locked=value}};
 }

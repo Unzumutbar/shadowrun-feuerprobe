@@ -117,7 +117,22 @@ test('Tablet access, sharing and offline use',async t=>{
   assert.equal(await p.getAttribute('#btnRoutes','aria-pressed'),'true');
   assert.equal(await locked('#btnPatrol'),'true');
   assert.equal(await p.locator('#tabs [data-locked=false]').count(),4);
+  const fullAccess=async()=>{
+    assert.equal(await p.locator('#tabs [data-locked=false]').count(),5);
+    for(const id of ['#btnGM','#btnRoutes','#btnPatrol','#btnCameras','#btnFields']){
+      assert.equal(await locked(id),'false');
+      assert.equal(await p.getAttribute(id,'aria-pressed'),'true');
+    }
+  };
+  await code('ZENIT');
+  await fullAccess();
+  await p.evaluate(()=>{window.drawShareQR=(_,url)=>{window.fullLink=url}});
+  await p.click('#tabletQR');
+  const fullLink=await p.evaluate(()=>window.fullLink);
+  await p.click('.closeQR');
   await p.click('#exitTablet');
+  await submit('ZENIT');
+  await p.waitForSelector('.gate [role=alert]:not(:empty)');
   await p.click('dialog.gate button[type=button]:visible');
   assert.equal(await current(),'garage');
   await p.evaluate(async()=>{await navigator.serviceWorker.ready});
@@ -128,9 +143,16 @@ test('Tablet access, sharing and offline use',async t=>{
   await code('TAKT');
   for(const id of ['#btnRoutes','#btnPatrol'])assert.equal(await p.getAttribute(id,'aria-pressed'),'true');
   await p.context().setOffline(false);
+  await p.goto(url+'?lang=de'+new URL(fullLink).hash);
+  await p.click('.sessionChoice button');
+  await fullAccess();
+  await p.goto(url);
+  await enter(' zenit ');
+  await fullAccess();
   for(const lang of ['de','en']){
     await p.goto(url.replace('tablet','codes')+'?lang='+lang);
     assert.match(await p.innerText('table'),/PANORAMA/);
+    assert.match(await p.innerText('table'),/ZENIT/);
     const pdf=await p.pdf({preferCSSPageSize:true});
     assert.equal(pdf.toString('latin1').match(/\/Type\s*\/Page\b/g).length,1);
   }

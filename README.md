@@ -121,7 +121,9 @@ Unter „Security“ lassen sich Kameras, Sichtfelder, Patrouillen und Wege im n
 
 „Lebendige Gala“ steuert die zusätzlichen Szenen im Salon auf 111 und auf der Sky-Terrasse auf 112. Ohne Gala bleiben die statischen Gäste sichtbar. „Umgebungseffekte“ unter „Grafik“ steuert auch das Blitzlicht des Fotografen und das Schwanken des Korbs.
 
-„Security“ → „Gondelfahrt“ öffnet die Wartungsgondel an der Ostfassade. Auf dem Tablet muss das Dach oder die 110 freigegeben sein. Die Regler bewegen den Korb seitlich und in der Höhe. „Halt“ stoppt ihn, „Dach“ und „110“ fahren die Stationen an. Ziehen schwenkt den Blick, „Außen“ und „Korb“ wechseln die Perspektive. „Zurück“ verlässt die Ansicht, „Aussteigen“ öffnet die angedockte Etage, sofern freigegeben. Beim Begehen startet der Etagenwechsel am Einstieg die Fahrt. Die Spielleitung kann die Gondel im Security-Menü auch von außen steuern und verriegeln. Position und Sperre gelten lokal bis zum Neuladen.
+„Security“ → „Gondelfahrt“ öffnet die Wartungsgondel an der Ostfassade. Auf dem Tablet muss das Dach oder die 110 freigegeben sein. Die Regler bewegen den Korb seitlich und in der Höhe. „Halt“ stoppt ihn, „Dach“, „110“ und „EG“ fahren die Stationen an. Das EG ist ein Außenhalt auf Straßenniveau. Ziehen schwenkt den Blick, „Außen“ und „Korb“ wechseln die Perspektive. „Zurück“ verlässt die Ansicht, „Aussteigen“ öffnet die angedockte Etage, sofern freigegeben. Beim Begehen startet der Etagenwechsel am Einstieg die Fahrt. Die Spielleitung kann die Gondel im Security-Menü auch von außen steuern und verriegeln. Position und Sperre gelten lokal bis zum Neuladen.
+
+Der SL-Vollzugriffscode öffnet alle fünf Etagen und aktiviert Admin, Wege, Patrouillen, Kameras und Sichtfelder. Diese Freigaben werden auch per Sitzungs-QR und Offline-Datei weitergegeben. Der Code zum Beenden bleibt separat.
 
 Die Codewörter dienen als Spielmechanik. Die Website ist statisch und enthält auch die SL-Daten. Für eine verbindliche Sperre des Tablets muss der Kioskmodus des Geräts auch die Browsernavigation einschränken.
 

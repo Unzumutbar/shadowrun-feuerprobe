@@ -1309,9 +1309,10 @@ body.outside main.app{display:block}
 #gondolaState,#craneDispatch{width:100%;display:flex;gap:5px;color:#91dbec}
 #craneDispatch button{flex:1;padding:3px}
 #boardGondola{flex:1;background:#194657}
-#gondolaHud{position:absolute;bottom:9px;left:50%;transform:translateX(-50%);width:min(580px,97%);z-index:5;display:grid;grid-template-columns:repeat(4,1fr);gap:5px;background:#071727ed;border:1px solid #6acde966;color:#ebf9ff;font:500 13px system-ui;border-radius:12px;padding:8px;max-height:70%;overflow:auto}
-#gondolaHud output{grid-column:1/4;color:#9be9ef;align-self:center;text-align:center}
-#gondolaHud label{grid-column:span 2;display:flex;align-items:center;gap:6px;padding:0 4px}
+#gondolaHud{position:absolute;bottom:9px;left:50%;transform:translateX(-50%);width:min(580px,97%);z-index:5;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;background:#071727ed;border:1px solid #6acde966;color:#ebf9ff;font:500 13px system-ui;border-radius:12px;padding:8px;max-height:70%;overflow:auto}
+#gondolaHud output{grid-column:1/9;color:#9be9ef;align-self:center;text-align:center}
+#gondolaHud button{grid-column:span 2}
+#gondolaHud label{grid-column:span 5;display:flex;align-items:center;gap:6px;padding:0 4px}
 #gondolaHud input{min-width:0;width:100%;height:32px;accent-color:#74efdb;touch-action:none}
 #gondolaHud button{font:inherit;border:1px solid #547792;background:#163552;color:inherit;min-height:40px;border-radius:7px;cursor:pointer}
 #gondolaHud button:disabled,#gondolaControls button:disabled,#btnGala:disabled{opacity:.55;cursor:default}
@@ -1367,6 +1368,7 @@ body:not(.outside) .stage .hint{display:none}
             <button id="parkGondola" type="button"></button>
             <button id="stopGondola" type="button"></button>
             <button id="dockGondola" type="button"></button>
+            <button id="groundGondola" type="button"></button>
           </div>
         </div>
         <button id="btnGM" type="button"><span></span></button>
@@ -2831,6 +2833,19 @@ function spireEnvironment(scene){
   block(crown,19,20,7,.38,24,.38,metal);light(crown,19,32,7,5,rose);
   const pad=mesh(crown,new T.RingGeometry(4,4.25,36),ice,-17,8.23,11);pad.rotation.x=-Math.PI/2;
   for(const x of [-22.35,-18.15])block(building,x,-222.3,18,.28,451.4,.45,metal);
+  // Anchored rails and a recessed, glazed landing at the level 111 foyer.
+  const landing=group(building);
+  landing.name='Glasaufzug · Fassadenanschluss';
+  landing.position.set(-20.25,0,17);
+  for(const s of [-1,1]){
+    block(landing,s*2.1,1.7,.45,.28,3.4,.9,metal);
+    block(landing,s*1.93,1.7,.2,.06,3.4,.4,gold);
+    for(let y=-3.6;y<=3.3;y+=3.4)block(landing,s*2.1,y,.4,.32,.22,.85,dark);
+    block(landing,s*1.47,1.65,.19,.94,3.3,.36,new T.MeshPhongMaterial({color:0x6498af,transparent:true,opacity:.48}));
+  }
+  block(landing,0,-.1,.2,4.2,.2,.4,metal);
+  block(landing,0,3.59,.66,4.5,.28,1.32,dark);
+  block(landing,0,3.56,1.33,4.45,.055,.04,gold);
   cabin.name='Glasaufzug';
   cabin.position.set(-20.25,-2,18.75);
   const pane=new T.MeshPhongMaterial({color:0x92dbff,transparent:true,opacity:.18,depthWrite:false,side:T.DoubleSide});
@@ -2860,6 +2875,15 @@ function spireEnvironment(scene){
   reception.visible=false;
   // Stable landmarks in world space, including water to the west.
   city.position.y=-448;
+  const apron=group(city);
+  apron.name='Gondel · Straßenpodest';
+  block(apron,45,-.25,0,10,.5,39,metal);
+  block(apron,43.85,.01,0,3.8,.02,4.6,dark);
+  for(const s of [-1,1]){
+    block(apron,43.85,.03,s*2.3,3.8,.025,.11,gold);
+    block(apron,43.85+s*1.9,.03,0,.11,.025,4.6,gold);
+    block(apron,49.5,.02,s*10,.12,.04,18,ice);
+  }
   const streets=canvasMap(2048,2048,(c,w,h)=>{
     c.fillStyle='#070e20';c.fillRect(0,0,w,h);
     const r=seeded(323);
@@ -3016,14 +3040,27 @@ function createGondola(root){
   bar(basket,-9,21,-24,11,9,4,navy);
   bar(basket,-9,22,-21.9,8,4,.35,led);
   bar(basket,16,6,0,1,1,45,led);
-  const stops={dach:[620,160],110:[320,-80]};
+  // The street landing is at -448 m. Keep the grating just above its deck.
+  const ground=-448*20+2;
+  const stops={dach:[620,160],110:[320,-80],eg:[380,ground]};
+  // Extend before each setback. Even the inner cable must clear the widest
+  // part of the building above the basket, including the diagonal braces.
+  function outreach(height){
+    const depth=-height/20;
+    let reach=0;
+    for(const [ledge,extra] of [[68,1.5],[159,1.5],[250,1.5],[346,3],[422,11]]){
+      const f=Math.min(1,Math.max(0,(depth-ledge+45)/42));
+      reach+=extra*f*f*(3-2*f);
+    }
+    return reach*20;
+  }
   let z=620,y=160,targetZ=z,targetY=y,extension=0,locked=false,t=0;
   const at=id=>z===stops[id][0]&&y===stops[id][1];
   const moving=()=>z!==targetZ||y!==targetY;
   const halt=()=>{targetZ=z;targetY=y};
   function aim(nextZ,nextY){
     if(locked)return;
-    targetZ=Math.max(86,Math.min(674,nextZ));targetY=Math.max(-80,Math.min(160,nextY));
+    targetZ=Math.max(86,Math.min(674,nextZ));targetY=Math.max(ground,Math.min(160,nextY));
   }
   function tick(dt,effects,short){
     t+=dt;
@@ -3032,12 +3069,14 @@ function createGondola(root){
     if(!locked){
       extension=Math.max(0,Math.min(1,extension+(deploy?1:-1)*dt*rate*1.25));
       if(extension===1&&moving()){
-        const f=Math.min(1,dt*rate*32/Math.hypot(targetZ-z,targetY-y));
+        const distance=Math.hypot(targetZ-z,targetY-y);
+        const speed=Math.min(400,32+Math.max(0,-80-y)*.65,32+distance*.7,32+(y-ground)*.8);
+        const f=Math.min(1,dt*rate*speed/distance);
         z=f===1?targetZ:z+(targetZ-z)*f;y=f===1?targetY:y+(targetY-y)*f;
       }
     }
-    const sway=effects&&!locked?extension*Math.sin(t*1.55)*(.35+(160-y)*.009):0;
-    const x=981+extension*26;
+    const sway=effects&&!locked?extension*Math.sin(t*1.55)*Math.min(4,.35+(160-y)*.009,(y-ground)*.03):0;
+    const x=981+extension*26+outreach(y);
     truck.position.z=z;basket.position.set(x+sway,y,z);
     for(const arm of arms){arm.position.x=(970+x+17)/2;arm.scale.x=x+17-970}
     basket.rotation.z=sway*.008;
@@ -3049,7 +3088,8 @@ function createGondola(root){
     lamp.color.setHex(locked?0xff4924:moving()&&Math.sin(t*6)<0?0xa35a05:0xffcf39);
   }
   return {rig,basket,tick,aim,halt,moving,go:id=>aim(...stops[id]),
-    get dock(){return extension===0?(at('110')?'110':at('dach')?'dach':null):null},
+    get dock(){return !moving()&&at('eg')?'eg':extension===0?(at('110')?'110':at('dach')?'dach':null):null},
+    ground,
     get y(){return y},get z(){return z},get locked(){return locked},
     lock(value){halt();locked=value}};
 }
@@ -3216,8 +3256,8 @@ function createTour(){
     <div id="gondolaHud" hidden>
       <output id="gStatus"></output><button id="gPause"></button>
       <label><span></span><input id="gRail" type="range" min="86" max="674"></label>
-      <label><span></span><input id="gHeight" type="range" min="-80" max="160"></label>
-      <button id="gRoof"></button><button id="gDock"></button>
+      <label><span></span><input id="gHeight" type="range" min="-560" max="160"></label>
+      <button id="gRoof"></button><button id="gDock"></button><button id="gGround"></button>
       <button id="gView"></button><button id="leaveGondola"></button>
       <button id="dockExit" hidden></button>
     </div>`);
@@ -3246,6 +3286,7 @@ function createTour(){
   }
   el('boardGondola').onclick=()=>board();
   el('parkGondola').onclick=()=>gondola.go('dach');
+  el('groundGondola').onclick=()=>gondola.go('eg');
   el('dockGondola').onclick=()=>{if(allowed('110'))gondola.go('110')};
   el('stopGondola').onclick=el('gPause').onclick=()=>gondola.halt();
   el('lockGondola').onclick=()=>{
@@ -3256,8 +3297,17 @@ function createTour(){
   el('leaveGondola').onclick=()=>leave(ride.origin,true);
   el('dockExit').onclick=()=>{if(gondola.dock&&allowed(gondola.dock))leave(gondola.dock)};
   el('gRoof').onclick=()=>{ride.manual=false;gondola.go('dach')};
+  el('gGround').onclick=()=>{ride.manual=false;gondola.go('eg')};
   el('gDock').onclick=()=>{ride.manual=false;if(allowed('110'))gondola.go('110')};
-  for(const id of ['gRail','gHeight'])el(id).oninput=()=>{ride.manual=true;gondola.aim(+el('gRail').value,+el('gHeight').value)};
+  // Reserve the upper third for precise positioning at the penthouse windows.
+  function syncSliders(){
+    el('gRail').value=gondola.z;
+    el('gHeight').value=gondola.y>=-80?gondola.y:-80-480*(gondola.y+80)/(gondola.ground+80);
+  }
+  for(const id of ['gRail','gHeight'])el(id).oninput=()=>{
+    const h=+el('gHeight').value;
+    ride.manual=true;gondola.aim(+el('gRail').value,h>=-80?h:-80+(-80-h)/480*(gondola.ground+80));
+  };
   function gondolaUI(){
     if(!gondola)return;
     const lock=gondola.locked;
@@ -3269,6 +3319,7 @@ function createTour(){
     el('parkGondola').textContent=txt('↑ Dach','↑ Roof');
     el('stopGondola').textContent=el('gPause').textContent=txt('Halt','Stop');
     el('dockGondola').textContent='↓ 110';
+    el('groundGondola').textContent=el('gGround').textContent=txt('↓ EG','↓ Street');
     el('dockGondola').disabled=!allowed('110');
     el('lockGondola').textContent=lock?txt('Entriegeln','Unlock'):txt('Verriegeln','Lock');
     el('gondolaHud').hidden=!aboard();
@@ -3280,7 +3331,7 @@ function createTour(){
     el('gDock').disabled=!allowed('110');
     el('gView').textContent=ride.inside?txt('Außen','Outside'):txt('Korb','Inside');
     el('leaveGondola').textContent=txt('Zurück','Back');
-    if(!ride.manual){el('gRail').value=gondola.z;el('gHeight').value=gondola.y}
+    if(!ride.manual)syncSliders();
   }
   function viewGondola(){
     const stop=gondola.dock;
@@ -3291,16 +3342,16 @@ function createTour(){
     }else{
       point.y+=18;
       const d=Math.max(138,95/camera.aspect),angle=Math.max(-1.22,Math.min(1.22,yaw+.48));
-      snap(point.clone().add(vec(Math.cos(angle)*d,42-pitch*75,Math.sin(angle)*d)),point);
+      snap(point.clone().add(vec(Math.cos(angle)*d,Math.max(8+gondola.ground-gondola.y,42-pitch*75),Math.sin(angle)*d)),point);
     }
-    const label=stop==='dach'?txt('Geparkt · Dach','Parked · Roof'):stop&&allowed(stop)?txt('Angedockt · 110','Docked · 110'):
+    const label=stop==='eg'?txt('EG · Straßenniveau','Street level'):stop==='dach'?txt('Geparkt · Dach','Parked · Roof'):stop&&allowed(stop)?txt('Angedockt · 110','Docked · 110'):
       (gondola.moving()?txt('Unterwegs','Moving'):txt('Halt','Stopped'))+' · '+((gondola.y-160)/20).toFixed(1)+' m';
     const status=el('gStatus'),hint=label+txt('  ·  Ziehen zum Umsehen','  ·  Drag to look around');
     if(status.textContent!==hint)status.textContent=hint;
-    el('dockExit').hidden=!stop||!allowed(stop);
+    el('dockExit').hidden=!stop||stop==='eg'||!allowed(stop);
     const exit=txt('Aussteigen · ','Disembark · ')+(stop==='110'?'110':txt('Dach','Roof'));
     if(el('dockExit').textContent!==exit)el('dockExit').textContent=exit;
-    if(!ride.manual){el('gRail').value=gondola.z;el('gHeight').value=gondola.y}
+    if(!ride.manual)syncSliders();
     if(!gondola.moving())ride.manual=false;
   }
   const panels=['security','display'];
@@ -3523,7 +3574,7 @@ function createTour(){
     sample(t);gondola.tick(dt,prefs.effects,prefs.short);animate(t);
     if(!el('securityMenu').hidden){
       const stateLabel=gondola.locked?txt('Verriegelt','Locked'):gondola.moving()?txt('Unterwegs','Moving'):
-        gondola.dock==='dach'?txt('Geparkt','Parked'):gondola.dock==='110'&&allowed('110')?txt('Angedockt · 110','Docked · 110'):txt('Halt','Stopped');
+        gondola.dock==='eg'?txt('Straßenniveau','Street level'):gondola.dock==='dach'?txt('Geparkt','Parked'):gondola.dock==='110'&&allowed('110')?txt('Angedockt · 110','Docked · 110'):txt('Halt','Stopped');
       const label=txt('Ostfassade · ','East façade · ')+stateLabel;
       if(el('gondolaState').textContent!==label)el('gondolaState').textContent=label;
     }
@@ -3966,6 +4017,7 @@ function buildLevel(L,primary=true,below=false){
   rooms.forEach(r=>{add('h:'+r.y,r.x,r.x+r.w);add('h:'+(r.y+r.h),r.x,r.x+r.w);add('v:'+r.x,r.y,r.y+r.h);add('v:'+(r.x+r.w),r.y,r.y+r.h);});
   (L.ops||[]).forEach(o=>{if(o.gm&&!gm&&o.k==='hidden')return;const hz=o.w>=o.h;const k=hz?'h:'+(o.y+o.h/2):'v:'+(o.x+o.w/2);if(lines.has(k))lines.get(k).ops.push({o,a:hz?o.x:o.y,b:hz?o.x+o.w:o.y+o.h});});
   const xs=[...new Set(rooms.flatMap(r=>[r.x,r.x+r.w]))],ys=[...new Set(rooms.flatMap(r=>[r.y,r.y+r.h]))];
+  const windows=[],joints=new Map();
   for(const [k,ln] of lines){
     const hz=k[0]==='h',c=+k.slice(2);
     const lo=Math.min(...ln.iv.map(v=>v[0])),hi=Math.max(...ln.iv.map(v=>v[1]));
@@ -3992,6 +4044,17 @@ function buildLevel(L,primary=true,below=false){
       if(last&&last.b===a&&last.kind===kind&&last.op===op)last.b=b;else pieces.push({a,b,kind:kind||'none',op});
     }
     pieces.forEach((p,i)=>{
+      const glazing=!p.op&&(p.kind==='panorama'||p.kind==='tinted');
+      if(glazing)windows.push({hz,c,...p});
+      if(glazing||!p.op&&p.kind==='wall'){
+        for(const u of [p.a,p.b]){
+          const x=hz?u:c,z=hz?c:u,key=x+','+z;
+          if(!joints.has(key))joints.set(key,{x,z,count:0,wall:false});
+          const joint=joints.get(key);
+          if(glazing)joint.count++;else joint.wall=true;
+        }
+      }
+      if(glazing)return;
       const prevOp=i>0&&pieces[i-1].b===p.a&&pieces[i-1].op,nextOp=i<pieces.length-1&&pieces[i+1].a===p.b&&pieces[i+1].op;
       const ext=p.op?0:(p.kind==='vault'?6:T/2);const a=p.a-(prevOp?0:ext),b=p.b+(nextOp?0:ext);
       if(pool&&hz&&c===edge&&p.kind==='rail'&&a<pool.x+pool.w&&b>pool.x){
@@ -4003,6 +4066,23 @@ function buildLevel(L,primary=true,below=false){
         if(b>296)wallPiece(g,hz,c,296,b,p.kind,null,{H,top,T,clampTop,gm,lid:L.id});
       }else wallPiece(g,hz,c,a,b,p.kind,p.op&&p.op.o,{H,top,T,clampTop,gm,lid:L.id});
     });
+  }
+
+  // Ein gemeinsamer Pfosten pro Ecke. Massive Wände und der Wintergarten
+  // bringen bereits einen Abschluss mit. Die Rahmen stoßen bündig daran.
+  const trim=mat('ink-2',{color:0x29465c,metalness:.32,roughness:.28});
+  for(const j of joints.values()){
+    if(!j.count)continue;
+    const {x,z}=j;
+    if(j.wall){j.inset=T/2;continue}
+    if((x===960&&z===230)||(x===700&&z===150)){j.inset=1.6;continue}
+    const r=j.inset=j.count>1?2.5:2;
+    box(g,x-r,z-r,x+r,z+r,0,top,trim,false).name='Fenster · Anschluss';
+  }
+  for(const {hz,c,a,b,kind} of windows){
+    const inset=u=>joints.get(hz?u+','+c:c+','+u).inset;
+    const start=a+inset(a),end=b-inset(b);
+    if(end>start)wallPiece(g,hz,c,start,end,kind,null,{H,top,T,clampTop,gm,lid:L.id});
   }
 
   // Einrichtung, Personen, Sensoren
@@ -4075,14 +4155,17 @@ function wallPiece(g,hz,c,a,b,kind,o,{H,top,T,clampTop,gm,lid}){
       colliders.push(hz?[a,c-2,b,c+2,0]:[c-2,a,c+2,b,0]);
       seg(0,6,wall,5,false,false);
       seg(6,7.5,trim,4,false,false);
-      const window=seg(7.5,H.wall-4,pane,1.8,false,false);
-      window.name='Panoramafenster';
-      seg(Math.min(top-1.6,H.wall-4),H.wall,trim,4,false,false);
+      const head=Math.min(top-1.6,H.wall-4);
+      seg(head,H.wall,trim,4,false,false);
       const bays=Math.max(1,Math.round((b-a)/54));
-      for(let i=0;i<=bays;i++){
-        const u=a+i*(b-a)/bays;
-        if(hz)box(g,u-1,c-1.8,u+1,c+1.8,6,top,trim,false);
-        else box(g,c-1.8,u-1,c+1.8,u+1,6,top,trim,false);
+      for(let i=0;i<bays;i++){
+        const u=a+i*(b-a)/bays,v=a+(i+1)*(b-a)/bays;
+        const left=u+(i?1:0),right=v-(i+1<bays?1:0);
+        const panel=hz?box(g,left,c-.9,right,c+.9,7.5,head,pane,false):box(g,c-.9,left,c+.9,right,7.5,head,pane,false);
+        panel.name='Panoramafenster';
+        if(!i)continue;
+        if(hz)box(g,u-1,c-1.8,u+1,c+1.8,7.5,head,trim,false);
+        else box(g,c-1.8,u-1,c+1.8,u+1,7.5,head,trim,false);
       }
       return;
     }

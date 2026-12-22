@@ -377,6 +377,7 @@ function buildLevel(L,primary=true,below=false){
   rooms.forEach(r=>{add('h:'+r.y,r.x,r.x+r.w);add('h:'+(r.y+r.h),r.x,r.x+r.w);add('v:'+r.x,r.y,r.y+r.h);add('v:'+(r.x+r.w),r.y,r.y+r.h);});
   (L.ops||[]).forEach(o=>{if(o.gm&&!gm&&o.k==='hidden')return;const hz=o.w>=o.h;const k=hz?'h:'+(o.y+o.h/2):'v:'+(o.x+o.w/2);if(lines.has(k))lines.get(k).ops.push({o,a:hz?o.x:o.y,b:hz?o.x+o.w:o.y+o.h});});
   const xs=[...new Set(rooms.flatMap(r=>[r.x,r.x+r.w]))],ys=[...new Set(rooms.flatMap(r=>[r.y,r.y+r.h]))];
+  const windows=[],joints=new Map();
   for(const [k,ln] of lines){
     const hz=k[0]==='h',c=+k.slice(2);
     const lo=Math.min(...ln.iv.map(v=>v[0])),hi=Math.max(...ln.iv.map(v=>v[1]));
@@ -403,6 +404,17 @@ function buildLevel(L,primary=true,below=false){
       if(last&&last.b===a&&last.kind===kind&&last.op===op)last.b=b;else pieces.push({a,b,kind:kind||'none',op});
     }
     pieces.forEach((p,i)=>{
+      const glazing=!p.op&&(p.kind==='panorama'||p.kind==='tinted');
+      if(glazing)windows.push({hz,c,...p});
+      if(glazing||!p.op&&p.kind==='wall'){
+        for(const u of [p.a,p.b]){
+          const x=hz?u:c,z=hz?c:u,key=x+','+z;
+          if(!joints.has(key))joints.set(key,{x,z,count:0,wall:false});
+          const joint=joints.get(key);
+          if(glazing)joint.count++;else joint.wall=true;
+        }
+      }
+      if(glazing)return;
       const prevOp=i>0&&pieces[i-1].b===p.a&&pieces[i-1].op,nextOp=i<pieces.length-1&&pieces[i+1].a===p.b&&pieces[i+1].op;
       const ext=p.op?0:(p.kind==='vault'?6:T/2);const a=p.a-(prevOp?0:ext),b=p.b+(nextOp?0:ext);
       if(pool&&hz&&c===edge&&p.kind==='rail'&&a<pool.x+pool.w&&b>pool.x){
@@ -414,6 +426,23 @@ function buildLevel(L,primary=true,below=false){
         if(b>296)wallPiece(g,hz,c,296,b,p.kind,null,{H,top,T,clampTop,gm,lid:L.id});
       }else wallPiece(g,hz,c,a,b,p.kind,p.op&&p.op.o,{H,top,T,clampTop,gm,lid:L.id});
     });
+  }
+
+  // Ein gemeinsamer Pfosten pro Ecke. Massive Wände und der Wintergarten
+  // bringen bereits einen Abschluss mit. Die Rahmen stoßen bündig daran.
+  const trim=mat('ink-2',{color:0x29465c,metalness:.32,roughness:.28});
+  for(const j of joints.values()){
+    if(!j.count)continue;
+    const {x,z}=j;
+    if(j.wall){j.inset=T/2;continue}
+    if((x===960&&z===230)||(x===700&&z===150)){j.inset=1.6;continue}
+    const r=j.inset=j.count>1?2.5:2;
+    box(g,x-r,z-r,x+r,z+r,0,top,trim,false).name='Fenster · Anschluss';
+  }
+  for(const {hz,c,a,b,kind} of windows){
+    const inset=u=>joints.get(hz?u+','+c:c+','+u).inset;
+    const start=a+inset(a),end=b-inset(b);
+    if(end>start)wallPiece(g,hz,c,start,end,kind,null,{H,top,T,clampTop,gm,lid:L.id});
   }
 
   // Einrichtung, Personen, Sensoren
@@ -486,14 +515,17 @@ function wallPiece(g,hz,c,a,b,kind,o,{H,top,T,clampTop,gm,lid}){
       colliders.push(hz?[a,c-2,b,c+2,0]:[c-2,a,c+2,b,0]);
       seg(0,6,wall,5,false,false);
       seg(6,7.5,trim,4,false,false);
-      const window=seg(7.5,H.wall-4,pane,1.8,false,false);
-      window.name='Panoramafenster';
-      seg(Math.min(top-1.6,H.wall-4),H.wall,trim,4,false,false);
+      const head=Math.min(top-1.6,H.wall-4);
+      seg(head,H.wall,trim,4,false,false);
       const bays=Math.max(1,Math.round((b-a)/54));
-      for(let i=0;i<=bays;i++){
-        const u=a+i*(b-a)/bays;
-        if(hz)box(g,u-1,c-1.8,u+1,c+1.8,6,top,trim,false);
-        else box(g,c-1.8,u-1,c+1.8,u+1,6,top,trim,false);
+      for(let i=0;i<bays;i++){
+        const u=a+i*(b-a)/bays,v=a+(i+1)*(b-a)/bays;
+        const left=u+(i?1:0),right=v-(i+1<bays?1:0);
+        const panel=hz?box(g,left,c-.9,right,c+.9,7.5,head,pane,false):box(g,c-.9,left,c+.9,right,7.5,head,pane,false);
+        panel.name='Panoramafenster';
+        if(!i)continue;
+        if(hz)box(g,u-1,c-1.8,u+1,c+1.8,7.5,head,trim,false);
+        else box(g,c-1.8,u-1,c+1.8,u+1,7.5,head,trim,false);
       }
       return;
     }

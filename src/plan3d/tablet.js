@@ -127,7 +127,7 @@ function createTablet(){
     field.value='';
     const id=Object.keys(TABLET_KEYS).find(key=>TABLET_KEYS[key]===hex);
     if(!id||(req.id==='exit')!==(id==='exit')||
-       (req.id==='start'&&!ORDER.includes(id)&&id!=='bundle')){
+       (req.id==='start'&&!ORDER.includes(id)&&id!=='bundle'&&id!=='all')){
       error.textContent=text('Falsches Codewort. Erneut versuchen.','Incorrect codeword. Try again.');
       field.focus();return;
     }
@@ -140,7 +140,9 @@ function createTablet(){
     dialog.close();pending=null;
     grant(id,pass);
     const floor=ORDER.includes(id);
-    if(id==='fields'){
+    if(id==='all'){
+      for(const key of Object.values(gates))state[key]=true;
+    }else if(id==='fields'){
       // Das Sichtfeld darf vor dem Kameracode freigeschaltet werden,
       // aber allein noch keine Kamerapositionen verraten.
       if(unlocked.has('cameras'))state.cameras=state.fields=true;
@@ -153,7 +155,7 @@ function createTablet(){
     }else{
       renderUI();rebuild();
     }
-    const label=id==='bundle'?text('Sammelcode','Group code'):permissionName(id);
+    const label=id==='all'?text('Vollzugriff inkl. Admin','Full access including Admin'):id==='bundle'?text('Sammelcode','Group code'):permissionName(id);
     notice.textContent=(known?text('Bereits freigeschaltet: ','Already unlocked: '):text('Freigeschaltet: ','Unlocked: '))+label;
     (document.fullscreenElement||document.body).append(notice);
     clearTimeout(timer);
@@ -188,6 +190,13 @@ function createTablet(){
   }
   const bundle=['garage','111','112','dach'];
   function grant(id,pass){
+    if(passes.has('all'))return;
+    if(id==='all'){
+      passes.clear();
+      for(const key of [...ORDER,...Object.values(gates)])unlocked.add(key);
+      passes.set(id,pass);
+      return;
+    }
     if(id==='bundle'){
       for(const key of bundle){
         unlocked.add(key);
@@ -222,7 +231,7 @@ function createTablet(){
       if(!Object.hasOwn(TABLET_PASSES,id)||!/^[a-f0-9]{24}$/.test(pass))continue;
       if(await digest(pass)===TABLET_PASSES[id])tokens.set(id,pass);
     }
-    if(!tokens.has('bundle')&&!ORDER.some(id=>tokens.has(id)))return false;
+    if(!tokens.has('all')&&!tokens.has('bundle')&&!ORDER.some(id=>tokens.has(id)))return false;
     for(const [id,pass] of tokens)grant(id,pass);
     const floor=incoming.get('floor');
     state.cur=ORDER.includes(floor)&&unlocked.has(floor)?floor:ORDER.find(id=>unlocked.has(id));
