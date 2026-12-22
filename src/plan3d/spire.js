@@ -97,9 +97,10 @@ function spireEnvironment(scene){
       mesh(building,new T.IcosahedronGeometry(1.4+rng(),0),garden,-17+3*i,hi+.1,15);
   }
   for(const k of [-1,1]){
-    strut(building,[0,-68,16],[k*22,-4.2,16],2,metal);
-    strut(building,[0,-68,17.05],[k*22,-4.2,17.05],.55,gold);
-    strut(building,[k*19,-68,-13],[k*22,-4.2,-16],2.3,metal);
+    // Sitz unter der Platte von 110. Die Lichtleiste endet vor der Stirnkante.
+    strut(building,[0,-68,16],[k*21.85,-4.2,15.85],2,metal);
+    strut(building,[0,-68,17.05],[k*21.6,-4.95,16.9],.55,gold);
+    strut(building,[k*19,-68,-13],[k*21.75,-4.2,-15.75],2.3,metal);
     block(building,k*18,-39,0,3,44,22,dark);
   }
   block(building,0,-257,16.3,2.1,380,1,dark);

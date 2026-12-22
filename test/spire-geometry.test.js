@@ -70,6 +70,18 @@ test('Meridian Spire exterior, terrace, glazing and ramp geometry',async t=>{
     const ray=new THREE.Raycaster(new THREE.Vector3(x,10,z),new THREE.Vector3(0,-1,0),0,11);
     return ray.intersectObjects(world.getObjectByName('112').children.filter(o=>o.isMesh)).length>0;
   })));
+  await view('112','ost110',[960,-129,592],[390,106,100]);
+  await view('112','sued110',[865,-129,720],[230,102,323]);
+  await view('112','nord110',[565,-129,40],[245,125,-660]);
+  assert.ok(await p.evaluate(()=>{
+    const floor=world.getObjectByName('110');
+    const samples=[[500,40,0,1],[960,495,-1,0],[960,605,-1,0],[960,710,-1,0],[882,720,0,-1]];
+    return samples.every(([x,z,dx,dz])=>[-8,32].every(h=>{
+      const ray=new THREE.Raycaster(new THREE.Vector3(x-10*dx,floor.position.y+h,z-10*dz),new THREE.Vector3(dx,0,dz));
+      const hit=ray.intersectObjects(floor.children.filter(o=>o.isMesh))[0];
+      return hit&&Math.abs(hit.distance-(h<0?10:7))<.01;
+    }));
+  }));
   await view('garage','rampe',[839,28,193],[-400,242,364]);
   assert.ok(await p.evaluate(()=>!sensors.some(s=>s.k==='cam'&&s.x===952&&s.z===48)&&blocked(800,120)&&stairHeight(880,170)===32));
   assert.deepEqual(errors,[]);

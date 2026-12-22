@@ -409,6 +409,20 @@ function buildLevel(L,primary=true,below=false){
     }else slabBox(g,r,slab,y1,m,holes);
   });
   if(L.id==='111'||L.id==='112')conservatoryWalls(g,primary&&!walk.on?top:FLOOR_M*S,L.id==='112');
+  if(L.id==='110'){
+    // Nur die Rücksprünge am äußeren Plattenrand verkleiden. Die Räume,
+    // Türöffnungen und Kollisionsflächen des Plans bleiben unverändert.
+    const r=T/2,concrete=mat('floor-tech',{roughness:.95}),panel=mat('wall',{roughness:.7});
+    for(const [x,z,right,back] of [
+      [300,40,960,50],    // Nordseite unter Terrasse und Wintergarten
+      [900,490,960,500],  // über und zwischen den beiden Liftkernen im Plan
+      [900,570,960,640],
+      [820,700,960,720]   // Südostecke unter dem Privatbalkon
+    ]){
+      box(g,x,z,right,back,slab,0,concrete,false);
+      box(g,x+r,z===40?z-r:z+r,right+r,back===720?back+r:back-r,0,top,panel,false);
+    }
+  }
 
   // Wände aus den Raumkanten: jede Kante wird beidseitig abgetastet, Öffnungen schneiden sie auf
   const lines=new Map();const add=(k,a,b)=>{if(!lines.has(k))lines.set(k,{iv:[],ops:[]});lines.get(k).iv.push([a,b]);};

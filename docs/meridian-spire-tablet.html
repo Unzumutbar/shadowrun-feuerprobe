@@ -5640,9 +5640,10 @@ function spireEnvironment(scene){
       mesh(building,new T.IcosahedronGeometry(1.4+rng(),0),garden,-17+3*i,hi+.1,15);
   }
   for(const k of [-1,1]){
-    strut(building,[0,-68,16],[k*22,-4.2,16],2,metal);
-    strut(building,[0,-68,17.05],[k*22,-4.2,17.05],.55,gold);
-    strut(building,[k*19,-68,-13],[k*22,-4.2,-16],2.3,metal);
+    // Sitz unter der Platte von 110. Die Lichtleiste endet vor der Stirnkante.
+    strut(building,[0,-68,16],[k*21.85,-4.2,15.85],2,metal);
+    strut(building,[0,-68,17.05],[k*21.6,-4.95,16.9],.55,gold);
+    strut(building,[k*19,-68,-13],[k*21.75,-4.2,-15.75],2.3,metal);
     block(building,k*18,-39,0,3,44,22,dark);
   }
   block(building,0,-257,16.3,2.1,380,1,dark);
@@ -6903,6 +6904,20 @@ function buildLevel(L,primary=true,below=false){
     }else slabBox(g,r,slab,y1,m,holes);
   });
   if(L.id==='111'||L.id==='112')conservatoryWalls(g,primary&&!walk.on?top:FLOOR_M*S,L.id==='112');
+  if(L.id==='110'){
+    // Nur die Rücksprünge am äußeren Plattenrand verkleiden. Die Räume,
+    // Türöffnungen und Kollisionsflächen des Plans bleiben unverändert.
+    const r=T/2,concrete=mat('floor-tech',{roughness:.95}),panel=mat('wall',{roughness:.7});
+    for(const [x,z,right,back] of [
+      [300,40,960,50],    // Nordseite unter Terrasse und Wintergarten
+      [900,490,960,500],  // über und zwischen den beiden Liftkernen im Plan
+      [900,570,960,640],
+      [820,700,960,720]   // Südostecke unter dem Privatbalkon
+    ]){
+      box(g,x,z,right,back,slab,0,concrete,false);
+      box(g,x+r,z===40?z-r:z+r,right+r,back===720?back+r:back-r,0,top,panel,false);
+    }
+  }
 
   // Wände aus den Raumkanten: jede Kante wird beidseitig abgetastet, Öffnungen schneiden sie auf
   const lines=new Map();const add=(k,a,b)=>{if(!lines.has(k))lines.set(k,{iv:[],ops:[]});lines.get(k).iv.push([a,b]);};
