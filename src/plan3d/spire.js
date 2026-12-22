@@ -98,7 +98,7 @@ function spireEnvironment(scene){
   }
   for(const k of [-1,1]){
     strut(building,[0,-68,16],[k*22,-4.2,16],2,metal);
-    strut(building,[0,-68,17.1],[k*22,-4.2,17.1],.55,gold);
+    strut(building,[0,-68,17.05],[k*22,-4.2,17.05],.55,gold);
     strut(building,[k*19,-68,-13],[k*22,-4.2,-16],2.3,metal);
     block(building,k*18,-39,0,3,44,22,dark);
   }
@@ -113,19 +113,40 @@ function spireEnvironment(scene){
   const warm=facade(24,1,true);
   warm.color.set(0xffbf79);
   for(let i=0;i<2;i++){
-    block(crown,0,2+i*4,0,46,4,34,warm);
-    block(crown,0,i*4,0,48,.85,36,gold);
+    // Die Nordostecke bleibt für den zweigeschossigen Wintergarten frei.
+    block(crown,-6.5,2+i*4,0,33,4,34,warm);
+    block(crown,16.5,2+i*4,4.75,13,4,24.5,warm);
+    const panes=group(crown);
+    panes.position.set(-25,i*4,-19);
+    panes.scale.setScalar(1/20);
+    conservatoryWalls(panes,80,i===1);
+    // Recess the trim between the lift rails without breaking the façade.
+    if(i===0)block(crown,0,0,-.5,48,.85,35,gold);
+    else{
+      block(crown,-7,4,-.5,34,.85,35,gold);
+      block(crown,17,4,4.75,14,.85,24.5,gold);
+    }
+    block(crown,-23.25,i*4,17.5,1.5,.85,1,gold);
+    block(crown,3,i*4,17.5,42,.85,1,gold);
     for(let j=-2;j<=2;j++)light(crown,j*10,i*4,18.3,14,gold);
+  }
+  for(const x of [11.5,15,18,21.5]){
+    block(crown,x,1,-15,.14,2,.14,metal);
+    mesh(crown,new T.IcosahedronGeometry(.78,1),garden,x,2,-15);
   }
   block(crown,0,8,0,47,.4,35,gold);
   for(let i=0;i<15;i++)mesh(crown,new T.IcosahedronGeometry(.8,0),garden,-9+i*1.3,4.6,17.45);
   const pyramid=mesh(crown,new T.ConeGeometry(7.78,4,4),gold,.5,10,-1);pyramid.rotation.y=Math.PI/4;
-  block(crown,12,8.2,-12,13,.4,9.5,0x569b97);
+  block(crown,16.5,8.2,-12.25,13,.4,9.5,0x569b97);
+  const winterRoof=conservatoryRoof(crown);
+  winterRoof.position.set(16.5,8.4,-12.25);
+  winterRoof.scale.setScalar(1/20);
   block(crown,19,20,7,.38,24,.38,metal);light(crown,19,32,7,5,rose);
   block(crown,24,4,12,1.7,1,3,metal);
   const pad=mesh(crown,new T.RingGeometry(4,4.25,36),ice,-17,8.23,11);pad.rotation.x=-Math.PI/2;
-  for(const x of [-22,-18.5])block(building,x,-224,18,.28,448,.45,metal);
-  cabin.position.set(-20.25,-2,18.55);
+  for(const x of [-22.35,-18.15])block(building,x,-222.3,18,.28,451.4,.45,metal);
+  cabin.name='Glasaufzug';
+  cabin.position.set(-20.25,-2,18.75);
   const pane=new T.MeshPhongMaterial({color:0x92dbff,transparent:true,opacity:.18,depthWrite:false,side:T.DoubleSide});
   block(cabin,0,0,0,3.5,3.25,2.4,pane);
   for(const k of [-1,1]){
@@ -171,10 +192,17 @@ function spireEnvironment(scene){
   block(city,200,-4,0,2300,7,3400,new T.MeshBasicMaterial({map:streets}));
   block(city,-1350,-6,0,1050,7,3400,0x174261);
   const windows=Array.from({length:6},()=>facade(12,40));
+  const needle=group(city);
+  needle.name='Space Needle';
+  needle.position.set(-340,0,-275);
+  needle.scale.y=1.5;
   for(let i=0;i<260;i++){
     const a=i*2.4,r=113+Math.sqrt(i)*66,x=Math.sin(a)*r,z=Math.cos(a)*r;
     if(x<-830||Math.abs(x)<32||Math.abs(z)<26||(z>0&&Math.abs(x-.48*z)<85))continue;
     const h=35+rng()**2*(r<300?145:325),w=25+32*rng();
+    // Keep the entire observation deck clear, including the corners of nearby towers.
+    if(Math.hypot(Math.max(0,Math.abs(x-needle.position.x)-w/2),
+                  Math.max(0,Math.abs(z-needle.position.z)-w/2))<36)continue;
     const g=i<115?city:detail;
     block(g,x,h/2,z,w,h,w,windows[i%6]);
     block(g,x,h+3,z,w*.69,6,w*.69,0x101a2a);
@@ -192,10 +220,10 @@ function spireEnvironment(scene){
     if(i%4===0)block(city,i*58,.8,0,1,.2,1950,0xb06548);
     block(city,-930,2,i*43,97,5,12,dark);
   }
-  for(const k of [-1,1])strut(city,[-340+k*24,0,-275],[-340-k*6,151,-275],5,metal);
+  for(const k of [-1,1])strut(needle,[k*24,0,0],[-k*6,151,0],5,metal);
   for(const [h,r,c] of [[151,25,metal],[159,29,gold],[164,24,dark],[169,17,ice]])
-    mesh(city,new T.CylinderGeometry(r*.75,r,6,24),c,-340,h,-275);
-  block(city,-340,180,-275,1,34,1,metal);
+    mesh(needle,new T.CylinderGeometry(r*.75,r,6,24),c,0,h,0);
+  block(needle,0,180,0,1,34,1,metal);
   for(let i=0;i<12;i++){
     const w=265-i*17;
     block(city,430,14+28*i,-593,w,28,w,windows[i%6]);
@@ -227,18 +255,8 @@ function spireEnvironment(scene){
     const g=group(traffic);block(g,0,0,0,5,1.5,2,metal);block(g,0,.7,0,3,.7,1.8,ice);
     light(g,2,0,0,8,ice);light(g,-2,0,0,6,rose);
   }
-  // P2 is a cutaway. No interactive surfaces beyond the plan boundary.
-  for(const k of [-1,1]){
-    block(garage,k*28,-.45,0,10,.7,50,dark);
-    block(garage,0,-.45,k*21,46,.7,8,dark);
-    for(let i=-3;i<=3;i++){
-      block(garage,k*26,1.5,i*6,1.2,3,1.2,metal);
-      block(garage,k*26,2.9,i*6,1.4,.15,1.4,ice);
-      block(garage,i*5,.6,k*21,2.4,1.2,4,metal);
-      block(garage,i*5,1.35,k*21,2,.55,2,dark);
-    }
-  }
-  block(garage,19,3.12,-20,8,.35,6,metal);
+  // Only the ramp continues beyond the P2 cutaway.
+  block(garage,19,1.6,-20,8,3.2,6,metal);
   block(garage,19,3.4,-23,8,.3,.3,gold);
   const drops=new Float32Array(1800*6);
   for(let i=0;i<drops.length;i+=6){

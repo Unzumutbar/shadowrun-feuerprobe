@@ -113,7 +113,11 @@ Fan-Material für den privaten Spieltisch. *Runners in the Shadows* ist ein Spie
 
 Die [Tablet-Ansicht](docs/meridian-spire-tablet.html) und die [SL-Codewörter](docs/meridian-spire-codes.html) sind über den 3D-Plan erreichbar. Öffne den Tablet-Link direkt auf dem Spielgerät und die Codewortliste auf einem separaten Gerät. Für Three.js braucht der Browser Netzwerkzugriff und WebGL. Die Codeprüfung benötigt HTTPS oder localhost.
 
-Ein Etagencode öffnet direkt die jeweilige Etage. Der Sammelcode startet auf P2 oder behält die aktuelle Etage bei und öffnet P2, 111, 112 und Dach mit Wegen und Patrouillen. Für 110, SecAdmin und Beenden gelten eigene Codes. „Code eingeben“ und gesperrte Schaltflächen öffnen dieselbe Eingabe. Freigaben gelten bis zum Neuladen oder Beenden. Ein Tipp auf eine Nummer oder einen Wegbuchstaben öffnet die Beschreibung. Bei überlappenden Markern hilft das Auswahlmenü.
+Der Sammelcode öffnet nur P2, 111, 112 und Dach. Für 110, Wege, Patrouillen, Kameras, Sichtfelder, Admin und Beenden gelten eigene Codes. „Code eingeben“ und gesperrte Schaltflächen öffnen dieselbe Eingabe. Freigaben gelten bis zum Neuladen oder Beenden. Ein Tipp auf eine Nummer oder einen Wegbuchstaben öffnet die Beschreibung. Bei überlappenden Markern hilft das Auswahlmenü.
+
+Unter „Security“ lassen sich Kameras, Sichtfelder, Patrouillen und Wege im normalen Fenster und im Vollbild schalten. Die Spielleitung sieht zunächst Kameras ohne Sichtfelder. Auf dem Spieler-Tablet braucht die Crew den Kameracode für die Standorte und zusätzlich den Sichtfeldcode für die Kegel. Ausgeblendete Sichtfelder lösen beim Begehen keinen Kameraalarm aus. Bewegungsmelder und Patrouillen bleiben davon unabhängig. „Grafik“ enthält Wandhöhe, Beschriftung, Qualität, Nachtmodus und Umgebungseffekte.
+
+„Gäste und Personal anzeigen“ ist in beiden Ansichten unter „Security“ ohne Code verfügbar. Ausgeschaltet blendet der Schalter Gäste und Servicepersonal aus. Sicherheitskräfte und die freigegebenen Positionen von Dr. Venn bleiben sichtbar. QR-Code und Offline-Datei übernehmen die Einstellung.
 
 Die Codewörter dienen als Spielmechanik. Die Website ist statisch und enthält auch die SL-Daten. Für eine verbindliche Sperre des Tablets muss der Kioskmodus des Geräts auch die Browsernavigation einschränken.
 

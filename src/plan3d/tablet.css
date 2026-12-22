@@ -1,5 +1,5 @@
 body.locked .wrap{visibility:hidden}
-#btnNight,#btnGuests,#vWalk,#vShare,#lnk2d,.key,.fine,.eyebrow,#subtitle,.seg small,#chips{display:none!important}
+#vWalk,#vShare,#lnk2d,.key,.fine,.eyebrow,#subtitle,.seg small,#chips{display:none!important}
 .wrap{padding:10px 12px;max-width:none}
 header.top{align-items:center;padding:0 0 10px;gap:8px}
 header.top h1{font-size:26px}

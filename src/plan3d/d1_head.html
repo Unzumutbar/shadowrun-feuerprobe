@@ -147,21 +147,39 @@ body:not(.gm) .spots .gmn,body:not(.gm) .spots li.gmonly{display:none}
 
 body.outside main.app{display:block}
 .outside :is(.key,#chips,#markerList,#legend,#vWalk,#vTop,#alerthud,.fine),.riding :is(#tourBar,.views),#stage [hidden]{display:none!important}
-#tourBar,#cabHud,#displayMenu{position:absolute;z-index:4;display:flex;gap:6px;align-items:center;color:#e3f7ff;background:#081729ee;border:1px solid #6acde966;border-radius:10px;padding:5px;font:500 13px system-ui}
+#tourBar,#cabHud,.sceneMenu{position:absolute;z-index:4;display:flex;gap:6px;align-items:center;color:#e3f7ff;background:#081729f7;border:1px solid #6acde966;border-radius:10px;padding:5px;font:500 13px system-ui}
 #tourBar,#cabHud{bottom:12px;right:12px}
-#displayMenu{bottom:69px;right:12px;flex-direction:column;align-items:stretch;padding:15px;gap:13px}
+.sceneMenu{bottom:69px;right:12px;flex-direction:column;align-items:stretch;padding:12px;gap:8px;width:min(290px,calc(100% - 24px));max-height:calc(100% - 78px);overflow:auto;touch-action:pan-y;box-shadow:0 12px 30px #0005}
+.sceneMenu>*{flex-shrink:0}
+.sceneMenu button,.sceneMenu .switch{border:1px solid #385876;background:#142b41;border-radius:7px;cursor:pointer;font:inherit;color:inherit;min-height:40px;padding:6px 10px}
+.sceneMenu>button{display:flex;align-items:center;gap:7px;text-align:left}
+.sceneMenu>button::after,.sceneMenu input[role=switch]{content:'';margin:0 0 0 auto;flex:none;width:28px;height:16px;border-radius:16px;background:radial-gradient(circle at 8px,#ecf8ff 5px,transparent 6px),#48647a}
+.sceneMenu>button[aria-pressed=true]::after,.sceneMenu input[role=switch]:checked{background:radial-gradient(circle at 20px,#112839 5px,transparent 6px),#80edda}
+.sceneMenu button[aria-pressed=true],.sceneMenu .switch:has(:checked),#tourBar button[aria-expanded=true]{border-color:#69d6cb;color:#a6fff0;background:#133e49}
+.sceneMenu>button[data-locked=true]::after{display:none}
+.sceneMenu button:hover,.sceneMenu .switch:hover{border-color:#92d7ef}
+.sceneMenu small{font-size:12px;color:#b8cfe1;line-height:1.35}
+.sceneMenu small:empty{display:none}
+#walls{display:flex;align-items:center;gap:4px}
+#walls button{flex:1;padding:5px}
+#walls.off{opacity:.5;pointer-events:none}
+#displayMenu input[role=switch]{appearance:none;cursor:pointer;border:none}
+#displayMenu input:focus-visible{outline:2px solid #fff;outline-offset:3px}
+#displayMenu select{margin-left:auto;max-width:60%}
 #displayMenu label{display:flex;gap:10px;align-items:center}
 #displayMenu select,#tourBar button,#cabHud button{font:inherit;color:inherit;background:#173048;padding:8px 11px;border:1px solid #46708a;border-radius:6px;cursor:pointer;min-height:36px}
 #tourBar button:hover,#tourBar [aria-pressed=true],#cabHud button{background:#96ebf8;color:#071627}
 #cabHud output{padding:0 12px;font:600 16px monospace}
 .stage .hint{bottom:10px;max-width:calc(100% - 365px);font-size:10px;opacity:.85}
 body:not(.outside) .stage .hint{display:none}
-.stage.walking #tourBar{display:none}
+.stage.walking #tourBar :is(#whole,#liftUp,#liftDown){display:none}
 .stage.walking .hint{display:block;bottom:15px;max-width:70%}
 @media(max-width:850px){.stage .hint{display:none}}
 .stage .views{flex-wrap:wrap;justify-content:flex-end;max-width:95%}
 .stage>#tabs{position:absolute;left:10px;top:60px;z-index:2;max-width:calc(100% - 20px)}
 .stage>#tabs small,.stage.walking>#tabs,.stage.riding>#tabs{display:none}
 .stage>#tabs button{padding:9px;font-size:13px}
+@media(max-width:600px){.stage:not(.outside)>#tabs{top:84px}}
 @media(max-width:620px){#tourBar{right:4px;gap:3px;bottom:6px}#tourBar button{padding:6px;font-size:12px;min-height:42px}.stage .hint{display:none}}
+@media(max-width:450px){#tourBar{left:4px;justify-content:space-between}#tourBar button{padding:4px;flex:auto;font-size:11.5px}.stage.walking #tourBar{left:auto}}
 </style>

@@ -33,8 +33,8 @@ function createTablet(){
   let timer;
   const qr=document.createElement('button');
   qr.id='tabletQR';qr.type='button';
-  row.insertBefore(features,byId('btnGM'));
-  features.append(byId('btnRoutes'),byId('btnPatrol'),byId('btnGM'),qr);
+  row.append(features);
+  features.append(qr);
   const list=document.createElement('select');
   list.id='markerList';
   byId('chips').replaceWith(list);
@@ -140,8 +140,11 @@ function createTablet(){
     dialog.close();pending=null;
     grant(id,pass);
     const floor=ORDER.includes(id);
-    if(id==='bundle')state.routes=state.patrol=true;
-    else if(!floor)state[id]=true;
+    if(id==='fields'){
+      // Das Sichtfeld darf vor dem Kameracode freigeschaltet werden,
+      // aber allein noch keine Kamerapositionen verraten.
+      if(unlocked.has('cameras'))state.cameras=state.fields=true;
+    }else if(!floor&&id!=='bundle')state[id]=true;
     if(req.id==='start'){
       state.cur=floor?id:'garage';
       enter();
@@ -177,13 +180,13 @@ function createTablet(){
     markSession();
     requestExit();
   });
-  const gates={btnRoutes:'routes',btnPatrol:'patrol',btnGM:'gm'};
+  const gates={btnRoutes:'routes',btnPatrol:'patrol',btnGM:'gm',btnCameras:'cameras',btnFields:'fields'};
   function sessionParams(){
     const active=Object.values(gates).filter(id=>state[id]);
     const share=Array.from(passes,([id,pass])=>id+'.'+pass).join('-');
-    return 'share='+share+'&floor='+state.cur+'&on='+active.join('.');
+    return 'share='+share+'&floor='+state.cur+'&on='+active.join('.')+(state.guests?'':'&guests=0');
   }
-  const bundle=['garage','111','112','dach','routes','patrol'];
+  const bundle=['garage','111','112','dach'];
   function grant(id,pass){
     if(id==='bundle'){
       for(const key of bundle){
@@ -224,12 +227,14 @@ function createTablet(){
     const floor=incoming.get('floor');
     state.cur=ORDER.includes(floor)&&unlocked.has(floor)?floor:ORDER.find(id=>unlocked.has(id));
     const active=(incoming.get('on')||'').split('.');
+    state.guests=incoming.get('guests')!=='0';
     for(const key of Object.values(gates))state[key]=unlocked.has(key)&&active.includes(key);
+    if(!state.cameras)state.fields=false;
     return true;
   }
   function paint(){
     if(isFull()&&features.parentElement!==toolbar)toolbar.insertBefore(features,views);
-    if(!isFull()&&features.parentElement!==row)row.insertBefore(features,byId('walls'));
+    if(!isFull()&&features.parentElement!==row)row.append(features);
     const host=isFull()?toolbar:controls;
     if(tabs.parentElement!==host)host.prepend(tabs);
     tabs.setAttribute('aria-label',text('Etage wählen','Select floor'));
@@ -242,7 +247,7 @@ function createTablet(){
     byId('hint').textContent=text('Ziehen zum Drehen · Zwei Finger zum Zoomen · Marker antippen','Drag to orbit · Pinch to zoom · Tap a marker');
     for(const b of document.querySelectorAll('#tabs button'))b.dataset.locked=!unlocked.has(b.dataset.id);
     for(const [id,key] of Object.entries(gates))byId(id).dataset.locked=!unlocked.has(key);
-    byId('btnGM').lastChild.textContent=text('SecAdmin Zugriff','SecAdmin Access');
+    byId('btnGM').lastChild.textContent='Admin';
     code.textContent=text('Code eingeben','Enter code');
     qr.textContent=text('QR anzeigen','Show QR');
   }
@@ -269,12 +274,12 @@ function createTablet(){
     const b=e.target.closest('button');
     if(!b)return;
     const id=b.dataset.id||gates[b.id];
-    if(!id||unlocked.has(id))return;
+    if(!id||unlocked.has(id)&&(id!=='fields'||unlocked.has('cameras')))return;
     e.stopPropagation();
     code.click();
   }
   tabs.addEventListener('click',checkGate,true);
-  features.addEventListener('click',checkGate,true);
+  byId('securityMenu').addEventListener('click',checkGate,true);
   function roomTitle(room){
     return tr(room.label).replace(/-\|/g,'').replace(/\|/g,' ');
   }

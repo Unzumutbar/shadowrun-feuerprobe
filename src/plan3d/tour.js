@@ -26,14 +26,35 @@ function createTour(){
     const g=new THREE.Group();g.userData.masked=true;
     const m=new THREE.MeshBasicMaterial({color:id==='110'?0x192139:0x866052});
     const holes=id==='112'?L112.rooms.filter(r=>r.t==='void'):[];
-    slabBox(g,{x:40,y:40,w:920,h:680},-15,0,m,holes);
+    // Keep the outside edges of both open bays clear even on a locked floor.
+    function shell(bottom,top,material){
+      if(id!=='112')return box(g,40,40,960,720,bottom,top,material,false);
+      box(g,40,40,260,150,bottom,top,material,false);
+      slabBox(g,{x:40,y:150,w:660,h:570},bottom,top,material,holes);
+      box(g,700,230,960,720,bottom,top,material,false);
+    }
+    shell(-15,0,m);
     const shade=new THREE.MeshBasicMaterial({color:0x1d2b45});
-    for(const z of [40,716])box(g,40,z,960,z+4,0,64,shade,false);
-    for(const x of [40,956])box(g,x,40,x+4,720,0,64,shade,false);
+    if(id==='112'){
+      conservatoryWalls(g,80,true);
+      box(g,40,40,260,44,0,64,shade,false);
+      box(g,256,40,260,150,0,64,shade,false);
+      box(g,260,150,700,154,0,64,shade,false);
+      box(g,956,230,960,720,0,64,shade,false);
+    }else if(id==='111'){
+      conservatoryWalls(g,80,false);
+      box(g,40,40,700,44,0,64,shade,false);
+      box(g,956,230,960,720,0,64,shade,false);
+    }else{
+      box(g,40,40,960,44,0,64,shade,false);
+      box(g,956,40,960,720,0,64,shade,false);
+    }
+    box(g,40,716,960,720,0,64,shade,false);
+    box(g,40,40,44,720,0,64,shade,false);
     if(id!=='110'){
       const random=seeded(71);
       const veil=new THREE.MeshBasicMaterial({color:0xffbd76,opacity:.35,transparent:true,depthWrite:false});
-      slabBox(g,{x:40,y:40,w:920,h:680},38,39,veil,holes);
+      shell(38,39,veil);
       for(let i=0;i<32;i++){
         const x=300+random()*390,z=170+random()*365;
         if(!holes.some(h=>x>h.x-10&&x<h.x+h.w&&z>h.y-10&&z<h.y+h.h))
@@ -44,16 +65,20 @@ function createTour(){
   }
   stage.insertAdjacentHTML('beforeend',`
     <div id="tourBar"><button id="whole"></button><button id="liftUp"></button><button id="liftDown"></button>
-    <button id="displayBtn" aria-expanded="false"></button></div>
-    <div id="displayMenu" hidden><label><span></span><select id="quality"></select></label>
-    <label><input id="weather" type="checkbox"><span></span></label>
-    <label><input id="quick" type="checkbox"><span></span></label>
-    <label><input id="nightView" type="checkbox"><span></span></label></div>
+    <button id="securityBtn" aria-expanded="false" aria-controls="securityMenu">Security</button>
+    <button id="displayBtn" aria-expanded="false" aria-controls="displayMenu"></button></div>
     <div id="cabHud" hidden><output></output><button id="skipRide"></button></div>`);
+  const panels=['security','display'];
   function menu(open){
-    el('displayMenu').hidden=!open;el('displayBtn').setAttribute('aria-expanded',String(open));
+    for(const id of panels){
+      el(id+'Menu').hidden=open!==id;
+      el(id+'Btn').setAttribute('aria-expanded',String(open===id));
+    }
   }
-  el('displayBtn').onclick=()=>menu(el('displayMenu').hidden);
+  for(const id of panels)el(id+'Btn').onclick=()=>menu(el(id+'Menu').hidden?id:null);
+  document.addEventListener('pointerdown',e=>{
+    if(!e.target.closest('.sceneMenu,#tourBar,dialog'))menu(null);
+  });
   el('whole').onclick=()=>go(null);
   el('liftUp').onclick=()=>startRide(true);
   el('liftDown').onclick=()=>startRide(false);
@@ -82,7 +107,7 @@ function createTour(){
     el('skipRide').textContent=txt('Überspringen','Skip');
     el('cabHud').hidden=!ride;
     const labels=[txt('Grafikqualität','Quality'),txt('Umgebungseffekte','Weather & traffic'),txt('Kurze Übergänge','Short transitions'),txt('Nachtmodus','Night mode')];
-    el('displayMenu').querySelectorAll('span').forEach((s,i)=>s.textContent=labels[i]);
+    el('displayMenu').querySelectorAll('label span').forEach((s,i)=>s.textContent=labels[i]);
     const names=lang==='de'?['Basis','Standard','Hoch']:['Basic','Standard','High'];
     el('quality').replaceChildren(new Option(txt('Auto','Auto')+' · '+names[tier],'auto'),...names.map((n,i)=>new Option(n,levels[i])));
     el('quality').value=prefs.quality;el('weather').checked=prefs.effects;el('quick').checked=prefs.short;el('nightView').checked=state.night;
@@ -273,9 +298,10 @@ function createTour(){
       crown.traverse(o=>{
         if(!o.material)return;
         if(!o.userData.unique){
+          o.userData.baseOpacity=o.material.opacity;
           o.material=o.material.clone();o.material.transparent=true;o.userData.unique=true;
         }
-        o.material.opacity=cover;
+        o.material.opacity=cover*o.userData.baseOpacity;
       });
     }
     env.beacon.visible=!ride;

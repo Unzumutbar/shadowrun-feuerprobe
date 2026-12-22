@@ -19,8 +19,8 @@ td:last-child{width:3em;text-align:center}
  nav,.screen{display:none}
  h1{font-size:25pt;margin:3mm 0 5mm}
  table{margin:2mm 0 4mm}
- th,td{font-size:13pt;padding:1.9mm 3mm;border-color:#aaa}
- td{font-size:16pt}
+ th,td{font-size:12pt;padding:1.4mm 3mm;border-color:#aaa}
+ td{font-size:14pt}
  .group th{color:#135751;border-bottom:2px solid;padding:3mm 3mm 1mm}
  p{font-size:11pt;margin:3mm 0}
  .qrPair{margin-top:5mm;gap:8mm}
@@ -366,7 +366,7 @@ td:last-child{width:3em;text-align:center}
 <nav><button onclick="window.print()" data-en="Print A4">A4 drucken</button>
 <a id="pdf" href="pdf/de/tablet-codes.pdf" data-en="Open PDF">PDF öffnen</a>
 <a id="lang" href="?lang=en" data-en="Deutsch">English</a></nav>
-<p data-en="Keep this list with the GM. The group code starts on P2 and excludes 110, SecAdmin and exit. Tick each code as you give it to the crew.">Behalte diese Liste bei dir. Der Sammelcode startet auf P2 und schließt 110, SecAdmin und Beenden aus. Hake ab, welche Codewörter du bereits weitergegeben hast.</p>
+<p data-en="Tick the codes you share. The group code only unlocks P2, 111, 112 and the roof. Showing fields of view requires both camera codes.">Hake weitergegebene Codes ab. Der Sammelcode öffnet nur P2, 111, 112 und das Dach. Für Sichtfelder braucht die Crew beide Kameracodes.</p>
 <nav><a id="open" href="meridian-spire-tablet.html" data-en="Open tablet">Tablet-Ansicht öffnen</a><a id="view" href="meridian-spire-3d.html" data-en="3D view">Zur 3D-Ansicht</a><a id="fresh" href="meridian-spire-tablet.html" download="Meridian-Spire.html" data-en="Download tablet (HTML)">Tablet offline herunterladen (HTML)</a></nav>
 <p class="screen" data-en="Open the downloaded file in your browser. If your device only previews HTML, open the tablet online, wait for “Ready offline”, bookmark it and test in airplane mode using the same browser."><strong>Offline spielen</strong> · Öffne die heruntergeladene Datei im Browser. Falls dein Tablet nur eine Dateivorschau zeigt, öffne die Tablet-Ansicht einmal online und warte auf „Offline bereit“. Speichere die Tablet-Seite als Lesezeichen und teste sie vor dem Run im Flugmodus im selben Browser.</p>
 <table><thead><tr><th scope="col" data-en="Unlock">Freigabe</th><th scope="col" data-en="Codeword">Codewort</th><th scope="col" data-en="Given">Erteilt</th></tr></thead><tbody><tr class="group"><th colspan="3" data-en="Floors">Etagen</th></tr><tr><th scope="row" data-en="Underground garage P2">Tiefgarage P2</th><td>KUPPLUNG</td><td><span class="tick"></span></td></tr>
@@ -376,10 +376,12 @@ td:last-child{width:3em;text-align:center}
 <tr><th scope="row" data-en="Roof">Dach</th><td>FALKE</td><td><span class="tick"></span></td></tr>
 <tr class="group"><th colspan="3" data-en="Features">Funktionen</th></tr><tr><th scope="row" data-en="Routes">Wege</th><td>KOMPASS</td><td><span class="tick"></span></td></tr>
 <tr><th scope="row" data-en="Patrols">Patrouillen</th><td>TAKT</td><td><span class="tick"></span></td></tr>
-<tr><th scope="row" data-en="Group code: P2, 111, 112, roof, routes and patrols">Sammelcode: P2, 111, 112, Dach, Wege und Patrouillen</th><td>PANORAMA</td><td><span class="tick"></span></td></tr>
-<tr class="group"><th colspan="3" data-en="GM only">Nur für die SL</th></tr><tr><th scope="row" data-en="SecAdmin Access">SecAdmin Zugriff</th><td>ORAKEL</td><td></td></tr>
+<tr><th scope="row" data-en="Cameras">Kameras</th><td>LINSE</td><td><span class="tick"></span></td></tr>
+<tr><th scope="row" data-en="Camera fields of view">Kamera-Sichtfelder</th><td>BLICKWINKEL</td><td><span class="tick"></span></td></tr>
+<tr><th scope="row" data-en="Group code: P2, 111, 112 and roof">Sammelcode: P2, 111, 112 und Dach</th><td>PANORAMA</td><td><span class="tick"></span></td></tr>
+<tr class="group"><th colspan="3" data-en="GM only">Nur für die SL</th></tr><tr><th scope="row" data-en="Admin">Admin</th><td>ORAKEL</td><td></td></tr>
 <tr><th scope="row" data-en="End session">Sitzung beenden</th><td>FEIERABEND</td><td></td></tr></tbody></table>
-<p data-en="Keep the last two codes to yourself. SecAdmin Access reveals secrets on unlocked floors. Reloading resets access.">Behalte die letzten beiden Codes für dich. SecAdmin Zugriff zeigt Geheimnisse der geöffneten Etagen. Neuladen setzt die Freigaben zurück.</p>
+<p data-en="Keep the last two codes to yourself. Admin reveals secrets on unlocked floors. Reloading resets access.">Behalte die letzten beiden Codes für dich. Admin zeigt Geheimnisse der geöffneten Etagen. Neuladen setzt die Freigaben zurück.</p>
 <p class="screen" data-en="The game codes do not lock the device. Use kiosk mode if needed.">Die Spielcodes sperren das Gerät selbst nicht. Nutze dafür bei Bedarf den Kioskmodus.</p>
 <div class="qrPair">
  <a id="homeLink"><canvas aria-hidden="true"></canvas><div><b data-en="Home page">Startseite</b><span data-en="Includes GM links.">Mit Links zu den SL-Unterlagen.</span></div></a>
