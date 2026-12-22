@@ -18,8 +18,8 @@ function createTour(){
   let gondola;
   const aboard=()=>!!ride?.gondola;
   function ambient(g,id){
-    if(id==='111'||id==='112'){
-      const l=new THREE.PointLight(0xffaf62,.64,360);l.position.set(510,54,360);g.add(l);
+    if(state.security!=='blackout'&&(id==='111'||id==='112')){
+      const l=new THREE.PointLight(state.security==='normal'?0xffaf62:SECURITY_MODES[state.security].light,.64,360);l.position.set(510,54,360);g.add(l);
     }
     g.traverse(o=>{if(o.isMesh)o.castShadow=false});
   }
@@ -173,6 +173,7 @@ function createTour(){
   }
   const panels=['security','display'];
   function menu(open){
+    if(open==='security')el('securityMenu').scrollTop=0;
     for(const id of panels){
       el(id+'Menu').hidden=open!==id;
       el(id+'Btn').setAttribute('aria-expanded',String(open===id));
@@ -267,7 +268,7 @@ function createTour(){
       look=[e.clientX,e.clientY];
     });
     for(const k of ['pointerup','pointercancel'])canvas.addEventListener(k,()=>look=null);
-    document.addEventListener('keydown',e=>{if(e.key==='Escape'){menu(false);if(ride)finishRide()}});
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(ride&&el('securityMenu').hidden)finishRide();menu(false)}});
     canvas.addEventListener('dblclick',e=>{
       if(walk.on||busy())return;
       const r=canvas.getBoundingClientRect(),ray=new THREE.Raycaster();
@@ -443,10 +444,7 @@ function createTour(){
     const pulse=weather&&time%16>15.5?Math.sin((time%16-15.5)*Math.PI*2)**4*tilt:0;
     env.flash.value=pulse;
     env.bolt.visible=pulse>.15;
-    const dim=state.night&&!closed;
-    hemi.intensity=(closed?.68:dim?.49-.29*tilt:.64-.24*tilt)+pulse;
-    sun.intensity=closed?.65:dim?.21:.51;
-    lantern.intensity=dim&&walk.on?1.1:0;
+    securityLighting(env,time,prefs.effects,closed,tilt,pulse);
     if(!closed)for(const g of world.children){
       if(g.name===state.cur)continue;
       g.visible=walk.on||g.name!=='110'||state.cur==='111'||tilt>.12;

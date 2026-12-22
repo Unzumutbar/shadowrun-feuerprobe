@@ -58,7 +58,7 @@ const UI={
   lg:[['public','Public / guests'],['service','Service / staff'],['secure','Secured'],['private','Private (Veyrath)'],['outdoor','Outdoor / terrace'],['core','Core (lift, stairs, shaft)'],['tech','Utilities'],['drive','Driveway'],['roof','Roof'],['vault','Vault (living tissue)'],['glass','Glass'],['guard','Security'],['staff','Staff','round'],['guest','Guests','round'],['venn','Dr. Venn','round'],['kade','Kade','','gm'],['sec','Camera field of view, sensors'],['drone','Drones','round'],['astral','Astral (GM only)','','gm'],['hidden','Hidden (GM only)','','gm']],
   fine:'Fan material for the private gaming table. <i>Runners in the Shadows</i> is a game by Mark Cleveland Massengale; <i>Shadowrun</i> is a trademark of The Topps Company / Catalyst Game Labs. The 3D view is schematic: wall heights, doors and furniture are derived from the floor plan.'},
 };
-const state={gm:true,routes:true,walls:'low',labels:true,guests:true,gala:true,patrol:false,night:false,open:[],cur:'111'};
+const state={security:'normal',gm:true,routes:true,walls:'low',labels:true,guests:true,gala:true,patrol:false,night:false,open:[],cur:'111'};
 if(!isTablet)try{const s=JSON.parse(localStorage.getItem('ms-3d')||'{}');if(s&&typeof s==='object'){if('full' in s){s.walls=s.full?'full':'low';delete s.full;}Object.assign(state,s);}if(!['low','mid','full'].includes(state.walls))state.walls='low';const v=localStorage.getItem('fp-lang');if(v==='en'||v==='de')lang=v;}catch(e){}
 // Geteilte Position: ?level=111&pos=520,540&dir=90&walk=1&view=player
 let startAt=null,startSpot=null; // ?spot=<n>: diesen Ort beim Laden auswählen (Deep Link aus 2D, Suche, Leitfaden)
@@ -71,6 +71,7 @@ if(isTablet){
   startAt=startSpot=null;
 }
 // Keine Kamera-Einblendungen aus einer früheren SL-Sitzung übernehmen.
+if(!Object.hasOwn(SECURITY_MODES,state.security))state.security='normal';
 state.cameras=state.gm;
 state.fields=false;
 const openDoors=new Set(Array.isArray(state.open)?state.open:[]);
@@ -509,7 +510,7 @@ function buildLevel(L,primary=true,below=false){
     item(g,it,{S,H,top,gm,L,flights,below,primary});
   });
 
-  if(state.gala&&state.guests&&['111','112'].includes(L.id))addGala(g,L.id);
+  if(!['lockdown','blackout'].includes(state.security)&&state.gala&&state.guests&&['111','112'].includes(L.id))addGala(g,L.id);
   if(!primary){spire.ambient(g,L.id);return g;}
   // Wege
   if(state.routes)(L.routes||[]).forEach(r=>{if(r.gm&&!gm)return;
@@ -523,8 +524,8 @@ function buildLevel(L,primary=true,below=false){
   });
 
   // Nachts: warme Raumleuchten in den größten Räumen, grünliches Licht in Glasräumen
-  if(state.night){const big=rooms.filter(r=>['public','private','outdoor','secure','drive','service'].includes(r.t)).sort((a,b)=>b.w*b.h-a.w*a.h).slice(0,6);
-    big.forEach(r=>{const green=isGlass(r)||r.t==='outdoor';const pl=new THREE.PointLight(green?0x9fe0b0:0xffc98a,green?.7:.9,Math.max(r.w,r.h)*1.3,1.6);pl.position.set(r.x+r.w/2,2.8*S,r.y+r.h/2);g.add(pl);});}
+  if(state.night&&state.security!=='blackout'){const big=rooms.filter(r=>['public','private','outdoor','secure','drive','service'].includes(r.t)).sort((a,b)=>b.w*b.h-a.w*a.h).slice(0,6);
+    big.forEach(r=>{const green=isGlass(r)||r.t==='outdoor';const pl=new THREE.PointLight(state.security!=='normal'?SECURITY_MODES[state.security].light:green?0x9fe0b0:0xffc98a,green?.7:.9,Math.max(r.w,r.h)*1.3,1.6);pl.position.set(r.x+r.w/2,2.8*S,r.y+r.h/2);g.add(pl);});}
 
   // Übergänge zu anderen Ebenen: farbige Bodenfläche, beim Begehen mit Schild
   linksOn(L.id).forEach(({link,r})=>{const c='r-'+link.c,m=mat(c,{opacity:.7,emissive:col(c),emissiveIntensity:.5}),[x0,z0,x1,z1]=[r[0],r[1],r[0]+r[2],r[1]+r[3]],b=3;// nur ein Rahmen, damit Treppenöffnungen sichtbar bleiben
@@ -598,6 +599,11 @@ function wallPiece(g,hz,c,a,b,kind,o,{H,top,T,clampTop,gm,lid}){
     return;
   }
   const k=o.k||'door',solid=kind==='wall'||kind==='vault';
+  const secured=['reader','vault','secure'].includes(k);
+  if(state.security!=='normal'&&(!o.gm||gm)&&(secured||['fire','lift','gate','mech'].includes(k))){
+    const locked=secured&&lid===state.cur&&!spire.aboard()&&!openDoors.has(lid+':'+o.x+','+o.y);
+    securityDoor(g,hz,c,a,b,Math.min(top,H.door),locked);
+  }
   const lintel=(y)=>{if(solid)seg(y,H.wall,wall);else if(kind==='glass')seg(y,H.wall,glass,2,false);};
   const leaf=(m,block=false)=>seg(0,H.door,m,2.5,true,block);
   switch(k){
@@ -1205,6 +1211,7 @@ function link2d(){
     'meridian-spire-plaene.html?lang='+lang+'&view='+(state.gm?'gm':'player')+'&level='+state.cur+(spot?'&spot='+spot:'');
 }
 function renderUI(){
+  securityUI();
   const t=UI[lang],L=level();document.documentElement.lang=lang;document.body.classList.toggle('gm',state.gm);
   document.getElementById('subtitle').textContent=t.subtitle;
   if(!isTablet){
@@ -1245,6 +1252,10 @@ function renderUI(){
   if(renderer)renderer.domElement.setAttribute('aria-label',ariaLabel());
   spire.ui();
 }
+document.getElementById('securityMode').addEventListener('change',e=>{
+  if(state.gm&&Object.hasOwn(SECURITY_MODES,e.target.value))set('security',e.target.value);
+  else securityUI();
+});
 function set(k,v){state[k]=v;save();renderUI();rebuild();}
 document.getElementById('btnGM').addEventListener('click',()=>{
   if(!isTablet){state.cameras=!state.gm;state.fields=false;}

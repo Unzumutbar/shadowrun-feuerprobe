@@ -304,5 +304,27 @@ function spireEnvironment(scene){
       batch.frustumCulled=false;parent.add(batch);
     }
   }
-  return {root,building,crown,garage,city,cabin,doors,beacon,sky,traffic,clouds,detail,rain,reflection,flash,bolt,reception};
+  // Only the Spire changes its lighting. Seattle has its own power supply.
+  const signals=[];
+  for(const area of [building,crown,cabin,reception])area.traverse(o=>{
+    const m=o.material;
+    if(m?.isMeshBasicMaterial||m?.isSpriteMaterial)
+      signals.push({o,base:m.color.clone(),windows:!!m.map&&m.isMeshBasicMaterial});
+  });
+  const tint=new T.Color();
+  let lastMode,lastPulse;
+  function signal(id,light,pulse){
+    if(id===lastMode&&pulse===lastPulse)return;
+    lastMode=id;lastPulse=pulse;
+    tint.setHex(light);
+    for(const {o,base,windows} of signals){
+      const color=o.material.color.copy(base);
+      if(id==='blackout')color.multiplyScalar(windows?.035:.14);
+      else if(id!=='normal'){
+        if(windows)color.lerp(tint,id==='watch'?.18:.58);
+        else color.lerp(tint,id==='watch'?.6:.95).multiplyScalar(pulse);
+      }
+    }
+  }
+  return {signal,root,building,crown,garage,city,cabin,doors,beacon,sky,traffic,clouds,detail,rain,reflection,flash,bolt,reception};
 }

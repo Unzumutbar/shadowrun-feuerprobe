@@ -99,6 +99,7 @@ test('Tablet access, sharing and offline use',async t=>{
   assert.equal(await locked('#btnPatrol'),'false');
   assert.equal(await locked('#btnRoutes'),'true');
   assert.equal(await locked('#btnGM'),'true');
+  assert.ok(await p.isDisabled('#securityMode'));
   assert.deepEqual(await cameras(),[true,true]);
   assert.equal(await locked('[data-id="110"]'),'true');
   await p.context().setOffline(false);
@@ -126,6 +127,9 @@ test('Tablet access, sharing and offline use',async t=>{
   };
   await code('ZENIT');
   await fullAccess();
+  await p.click('#securityBtn');
+  await p.selectOption('#securityMode','watch');
+  await p.click('#securityBtn');
   await p.evaluate(()=>{window.drawShareQR=(_,url)=>{window.fullLink=url}});
   await p.click('#tabletQR');
   const fullLink=await p.evaluate(()=>window.fullLink);
@@ -146,6 +150,7 @@ test('Tablet access, sharing and offline use',async t=>{
   await p.goto(url+'?lang=de'+new URL(fullLink).hash);
   await p.click('.sessionChoice button');
   await fullAccess();
+  assert.equal(await p.inputValue('#securityMode'),'watch');
   await p.goto(url);
   await enter(' zenit ');
   await fullAccess();

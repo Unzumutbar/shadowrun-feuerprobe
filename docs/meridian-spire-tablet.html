@@ -1285,7 +1285,7 @@ body:not(.gm) .spots .gmn,body:not(.gm) .spots li.gmonly{display:none}
 .fine{margin-top:26px;font-size:12px;color:var(--muted);max-width:900px}
 
 body.outside main.app{display:block}
-.outside :is(.key,#chips,#markerList,#legend,#vWalk,#vTop,#alerthud,.fine),.riding :is(#tourBar,.views),#stage [hidden]{display:none!important}
+.outside :is(.key,#chips,#markerList,#legend,#vWalk,#vTop,#alerthud,.fine),.riding .views,.riding #tourBar>:not(#securityBtn),.riding:not(.canDispatch) #tourBar,#stage [hidden]{display:none!important}
 #tourBar,#cabHud,.sceneMenu{position:absolute;z-index:4;display:flex;gap:6px;align-items:center;color:#e3f7ff;background:#081729f7;border:1px solid #6acde966;border-radius:10px;padding:5px;font:500 13px system-ui}
 #tourBar,#cabHud{bottom:12px;right:12px}
 .sceneMenu{bottom:69px;right:12px;flex-direction:column;align-items:stretch;padding:12px;gap:8px;width:min(290px,calc(100% - 24px));max-height:calc(100% - 78px);overflow:auto;touch-action:pan-y;box-shadow:0 12px 30px #0005}
@@ -1336,6 +1336,17 @@ body:not(.outside) .stage .hint{display:none}
 @media(max-width:600px){.stage:not(.outside)>#tabs{top:84px}}
 @media(max-width:620px){#tourBar{right:4px;gap:3px;bottom:6px}#tourBar button{padding:6px;font-size:12px;min-height:42px}.stage .hint{display:none}}
 @media(max-width:450px){#tourBar{left:4px;justify-content:space-between}#tourBar button{padding:4px;flex:auto;font-size:11.5px}.stage.walking #tourBar{left:auto}}
+#securityPanel{display:grid;gap:7px;padding:0 0 10px;border-bottom:1px solid #385876}
+#securityPanel label{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#b8cfe1}
+#securityMode{width:100%;min-width:0;min-height:42px;border:1px solid #547792;border-left:5px solid var(--signal);border-radius:7px;background:#10273d;color:#eefaff;font:600 14px system-ui;padding:6px;cursor:pointer}
+#securityBtn{position:relative}
+#securityBtn::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--signal);box-shadow:0 0 6px var(--signal);margin-right:5px}
+#securityBtn[data-mode]:not([aria-expanded=true])::after{content:attr(data-mode);position:absolute;bottom:calc(100% + 12px);right:0;border-radius:6px;background:#081729f5;color:var(--signal);font:600 12px system-ui;white-space:nowrap;padding:5px 9px;pointer-events:none}
+#stage.riding #tourBar{top:8px;right:8px;left:auto;bottom:auto}
+#stage.riding #securityMenu{top:68px;bottom:auto;z-index:6}
+#stage.riding #securityMenu>:not(#securityPanel){display:none}
+#stage.riding #securityPanel{padding:0;border:0}
+#stage.riding #securityBtn[data-mode]::after{right:calc(100% + 14px);top:4px;bottom:auto}
 </style>
 <script>
 //---------------------------------------------------------------------
@@ -4004,7 +4015,7 @@ function createTablet(){
   function sessionParams(){
     const active=Object.values(gates).filter(id=>state[id]);
     const share=Array.from(passes,([id,pass])=>id+'.'+pass).join('-');
-    return 'share='+share+'&floor='+state.cur+'&on='+active.join('.')+(state.guests?'':'&guests=0')+(state.gala?'':'&gala=0');
+    return 'share='+share+'&floor='+state.cur+'&on='+active.join('.')+(state.guests?'':'&guests=0')+(state.gala?'':'&gala=0')+(state.security==='normal'?'':'&security='+state.security);
   }
   const bundle=['garage','111','112','dach'];
   function grant(id,pass){
@@ -4056,6 +4067,8 @@ function createTablet(){
     const active=(incoming.get('on')||'').split('.');
     state.guests=incoming.get('guests')!=='0';
     state.gala=incoming.get('gala')!=='0';
+    const mode=incoming.get('security');
+    state.security=Object.hasOwn(SECURITY_MODES,mode)?mode:'normal';
     for(const key of Object.values(gates))state[key]=unlocked.has(key)&&active.includes(key);
     if(!state.cameras)state.fields=false;
     return true;
@@ -4207,6 +4220,11 @@ function createTablet(){
     <div class="maphead"><h2 id="mapTitle"></h2><div class="chips" id="chips"></div></div>
     <div class="stage" id="stage">
       <section id="securityMenu" class="sceneMenu" aria-labelledby="securityBtn" hidden>
+        <div id="securityPanel" hidden>
+          <label for="securityMode"></label>
+          <select id="securityMode" aria-describedby="securityHint"></select>
+          <small id="securityHint"></small>
+        </div>
         <button id="btnCameras" type="button"><span></span></button>
         <button id="btnFields" type="button"><span></span></button>
         <small id="fieldHint"></small>
@@ -5847,7 +5865,29 @@ function spireEnvironment(scene){
       batch.frustumCulled=false;parent.add(batch);
     }
   }
-  return {root,building,crown,garage,city,cabin,doors,beacon,sky,traffic,clouds,detail,rain,reflection,flash,bolt,reception};
+  // Only the Spire changes its lighting. Seattle has its own power supply.
+  const signals=[];
+  for(const area of [building,crown,cabin,reception])area.traverse(o=>{
+    const m=o.material;
+    if(m?.isMeshBasicMaterial||m?.isSpriteMaterial)
+      signals.push({o,base:m.color.clone(),windows:!!m.map&&m.isMeshBasicMaterial});
+  });
+  const tint=new T.Color();
+  let lastMode,lastPulse;
+  function signal(id,light,pulse){
+    if(id===lastMode&&pulse===lastPulse)return;
+    lastMode=id;lastPulse=pulse;
+    tint.setHex(light);
+    for(const {o,base,windows} of signals){
+      const color=o.material.color.copy(base);
+      if(id==='blackout')color.multiplyScalar(windows?.035:.14);
+      else if(id!=='normal'){
+        if(windows)color.lerp(tint,id==='watch'?.18:.58);
+        else color.lerp(tint,id==='watch'?.6:.95).multiplyScalar(pulse);
+      }
+    }
+  }
+  return {signal,root,building,crown,garage,city,cabin,doors,beacon,sky,traffic,clouds,detail,rain,reflection,flash,bolt,reception};
 }
 
 // Plan units: 20 per metre, 111 at zero. The carriage moves north/south.
@@ -6036,6 +6076,100 @@ function addGala(g,id){
   g.userData.galaTick=(t,effects)=>{for(const move of moves)move(t,effects)};
 }
 
+// A scene cue selected by the GM. Detection, permissions and door overrides
+// stay independent of the building's presentation.
+const SECURITY_MODES={
+  normal:{label:['Normalbetrieb','Normal operations'],accent:'#81efc6',light:0xfff4e3,sky:0xffffff,
+    hint:['Warmes Licht. Die Spielleitung bestimmt jeden Wechsel.','Warm lighting. The GM controls every change.']},
+  watch:{label:['Erhöhte Aufmerksamkeit','Heightened awareness'],accent:'#ffe17c',light:0xffde9c,sky:0xfff2d9,
+    hint:['Gelbe Warnleuchten. Die Wachen sehen sich um.','Amber beacons. Guards scan their surroundings.']},
+  alarm:{label:['Alarm','Alarm'],accent:'#ffab63',light:0xff792f,sky:0xffd5ac,
+    hint:['Orange Warnsignale und helles Sicherheitslicht.','Orange warning signals and bright security lighting.']},
+  lockdown:{label:['Lockdown','Lockdown'],accent:'#ff787e',light:0xff233a,sky:0xff7081,
+    hint:['Rotes Notlicht. Schlösser markieren gesicherte Türen. Offene Türen bleiben offen.','Red emergency lights. Locks mark secured doors. Open doors stay open.']},
+  blackout:{label:['Stromausfall','Power outage'],accent:'#a6dcff',light:0x72d9ff,sky:0x769fc9,
+    hint:['Nur Notbeleuchtung. Fahrten und manuelle Steuerung bleiben verfügbar.','Emergency lighting. Rides and manual controls remain available.']}
+};
+function securityUI(){
+  const stage=document.getElementById('stage'),btn=document.getElementById('securityBtn');
+  const menu=document.getElementById('securityMode'),mode=SECURITY_MODES[state.security],i=lang==='de'?0:1;
+  stage.style.setProperty('--signal',mode.accent);
+  stage.classList.toggle('canDispatch',state.gm);
+  document.getElementById('securityPanel').hidden=!state.gm;
+  if(menu.lang!==lang){
+    menu.lang=lang;
+    menu.previousElementSibling.textContent=i?'Building security':'Sicherheitszustand';
+    menu.replaceChildren(...Object.entries(SECURITY_MODES).map(([id,m])=>new Option(m.label[i],id)));
+  }
+  menu.value=state.security;
+  menu.disabled=!state.gm;
+  document.getElementById('securityHint').textContent=mode.hint[i];
+  btn.title='Security · '+mode.label[i];
+  btn.setAttribute('aria-label',btn.title);
+  if(state.security==='normal')delete btn.dataset.mode;
+  else btn.dataset.mode=mode.label[i];
+}
+
+// Reuse the same signal material for the entire model, including doors
+// on lower storeys. Soft light pools cost no extra shadow maps.
+function securityMaterial(){
+  if(!matCache.has('signal'))matCache.set('signal',new THREE.MeshBasicMaterial({color:SECURITY_MODES[state.security].light}));
+  return matCache.get('signal');
+}
+function securityDoor(g,hz,c,a,b,top,locked){
+  const mid=(a+b)/2,x=hz?mid:c,z=hz?c:mid;
+  const signal=securityMaterial(),half=Math.min((b-a)/2,17);
+  const strip=hz?box(g,x-half,z-3,x+half,z+3,top,top+2,signal,false):
+    box(g,x-3,z-half,x+3,z+half,top,top+2,signal,false);
+  strip.name='Türsignal';
+  if(!matCache.has('signal-glow')){
+    const canvas=document.createElement('canvas');canvas.width=canvas.height=64;
+    const ctx=canvas.getContext('2d'),fade=ctx.createRadialGradient(32,32,0,32,32,32);
+    fade.addColorStop(0,'white');fade.addColorStop(.42,'#ffffff88');fade.addColorStop(1,'#ffffff00');
+    ctx.fillStyle=fade;ctx.fillRect(0,0,64,64);
+    matCache.set('signal-glow',new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(canvas),color:signal.color,
+      transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));
+  }
+  const halo=new THREE.Mesh(new THREE.PlaneGeometry(90,90),matCache.get('signal-glow'));
+  halo.rotation.x=-Math.PI/2;halo.position.set(x,2.4,z);g.add(halo);
+  if(!locked||state.security!=='lockdown')return;
+  if(!matCache.has('lock-symbol')){
+    const cv=document.createElement('canvas');cv.width=cv.height=80;
+    const ctx=cv.getContext('2d');
+    ctx.fillStyle='#be1838';ctx.beginPath();ctx.arc(40,40,37,0,2*Math.PI);ctx.fill();
+    ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.stroke();
+    ctx.beginPath();ctx.arc(40,34,11,Math.PI,0);ctx.lineWidth=7;ctx.stroke();
+    ctx.fillStyle='white';ctx.fillRect(22,33,36,26);
+    ctx.fillStyle='#be1838';ctx.fillRect(37,40,6,12);
+    matCache.set('lock-symbol',new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),depthWrite:false}));
+  }
+  const lock=new THREE.Sprite(matCache.get('lock-symbol'));
+  lock.name='Türverriegelung';lock.position.set(x,top+13,z);lock.scale.setScalar(21);g.add(lock);
+}
+
+function securityLighting(env,time,effects,closed,tilt,lightning){
+  const id=state.security,mode=SECURITY_MODES[id],dark=id==='blackout';
+  const dim=state.night&&(!closed||spire.aboard());
+  const wave=effects?.5+.5*Math.sin(time*(id==='watch'?2:3.4)):0;
+  const pulse=id==='watch'?.55+.4*wave:id==='alarm'||id==='lockdown'?.76+.24*wave:1;
+  const flicker=dark&&effects?.06*Math.sin(time*5)*Math.sin(time*3):0;
+  const indoor=closed&&!spire.aboard()?.68:dim?.49-.29*tilt:.64-.24*tilt;
+  hemi.color.setHex(mode.sky);
+  sun.color.setHex(mode.light);
+  hemi.intensity=(dark?.105+flicker:id==='lockdown'?indoor*.64:indoor)+lightning;
+  sun.intensity=dark?.035:(dim?.21:closed?.65:.51)*(id==='alarm'?1.35:id==='lockdown'?.65:1);
+  lantern.intensity=walk.on&&(dark||dim)?1.1:0;
+  const signal=matCache.get('signal'),glow=matCache.get('signal-glow');
+  if(signal)signal.color.setHex(mode.light).multiplyScalar(pulse);
+  if(glow)glow.opacity=(id==='watch'?.32:.88)*pulse;
+  if(effects&&['watch','alarm','lockdown'].includes(id)){
+    for(const a of actors)if(!a.moving&&(a.k==='guard'||a.k==='kade')){
+      a.obj.rotation.y=Math.PI/2-a.dir+.66*Math.sin(time*1.6+a.x*.04);
+    }
+  }
+  env.signal(id,mode.light,pulse);
+}
+
 function createTour(){
   const el=id=>document.getElementById(id),stage=el('stage'),txt=(de,en)=>lang==='en'?en:de;
   const tabsHome=el('tabs').parentElement;
@@ -6056,8 +6190,8 @@ function createTour(){
   let gondola;
   const aboard=()=>!!ride?.gondola;
   function ambient(g,id){
-    if(id==='111'||id==='112'){
-      const l=new THREE.PointLight(0xffaf62,.64,360);l.position.set(510,54,360);g.add(l);
+    if(state.security!=='blackout'&&(id==='111'||id==='112')){
+      const l=new THREE.PointLight(state.security==='normal'?0xffaf62:SECURITY_MODES[state.security].light,.64,360);l.position.set(510,54,360);g.add(l);
     }
     g.traverse(o=>{if(o.isMesh)o.castShadow=false});
   }
@@ -6211,6 +6345,7 @@ function createTour(){
   }
   const panels=['security','display'];
   function menu(open){
+    if(open==='security')el('securityMenu').scrollTop=0;
     for(const id of panels){
       el(id+'Menu').hidden=open!==id;
       el(id+'Btn').setAttribute('aria-expanded',String(open===id));
@@ -6305,7 +6440,7 @@ function createTour(){
       look=[e.clientX,e.clientY];
     });
     for(const k of ['pointerup','pointercancel'])canvas.addEventListener(k,()=>look=null);
-    document.addEventListener('keydown',e=>{if(e.key==='Escape'){menu(false);if(ride)finishRide()}});
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(ride&&el('securityMenu').hidden)finishRide();menu(false)}});
     canvas.addEventListener('dblclick',e=>{
       if(walk.on||busy())return;
       const r=canvas.getBoundingClientRect(),ray=new THREE.Raycaster();
@@ -6481,10 +6616,7 @@ function createTour(){
     const pulse=weather&&time%16>15.5?Math.sin((time%16-15.5)*Math.PI*2)**4*tilt:0;
     env.flash.value=pulse;
     env.bolt.visible=pulse>.15;
-    const dim=state.night&&!closed;
-    hemi.intensity=(closed?.68:dim?.49-.29*tilt:.64-.24*tilt)+pulse;
-    sun.intensity=closed?.65:dim?.21:.51;
-    lantern.intensity=dim&&walk.on?1.1:0;
+    securityLighting(env,time,prefs.effects,closed,tilt,pulse);
     if(!closed)for(const g of world.children){
       if(g.name===state.cur)continue;
       g.visible=walk.on||g.name!=='110'||state.cur==='111'||tilt>.12;
@@ -6553,7 +6685,7 @@ const UI={
   lg:[['public','Public / guests'],['service','Service / staff'],['secure','Secured'],['private','Private (Veyrath)'],['outdoor','Outdoor / terrace'],['core','Core (lift, stairs, shaft)'],['tech','Utilities'],['drive','Driveway'],['roof','Roof'],['vault','Vault (living tissue)'],['glass','Glass'],['guard','Security'],['staff','Staff','round'],['guest','Guests','round'],['venn','Dr. Venn','round'],['kade','Kade','','gm'],['sec','Camera field of view, sensors'],['drone','Drones','round'],['astral','Astral (GM only)','','gm'],['hidden','Hidden (GM only)','','gm']],
   fine:'Fan material for the private gaming table. <i>Runners in the Shadows</i> is a game by Mark Cleveland Massengale; <i>Shadowrun</i> is a trademark of The Topps Company / Catalyst Game Labs. The 3D view is schematic: wall heights, doors and furniture are derived from the floor plan.'},
 };
-const state={gm:true,routes:true,walls:'low',labels:true,guests:true,gala:true,patrol:false,night:false,open:[],cur:'111'};
+const state={security:'normal',gm:true,routes:true,walls:'low',labels:true,guests:true,gala:true,patrol:false,night:false,open:[],cur:'111'};
 if(!isTablet)try{const s=JSON.parse(localStorage.getItem('ms-3d')||'{}');if(s&&typeof s==='object'){if('full' in s){s.walls=s.full?'full':'low';delete s.full;}Object.assign(state,s);}if(!['low','mid','full'].includes(state.walls))state.walls='low';const v=localStorage.getItem('fp-lang');if(v==='en'||v==='de')lang=v;}catch(e){}
 // Geteilte Position: ?level=111&pos=520,540&dir=90&walk=1&view=player
 let startAt=null,startSpot=null; // ?spot=<n>: diesen Ort beim Laden auswählen (Deep Link aus 2D, Suche, Leitfaden)
@@ -6566,6 +6698,7 @@ if(isTablet){
   startAt=startSpot=null;
 }
 // Keine Kamera-Einblendungen aus einer früheren SL-Sitzung übernehmen.
+if(!Object.hasOwn(SECURITY_MODES,state.security))state.security='normal';
 state.cameras=state.gm;
 state.fields=false;
 const openDoors=new Set(Array.isArray(state.open)?state.open:[]);
@@ -7004,7 +7137,7 @@ function buildLevel(L,primary=true,below=false){
     item(g,it,{S,H,top,gm,L,flights,below,primary});
   });
 
-  if(state.gala&&state.guests&&['111','112'].includes(L.id))addGala(g,L.id);
+  if(!['lockdown','blackout'].includes(state.security)&&state.gala&&state.guests&&['111','112'].includes(L.id))addGala(g,L.id);
   if(!primary){spire.ambient(g,L.id);return g;}
   // Wege
   if(state.routes)(L.routes||[]).forEach(r=>{if(r.gm&&!gm)return;
@@ -7018,8 +7151,8 @@ function buildLevel(L,primary=true,below=false){
   });
 
   // Nachts: warme Raumleuchten in den größten Räumen, grünliches Licht in Glasräumen
-  if(state.night){const big=rooms.filter(r=>['public','private','outdoor','secure','drive','service'].includes(r.t)).sort((a,b)=>b.w*b.h-a.w*a.h).slice(0,6);
-    big.forEach(r=>{const green=isGlass(r)||r.t==='outdoor';const pl=new THREE.PointLight(green?0x9fe0b0:0xffc98a,green?.7:.9,Math.max(r.w,r.h)*1.3,1.6);pl.position.set(r.x+r.w/2,2.8*S,r.y+r.h/2);g.add(pl);});}
+  if(state.night&&state.security!=='blackout'){const big=rooms.filter(r=>['public','private','outdoor','secure','drive','service'].includes(r.t)).sort((a,b)=>b.w*b.h-a.w*a.h).slice(0,6);
+    big.forEach(r=>{const green=isGlass(r)||r.t==='outdoor';const pl=new THREE.PointLight(state.security!=='normal'?SECURITY_MODES[state.security].light:green?0x9fe0b0:0xffc98a,green?.7:.9,Math.max(r.w,r.h)*1.3,1.6);pl.position.set(r.x+r.w/2,2.8*S,r.y+r.h/2);g.add(pl);});}
 
   // Übergänge zu anderen Ebenen: farbige Bodenfläche, beim Begehen mit Schild
   linksOn(L.id).forEach(({link,r})=>{const c='r-'+link.c,m=mat(c,{opacity:.7,emissive:col(c),emissiveIntensity:.5}),[x0,z0,x1,z1]=[r[0],r[1],r[0]+r[2],r[1]+r[3]],b=3;// nur ein Rahmen, damit Treppenöffnungen sichtbar bleiben
@@ -7093,6 +7226,11 @@ function wallPiece(g,hz,c,a,b,kind,o,{H,top,T,clampTop,gm,lid}){
     return;
   }
   const k=o.k||'door',solid=kind==='wall'||kind==='vault';
+  const secured=['reader','vault','secure'].includes(k);
+  if(state.security!=='normal'&&(!o.gm||gm)&&(secured||['fire','lift','gate','mech'].includes(k))){
+    const locked=secured&&lid===state.cur&&!spire.aboard()&&!openDoors.has(lid+':'+o.x+','+o.y);
+    securityDoor(g,hz,c,a,b,Math.min(top,H.door),locked);
+  }
   const lintel=(y)=>{if(solid)seg(y,H.wall,wall);else if(kind==='glass')seg(y,H.wall,glass,2,false);};
   const leaf=(m,block=false)=>seg(0,H.door,m,2.5,true,block);
   switch(k){
@@ -7700,6 +7838,7 @@ function link2d(){
     'meridian-spire-plaene.html?lang='+lang+'&view='+(state.gm?'gm':'player')+'&level='+state.cur+(spot?'&spot='+spot:'');
 }
 function renderUI(){
+  securityUI();
   const t=UI[lang],L=level();document.documentElement.lang=lang;document.body.classList.toggle('gm',state.gm);
   document.getElementById('subtitle').textContent=t.subtitle;
   if(!isTablet){
@@ -7740,6 +7879,10 @@ function renderUI(){
   if(renderer)renderer.domElement.setAttribute('aria-label',ariaLabel());
   spire.ui();
 }
+document.getElementById('securityMode').addEventListener('change',e=>{
+  if(state.gm&&Object.hasOwn(SECURITY_MODES,e.target.value))set('security',e.target.value);
+  else securityUI();
+});
 function set(k,v){state[k]=v;save();renderUI();rebuild();}
 document.getElementById('btnGM').addEventListener('click',()=>{
   if(!isTablet){state.cameras=!state.gm;state.fields=false;}
