@@ -1309,6 +1309,20 @@ body.outside main.app{display:block}
 #displayMenu select,#tourBar button,#cabHud button{font:inherit;color:inherit;background:#173048;padding:8px 11px;border:1px solid #46708a;border-radius:6px;cursor:pointer;min-height:36px}
 #tourBar button:hover,#tourBar [aria-pressed=true],#cabHud button{background:#96ebf8;color:#071627}
 #cabHud output{padding:0 12px;font:600 16px monospace}
+.riding .tabletToolbar,.riding #hint{display:none!important}
+#gondolaControls{display:flex;flex-wrap:wrap;gap:5px;border-top:1px solid #385876;padding-top:8px}
+#gondolaState,#craneDispatch{width:100%;display:flex;gap:5px;color:#91dbec}
+#craneDispatch button{flex:1;padding:3px}
+#boardGondola{flex:1;background:#194657}
+#gondolaHud{position:absolute;bottom:9px;left:50%;transform:translateX(-50%);width:min(580px,97%);z-index:5;display:grid;grid-template-columns:repeat(4,1fr);gap:5px;background:#071727ed;border:1px solid #6acde966;color:#ebf9ff;font:500 13px system-ui;border-radius:12px;padding:8px;max-height:70%;overflow:auto}
+#gondolaHud output{grid-column:1/4;color:#9be9ef;align-self:center;text-align:center}
+#gondolaHud label{grid-column:span 2;display:flex;align-items:center;gap:6px;padding:0 4px}
+#gondolaHud input{min-width:0;width:100%;height:32px;accent-color:#74efdb;touch-action:none}
+#gondolaHud button{font:inherit;border:1px solid #547792;background:#163552;color:inherit;min-height:40px;border-radius:7px;cursor:pointer}
+#gondolaHud button:disabled,#gondolaControls button:disabled,#btnGala:disabled{opacity:.55;cursor:default}
+#gondolaHud #leaveGondola{background:#96ebf8;color:#071627}
+#gondolaHud #dockExit{grid-column:1/-1;background:#195049}
+@media(max-width:500px){#gondolaHud{font-size:12px;padding:6px}#gondolaHud button{padding:3px}}
 .stage .hint{bottom:10px;max-width:calc(100% - 365px);font-size:10px;opacity:.85}
 body:not(.outside) .stage .hint{display:none}
 .stage.walking #tourBar :is(#whole,#liftUp,#liftDown){display:none}
@@ -3987,7 +4001,7 @@ function createTablet(){
   function sessionParams(){
     const active=Object.values(gates).filter(id=>state[id]);
     const share=Array.from(passes,([id,pass])=>id+'.'+pass).join('-');
-    return 'share='+share+'&floor='+state.cur+'&on='+active.join('.')+(state.guests?'':'&guests=0');
+    return 'share='+share+'&floor='+state.cur+'&on='+active.join('.')+(state.guests?'':'&guests=0')+(state.gala?'':'&gala=0');
   }
   const bundle=['garage','111','112','dach'];
   function grant(id,pass){
@@ -4031,6 +4045,7 @@ function createTablet(){
     state.cur=ORDER.includes(floor)&&unlocked.has(floor)?floor:ORDER.find(id=>unlocked.has(id));
     const active=(incoming.get('on')||'').split('.');
     state.guests=incoming.get('guests')!=='0';
+    state.gala=incoming.get('gala')!=='0';
     for(const key of Object.values(gates))state[key]=unlocked.has(key)&&active.includes(key);
     if(!state.cameras)state.fields=false;
     return true;
@@ -4188,6 +4203,17 @@ function createTablet(){
         <button id="btnPatrol" type="button"><span></span></button>
         <button id="btnRoutes" type="button"><span></span></button>
         <button id="btnGuests" type="button"><span></span></button>
+        <button id="btnGala" type="button"><span></span></button>
+        <div id="gondolaControls">
+          <div id="gondolaState"></div>
+          <button id="boardGondola" type="button"></button>
+          <button id="lockGondola" type="button"></button>
+          <div id="craneDispatch">
+            <button id="parkGondola" type="button"></button>
+            <button id="stopGondola" type="button"></button>
+            <button id="dockGondola" type="button"></button>
+          </div>
+        </div>
         <button id="btnGM" type="button"><span></span></button>
       </section>
       <section id="displayMenu" class="sceneMenu" aria-labelledby="displayBtn" hidden>
@@ -5648,7 +5674,6 @@ function spireEnvironment(scene){
   winterRoof.position.set(16.5,8.4,-12.25);
   winterRoof.scale.setScalar(1/20);
   block(crown,19,20,7,.38,24,.38,metal);light(crown,19,32,7,5,rose);
-  block(crown,24,4,12,1.7,1,3,metal);
   const pad=mesh(crown,new T.RingGeometry(4,4.25,36),ice,-17,8.23,11);pad.rotation.x=-Math.PI/2;
   for(const x of [-22.35,-18.15])block(building,x,-222.3,18,.28,451.4,.45,metal);
   cabin.name='Glasaufzug';
@@ -5791,6 +5816,176 @@ function spireEnvironment(scene){
   return {root,building,crown,garage,city,cabin,doors,beacon,sky,traffic,clouds,detail,rain,reflection,flash,bolt,reception};
 }
 
+// Plan units: 20 per metre, 111 at zero. The carriage moves north/south.
+function createGondola(root){
+  const rig=new THREE.Group(),truck=new THREE.Group(),basket=new THREE.Group();
+  rig.name='Fassadengondel';basket.name='Wartungskorb';
+  rig.scale.setScalar(.05);rig.position.set(-25,0,-19);
+  root.add(rig);rig.add(truck,basket);
+  const alloy=color=>new THREE.MeshStandardMaterial({color,metalness:.45,roughness:.36});
+  const navy=alloy(0x192c40),steel=alloy(0x98b2bb),amber=alloy(0xf8a428);
+  const lamp=new THREE.MeshBasicMaterial({color:0xffca35});
+  const led=new THREE.MeshBasicMaterial({color:0x79f6fc});
+  const cube=new THREE.BoxGeometry();
+  function bar(parent,x,y,z,w,h,d,m){
+    const o=new THREE.Mesh(cube,m);o.scale.set(w,h,d);o.position.set(x,y,z);parent.add(o);return o;
+  }
+  bar(rig,944,164,380,10,5,654,navy);
+  bar(rig,944,167,380,4,2,654,steel);
+  bar(truck,944,173,0,20,11,69,navy);
+  bar(truck,942,176,0,15,6,43,steel);
+  bar(truck,950,177,0,2,2,36,led);
+  const cables=[],arms=[];
+  for(const s of [-1,1]){
+    bar(truck,944,201,s*26,7,52,7,amber);
+    bar(truck,958,222,s*26,40,9,7,navy);
+    arms.push(bar(truck,979,222,s*26,24,5,5,amber));
+    bar(truck,952,210,s*26,4,27,4,steel).rotation.z=-.66;
+    bar(truck,944,229,s*26,5,4,5,lamp);
+    for(const side of [-1,1]){
+      const x=side*15,z=s*26;
+      bar(basket,x,13,z,2,28,2,steel);
+      bar(basket,x,26,z,3,4,3,lamp);
+      cables.push({side,s,line:bar(truck,0,0,z,.65,1,.65,navy)});
+    }
+    bar(basket,0,2,s*28,33,6,2,navy);
+    bar(basket,s*16,2,0,2,6,58,navy);
+    for(const y of [12,22]){
+      bar(basket,0,y,s*26,32,1.5,1.5,y===22?amber:steel);
+      bar(basket,s*15,y,0,1.5,1.5,54,y===22?amber:steel);
+    }
+    for(let i=-5;i<=5;i++)bar(basket,s*16.1,2,i*5,2.1,3,2,amber).rotation.x=.38;
+  }
+  for(let i=-13;i<=13;i+=2)bar(basket,0,0,i*2,30,1,1,steel);
+  for(let i=-6;i<=6;i++)bar(basket,i*2.2,-.55,0,.7,1,54,navy);
+  bar(basket,-9,21,-24,11,9,4,navy);
+  bar(basket,-9,22,-21.9,8,4,.35,led);
+  bar(basket,16,6,0,1,1,45,led);
+  const stops={dach:[620,160],110:[320,-80]};
+  let z=620,y=160,targetZ=z,targetY=y,extension=0,locked=false,t=0;
+  const at=id=>z===stops[id][0]&&y===stops[id][1];
+  const moving=()=>z!==targetZ||y!==targetY;
+  const halt=()=>{targetZ=z;targetY=y};
+  function aim(nextZ,nextY){
+    if(locked)return;
+    targetZ=Math.max(86,Math.min(674,nextZ));targetY=Math.max(-80,Math.min(160,nextY));
+  }
+  function tick(dt,effects,short){
+    t+=dt;
+    const deploy=moving()||(!at('dach')&&!at('110'));
+    const rate=short?4:1;
+    if(!locked){
+      extension=Math.max(0,Math.min(1,extension+(deploy?1:-1)*dt*rate*1.25));
+      if(extension===1&&moving()){
+        const f=Math.min(1,dt*rate*32/Math.hypot(targetZ-z,targetY-y));
+        z=f===1?targetZ:z+(targetZ-z)*f;y=f===1?targetY:y+(targetY-y)*f;
+      }
+    }
+    const sway=effects&&!locked?extension*Math.sin(t*1.55)*(.35+(160-y)*.009):0;
+    const x=981+extension*26;
+    truck.position.z=z;basket.position.set(x+sway,y,z);
+    for(const arm of arms){arm.position.x=(970+x+17)/2;arm.scale.x=x+17-970}
+    basket.rotation.z=sway*.008;
+    for(const {side,line} of cables){
+      const h=222-y-26;
+      line.position.set(x+15*side+sway/2,222-h/2,line.position.z);
+      line.scale.y=Math.hypot(h,sway);line.rotation.z=Math.atan2(sway,h);
+    }
+    lamp.color.setHex(locked?0xff4924:moving()&&Math.sin(t*6)<0?0xa35a05:0xffcf39);
+  }
+  return {rig,basket,tick,aim,halt,moving,go:id=>aim(...stops[id]),
+    get dock(){return extension===0?(at('110')?'110':at('dach')?'dach':null):null},
+    get y(){return y},get z(){return z},get locked(){return locked},
+    lock(value){halt();locked=value}};
+}
+
+// Ambient performers never participate in patrols, collision or detection.
+function addGala(g,id){
+  const scene=new THREE.Group(),moves=[];
+  scene.name='Gala · '+id;g.add(scene);
+  const gold=mat('surface',{color:0xf2bc68,emissive:0x9b591c,metalness:.4});
+  const black=mat('ink-2',{color:0x182439}),ice=mat('glass',{color:0x66efff,emissive:0x278fbb});
+  function group(x,y,z,parent=scene){
+    const a=new THREE.Group();parent.add(a);a.position.set(x,y,z);return a;
+  }
+  function disc(parent,y,r,h,m){
+    const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,16),m);o.position.y=y;parent.add(o);return o;
+  }
+  function tray(a,y){
+    disc(a,y,6,.9,gold);
+    for(const x of [-3,0,3])box(a,x-.85,-.85,x+.85,.85,y+.5,y+4,ice,false);
+  }
+  function server(x,z,dx,dz){
+    const a=group(x,0,z);a.name='Gala · Service';
+    figure(a,0,0,black,20);tray(group(6,0,0,a),20);
+    box(a,1,-1,7,1,17,19,black,false);
+    moves.push(t=>{
+      const f=Math.sin(t*.34+x);
+      a.position.set(x+f*dx,.35*Math.abs(Math.sin(t*5)),z+f*dz);
+      a.rotation.y=.5*Math.cos(t*.34+x);
+    });
+  }
+  function party(x,z,n,dance=false){
+    const a=group(x,0,z);
+    for(let i=0;i<n;i++){
+      const angle=i*2*Math.PI/n;
+      const b=group(Math.sin(angle)*10,0,Math.cos(angle)*10,a);
+      const suit=guestMats()[(i+x)%GUEST_TONES.length];
+      figure(b,0,0,suit,20,.96+i*.025);b.rotation.y=angle;
+      box(b,-1,-8,1,0,17,19,suit,false);
+      box(b,-.7,-8,.7,-6.5,19,22,gold,false);
+      moves.push(t=>{b.rotation.z=(dance?.11:.035)*Math.sin(t*(dance?3.5:1.3)+i);b.rotation.y=angle+.24*Math.cos(t*.8+i)});
+    }
+    if(dance)moves.push(t=>{a.rotation.y=.55*t;a.position.x=x+4*Math.sin(t*1.6)});
+  }
+  if(id==='112'){
+    server(624,661,0,32);party(384,663,2);party(565,616,3);
+  }else{
+    party(403,251,3);party(572,251,3);party(424,421,2,true);party(472,439,2,true);
+    server(386,337,0,42);server(533,457,36,0);
+    // Three floating trays replace the three service markers in the salon.
+    for(const [x,z] of [[390,300],[640,240],[520,200]]){
+      const a=group(x,29,z);a.name='Gala · Servicedrohne';
+      disc(a,-3,4,3,black);disc(a,-4,4.2,.7,ice);tray(a,0);
+      moves.push(t=>a.position.set(x+16*Math.sin(.44*t+x),33+2*Math.cos(t*1.7+x),z+8*Math.cos(.44*t+x)));
+    }
+    // A quartet projected from the existing stage.
+    const holo=mat('glass',{color:0x64ebff,emissive:0x257aac,opacity:.76});
+    for(let i=0;i<4;i++){
+      const a=group(327+Math.floor(i/2)*29,9.3,475+(i%2)*52);
+      disc(a,1,11,1.5,black);disc(a,2,9,.5,ice);
+      const player=group(0,3,0,a);player.name='Gala · Hologramm';
+      figure(player,0,0,holo,20);
+      player.children[1].material=holo;
+      const violin=group(4,21,0,player);
+      violin.rotation.x=.22;
+      for(const z of [-2,2]){
+        const body=disc(violin,0,z<0?2.8:2.2,1.8,gold);body.position.z=z;
+      }
+      box(violin,-.65,2,.65,12,-.45,.5,gold,false);
+      box(player,0,6,5,8,17,19,holo,false);
+      const bow=box(violin,-6,-.35,8,.35,1,1.6,ice,false);
+      moves.push(t=>{player.rotation.x=.07*Math.sin(t*2+i);bow.position.x=1+4*Math.sin(t*4+i)});
+    }
+    const glow=document.createElement('canvas');glow.width=glow.height=64;
+    const ctx=glow.getContext('2d'),fade=ctx.createRadialGradient(32,32,1,32,32,32);
+    fade.addColorStop(0,'#fff');fade.addColorStop(.58,'#ffffffaa');fade.addColorStop(1,'#ffffff00');
+    ctx.fillStyle=fade;ctx.fillRect(0,0,64,64);
+    const spot=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(glow),transparent:true,opacity:.48,depthWrite:false});
+    for(const [x,z] of [[424,421],[472,439],[350,500]]){
+      const pool=new THREE.Mesh(new THREE.PlaneGeometry(84,84),spot);
+      pool.rotation.x=-Math.PI/2;group(x,x===350?9.5:2,z).add(pool);
+      moves.push(t=>{pool.position.x=5*Math.cos(t+x);spot.color.setHSL(.65+.16*Math.sin(t*.7),.9,.55)});
+    }
+    const photographer=group(581,0,412);figure(photographer,0,0,black,20);
+    box(photographer,-7,-4,-1,4,22,28,black,false);
+    const flash=new THREE.Mesh(new THREE.SphereGeometry(3,8,6),new THREE.MeshBasicMaterial({color:0xffffef}));
+    photographer.add(flash);flash.position.set(-8,28,0);
+    moves.push((t,effects)=>{const f=t%19;flash.visible=effects&&f<.23;flash.scale.setScalar(1+2*Math.max(0,1-f/.23))});
+  }
+  g.userData.galaTick=(t,effects)=>{for(const move of moves)move(t,effects)};
+}
+
 function createTour(){
   const el=id=>document.getElementById(id),stage=el('stage'),txt=(de,en)=>lang==='en'?en:de;
   const tabsHome=el('tabs').parentElement;
@@ -5808,6 +6003,8 @@ function createTour(){
   const ease=x=>x*x*(3-2*x);
   const vec=(x,y,z)=>new THREE.Vector3(x,y,z);
   const center=()=>vec(500,0,380);
+  let gondola;
+  const aboard=()=>!!ride?.gondola;
   function ambient(g,id){
     if(id==='111'||id==='112'){
       const l=new THREE.PointLight(0xffaf62,.64,360);l.position.set(510,54,360);g.add(l);
@@ -5860,7 +6057,97 @@ function createTour(){
     <div id="tourBar"><button id="whole"></button><button id="liftUp"></button><button id="liftDown"></button>
     <button id="securityBtn" aria-expanded="false" aria-controls="securityMenu">Security</button>
     <button id="displayBtn" aria-expanded="false" aria-controls="displayMenu"></button></div>
-    <div id="cabHud" hidden><output></output><button id="skipRide"></button></div>`);
+    <div id="cabHud" hidden><output></output><button id="skipRide"></button></div>
+    <div id="gondolaHud" hidden>
+      <output id="gStatus"></output><button id="gPause"></button>
+      <label><span></span><input id="gRail" type="range" min="86" max="674"></label>
+      <label><span></span><input id="gHeight" type="range" min="-80" max="160"></label>
+      <button id="gRoof"></button><button id="gDock"></button>
+      <button id="gView"></button><button id="leaveGondola"></button>
+      <button id="dockExit" hidden></button>
+    </div>`);
+  function board(to){
+    if(!gondola||ride||gondola.locked||!(allowed('dach')||allowed('110')))return;
+    const origin=exterior()?null:state.cur,walking=walk.on;
+    const returnView=walking?{pos:camera.position.clone(),yaw:walk.yaw,pitch:walk.pitch}:null;
+    if(walking)setWalk(false);
+    menu(null);flight=null;controls.enabled=false;
+    ride={gondola:true,inside:true,origin,walking,returnView};mode='exterior';
+    yaw=1.05;pitch=-.25;camera.near=.35;camera.fov=83;camera.updateProjectionMatrix();
+    if(to&&allowed(to))gondola.go(to);
+    rebuild();renderUI();
+  }
+  function leave(id,back=false){
+    const {walking,returnView}=ride;
+    endCab();go(id,true);
+    if(walking&&id){
+      setWalk(true);
+      if(back){
+        camera.position.copy(returnView.pos);walk.yaw=returnView.yaw;walk.pitch=returnView.pitch;return;
+      }
+      placeAt(id==='110'?923:912,id==='110'?320:620);
+      walk.yaw=Math.PI/2;
+    }
+  }
+  el('boardGondola').onclick=()=>board();
+  el('parkGondola').onclick=()=>gondola.go('dach');
+  el('dockGondola').onclick=()=>{if(allowed('110'))gondola.go('110')};
+  el('stopGondola').onclick=el('gPause').onclick=()=>gondola.halt();
+  el('lockGondola').onclick=()=>{
+    if(!state.gm||!gondola)return;
+    gondola.lock(!gondola.locked);renderUI();
+  };
+  el('gView').onclick=()=>{ride.inside=!ride.inside;yaw=ride.inside?1.05:0;pitch=-.25;ui()};
+  el('leaveGondola').onclick=()=>leave(ride.origin,true);
+  el('dockExit').onclick=()=>{if(gondola.dock&&allowed(gondola.dock))leave(gondola.dock)};
+  el('gRoof').onclick=()=>{ride.manual=false;gondola.go('dach')};
+  el('gDock').onclick=()=>{ride.manual=false;if(allowed('110'))gondola.go('110')};
+  for(const id of ['gRail','gHeight'])el(id).oninput=()=>{ride.manual=true;gondola.aim(+el('gRail').value,+el('gHeight').value)};
+  function gondolaUI(){
+    if(!gondola)return;
+    const lock=gondola.locked;
+    el('gondolaControls').hidden=!allowed('dach')&&!allowed('110');
+    el('boardGondola').textContent=lock?txt('Gondel gesperrt','Cradle locked'):txt('Gondelfahrt','Ride cradle');
+    el('boardGondola').disabled=lock;
+    el('lockGondola').hidden=!state.gm;
+    el('craneDispatch').hidden=!state.gm||lock;
+    el('parkGondola').textContent=txt('↑ Dach','↑ Roof');
+    el('stopGondola').textContent=el('gPause').textContent=txt('Halt','Stop');
+    el('dockGondola').textContent='↓ 110';
+    el('dockGondola').disabled=!allowed('110');
+    el('lockGondola').textContent=lock?txt('Entriegeln','Unlock'):txt('Verriegeln','Lock');
+    el('gondolaHud').hidden=!aboard();
+    if(!aboard())return;
+    el('gRail').previousElementSibling.textContent=txt('Schiene','Rail');
+    el('gHeight').previousElementSibling.textContent=txt('Höhe','Height');
+    el('gRoof').textContent=txt('↑ Dach','↑ Roof');
+    el('gDock').textContent=allowed('110')?'↓ 110':'🔒 110';
+    el('gDock').disabled=!allowed('110');
+    el('gView').textContent=ride.inside?txt('Außen','Outside'):txt('Korb','Inside');
+    el('leaveGondola').textContent=txt('Zurück','Back');
+    if(!ride.manual){el('gRail').value=gondola.z;el('gHeight').value=gondola.y}
+  }
+  function viewGondola(){
+    const stop=gondola.dock;
+    const point=gondola.basket.position.clone();point.y-=altitude()*20;
+    if(ride.inside){
+      camera.position.copy(point);camera.position.y+=32;
+      camera.rotation.set(pitch,yaw,gondola.basket.rotation.z,'YXZ');
+    }else{
+      point.y+=18;
+      const d=Math.max(138,95/camera.aspect),angle=Math.max(-1.22,Math.min(1.22,yaw+.48));
+      snap(point.clone().add(vec(Math.cos(angle)*d,42-pitch*75,Math.sin(angle)*d)),point);
+    }
+    const label=stop==='dach'?txt('Geparkt · Dach','Parked · Roof'):stop&&allowed(stop)?txt('Angedockt · 110','Docked · 110'):
+      (gondola.moving()?txt('Unterwegs','Moving'):txt('Halt','Stopped'))+' · '+((gondola.y-160)/20).toFixed(1)+' m';
+    const status=el('gStatus'),hint=label+txt('  ·  Ziehen zum Umsehen','  ·  Drag to look around');
+    if(status.textContent!==hint)status.textContent=hint;
+    el('dockExit').hidden=!stop||!allowed(stop);
+    const exit=txt('Aussteigen · ','Disembark · ')+(stop==='110'?'110':txt('Dach','Roof'));
+    if(el('dockExit').textContent!==exit)el('dockExit').textContent=exit;
+    if(!ride.manual){el('gRail').value=gondola.z;el('gHeight').value=gondola.y}
+    if(!gondola.moving())ride.manual=false;
+  }
   const panels=['security','display'];
   function menu(open){
     for(const id of panels){
@@ -5898,7 +6185,8 @@ function createTour(){
     el('liftDown').title=txt('Panoramafahrt ab 111','Ride down from 111');
     el('displayBtn').textContent=txt('Grafik','Display');
     el('skipRide').textContent=txt('Überspringen','Skip');
-    el('cabHud').hidden=!ride;
+    el('cabHud').hidden=!ride||aboard();
+    gondolaUI();
     const labels=[txt('Grafikqualität','Quality'),txt('Umgebungseffekte','Weather & traffic'),txt('Kurze Übergänge','Short transitions'),txt('Nachtmodus','Night mode')];
     el('displayMenu').querySelectorAll('label span').forEach((s,i)=>s.textContent=labels[i]);
     const names=lang==='de'?['Basis','Standard','Hoch']:['Basic','Standard','High'];
@@ -5939,6 +6227,7 @@ function createTour(){
   }
   function init(){
     env=spireEnvironment(scene);env.garage.position.y=-456;quality(tier);
+    gondola=createGondola(env.root);
     const canvas=renderer.domElement;
     function interrupt(){
       menu(false);
@@ -6028,10 +6317,13 @@ function createTour(){
     camera.fov=78;camera.near=.35;camera.updateProjectionMatrix();renderUI();
   }
   function endCab(){
+    const wasAboard=aboard();
     ride=null;look=null;env.reception.visible=false;camera.fov=38;camera.near=5;camera.rotation.order='XYZ';camera.updateProjectionMatrix();
+    if(wasAboard)rebuild();
     controls.enabled=true;env.doors.forEach((o,i)=>o.position.x=i?.87:-.87);
   }
   function finishRide(){
+    if(aboard()){leave(ride.origin,true);return}
     const foyer=ride.up&&allowed('111');
     endCab();go(foyer?'111':null,true);
     if(foyer)snap(vec(150,225,968),vec(130,0,623));
@@ -6051,7 +6343,7 @@ function createTour(){
     if(p>=1)finishRide();
   }
   function animate(t){
-    if(ride){cabTick(t);return}
+    if(ride){if(aboard())viewGondola();else cabTick(t);return}
     if(walk.on)return;
     bounds();
     if(flight){
@@ -6073,7 +6365,13 @@ function createTour(){
   }
   function tick(t,dt){
     if(!env)return;
-    sample(t);animate(t);
+    sample(t);gondola.tick(dt,prefs.effects,prefs.short);animate(t);
+    if(!el('securityMenu').hidden){
+      const stateLabel=gondola.locked?txt('Verriegelt','Locked'):gondola.moving()?txt('Unterwegs','Moving'):
+        gondola.dock==='dach'?txt('Geparkt','Parked'):gondola.dock==='110'&&allowed('110')?txt('Angedockt · 110','Docked · 110'):txt('Halt','Stopped');
+      const label=txt('Ostfassade · ','East façade · ')+stateLabel;
+      if(el('gondolaState').textContent!==label)el('gondolaState').textContent=label;
+    }
     const {root,building,crown,city,cabin,garage,traffic,sky,rain,clouds}=env;
     const base=altitude();
     root.position.set(500,-base*20,380);
@@ -6081,11 +6379,12 @@ function createTour(){
     const blend=walk.on?0:ease(clamp((distance/threshold-.85)/.46));
     const closed=!!ride||(!walk.on&&(mode==='exterior'&&!flight||blend>.99));
     const underground=!closed&&state.cur==='garage';
-    world.visible=!closed&&allowed(state.cur);
+    world.visible=aboard()||!closed&&allowed(state.cur);
+    gondola.rig.visible=!underground&&(closed||state.cur==='dach'||walk.on);
     building.visible=city.visible=cabin.visible=sky.visible=!underground;
     garage.visible=underground;
     const cover=closed?1:blend;
-    crown.visible=cover>0&&!env.reception.visible;
+    crown.visible=cover>0&&!env.reception.visible&&!aboard();
     if(crown.userData.cover!==cover){
       crown.userData.cover=cover;
       crown.traverse(o=>{
@@ -6102,7 +6401,7 @@ function createTour(){
     const tilt=ride||walk.on||closed?1:clamp((controls.getPolarAngle()-.09)*1.3);
     const weather=prefs.effects&&!underground&&tilt>.1;
     time+=prefs.effects?dt:0;
-    if(!ride)cabin.position.y=-446.3+448*(.5+.5*Math.sin(time*.095));
+    if(!ride||aboard())cabin.position.y=-446.3+448*(.5+.5*Math.sin(time*.095));
     sky.position.copy(camera.position).sub(root.position).multiplyScalar(.05);
     scene.fog.density=.000074-.000055*(ride?0:cover);
     traffic.visible=weather;
@@ -6130,7 +6429,7 @@ function createTour(){
       g.visible=walk.on||g.name!=='110'||state.cur==='111'||tilt>.12;
     }
   }
-  return {init,start,ui,go,reset,tick,allowed,mask,ambient,busy,get outside(){return exterior()}};
+  return {init,start,ui,go,reset,tick,allowed,mask,ambient,busy,board,aboard,get locked(){return !!gondola?.locked},get effects(){return prefs.effects},get outside(){return exterior()}};
 }
 
 /* ---------- 3-D-Ansicht der Ebenen (Three.js), gebaut aus denselben Daten wie die 2-D-Pläne ---------- */
@@ -6169,7 +6468,7 @@ const LINKS=[
  {name:'Privatlift',c:'private',gm:true,at:{'111':[900,640,60,60],'110':[900,640,60,60]}},
  {name:'Steigleiter',c:'out',at:{'111':[262,116,34,32],dach:[262,150,34,28]}},
  {name:'Skycab-Treppe',c:'public',at:{'112':[250,660,50,60],dach:[250,660,50,60]}},
- {name:'Fassadengondel',c:'out',at:{dach:[962,590,34,60],'110':[920,290,36,60]}},
+ {name:'Fassadengondel',c:'out',at:{dach:[918,590,38,60],'110':[920,290,36,60]}},
 ];
 const stopsOf=l=>Object.keys(l.at).filter(id=>state.gm||!(l.gmAt||[]).includes(id)).sort((a,b)=>ORDER.indexOf(a)-ORDER.indexOf(b));
 const linksOn=id=>LINKS.filter(l=>(state.gm||!l.gm)&&stopsOf(l).length>1&&stopsOf(l).includes(id)).map(link=>({link,r:link.at[id]}));
@@ -6193,7 +6492,7 @@ const UI={
   lg:[['public','Public / guests'],['service','Service / staff'],['secure','Secured'],['private','Private (Veyrath)'],['outdoor','Outdoor / terrace'],['core','Core (lift, stairs, shaft)'],['tech','Utilities'],['drive','Driveway'],['roof','Roof'],['vault','Vault (living tissue)'],['glass','Glass'],['guard','Security'],['staff','Staff','round'],['guest','Guests','round'],['venn','Dr. Venn','round'],['kade','Kade','','gm'],['sec','Camera field of view, sensors'],['drone','Drones','round'],['astral','Astral (GM only)','','gm'],['hidden','Hidden (GM only)','','gm']],
   fine:'Fan material for the private gaming table. <i>Runners in the Shadows</i> is a game by Mark Cleveland Massengale; <i>Shadowrun</i> is a trademark of The Topps Company / Catalyst Game Labs. The 3D view is schematic: wall heights, doors and furniture are derived from the floor plan.'},
 };
-const state={gm:true,routes:true,walls:'low',labels:true,guests:true,patrol:false,night:false,open:[],cur:'111'};
+const state={gm:true,routes:true,walls:'low',labels:true,guests:true,gala:true,patrol:false,night:false,open:[],cur:'111'};
 if(!isTablet)try{const s=JSON.parse(localStorage.getItem('ms-3d')||'{}');if(s&&typeof s==='object'){if('full' in s){s.walls=s.full?'full':'low';delete s.full;}Object.assign(state,s);}if(!['low','mid','full'].includes(state.walls))state.walls='low';const v=localStorage.getItem('fp-lang');if(v==='en'||v==='de')lang=v;}catch(e){}
 // Geteilte Position: ?level=111&pos=520,540&dir=90&walk=1&view=player
 let startAt=null,startSpot=null; // ?spot=<n>: diesen Ort beim Laden auswählen (Deep Link aus 2D, Suche, Leitfaden)
@@ -6443,7 +6742,7 @@ function buildLevel(L,primary=true,below=false){
   pickables=[];colliders=[];sensors=[];actors=[];doorPicks=[];
   const clampTop=y=>Math.min(y,top);
   const g=new THREE.Group();
-  const rooms=(L.rooms||[]).filter(r=>gm||!r.gm);
+  const rooms=(L.rooms||[]).filter(r=>(gm||!r.gm)&&!(L.id==='dach'&&r.label==='Gondel'));
   const terrace=L.id==='112'&&rooms.find(r=>r.label==='Sky-Terrasse');
   const pool=terrace&&L.items.find(it=>it.k==='pool');
   const edge=pool&&terrace.y+terrace.h;
@@ -6464,6 +6763,8 @@ function buildLevel(L,primary=true,below=false){
   const isVoid=r=>r&&r.t==='void'&&!X.voidIsFloor;
   const isOpen=r=>r&&(X.openTypes||[]).includes(r.t);
   const outside=r=>r&&(X.outsideVoids||[]).includes(r.label)?null:r;
+  const panoramic=r=>r&&(r.t==='public'||r.t==='private'||r.label==='Skycab-Lobby')&&
+    !['Gäste-WC','Bad','Ankleide'].includes(r.label);
   const slab=-(FLOOR_M-3.2)*S;
   const flights=stairFlights(L,(L.items||[]).filter(it=>gm||!it.gm));flightsWalk=[];
   // Öffnungen in den Bodenplatten: abwärts führende Treppen, Lufträume und Glasdächer (die liegen oft über einem größeren Raum)
@@ -6525,6 +6826,8 @@ function buildLevel(L,primary=true,below=false){
       else if(isOpen(A)&&isOpen(B))kind=null;
       else if((A&&A.t==='void')||(B&&B.t==='void'))kind=X.voidIsFloor?null:'rail';
       else if((A&&A.t==='vault')||(B&&B.t==='vault'))kind='vault';
+      else if((L.id==='111'||L.id==='112')&&((panoramic(A)&&isOut(B))||(panoramic(B)&&isOut(A))))
+        kind=A?.t==='private'||B?.t==='private'?'tinted':'panorama';
       else if((isGlass(A)&&isOut(B))||(isGlass(B)&&isOut(A)))kind='glass';
       else if(isOut(A)&&isOut(B))kind=A&&B?null:(X.parapet?'parapet':'rail');
       else kind='wall';
@@ -6550,6 +6853,7 @@ function buildLevel(L,primary=true,below=false){
   // Einrichtung, Personen, Sensoren
   const tactical=new Set(['guard','kade','venn','staff','droneR','droneW','cam','motion','blind','key','text','plate','beam','rfid','barrier']);
   (L.items||[]).forEach(it=>{
+    if(L.id==='dach'&&it.k==='line'&&(it.x1===948||it.x1===946))return;
     if(pool&&it.k==='rail'&&it.pts.every(([x,z])=>Math.abs(z-edge)<=3&&x>=terrace.x&&x<=terrace.x+terrace.w))return;
     if(it===pool)it={...it,h:edge-it.y};
     if(cab&&it.k==='lift'&&it.x===cab.x&&it.y===cab.y)return;
@@ -6558,6 +6862,7 @@ function buildLevel(L,primary=true,below=false){
     item(g,it,{S,H,top,gm,L,flights,below,primary});
   });
 
+  if(state.gala&&state.guests&&['111','112'].includes(L.id))addGala(g,L.id);
   if(!primary){spire.ambient(g,L.id);return g;}
   // Wege
   if(state.routes)(L.routes||[]).forEach(r=>{if(r.gm&&!gm)return;
@@ -6602,6 +6907,31 @@ function wallPiece(g,hz,c,a,b,kind,o,{H,top,T,clampTop,gm,lid}){
   // block: Bauteil steht am Boden und versperrt den Weg (Türblätter, Glastüren und Schranken lassen durch)
   const seg=(y0,y1,m,t=T,sh=true,block=true)=>{if(block&&y0<=0)colliders.push(hz?[a,c-t/2,b,c+t/2,m.transparent?0:1]:[c-t/2,a,c+t/2,b,m.transparent?0:1]);return hz?box(g,a,c-t/2,b,c+t/2,y0,clampTop(y1),m,sh):box(g,c-t/2,a,c+t/2,b,y0,clampTop(y1),m,sh);};
   const glass=mat('glass',{opacity:.28,roughness:.1,metalness:.1}),wall=mat('wall',{roughness:.7}),frame=mat('ink-2');
+  if(kind==='panorama'||kind==='tinted'){
+    const pane=kind==='tinted'?mat('glass',{color:0x427599,opacity:.43,roughness:.13}):mat('glass',{color:0x76c4da,opacity:.24,roughness:.1});
+    const trim=mat('ink-2',{color:0x29465c,metalness:.32,roughness:.28});
+    if(o&&o.k==='glass'){
+      seg(0,H.door,glass,2,false,false);
+      seg(H.door,H.door+2,trim,3,false,false);
+      seg(H.door+2,H.wall,pane,2,false,false);
+      return;
+    }
+    if(!o){
+      colliders.push(hz?[a,c-2,b,c+2,0]:[c-2,a,c+2,b,0]);
+      seg(0,6,wall,5,false,false);
+      seg(6,7.5,trim,4,false,false);
+      const window=seg(7.5,H.wall-4,pane,1.8,false,false);
+      window.name='Panoramafenster';
+      seg(Math.min(top-1.6,H.wall-4),H.wall,trim,4,false,false);
+      const bays=Math.max(1,Math.round((b-a)/54));
+      for(let i=0;i<=bays;i++){
+        const u=a+i*(b-a)/bays;
+        if(hz)box(g,u-1,c-1.8,u+1,c+1.8,6,top,trim,false);
+        else box(g,c-1.8,u-1,c+1.8,u+1,6,top,trim,false);
+      }
+      return;
+    }
+  }
   if(lid==='111'&&kind==='glass'){
     // Die Scheiben entstehen geschossübergreifend in conservatoryWalls.
     // Kollisionen und die begehbare Terrassentür bleiben im Grundriss.
@@ -6635,7 +6965,16 @@ function wallPiece(g,hz,c,a,b,kind,o,{H,top,T,clampTop,gm,lid}){
       if(lf){lf.userData.door=key;doorPicks.push(lf);}
       if(k==='reader'){const p=hz?[a-3,c-5,a+3,c+5]:[c-5,a-3,c+5,a+3],lc=open?'r-public':'sec';box(g,p[0],p[1],p[2],p[3],H.sill+4,Math.min(H.sill+14,top),mat(lc,{emissive:col(lc),emissiveIntensity:.8}),false);}
       break;}
-    case 'gate':lintel(H.door);seg(0,H.door,mat('ink-2',{opacity:.55}),2,false,false);break;
+    case 'gate':{
+      lintel(H.door);seg(0,H.door,mat('ink-2',{opacity:.55}),2,false,false);
+      if(lid==='110'&&!hz&&c===960){
+        const edge=mat('glass',{color:0x79e8ea,emissive:0x167070});
+        for(const z of [a,b])box(g,c+2,z-1,c+4,z+1,0,H.door,edge,false);
+        const sign=sprite(g,'110',{world:10,bg:css('ink'),fg:'#9cfaff',depthTest:true});
+        sign.position.set(c+4,H.door+7,(a+b)/2);
+        sign.visible=spire.aboard()||walk.on;
+      }
+      break;}
     default:lintel(H.door);leaf(mat('surface-2'));
   }
 }
@@ -6745,7 +7084,7 @@ function item(g,it,ctx){
     case 'guard':guardFig(g,it.x,it.y,S);break;
     case 'kade':kadeFig(g,it.x,it.y,S);break;
     case 'venn':vennFig(g,it.x,it.y,S);break;
-    case 'staff':if(state.guests)person(g,it.x,it.y,'r-staff',S,it.t||'');break;
+    case 'staff':if(state.guests&&!(state.gala&&L.id==='111'&&it.t==='d'))person(g,it.x,it.y,'r-staff',S,it.t||'');break;
     case 'cam':{
       if(!state.cameras)break;
       const y=Math.min(2.8*S,H.wall-4);
@@ -6785,7 +7124,7 @@ function item(g,it,ctx){
     case 'ladder':{
       // Beide Plansymbole stehen für dieselbe Leiter vor der Nordkante.
       const roof=L.id==='dach';
-      if(!roof&&(walk.on||state.cur==='dach'))break;
+      if(!roof&&(walk.on||spire.aboard()||state.cur==='dach'))break;
       const foot=roof?(ELEV['111']-ELEV.dach)*S:0;
       const end=roof?0:(ELEV[state.cur]-ELEV['111']+FLOOR_M)*S;
       const finish=mat('ink-2',{metalness:.35});
@@ -6964,12 +7303,16 @@ function toggleDoor(key){if(openDoors.has(key))openDoors.delete(key);else openDo
 // Steht man in einem Übergang, bietet ein Schild die anderen Haltepunkte an
 function renderPortal(){
   const el=document.getElementById('portal'),l=walk.portal;el.hidden=!l||!walk.on;if(el.hidden)return;
+  if(l.name==='Fassadengondel'&&spire.locked){
+    el.textContent=lang==='de'?'Gondel verriegelt':'Cradle locked';return;
+  }
   const cur=ORDER.indexOf(state.cur),name=id=>tr((LEVELS3D.find(L=>L.id===id)||{}).name||id);
   const dest=stopsOf(l).filter(id=>id!==state.cur);
   el.innerHTML=`<b style="--c:var(--r-${l.c})">${esc(tr(l.name))}</b>`+dest.map((id,i)=>`<button type="button" data-to="${id}"><kbd>${i+1}</kbd>${ORDER.indexOf(id)>cur?'↑':'↓'} ${esc(name(id))}</button>`).join('')+`<small>${esc(UI[lang].portalKeys)}</small>`;
 }
 function travel(to){
   const l=walk.portal;if(!l||!l.at[to])return;
+  if(l.name==='Fassadengondel'){spire.board(to);return}
   state.cur=to;selected=null;save();renderUI();rebuild();
   const r=l.at[to];placeAt(r[0]+r[2]/2,r[1]+r[3]/2);walk.portal=l;renderPortal();
 }
@@ -7001,12 +7344,14 @@ function drawMini(){
 // Vollbild: echtes Vollbild, wo der Browser es erlaubt; sonst füllt die Bühne das Fenster (z. B. iPhone, eingebettete Ansichten)
 const isFull=()=>!!document.fullscreenElement||document.getElementById('stage').classList.contains('max');
 function setMax(on){document.getElementById('stage').classList.toggle('max',on);document.documentElement.classList.toggle('noscroll',on);renderUI();if(walk.on)setTimeout(drawMiniBase,50);}
+let fullFallback;
 function setFull(on){const st=document.getElementById('stage');
+  clearTimeout(fullFallback);
   if(!on){if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});setMax(false);return;}
   const req=st.requestFullscreen||st.webkitRequestFullscreen;
   if(!req||!(document.fullscreenEnabled||document.webkitFullscreenEnabled)){setMax(true);return;}
   try{const p=req.call(st);if(p&&p.catch)p.catch(()=>setMax(true));}catch(e){setMax(true);return;}
-  setTimeout(()=>{if(!document.fullscreenElement)setMax(true);},400);// manche Ansichten antworten gar nicht
+  fullFallback=setTimeout(()=>{if(!document.fullscreenElement)setMax(true);},400);// manche Ansichten antworten gar nicht
 }
 function frameView(top){
   const L=level(),[px,py,pw,ph]=L.plate,cx=px+pw/2,cz=py+ph/2,d=Math.max(pw,ph);
@@ -7034,6 +7379,14 @@ function rebuild(){
   scene.background=col('bg');
   world=new THREE.Group();scene.add(world);
   const L=level(),S=L.scale||20,cur=L.id,inTower=TOWER.includes(cur);
+  if(spire.aboard()){
+    for(const id of TOWER){
+      const floor=spire.allowed(id)?buildLevel(LEVELS3D.find(l=>l.id===id),false,true):spire.mask(id);
+      floor.name=id;floor.position.y=(ELEV[id]-(ELEV[cur]??-456))*20;
+      world.add(floor);
+    }
+    return;
+  }
   // Begehen: der ganze Turm; Ansicht von außen: gewählte Ebene und alles darunter (darüber abgeschnitten)
   if(!spire.allowed(cur)){pickables=[];actors=[];doorPicks=[];return;}
   const ids=!inTower?[cur]:TOWER.filter(id=>walk.on||ELEV[id]<=ELEV[cur]);
@@ -7100,10 +7453,11 @@ function initGL(){
     if(walk.on)stepWalk(dt);
     else if(!spire.busy())controls.update();
     spire.tick(t,dt);
+    if(world.visible&&state.gala&&state.guests)for(const floor of world.children)if(floor.visible)floor.userData.galaTick?.((t||0)*.001,spire.effects);
     renderer.render(scene,camera);
   })();
   try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',rebuild);}catch(e){}
-  document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement)document.getElementById('stage').classList.remove('max');renderUI();if(walk.on)setTimeout(drawMiniBase,100);});
+  document.addEventListener('fullscreenchange',()=>{clearTimeout(fullFallback);setMax(false);if(walk.on)setTimeout(drawMiniBase,100);});
 }
 function ariaLabel(){const L=level();return (lang==='en'&&PLAN_EN.aria&&PLAN_EN.aria[L.id])||L.aria||L.name;}
 
@@ -7139,6 +7493,8 @@ function renderUI(){
   const back=document.getElementById('lnk2d');back.textContent=t.back;link2d();
   document.getElementById('vReset').textContent=t.reset;document.getElementById('vTop').textContent=t.top;document.getElementById('hint').textContent=(walk.on?t.walkHint:t.hint)+(state.gm?t.doorHint:'');
   setT('btnPatrol',state.patrol,t.patrol);
+  setT('btnGala',state.gala&&state.guests,lang==='de'?'Lebendige Gala':'Live gala');
+  document.getElementById('btnGala').disabled=!state.guests;
   setT('btnCameras',state.cameras,lang==='de'?'Kameras':'Cameras');
   setT('btnFields',state.fields,lang==='de'?'Sichtfelder':'Fields of view');
   document.getElementById('fieldHint').textContent=isTablet&&!tablet.allows('cameras')
@@ -7150,7 +7506,7 @@ function renderUI(){
   const vf=document.getElementById('vFull');vf.textContent=isFull()?t.fullExit:t.full;vf.setAttribute('aria-pressed',isFull()?'true':'false');
   walk.portal=walk.on?walk.portal:null;renderPortal();document.getElementById('walls').classList.toggle('off',walk.on);
   document.getElementById('mapTitle').innerHTML=`${esc(tr(L.name))}<span>${state.gm?esc(tr(L.sub)):''}</span>`;
-  if(!isTablet)document.getElementById('chips').innerHTML=(state.gm?L.chips||[]:[]).map(c=>`<span class="chip">${esc(tr(c))}</span>`).join('');
+  if(!isTablet)document.getElementById('chips').innerHTML=(state.gm?L.chips||[]:[]).map(c=>`<span class="chip">${esc(c.startsWith('Gondel geparkt')?(lang==='de'?'Gondel · Ostfassade':'Cradle · East façade'):tr(c))}</span>`).join('');
   const sw={glass:'glass',guard:'guard',staff:'r-staff',guest:'muted',venn:'venn',kade:'kade',sec:'sec',hidden:'hidden',drone:'drone',astral:'astral'};
   const securityLabel=state.cameras?(lang==='de'?'Kameras und Sensoren':'Cameras and sensors'):(lang==='de'?'Sensoren':'Sensors');
   document.getElementById('legend').innerHTML=t.lg.filter(([k])=>state.guests||!['staff','guest'].includes(k)).filter(([k])=>(state.gm&&!isTablet)||!['private','vault','kade','astral','hidden'].includes(k)).map(([k,n,round,g])=>`<span class="lg${g?' gm':''}"><span class="sw${round?' round':''}" style="background:${k==='guest'?`conic-gradient(${GUEST_TONES.join(',')})`:`var(--${sw[k]||'floor-'+k})`}"></span>${esc(k==='sec'&&!state.fields?securityLabel:n)}</span>`).join('');
@@ -7177,6 +7533,7 @@ document.getElementById('btnFields').addEventListener('click',()=>{
 document.getElementById('btnRoutes').addEventListener('click',()=>set('routes',!state.routes));
 document.getElementById('walls').addEventListener('click',e=>{const b=e.target.closest('button');if(b)set('walls',b.dataset.w);});
 document.getElementById('btnGuests').addEventListener('click',()=>set('guests',!state.guests));
+document.getElementById('btnGala').addEventListener('click',()=>set('gala',!state.gala));
 document.getElementById('btnLabels').addEventListener('click',()=>set('labels',!state.labels));
 document.getElementById('btnPatrol').addEventListener('click',()=>{PATROLS[state.cur]&&PATROLS[state.cur].forEach(d=>delete d._rt);set('patrol',!state.patrol);});
 document.getElementById('vShare').addEventListener('click',shareLink);

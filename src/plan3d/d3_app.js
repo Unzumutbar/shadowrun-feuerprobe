@@ -34,7 +34,7 @@ const LINKS=[
  {name:'Privatlift',c:'private',gm:true,at:{'111':[900,640,60,60],'110':[900,640,60,60]}},
  {name:'Steigleiter',c:'out',at:{'111':[262,116,34,32],dach:[262,150,34,28]}},
  {name:'Skycab-Treppe',c:'public',at:{'112':[250,660,50,60],dach:[250,660,50,60]}},
- {name:'Fassadengondel',c:'out',at:{dach:[962,590,34,60],'110':[920,290,36,60]}},
+ {name:'Fassadengondel',c:'out',at:{dach:[918,590,38,60],'110':[920,290,36,60]}},
 ];
 const stopsOf=l=>Object.keys(l.at).filter(id=>state.gm||!(l.gmAt||[]).includes(id)).sort((a,b)=>ORDER.indexOf(a)-ORDER.indexOf(b));
 const linksOn=id=>LINKS.filter(l=>(state.gm||!l.gm)&&stopsOf(l).length>1&&stopsOf(l).includes(id)).map(link=>({link,r:link.at[id]}));
@@ -58,7 +58,7 @@ const UI={
   lg:[['public','Public / guests'],['service','Service / staff'],['secure','Secured'],['private','Private (Veyrath)'],['outdoor','Outdoor / terrace'],['core','Core (lift, stairs, shaft)'],['tech','Utilities'],['drive','Driveway'],['roof','Roof'],['vault','Vault (living tissue)'],['glass','Glass'],['guard','Security'],['staff','Staff','round'],['guest','Guests','round'],['venn','Dr. Venn','round'],['kade','Kade','','gm'],['sec','Camera field of view, sensors'],['drone','Drones','round'],['astral','Astral (GM only)','','gm'],['hidden','Hidden (GM only)','','gm']],
   fine:'Fan material for the private gaming table. <i>Runners in the Shadows</i> is a game by Mark Cleveland Massengale; <i>Shadowrun</i> is a trademark of The Topps Company / Catalyst Game Labs. The 3D view is schematic: wall heights, doors and furniture are derived from the floor plan.'},
 };
-const state={gm:true,routes:true,walls:'low',labels:true,guests:true,patrol:false,night:false,open:[],cur:'111'};
+const state={gm:true,routes:true,walls:'low',labels:true,guests:true,gala:true,patrol:false,night:false,open:[],cur:'111'};
 if(!isTablet)try{const s=JSON.parse(localStorage.getItem('ms-3d')||'{}');if(s&&typeof s==='object'){if('full' in s){s.walls=s.full?'full':'low';delete s.full;}Object.assign(state,s);}if(!['low','mid','full'].includes(state.walls))state.walls='low';const v=localStorage.getItem('fp-lang');if(v==='en'||v==='de')lang=v;}catch(e){}
 // Geteilte Position: ?level=111&pos=520,540&dir=90&walk=1&view=player
 let startAt=null,startSpot=null; // ?spot=<n>: diesen Ort beim Laden auswählen (Deep Link aus 2D, Suche, Leitfaden)
@@ -308,7 +308,7 @@ function buildLevel(L,primary=true,below=false){
   pickables=[];colliders=[];sensors=[];actors=[];doorPicks=[];
   const clampTop=y=>Math.min(y,top);
   const g=new THREE.Group();
-  const rooms=(L.rooms||[]).filter(r=>gm||!r.gm);
+  const rooms=(L.rooms||[]).filter(r=>(gm||!r.gm)&&!(L.id==='dach'&&r.label==='Gondel'));
   const terrace=L.id==='112'&&rooms.find(r=>r.label==='Sky-Terrasse');
   const pool=terrace&&L.items.find(it=>it.k==='pool');
   const edge=pool&&terrace.y+terrace.h;
@@ -329,6 +329,8 @@ function buildLevel(L,primary=true,below=false){
   const isVoid=r=>r&&r.t==='void'&&!X.voidIsFloor;
   const isOpen=r=>r&&(X.openTypes||[]).includes(r.t);
   const outside=r=>r&&(X.outsideVoids||[]).includes(r.label)?null:r;
+  const panoramic=r=>r&&(r.t==='public'||r.t==='private'||r.label==='Skycab-Lobby')&&
+    !['Gäste-WC','Bad','Ankleide'].includes(r.label);
   const slab=-(FLOOR_M-3.2)*S;
   const flights=stairFlights(L,(L.items||[]).filter(it=>gm||!it.gm));flightsWalk=[];
   // Öffnungen in den Bodenplatten: abwärts führende Treppen, Lufträume und Glasdächer (die liegen oft über einem größeren Raum)
@@ -390,6 +392,8 @@ function buildLevel(L,primary=true,below=false){
       else if(isOpen(A)&&isOpen(B))kind=null;
       else if((A&&A.t==='void')||(B&&B.t==='void'))kind=X.voidIsFloor?null:'rail';
       else if((A&&A.t==='vault')||(B&&B.t==='vault'))kind='vault';
+      else if((L.id==='111'||L.id==='112')&&((panoramic(A)&&isOut(B))||(panoramic(B)&&isOut(A))))
+        kind=A?.t==='private'||B?.t==='private'?'tinted':'panorama';
       else if((isGlass(A)&&isOut(B))||(isGlass(B)&&isOut(A)))kind='glass';
       else if(isOut(A)&&isOut(B))kind=A&&B?null:(X.parapet?'parapet':'rail');
       else kind='wall';
@@ -415,6 +419,7 @@ function buildLevel(L,primary=true,below=false){
   // Einrichtung, Personen, Sensoren
   const tactical=new Set(['guard','kade','venn','staff','droneR','droneW','cam','motion','blind','key','text','plate','beam','rfid','barrier']);
   (L.items||[]).forEach(it=>{
+    if(L.id==='dach'&&it.k==='line'&&(it.x1===948||it.x1===946))return;
     if(pool&&it.k==='rail'&&it.pts.every(([x,z])=>Math.abs(z-edge)<=3&&x>=terrace.x&&x<=terrace.x+terrace.w))return;
     if(it===pool)it={...it,h:edge-it.y};
     if(cab&&it.k==='lift'&&it.x===cab.x&&it.y===cab.y)return;
@@ -423,6 +428,7 @@ function buildLevel(L,primary=true,below=false){
     item(g,it,{S,H,top,gm,L,flights,below,primary});
   });
 
+  if(state.gala&&state.guests&&['111','112'].includes(L.id))addGala(g,L.id);
   if(!primary){spire.ambient(g,L.id);return g;}
   // Wege
   if(state.routes)(L.routes||[]).forEach(r=>{if(r.gm&&!gm)return;
@@ -467,6 +473,31 @@ function wallPiece(g,hz,c,a,b,kind,o,{H,top,T,clampTop,gm,lid}){
   // block: Bauteil steht am Boden und versperrt den Weg (Türblätter, Glastüren und Schranken lassen durch)
   const seg=(y0,y1,m,t=T,sh=true,block=true)=>{if(block&&y0<=0)colliders.push(hz?[a,c-t/2,b,c+t/2,m.transparent?0:1]:[c-t/2,a,c+t/2,b,m.transparent?0:1]);return hz?box(g,a,c-t/2,b,c+t/2,y0,clampTop(y1),m,sh):box(g,c-t/2,a,c+t/2,b,y0,clampTop(y1),m,sh);};
   const glass=mat('glass',{opacity:.28,roughness:.1,metalness:.1}),wall=mat('wall',{roughness:.7}),frame=mat('ink-2');
+  if(kind==='panorama'||kind==='tinted'){
+    const pane=kind==='tinted'?mat('glass',{color:0x427599,opacity:.43,roughness:.13}):mat('glass',{color:0x76c4da,opacity:.24,roughness:.1});
+    const trim=mat('ink-2',{color:0x29465c,metalness:.32,roughness:.28});
+    if(o&&o.k==='glass'){
+      seg(0,H.door,glass,2,false,false);
+      seg(H.door,H.door+2,trim,3,false,false);
+      seg(H.door+2,H.wall,pane,2,false,false);
+      return;
+    }
+    if(!o){
+      colliders.push(hz?[a,c-2,b,c+2,0]:[c-2,a,c+2,b,0]);
+      seg(0,6,wall,5,false,false);
+      seg(6,7.5,trim,4,false,false);
+      const window=seg(7.5,H.wall-4,pane,1.8,false,false);
+      window.name='Panoramafenster';
+      seg(Math.min(top-1.6,H.wall-4),H.wall,trim,4,false,false);
+      const bays=Math.max(1,Math.round((b-a)/54));
+      for(let i=0;i<=bays;i++){
+        const u=a+i*(b-a)/bays;
+        if(hz)box(g,u-1,c-1.8,u+1,c+1.8,6,top,trim,false);
+        else box(g,c-1.8,u-1,c+1.8,u+1,6,top,trim,false);
+      }
+      return;
+    }
+  }
   if(lid==='111'&&kind==='glass'){
     // Die Scheiben entstehen geschossübergreifend in conservatoryWalls.
     // Kollisionen und die begehbare Terrassentür bleiben im Grundriss.
@@ -500,7 +531,16 @@ function wallPiece(g,hz,c,a,b,kind,o,{H,top,T,clampTop,gm,lid}){
       if(lf){lf.userData.door=key;doorPicks.push(lf);}
       if(k==='reader'){const p=hz?[a-3,c-5,a+3,c+5]:[c-5,a-3,c+5,a+3],lc=open?'r-public':'sec';box(g,p[0],p[1],p[2],p[3],H.sill+4,Math.min(H.sill+14,top),mat(lc,{emissive:col(lc),emissiveIntensity:.8}),false);}
       break;}
-    case 'gate':lintel(H.door);seg(0,H.door,mat('ink-2',{opacity:.55}),2,false,false);break;
+    case 'gate':{
+      lintel(H.door);seg(0,H.door,mat('ink-2',{opacity:.55}),2,false,false);
+      if(lid==='110'&&!hz&&c===960){
+        const edge=mat('glass',{color:0x79e8ea,emissive:0x167070});
+        for(const z of [a,b])box(g,c+2,z-1,c+4,z+1,0,H.door,edge,false);
+        const sign=sprite(g,'110',{world:10,bg:css('ink'),fg:'#9cfaff',depthTest:true});
+        sign.position.set(c+4,H.door+7,(a+b)/2);
+        sign.visible=spire.aboard()||walk.on;
+      }
+      break;}
     default:lintel(H.door);leaf(mat('surface-2'));
   }
 }
@@ -610,7 +650,7 @@ function item(g,it,ctx){
     case 'guard':guardFig(g,it.x,it.y,S);break;
     case 'kade':kadeFig(g,it.x,it.y,S);break;
     case 'venn':vennFig(g,it.x,it.y,S);break;
-    case 'staff':if(state.guests)person(g,it.x,it.y,'r-staff',S,it.t||'');break;
+    case 'staff':if(state.guests&&!(state.gala&&L.id==='111'&&it.t==='d'))person(g,it.x,it.y,'r-staff',S,it.t||'');break;
     case 'cam':{
       if(!state.cameras)break;
       const y=Math.min(2.8*S,H.wall-4);
@@ -650,7 +690,7 @@ function item(g,it,ctx){
     case 'ladder':{
       // Beide Plansymbole stehen für dieselbe Leiter vor der Nordkante.
       const roof=L.id==='dach';
-      if(!roof&&(walk.on||state.cur==='dach'))break;
+      if(!roof&&(walk.on||spire.aboard()||state.cur==='dach'))break;
       const foot=roof?(ELEV['111']-ELEV.dach)*S:0;
       const end=roof?0:(ELEV[state.cur]-ELEV['111']+FLOOR_M)*S;
       const finish=mat('ink-2',{metalness:.35});
@@ -829,12 +869,16 @@ function toggleDoor(key){if(openDoors.has(key))openDoors.delete(key);else openDo
 // Steht man in einem Übergang, bietet ein Schild die anderen Haltepunkte an
 function renderPortal(){
   const el=document.getElementById('portal'),l=walk.portal;el.hidden=!l||!walk.on;if(el.hidden)return;
+  if(l.name==='Fassadengondel'&&spire.locked){
+    el.textContent=lang==='de'?'Gondel verriegelt':'Cradle locked';return;
+  }
   const cur=ORDER.indexOf(state.cur),name=id=>tr((LEVELS3D.find(L=>L.id===id)||{}).name||id);
   const dest=stopsOf(l).filter(id=>id!==state.cur);
   el.innerHTML=`<b style="--c:var(--r-${l.c})">${esc(tr(l.name))}</b>`+dest.map((id,i)=>`<button type="button" data-to="${id}"><kbd>${i+1}</kbd>${ORDER.indexOf(id)>cur?'↑':'↓'} ${esc(name(id))}</button>`).join('')+`<small>${esc(UI[lang].portalKeys)}</small>`;
 }
 function travel(to){
   const l=walk.portal;if(!l||!l.at[to])return;
+  if(l.name==='Fassadengondel'){spire.board(to);return}
   state.cur=to;selected=null;save();renderUI();rebuild();
   const r=l.at[to];placeAt(r[0]+r[2]/2,r[1]+r[3]/2);walk.portal=l;renderPortal();
 }
@@ -866,12 +910,14 @@ function drawMini(){
 // Vollbild: echtes Vollbild, wo der Browser es erlaubt; sonst füllt die Bühne das Fenster (z. B. iPhone, eingebettete Ansichten)
 const isFull=()=>!!document.fullscreenElement||document.getElementById('stage').classList.contains('max');
 function setMax(on){document.getElementById('stage').classList.toggle('max',on);document.documentElement.classList.toggle('noscroll',on);renderUI();if(walk.on)setTimeout(drawMiniBase,50);}
+let fullFallback;
 function setFull(on){const st=document.getElementById('stage');
+  clearTimeout(fullFallback);
   if(!on){if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});setMax(false);return;}
   const req=st.requestFullscreen||st.webkitRequestFullscreen;
   if(!req||!(document.fullscreenEnabled||document.webkitFullscreenEnabled)){setMax(true);return;}
   try{const p=req.call(st);if(p&&p.catch)p.catch(()=>setMax(true));}catch(e){setMax(true);return;}
-  setTimeout(()=>{if(!document.fullscreenElement)setMax(true);},400);// manche Ansichten antworten gar nicht
+  fullFallback=setTimeout(()=>{if(!document.fullscreenElement)setMax(true);},400);// manche Ansichten antworten gar nicht
 }
 function frameView(top){
   const L=level(),[px,py,pw,ph]=L.plate,cx=px+pw/2,cz=py+ph/2,d=Math.max(pw,ph);
@@ -899,6 +945,14 @@ function rebuild(){
   scene.background=col('bg');
   world=new THREE.Group();scene.add(world);
   const L=level(),S=L.scale||20,cur=L.id,inTower=TOWER.includes(cur);
+  if(spire.aboard()){
+    for(const id of TOWER){
+      const floor=spire.allowed(id)?buildLevel(LEVELS3D.find(l=>l.id===id),false,true):spire.mask(id);
+      floor.name=id;floor.position.y=(ELEV[id]-(ELEV[cur]??-456))*20;
+      world.add(floor);
+    }
+    return;
+  }
   // Begehen: der ganze Turm; Ansicht von außen: gewählte Ebene und alles darunter (darüber abgeschnitten)
   if(!spire.allowed(cur)){pickables=[];actors=[];doorPicks=[];return;}
   const ids=!inTower?[cur]:TOWER.filter(id=>walk.on||ELEV[id]<=ELEV[cur]);
@@ -965,10 +1019,11 @@ function initGL(){
     if(walk.on)stepWalk(dt);
     else if(!spire.busy())controls.update();
     spire.tick(t,dt);
+    if(world.visible&&state.gala&&state.guests)for(const floor of world.children)if(floor.visible)floor.userData.galaTick?.((t||0)*.001,spire.effects);
     renderer.render(scene,camera);
   })();
   try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',rebuild);}catch(e){}
-  document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement)document.getElementById('stage').classList.remove('max');renderUI();if(walk.on)setTimeout(drawMiniBase,100);});
+  document.addEventListener('fullscreenchange',()=>{clearTimeout(fullFallback);setMax(false);if(walk.on)setTimeout(drawMiniBase,100);});
 }
 function ariaLabel(){const L=level();return (lang==='en'&&PLAN_EN.aria&&PLAN_EN.aria[L.id])||L.aria||L.name;}
 
@@ -1004,6 +1059,8 @@ function renderUI(){
   const back=document.getElementById('lnk2d');back.textContent=t.back;link2d();
   document.getElementById('vReset').textContent=t.reset;document.getElementById('vTop').textContent=t.top;document.getElementById('hint').textContent=(walk.on?t.walkHint:t.hint)+(state.gm?t.doorHint:'');
   setT('btnPatrol',state.patrol,t.patrol);
+  setT('btnGala',state.gala&&state.guests,lang==='de'?'Lebendige Gala':'Live gala');
+  document.getElementById('btnGala').disabled=!state.guests;
   setT('btnCameras',state.cameras,lang==='de'?'Kameras':'Cameras');
   setT('btnFields',state.fields,lang==='de'?'Sichtfelder':'Fields of view');
   document.getElementById('fieldHint').textContent=isTablet&&!tablet.allows('cameras')
@@ -1015,7 +1072,7 @@ function renderUI(){
   const vf=document.getElementById('vFull');vf.textContent=isFull()?t.fullExit:t.full;vf.setAttribute('aria-pressed',isFull()?'true':'false');
   walk.portal=walk.on?walk.portal:null;renderPortal();document.getElementById('walls').classList.toggle('off',walk.on);
   document.getElementById('mapTitle').innerHTML=`${esc(tr(L.name))}<span>${state.gm?esc(tr(L.sub)):''}</span>`;
-  if(!isTablet)document.getElementById('chips').innerHTML=(state.gm?L.chips||[]:[]).map(c=>`<span class="chip">${esc(tr(c))}</span>`).join('');
+  if(!isTablet)document.getElementById('chips').innerHTML=(state.gm?L.chips||[]:[]).map(c=>`<span class="chip">${esc(c.startsWith('Gondel geparkt')?(lang==='de'?'Gondel · Ostfassade':'Cradle · East façade'):tr(c))}</span>`).join('');
   const sw={glass:'glass',guard:'guard',staff:'r-staff',guest:'muted',venn:'venn',kade:'kade',sec:'sec',hidden:'hidden',drone:'drone',astral:'astral'};
   const securityLabel=state.cameras?(lang==='de'?'Kameras und Sensoren':'Cameras and sensors'):(lang==='de'?'Sensoren':'Sensors');
   document.getElementById('legend').innerHTML=t.lg.filter(([k])=>state.guests||!['staff','guest'].includes(k)).filter(([k])=>(state.gm&&!isTablet)||!['private','vault','kade','astral','hidden'].includes(k)).map(([k,n,round,g])=>`<span class="lg${g?' gm':''}"><span class="sw${round?' round':''}" style="background:${k==='guest'?`conic-gradient(${GUEST_TONES.join(',')})`:`var(--${sw[k]||'floor-'+k})`}"></span>${esc(k==='sec'&&!state.fields?securityLabel:n)}</span>`).join('');
@@ -1042,6 +1099,7 @@ document.getElementById('btnFields').addEventListener('click',()=>{
 document.getElementById('btnRoutes').addEventListener('click',()=>set('routes',!state.routes));
 document.getElementById('walls').addEventListener('click',e=>{const b=e.target.closest('button');if(b)set('walls',b.dataset.w);});
 document.getElementById('btnGuests').addEventListener('click',()=>set('guests',!state.guests));
+document.getElementById('btnGala').addEventListener('click',()=>set('gala',!state.gala));
 document.getElementById('btnLabels').addEventListener('click',()=>set('labels',!state.labels));
 document.getElementById('btnPatrol').addEventListener('click',()=>{PATROLS[state.cur]&&PATROLS[state.cur].forEach(d=>delete d._rt);set('patrol',!state.patrol);});
 document.getElementById('vShare').addEventListener('click',shareLink);

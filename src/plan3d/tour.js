@@ -15,6 +15,8 @@ function createTour(){
   const ease=x=>x*x*(3-2*x);
   const vec=(x,y,z)=>new THREE.Vector3(x,y,z);
   const center=()=>vec(500,0,380);
+  let gondola;
+  const aboard=()=>!!ride?.gondola;
   function ambient(g,id){
     if(id==='111'||id==='112'){
       const l=new THREE.PointLight(0xffaf62,.64,360);l.position.set(510,54,360);g.add(l);
@@ -67,7 +69,97 @@ function createTour(){
     <div id="tourBar"><button id="whole"></button><button id="liftUp"></button><button id="liftDown"></button>
     <button id="securityBtn" aria-expanded="false" aria-controls="securityMenu">Security</button>
     <button id="displayBtn" aria-expanded="false" aria-controls="displayMenu"></button></div>
-    <div id="cabHud" hidden><output></output><button id="skipRide"></button></div>`);
+    <div id="cabHud" hidden><output></output><button id="skipRide"></button></div>
+    <div id="gondolaHud" hidden>
+      <output id="gStatus"></output><button id="gPause"></button>
+      <label><span></span><input id="gRail" type="range" min="86" max="674"></label>
+      <label><span></span><input id="gHeight" type="range" min="-80" max="160"></label>
+      <button id="gRoof"></button><button id="gDock"></button>
+      <button id="gView"></button><button id="leaveGondola"></button>
+      <button id="dockExit" hidden></button>
+    </div>`);
+  function board(to){
+    if(!gondola||ride||gondola.locked||!(allowed('dach')||allowed('110')))return;
+    const origin=exterior()?null:state.cur,walking=walk.on;
+    const returnView=walking?{pos:camera.position.clone(),yaw:walk.yaw,pitch:walk.pitch}:null;
+    if(walking)setWalk(false);
+    menu(null);flight=null;controls.enabled=false;
+    ride={gondola:true,inside:true,origin,walking,returnView};mode='exterior';
+    yaw=1.05;pitch=-.25;camera.near=.35;camera.fov=83;camera.updateProjectionMatrix();
+    if(to&&allowed(to))gondola.go(to);
+    rebuild();renderUI();
+  }
+  function leave(id,back=false){
+    const {walking,returnView}=ride;
+    endCab();go(id,true);
+    if(walking&&id){
+      setWalk(true);
+      if(back){
+        camera.position.copy(returnView.pos);walk.yaw=returnView.yaw;walk.pitch=returnView.pitch;return;
+      }
+      placeAt(id==='110'?923:912,id==='110'?320:620);
+      walk.yaw=Math.PI/2;
+    }
+  }
+  el('boardGondola').onclick=()=>board();
+  el('parkGondola').onclick=()=>gondola.go('dach');
+  el('dockGondola').onclick=()=>{if(allowed('110'))gondola.go('110')};
+  el('stopGondola').onclick=el('gPause').onclick=()=>gondola.halt();
+  el('lockGondola').onclick=()=>{
+    if(!state.gm||!gondola)return;
+    gondola.lock(!gondola.locked);renderUI();
+  };
+  el('gView').onclick=()=>{ride.inside=!ride.inside;yaw=ride.inside?1.05:0;pitch=-.25;ui()};
+  el('leaveGondola').onclick=()=>leave(ride.origin,true);
+  el('dockExit').onclick=()=>{if(gondola.dock&&allowed(gondola.dock))leave(gondola.dock)};
+  el('gRoof').onclick=()=>{ride.manual=false;gondola.go('dach')};
+  el('gDock').onclick=()=>{ride.manual=false;if(allowed('110'))gondola.go('110')};
+  for(const id of ['gRail','gHeight'])el(id).oninput=()=>{ride.manual=true;gondola.aim(+el('gRail').value,+el('gHeight').value)};
+  function gondolaUI(){
+    if(!gondola)return;
+    const lock=gondola.locked;
+    el('gondolaControls').hidden=!allowed('dach')&&!allowed('110');
+    el('boardGondola').textContent=lock?txt('Gondel gesperrt','Cradle locked'):txt('Gondelfahrt','Ride cradle');
+    el('boardGondola').disabled=lock;
+    el('lockGondola').hidden=!state.gm;
+    el('craneDispatch').hidden=!state.gm||lock;
+    el('parkGondola').textContent=txt('↑ Dach','↑ Roof');
+    el('stopGondola').textContent=el('gPause').textContent=txt('Halt','Stop');
+    el('dockGondola').textContent='↓ 110';
+    el('dockGondola').disabled=!allowed('110');
+    el('lockGondola').textContent=lock?txt('Entriegeln','Unlock'):txt('Verriegeln','Lock');
+    el('gondolaHud').hidden=!aboard();
+    if(!aboard())return;
+    el('gRail').previousElementSibling.textContent=txt('Schiene','Rail');
+    el('gHeight').previousElementSibling.textContent=txt('Höhe','Height');
+    el('gRoof').textContent=txt('↑ Dach','↑ Roof');
+    el('gDock').textContent=allowed('110')?'↓ 110':'🔒 110';
+    el('gDock').disabled=!allowed('110');
+    el('gView').textContent=ride.inside?txt('Außen','Outside'):txt('Korb','Inside');
+    el('leaveGondola').textContent=txt('Zurück','Back');
+    if(!ride.manual){el('gRail').value=gondola.z;el('gHeight').value=gondola.y}
+  }
+  function viewGondola(){
+    const stop=gondola.dock;
+    const point=gondola.basket.position.clone();point.y-=altitude()*20;
+    if(ride.inside){
+      camera.position.copy(point);camera.position.y+=32;
+      camera.rotation.set(pitch,yaw,gondola.basket.rotation.z,'YXZ');
+    }else{
+      point.y+=18;
+      const d=Math.max(138,95/camera.aspect),angle=Math.max(-1.22,Math.min(1.22,yaw+.48));
+      snap(point.clone().add(vec(Math.cos(angle)*d,42-pitch*75,Math.sin(angle)*d)),point);
+    }
+    const label=stop==='dach'?txt('Geparkt · Dach','Parked · Roof'):stop&&allowed(stop)?txt('Angedockt · 110','Docked · 110'):
+      (gondola.moving()?txt('Unterwegs','Moving'):txt('Halt','Stopped'))+' · '+((gondola.y-160)/20).toFixed(1)+' m';
+    const status=el('gStatus'),hint=label+txt('  ·  Ziehen zum Umsehen','  ·  Drag to look around');
+    if(status.textContent!==hint)status.textContent=hint;
+    el('dockExit').hidden=!stop||!allowed(stop);
+    const exit=txt('Aussteigen · ','Disembark · ')+(stop==='110'?'110':txt('Dach','Roof'));
+    if(el('dockExit').textContent!==exit)el('dockExit').textContent=exit;
+    if(!ride.manual){el('gRail').value=gondola.z;el('gHeight').value=gondola.y}
+    if(!gondola.moving())ride.manual=false;
+  }
   const panels=['security','display'];
   function menu(open){
     for(const id of panels){
@@ -105,7 +197,8 @@ function createTour(){
     el('liftDown').title=txt('Panoramafahrt ab 111','Ride down from 111');
     el('displayBtn').textContent=txt('Grafik','Display');
     el('skipRide').textContent=txt('Überspringen','Skip');
-    el('cabHud').hidden=!ride;
+    el('cabHud').hidden=!ride||aboard();
+    gondolaUI();
     const labels=[txt('Grafikqualität','Quality'),txt('Umgebungseffekte','Weather & traffic'),txt('Kurze Übergänge','Short transitions'),txt('Nachtmodus','Night mode')];
     el('displayMenu').querySelectorAll('label span').forEach((s,i)=>s.textContent=labels[i]);
     const names=lang==='de'?['Basis','Standard','Hoch']:['Basic','Standard','High'];
@@ -146,6 +239,7 @@ function createTour(){
   }
   function init(){
     env=spireEnvironment(scene);env.garage.position.y=-456;quality(tier);
+    gondola=createGondola(env.root);
     const canvas=renderer.domElement;
     function interrupt(){
       menu(false);
@@ -235,10 +329,13 @@ function createTour(){
     camera.fov=78;camera.near=.35;camera.updateProjectionMatrix();renderUI();
   }
   function endCab(){
+    const wasAboard=aboard();
     ride=null;look=null;env.reception.visible=false;camera.fov=38;camera.near=5;camera.rotation.order='XYZ';camera.updateProjectionMatrix();
+    if(wasAboard)rebuild();
     controls.enabled=true;env.doors.forEach((o,i)=>o.position.x=i?.87:-.87);
   }
   function finishRide(){
+    if(aboard()){leave(ride.origin,true);return}
     const foyer=ride.up&&allowed('111');
     endCab();go(foyer?'111':null,true);
     if(foyer)snap(vec(150,225,968),vec(130,0,623));
@@ -258,7 +355,7 @@ function createTour(){
     if(p>=1)finishRide();
   }
   function animate(t){
-    if(ride){cabTick(t);return}
+    if(ride){if(aboard())viewGondola();else cabTick(t);return}
     if(walk.on)return;
     bounds();
     if(flight){
@@ -280,7 +377,13 @@ function createTour(){
   }
   function tick(t,dt){
     if(!env)return;
-    sample(t);animate(t);
+    sample(t);gondola.tick(dt,prefs.effects,prefs.short);animate(t);
+    if(!el('securityMenu').hidden){
+      const stateLabel=gondola.locked?txt('Verriegelt','Locked'):gondola.moving()?txt('Unterwegs','Moving'):
+        gondola.dock==='dach'?txt('Geparkt','Parked'):gondola.dock==='110'&&allowed('110')?txt('Angedockt · 110','Docked · 110'):txt('Halt','Stopped');
+      const label=txt('Ostfassade · ','East façade · ')+stateLabel;
+      if(el('gondolaState').textContent!==label)el('gondolaState').textContent=label;
+    }
     const {root,building,crown,city,cabin,garage,traffic,sky,rain,clouds}=env;
     const base=altitude();
     root.position.set(500,-base*20,380);
@@ -288,11 +391,12 @@ function createTour(){
     const blend=walk.on?0:ease(clamp((distance/threshold-.85)/.46));
     const closed=!!ride||(!walk.on&&(mode==='exterior'&&!flight||blend>.99));
     const underground=!closed&&state.cur==='garage';
-    world.visible=!closed&&allowed(state.cur);
+    world.visible=aboard()||!closed&&allowed(state.cur);
+    gondola.rig.visible=!underground&&(closed||state.cur==='dach'||walk.on);
     building.visible=city.visible=cabin.visible=sky.visible=!underground;
     garage.visible=underground;
     const cover=closed?1:blend;
-    crown.visible=cover>0&&!env.reception.visible;
+    crown.visible=cover>0&&!env.reception.visible&&!aboard();
     if(crown.userData.cover!==cover){
       crown.userData.cover=cover;
       crown.traverse(o=>{
@@ -309,7 +413,7 @@ function createTour(){
     const tilt=ride||walk.on||closed?1:clamp((controls.getPolarAngle()-.09)*1.3);
     const weather=prefs.effects&&!underground&&tilt>.1;
     time+=prefs.effects?dt:0;
-    if(!ride)cabin.position.y=-446.3+448*(.5+.5*Math.sin(time*.095));
+    if(!ride||aboard())cabin.position.y=-446.3+448*(.5+.5*Math.sin(time*.095));
     sky.position.copy(camera.position).sub(root.position).multiplyScalar(.05);
     scene.fog.density=.000074-.000055*(ride?0:cover);
     traffic.visible=weather;
@@ -337,5 +441,5 @@ function createTour(){
       g.visible=walk.on||g.name!=='110'||state.cur==='111'||tilt>.12;
     }
   }
-  return {init,start,ui,go,reset,tick,allowed,mask,ambient,busy,get outside(){return exterior()}};
+  return {init,start,ui,go,reset,tick,allowed,mask,ambient,busy,board,aboard,get locked(){return !!gondola?.locked},get effects(){return prefs.effects},get outside(){return exterior()}};
 }

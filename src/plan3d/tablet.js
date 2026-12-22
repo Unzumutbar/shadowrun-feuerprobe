@@ -184,7 +184,7 @@ function createTablet(){
   function sessionParams(){
     const active=Object.values(gates).filter(id=>state[id]);
     const share=Array.from(passes,([id,pass])=>id+'.'+pass).join('-');
-    return 'share='+share+'&floor='+state.cur+'&on='+active.join('.')+(state.guests?'':'&guests=0');
+    return 'share='+share+'&floor='+state.cur+'&on='+active.join('.')+(state.guests?'':'&guests=0')+(state.gala?'':'&gala=0');
   }
   const bundle=['garage','111','112','dach'];
   function grant(id,pass){
@@ -228,6 +228,7 @@ function createTablet(){
     state.cur=ORDER.includes(floor)&&unlocked.has(floor)?floor:ORDER.find(id=>unlocked.has(id));
     const active=(incoming.get('on')||'').split('.');
     state.guests=incoming.get('guests')!=='0';
+    state.gala=incoming.get('gala')!=='0';
     for(const key of Object.values(gates))state[key]=unlocked.has(key)&&active.includes(key);
     if(!state.cameras)state.fields=false;
     return true;

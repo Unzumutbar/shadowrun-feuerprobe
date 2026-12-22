@@ -142,7 +142,6 @@ function spireEnvironment(scene){
   winterRoof.position.set(16.5,8.4,-12.25);
   winterRoof.scale.setScalar(1/20);
   block(crown,19,20,7,.38,24,.38,metal);light(crown,19,32,7,5,rose);
-  block(crown,24,4,12,1.7,1,3,metal);
   const pad=mesh(crown,new T.RingGeometry(4,4.25,36),ice,-17,8.23,11);pad.rotation.x=-Math.PI/2;
   for(const x of [-22.35,-18.15])block(building,x,-222.3,18,.28,451.4,.45,metal);
   cabin.name='Glasaufzug';

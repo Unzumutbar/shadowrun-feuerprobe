@@ -119,6 +119,10 @@ Unter „Security“ lassen sich Kameras, Sichtfelder, Patrouillen und Wege im n
 
 „Gäste und Personal anzeigen“ ist in beiden Ansichten unter „Security“ ohne Code verfügbar. Ausgeschaltet blendet der Schalter Gäste und Servicepersonal aus. Sicherheitskräfte und die freigegebenen Positionen von Dr. Venn bleiben sichtbar. QR-Code und Offline-Datei übernehmen die Einstellung.
 
+„Lebendige Gala“ steuert die zusätzlichen Szenen im Salon auf 111 und auf der Sky-Terrasse auf 112. Ohne Gala bleiben die statischen Gäste sichtbar. „Umgebungseffekte“ unter „Grafik“ steuert auch das Blitzlicht des Fotografen und das Schwanken des Korbs.
+
+„Security“ → „Gondelfahrt“ öffnet die Wartungsgondel an der Ostfassade. Auf dem Tablet muss das Dach oder die 110 freigegeben sein. Die Regler bewegen den Korb seitlich und in der Höhe. „Halt“ stoppt ihn, „Dach“ und „110“ fahren die Stationen an. Ziehen schwenkt den Blick, „Außen“ und „Korb“ wechseln die Perspektive. „Zurück“ verlässt die Ansicht, „Aussteigen“ öffnet die angedockte Etage, sofern freigegeben. Beim Begehen startet der Etagenwechsel am Einstieg die Fahrt. Die Spielleitung kann die Gondel im Security-Menü auch von außen steuern und verriegeln. Position und Sperre gelten lokal bis zum Neuladen.
+
 Die Codewörter dienen als Spielmechanik. Die Website ist statisch und enthält auch die SL-Daten. Für eine verbindliche Sperre des Tablets muss der Kioskmodus des Geräts auch die Browsernavigation einschränken.
 
 Codewörter in `src/plan3d/build-tablet.js` ändern und mit `node build.js` beide Seiten erzeugen. Geometrie, Orts- und Routentexte kommen weiterhin aus `src/plaene`, das 3D-Rendering aus `src/plan3d/d3_app.js`.
