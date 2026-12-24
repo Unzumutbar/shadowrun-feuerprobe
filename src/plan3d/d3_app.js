@@ -507,7 +507,7 @@ function buildLevel(L,primary=true,below=false){
     if(cab&&it.k==='lift'&&it.x===cab.x&&it.y===cab.y)return;
     if(L.id==='garage'&&it.k==='cam'&&rooms.some(r=>r.t==='ramp'&&it.x>=r.x&&it.x<=r.x+r.w&&it.y>=r.y&&it.y<=r.y+r.h))return;
     if((it.gm&&!gm)||(!primary&&tactical.has(it.k)))return;
-    item(g,it,{S,H,top,gm,L,flights,below,primary});
+    item(g,it,{S,H,top,gm,L,flights,below,primary,slab});
   });
 
   if(!['lockdown','blackout'].includes(state.security)&&state.gala&&state.guests&&['111','112'].includes(L.id))addGala(g,L.id);
@@ -745,7 +745,7 @@ function securityCamera(g,it,y){
   g.add(pin);
 }
 function item(g,it,ctx){
-  const {S,H,top,gm,L,flights,below,primary}=ctx;
+  const {S,H,top,gm,L,flights,below,primary,slab}=ctx;
   // Wachen, Kade, Venn und Drohnen als eigene Gruppe, damit Patrouillen sie bewegen können
   if(['guard','kade','venn','droneR','droneW'].includes(it.k)&&!it._local){
     if(it.k==='venn'&&it.gm&&state.patrol)return;// Venns Rückzugsort zeigt die Patrouille selbst
@@ -796,6 +796,16 @@ function item(g,it,ctx){
         const shown=f.d>0||!below||ORDER[f.to]==='garage'||!spire.allowed(ORDER[f.to]);
         if(f.well){
           if(shown)returnStair(g,f,FH,stepM);
+          // Unter dem Überstand von 110 liegt der Abgang vor der Fassade.
+          // Den Treppenkern bis zur Westwand des 38 m breiten Schafts führen.
+          if(L.id==='110'&&f.d<0&&ORDER[f.to]==='garage'){
+            const [x,z,w,h]=f.link.at[L.id],end=Math.max(x+w,500-19*S);
+            const shell=mat('wall',{roughness:.7}),bottom=deep-4;
+            box(g,x,z,end,z+h,bottom,deep,mat('floor-tech'),false).name='Treppenschacht 110';
+            box(g,x,z,x+4,z+h,deep,slab,shell,false);
+            box(g,end-4,z,end,z+h,deep,slab,shell,false);
+            for(const edge of [z,z+h-4])box(g,x+4,edge,end-4,edge+4,deep,slab,shell,false);
+          }
           if(primary){
             flightsWalk.push(f);stairMark(g,f,S);
             const r=f.well;
