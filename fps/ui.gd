@@ -9,6 +9,9 @@ var heading: Label
 var status: Label
 var prompt: Label
 var dot: Label
+var task: Label
+var readout: Label
+var dialogue: Label
 var options := []
 var resume: Button
 var exit_session: Button
@@ -56,7 +59,7 @@ func build(game):
 	column.add_theme_constant_override("separation",10)
 	label(column,"M  /  MERIDIAN SPIRE     •     SEATTLE  2080",14,ICE)
 	label(column,"FEUERPROBE",43)
-	heading = label(column,"M0    /    EVENTBÜRO   +   PERSONALGANG",14,Color("f4c27c"))
+	heading = label(column,"M1    /    DIE KEYCARD     •     EBENE 111",14,Color("f4c27c"))
 	column.add_child(HSeparator.new())
 	resume = button("Fortsetzen",game.capture,true)
 	exit_session = button("Zurück zur Auswahl",game.lobby)
@@ -83,8 +86,25 @@ func build(game):
 		item.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 		item.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	prompt.position.y += 88
+	task = label(self,"",17)
+	task.position = Vector2(24,52)
+	readout = label(self,"",16,ICE)
+	readout.position = Vector2(24,117)
+	dialogue = label(self,"",19)
+	dialogue.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	dialogue.offset_left = -370
+	dialogue.offset_right = 370
+	dialogue.offset_top = -148
+	dialogue.offset_bottom = -26
+	dialogue.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	dialogue.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	for item in [task,readout,dialogue]:
+		item.add_theme_stylebox_override("normal",box(Color("071523de")))
+		item.visible = false
 
 func menu(in_game: bool, message: String):
+	for item in [task,readout,dialogue]:
+		item.visible = false
 	panel.visible = true
 	resume.visible = in_game
 	exit_session.visible = in_game
@@ -102,3 +122,59 @@ func play():
 	dot.visible = true
 	prompt.visible = true
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+func run_hud(mission, id: int, look: Vector2, runners: Dictionary):
+	if panel.visible or not mission.state.people.has(id):
+		return
+	var world: Dictionary = mission.state
+	var p: Dictionary = world.people[id]
+	var pos: Vector3 = runners[id].body.position
+	var objective := "01    KEYCARD     /     Am Terminal gegenüber der Bürotür Kameraschleife starten\nOder Dienstauftrag im Westgang holen und an der Ausgabe bluffen."
+	if p.badge:
+		objective = "01    DIENSTAUSWEIS  04     /     Am Ostende des Gangs zur Ausgabe"
+	if world.owner==id:
+		objective = "02    KEYCARD     /     Zum türkis markierten Treffpunkt im Westen   ·   %.1f m"%pos.distance_to(mission.EXIT)
+	elif world.owner!=0:
+		objective = "02    KEYCARD IM TEAM     /     Träger zum Treffpunkt begleiten"
+	elif world.dropped:
+		objective = "01    KARTE BERGEN     /     %.1f m entfernt"%pos.distance_to(world.card)
+	elif world.loop>0:
+		objective = "01    EVENTBÜRO     /     Goldene Karte in der Kassette am Ausgabefenster holen"
+	task.text = objective
+	task.visible = true
+	task.reset_size()
+	var info := PackedStringArray(["SCHLEICHEN" if runners[id].low else "STRG   Schleichen"])
+	if world.loop>0:
+		info.append("Kamera überbrückt  %.1f s"%world.loop)
+	if world.talk>0:
+		info.append("Wache abgelenkt  %.1f s"%world.talk)
+	if p.suspicion>0:
+		info.append("%s   %d %%"%[p.cause,ceili(p.suspicion)])
+	if world.alarm:
+		info.append("ALARM  /  Flucht möglich")
+	readout.text = "    •    ".join(info)
+	readout.modulate = Color("ff987a") if world.alarm or p.suspicion>0 else Color.WHITE
+	readout.visible = true
+	readout.reset_size()
+	var action: String = mission.focus(id,look)
+	match action:
+		"badge": prompt.text = "E    Schichtauftrag fälschen"
+		"loop": prompt.text = "E    Kameraschleife starten  ·  20 s" if world.cooldown<=0 else "Terminal gesperrt   %.1f s"%world.cooldown
+		"guard": prompt.text = "E    Wache ansprechen"
+		"card":
+			prompt.text = "E    Vault-Keycard nehmen"
+			if not world.dropped and world.talk<=0 and mission.guard_sees(world.card+Vector3.UP*0.21):
+				prompt.text += "    /    Achtung, Wache sieht die Kassette!"
+	dialogue.visible = true
+	if world.done:
+		dialogue.text = "KARTE GESICHERT    /    %s\n%s    ·    Esc   Zurück zur Auswahl"%[world.method,"Mit Alarm entkommen" if world.alarm else "Unentdeckt entkommen"]
+		task.visible = false
+		readout.visible = false
+		prompt.text = ""
+	elif p.dialog and action=="guard":
+		prompt.text = ""
+		dialogue.text = "SECURITY    /    „In wessen Auftrag sind Sie hier?“\n1    „Kade schickt mich.“     ·     2    „Die Küche vermisst eine Lieferung.“\n3    Gespräch beenden"
+	elif p.ttl>0:
+		dialogue.text = p.note
+	else:
+		dialogue.visible = false

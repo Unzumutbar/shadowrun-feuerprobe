@@ -3,6 +3,8 @@ extends Node3D
 const Stage = preload("res://stage.gd")
 const Drop = preload("res://drop.gd")
 const UI = preload("res://ui.gd")
+const Mission = preload("res://mission.gd")
+var mission: Mission
 const PORT := 20801
 const SPAWNS := [-1.6,1.6,-3.3,2.85]
 const EYE := 1.65
@@ -33,6 +35,7 @@ func _ready():
 	lobby()
 
 func clear():
+	mission = null
 	mode = ""
 	connected = false
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
@@ -45,12 +48,13 @@ func clear():
 	target_open = false
 	blocked_time = 0.0
 
-func lobby(message := "WASD   Bewegen     •     Maus   Umsehen\nF   Tür bedienen     •     Esc   Menü"):
+func lobby(message := "WASD   Bewegen    ·    Strg   Schleichen\nF   Tür    ·    E   Interagieren    ·    Esc   Menü"):
 	clear()
 	stage = Stage.new()
 	add_child(stage)
 	stage.office()
 	stage.slide(0)
+	mission = Mission.new(self)
 	cam.position = Vector3(2.95,1.55,2.93)
 	cam.look_at(Vector3(-0.2,1.45,0))
 	ui.menu(false,message)
@@ -133,6 +137,7 @@ func peer_joined(id: int):
 
 func peer_left(id: int):
 	if runners.has(id):
+		mission.remove(id,runners[id].body.position)
 		runners[id].body.queue_free()
 		runners.erase(id)
 		if mode=="host":
@@ -151,6 +156,8 @@ func spawn(id: int, slot: int, pos: Vector3):
 
 func add_runner(id: int, slot: int, pos := Vector3(-1.6,0,-0.75)):
 	var body := CharacterBody3D.new()
+	body.collision_layer = 2
+	body.collision_mask = 3
 	stage.add_child(body)
 	body.position = pos
 	var collider := CollisionShape3D.new()
@@ -173,7 +180,9 @@ func add_runner(id: int, slot: int, pos := Vector3(-1.6,0,-0.75)):
 		stage.block(body,Vector3(0,1.66,-0.14),Vector3(0.27,0.069,0.03),tint,true)
 		stage.block(body,Vector3(0,1.35,0),Vector3(0.46,0.05,0.30),tint,true)
 		stage.sign_at(body,"0%d"%(slot+1),Vector3(0,1.2,0.152),0,0.13,tint)
-	runners[id] = {body=body,slot=slot,axis=Vector2.ZERO,aim=Vector2(yaw,0),last=frame,goal=pos}
+	runners[id] = {body=body,slot=slot,axis=Vector2.ZERO,aim=Vector2(yaw,0),last=frame,goal=pos,low=false}
+	if not mission.state.people.has(id):
+		mission.add(id)
 
 func _unhandled_input(event: InputEvent):
 	if mode.is_empty():
@@ -203,6 +212,22 @@ func _unhandled_input(event: InputEvent):
 				jump.reset(cam)
 		elif connected and event.physical_keycode==KEY_F:
 			use_door()
+		elif connected and event.physical_keycode in [KEY_E,KEY_1,KEY_2,KEY_3]:
+			var id := multiplayer.get_unique_id()
+			var action := mission.focus(id,look)
+			match event.physical_keycode:
+				KEY_1: action = "bluff"
+				KEY_2: action = "divert"
+				KEY_3: action = "cancel"
+			if mode=="join":
+				interact.rpc_id(1,action,look)
+			else:
+				mission.act(id,action,look)
+
+@rpc("any_peer","reliable")
+func interact(action: String, aim: Vector2):
+	if mode=="host":
+		mission.act(multiplayer.get_remote_sender_id(),action,aim)
 
 func axis() -> Vector2:
 	if ui.panel.visible:
@@ -214,7 +239,7 @@ func follow():
 	if not connected:
 		return
 	var body: CharacterBody3D = runners[multiplayer.get_unique_id()].body
-	cam.position = body.position+Vector3.UP*EYE
+	cam.position = body.position+Vector3.UP*(1.0 if runners[multiplayer.get_unique_id()].low else EYE)
 	cam.rotation = Vector3(look.y,look.x,0)
 
 func can_use(pos: Vector3, aim: Vector2) -> bool:
@@ -272,17 +297,21 @@ func door_state(open: bool, fraction: float):
 	stage.slide(fraction)
 
 @rpc("any_peer","unreliable_ordered")
-func motion(input: Vector2, aim: Vector2):
+func motion(input: Vector2, aim: Vector2, low: bool):
 	var id := multiplayer.get_remote_sender_id()
 	if mode=="host" and runners.has(id) and input.is_finite() and aim.is_finite():
 		runners[id].axis = input.limit_length()
+		runners[id].low = low
 		runners[id].aim = aim
 		runners[id].last = frame
 
 @rpc("authority","unreliable_ordered")
-func snapshot(states: Dictionary):
+func snapshot(states: Dictionary, world: Dictionary):
+	mission.state = world
 	for id in states:
 		if runners.has(id):
+			if id!=multiplayer.get_unique_id():
+				runners[id].low = world.people[id].low
 			runners[id].goal = states[id].origin
 			runners[id].body.basis = states[id].basis
 
@@ -296,7 +325,7 @@ func simulate(dt: float):
 		if id!=1 and frame-r.last>18:
 			r.axis = Vector2.ZERO
 		body.rotation.y = r.aim.x
-		var v := Vector3(r.axis.x,0,r.axis.y).rotated(Vector3.UP,r.aim.x)*3.25
+		var v := Vector3(r.axis.x,0,r.axis.y).rotated(Vector3.UP,r.aim.x)*(1.45 if r.low else 3.25)
 		# Two move_and_slide calls can see the same old physics snapshot.
 		# Use the latest transforms and preserve motion along the tangent.
 		for other in runners:
@@ -319,8 +348,9 @@ func simulate(dt: float):
 				body.position = before
 				break
 		states[id] = body.transform
+	mission.step(dt)
 	if mode=="host" and frame%2==0 and runners.size()>1:
-		snapshot.rpc(states)
+		snapshot.rpc(states,mission.state)
 
 func _physics_process(dt: float):
 	frame += 1
@@ -338,13 +368,26 @@ func _physics_process(dt: float):
 	if not manual:
 		me.axis = axis()
 		me.aim = look
+		me.low = Input.is_physical_key_pressed(KEY_CTRL)
 	if mode=="join":
 		if frame%2==0:
-			motion.rpc_id(1,me.axis,me.aim)
+			motion.rpc_id(1,me.axis,me.aim,me.low)
 		for r in runners.values():
 			r.body.position = r.body.position.lerp(r.goal,minf(1,dt*38))
 	else:
 		simulate(dt)
+	for r in runners.values():
+		var capsule: CollisionShape3D = r.body.get_child(0)
+		var height := 1.16 if r.low else 1.83
+		if capsule.shape.height!=height:
+			capsule.shape.height = height
+			capsule.position.y = height/2
+			for part in r.body.get_children():
+				if part!=capsule:
+					if not part.has_meta("standing"):
+						part.set_meta("standing",part.position.y)
+					part.scale.y = height/1.83
+					part.position.y = part.get_meta("standing")*part.scale.y
 	var amount := move_toward(stage.aperture,1.0 if target_open else 0.0,dt*1.65)
 	if amount!=stage.aperture:
 		stage.slide(amount)
@@ -356,3 +399,5 @@ func _physics_process(dt: float):
 		ui.prompt.text = "Durchgang belegt"
 	elif can_use(me.body.position,look):
 		ui.prompt.text = "F    Tür schließen" if target_open else "F    Tür öffnen"
+	mission.draw()
+	ui.run_hud(mission,multiplayer.get_unique_id(),look,runners)

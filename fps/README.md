@@ -1,6 +1,16 @@
-# Feuerprobe · M0 in Godot
+# Feuerprobe · M1 – Die Keycard
 
-Variante C verbindet eine Immersive Sim mit Koop. Dieser erste technische Ausschnitt testet Maßstab, Bewegung, Türbedienung und LAN-Replikation. Die Sprungprobe ist ein separater Solo-Test. Gegner, Aufträge, Hacking, Aufzugfahrten und die Keycard folgen später. Die Browserpläne laufen unabhängig davon.
+Dieser spielbare Ausschnitt verbindet Schleichen und Täuschung mit Koop. Die Crew soll die Vault-Keycard auf 111 beschaffen. Der Träger bringt sie zum türkis beleuchteten Treffpunkt am Westende des Personalgangs. Die Sprungprobe bleibt ein separater Solo-Test. Die Browserpläne laufen unabhängig davon.
+
+## Die Karte beschaffen
+
+Mit **E** am Ziel interagieren. **Strg** halten, um langsamer und geduckt zu schleichen. Die Wache dreht sich zu lauten Schritten um und blickt durch das Ausgabefenster. Der Verdacht sinkt, sobald sich ein Runner aus der Wahrnehmung löst. Bei 100 Prozent wird die ganze Crew gemeldet. Die Flucht bleibt möglich, aber die freiwillige Ausgabe ist dann gesperrt.
+
+1. **Dienstauftrag** – Am goldenen Terminal auf der Westseite Schicht 04 fälschen. Nach Osten zum Durchgang gehen und die Wache vor dem Ausgabefenster ansprechen. Mit 1 Kades Auftrag vorgeben, mit 2 eine fehlende Lieferung melden oder mit 3 abbrechen. Die Ausgabe verlangt einen eigenen Dienstausweis.
+2. **Büro** – Gegenüber der Bürotür am Kameraterminal eine 20 Sekunden lange Schleife starten. Die Bürotür mit F öffnen und zur schwarzen Kassette am Ausgabefenster schleichen. Warten, bis die Wache wegsieht. Die Kamera und die Wache beobachten das Büro unabhängig voneinander.
+3. **Koop** – Während ein Runner an der Ausgabe mit 2 einen Anruf bei der Küche auslöst, hat die Crew 16 Sekunden Zeit, die Karte unbeobachtet von der Wache zu nehmen. Verlässt der Träger das Spiel, bleibt die Karte an seinem letzten Standort liegen. Zum Aufheben nach unten sehen.
+
+Die Wache hält ihren Posten. Verfolgung, Kampf, freie Gespräche und weitere Etagen sind noch nicht umgesetzt. Der Alarm ist für diese Probe ein gemeinsamer Status mit Einfluss auf die Ausgabe und Auswertung. Für eine neue Runde im Menü zur Auswahl zurückkehren.
 
 ## Start auf Windows
 
@@ -16,7 +26,7 @@ Die lokale Fassung startet per Doppelklick auf **build/Feuerprobe.exe**. Das ein
 
 Godot 4.8 stable Standard, GDScript, Forward+, Windows x86-64. Referenzgerät für den Starttest war ein Ryzen 7 5825U mit integrierter Radeon-Grafik. Der Prototyp verwendet einfache Körper und Beschriftungen. Er bildet einen Grundrissausschnitt mit geschlossenen Grenzen ab.
 
-`tools/level.cjs` übernimmt aus den projekteigenen Plänen den Personalgang, den Personalflur, das Eventbüro, die Öffnungen, den Tisch sowie die östliche Dachfläche und die Kuppel. Neue Daten vom Repository-Stamm mit `node fps/tools/level.cjs` erzeugen. Das Spiel liest die mitgelieferte `layout.json`. Nur bei der Erzeugung und beim Datenvergleich wird Node.js benötigt.
+`tools/level.cjs` übernimmt aus den projekteigenen Plänen den Personalgang, den Personalflur, das Eventbüro, die Öffnungen, den Tisch, die Keycard, die Kameradaten sowie die östliche Dachfläche und die Kuppel. Neue Daten vom Repository-Stamm mit `node fps/tools/level.cjs` erzeugen. Das Spiel liest die mitgelieferte `layout.json`. Nur bei der Erzeugung und beim Datenvergleich wird Node.js benötigt.
 
 20 Planeinheiten entsprechen einem Meter. Im Büro dient die Schwelle als Ursprung, beim Sprung die Markierung 9. Die Tür ist 1,50 m breit, der engste Durchlass 1,10 m. Zwei Kapseln mit je 0,60 m Durchmesser passen dort nur nacheinander durch.
 
@@ -33,4 +43,4 @@ $godot = (Resolve-Path .godot-tools/Godot_v4.8-stable_win64_console.exe).Path
 & $godot --headless --path fps --export-release Windows
 ```
 
-Bei einer anderen Installation den Pfad zur Konsolen-EXE anpassen. Die Testreihe vergleicht den Planexport, prüft die Tür von beiden Seiten, den Einklemmschutz, die Sprungsteuerung und zwei unabhängige Prozesse auf Loopback. Die Bildprüfung legt vier Ansichten in build ab. Für die Abnahme im echten LAN beide Rechner mit demselben Build verbinden, die Tür abwechselnd bedienen und im Personalgang aufeinander zulaufen. Für einen Vierertest zusätzlich im laufenden Spiel mit geöffneter Tür beitreten.
+Bei einer anderen Installation den Pfad zur Konsolen-EXE anpassen. Die Tests vergleichen den Planexport und prüfen Tür, Einklemmschutz, Bewegung und Sprungsteuerung. Beide Solorouten laufen mit Bewegungseingaben vom Start bis zum Treffpunkt. Weitere Szenarien starten an gezielten Testpositionen. Die Koop-Probe umfasst zwei Prozesse auf Loopback, die Ablenkung, die Entnahme und das gemeinsame Ergebnis. Doppelzugriff und Verlust des Trägers werden separat in der Hostlogik simuliert. Die Bildprüfung legt Ansichten in build ab. Tests auf mehreren PCs und zu viert stehen aus.

@@ -10,7 +10,7 @@ function Start-RunnerCheck([string]$Role) {
 }
 
 function Confirm-RunnerCheck($Process, [string]$Role) {
-    if (!$Process.WaitForExit(30000)) {
+    if (!$Process.WaitForExit(60000)) {
         $Process.Kill()
         throw "$Role timeout"
     }

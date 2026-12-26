@@ -19,7 +19,11 @@ function rect(level,r,x,z) {
 }
 const local = r=>rect(gala,r,reader.x+reader.w/2,office.y);
 const wall = o=>o.x+o.w/2===office.x+office.w;
+const point = item=>local({...item,w:0,h:0}).slice(0,2);
+const camera = gala.items.find(o=>o.k==='cam' && o.x>office.x && o.x<office.x+office.w && o.y>office.y && o.y<office.y+office.h);
 const data = {
+  key:point(gala.items.find(o=>o.k==='key' && o.y>office.y && o.y<office.y+office.h)),
+  sensor:{pos:point(camera),angle:camera.a,spread:camera.spread,range:camera.len/gala.scale},
   office:local(office), cross:local(room(gala,'Personalgang')), hall:local(room(gala,'Personalflur')),
   doorway:reader.w/gala.scale,
   window:local(gala.ops.find(o=>wall(o)&&o.k==='window'&&o.y>=office.y&&o.y<office.y+office.h)),
