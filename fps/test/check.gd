@@ -31,6 +31,7 @@ func run():
 		await solo()
 		await mission_solo()
 		await walk_runs()
+		await full_runs()
 	else:
 		var ready := await wait_for(func(): return game.connected and game.runners.size()==2,12)
 		verify(ready,"two runners on "+kind)
@@ -66,7 +67,18 @@ func host():
 	verify(await wait_for(func(): return m.state.talk>0),"client distracts guard")
 	m.act(1,"card",Vector2(-PI/2,0))
 	verify(m.state.owner==1 and not m.state.alarm,"host takes card during diversion")
-	a.body.position = m.EXIT
+	a.body.position = Vector3(19.5,-4,-1)
+	m.act(1,"reader",Vector2.ZERO)
+	m.act(1,"bluff",Vector2.ZERO)
+	b.body.position = Vector3(31.85,0,-3.9)
+	verify(await wait_for(func(): return m.state.iris),"client gets iris from Venn")
+	b.body.position = Vector3(20.3,-4,-1)
+	verify(await wait_for(func(): return m.state.unlocked),"client completes host authentication")
+	a.body.position = m.venue.case_home+Vector3(0,-1,1.3)
+	m.act(1,"case",Vector2(0,-0.5))
+	a.body.position = Vector3(-4.5,0,14.4)
+	m.act(1,"exit",Vector2(PI,0))
+	m.act(1,"bluff",Vector2(PI,0))
 	verify(await wait_for(func(): return m.state.done),"host completes extraction")
 	await create_timer(0.4).timeout
 
@@ -86,6 +98,12 @@ func client():
 	var id = game.multiplayer.get_unique_id()
 	verify(await wait_for(func(): return game.mission.state.people[id].dialog),"guard dialog replicated")
 	game.interact.rpc_id(1,"divert",aim)
+	verify(await wait_for(func(): return me.body.position.x>30 and game.mission.state.factor=="card"),"client sees shared timer")
+	game.interact.rpc_id(1,"venn",Vector2.ZERO)
+	game.interact.rpc_id(1,"bluff",Vector2.ZERO)
+	verify(await wait_for(func(): return me.body.position.y< -2),"client reaches console")
+	game.interact.rpc_id(1,"reader",Vector2.ZERO)
+	game.interact.rpc_id(1,"divert",Vector2.ZERO)
 	verify(await wait_for(func(): return game.mission.state.done and game.mission.state.owner==1),"team result replicated")
 	verify(await wait_for(func(): return game.mode.is_empty()),"return to menu after host departure")
 
@@ -125,7 +143,7 @@ func solo():
 
 func mission_solo():
 	game.lobby()
-	game.start("solo")
+	game.start("training")
 	var me = game.runners[1]
 	var m = game.mission
 	await physics_frame
@@ -145,7 +163,7 @@ func mission_solo():
 	await physics_frame
 	verify(m.state.done and not m.state.alarm,"social route successful")
 	game.lobby()
-	game.start("solo")
+	game.start("training")
 	me = game.runners[1]
 	m = game.mission
 	await physics_frame
@@ -168,7 +186,7 @@ func mission_solo():
 	m.act(7,"card",Vector2(PI,-1.1))
 	verify(m.state.owner==7 and not m.state.dropped,"dropped card recoverable")
 	game.lobby()
-	game.start("solo")
+	game.start("training")
 	m = game.mission
 	me = game.runners[1]
 	me.body.position = Vector3(-0.45,0,0.95)
@@ -183,7 +201,8 @@ func mission_solo():
 func walk_to(x: float, z: float):
 	var r = game.runners[1]
 	var destination := Vector3(x,0,z)
-	for tick in 400:
+	var stalled := 0
+	for tick in 1800:
 		var delta: Vector3 = destination-r.body.position
 		delta.y = 0
 		if delta.length()<0.04:
@@ -191,14 +210,18 @@ func walk_to(x: float, z: float):
 			return
 		r.aim = Vector2(atan2(-delta.x,-delta.z),0)
 		r.axis = Vector2.UP
+		var before: Vector3 = r.body.position
 		await physics_frame
+		stalled = stalled+1 if before.distance_to(r.body.position)<0.002 else 0
+		if stalled>100:
+			break
 	r.axis = Vector2.ZERO
 	verify(false,"path blocked at %s towards %s"%[r.body.position,destination])
 
 func walk_runs():
 	for social in [true,false]:
 		game.lobby()
-		game.start("solo")
+		game.start("training")
 		var m = game.mission
 		var me = game.runners[1]
 		await physics_frame
@@ -225,3 +248,87 @@ func walk_runs():
 			await walk_to(0,-0.75)
 		await walk_to(-6.3,-0.75)
 		verify(m.state.done and not m.state.alarm,"complete walk from spawn, social=%s, result=%s, cause=%s"%[social,m.state.method,m.state.people[1].cause])
+
+func route(points: Array):
+	for point in points:
+		await walk_to(point[0],point[1])
+
+func choose(action: String, aim: Vector2, response := ""):
+	game.mission.act(1,action,aim)
+	if response!="":
+		game.mission.act(1,response,aim)
+
+func full_runs():
+	for quiet in [true,false]:
+		game.lobby()
+		game.start("solo")
+		var m = game.mission
+		var me = game.runners[1]
+		var east := Vector2(-PI/2,0)
+		var north := Vector2.ZERO
+		await physics_frame
+		if quiet:
+			await walk_to(4.55,-0.75)
+			await route([[31.85,-0.75],[31.85,-3.9]])
+			choose("venn",north,"bluff")
+			verify(m.state.iris and not m.state.owner,"Venn before keycard")
+			await route([[31.85,-0.75],[-4.65,-0.75]])
+			choose("badge",north)
+			await route([[4.55,-0.75],[4.55,0.2]])
+			choose("guard",Vector2(-2.78,0),"bluff")
+			await walk_to(4.55,-0.75)
+		await route([[33.5,-0.75],[33.5,5.25],[36.3,5.25]])
+		choose("lift",east)
+		for i in 82:
+			await physics_frame
+		verify(me.body.position.y< -3.9,"lift descent")
+		await route([[34,5.25],[34,8.5]])
+		me.low = quiet
+		if quiet:
+			choose("pulse",Vector2(PI/2,0.058))
+			verify(m.state.stun>0,"nonlethal pulse")
+		else:
+			await walk_to(27.5,8.5)
+			for i in 160:
+				await physics_frame
+			verify(m.state.tripped and m.state.people[1].injury>0,"alarm and armed drone response")
+			choose("fire",Vector2(PI/2,0))
+			verify(m.state.destroyed,"drone disabled by shot")
+		await route([[16.3,8.5],[16.3,0]])
+		me.low = false
+		if quiet:
+			await walk_to(19.53,-0.95)
+			choose("reader",north,"divert")
+			verify(m.state.factor=="iris","iris first")
+			m.state.seconds = 0.02
+			for i in 3:
+				await physics_frame
+			verify(m.state.factor=="" and m.state.expired==1 and m.state.owner==1,"expired attempt preserves card")
+			choose("reader",north,"bluff")
+			choose("reader",north,"divert")
+		else:
+			await walk_to(23.05,-1.0)
+			choose("service",north,"bluff")
+		verify(m.state.unlocked and m.state.bypass!=quiet,"access granted")
+		for i in 55:
+			await physics_frame
+		await route([[20.75,-1.0],[20.75,-6],[26.4,-6],[26.4,-10.4]])
+		choose("case",Vector2(0,-0.4))
+		verify(m.state.carrier==1,"case secured")
+		if not quiet:
+			choose("open_case",north)
+			choose("open_case",north)
+			choose("drop_case",north)
+			choose("case",Vector2(0,-1.4))
+			verify(m.state.opened and m.state.carrier==1,"open, drop and retrieve")
+		await route([[26.4,-6],[20.75,-6],[20.75,0],[16.25,0],[16.25,8.5]])
+		me.low = quiet
+		await route([[34,8.5],[34,5.25],[36.3,5.25]])
+		me.low = false
+		choose("lift",east)
+		for i in 82:
+			await physics_frame
+		verify(me.body.position.y> -0.1,"lift return")
+		await route([[10.5,5.25],[10.5,10],[-4.5,10],[-4.5,14.4]])
+		choose("exit",Vector2(PI,0),"bluff")
+		verify(m.state.done and m.state.alarm!=quiet and m.state.pay==(6 if quiet else 3),"full extraction %s, pay %d"%[m.state.verdict,m.state.pay])

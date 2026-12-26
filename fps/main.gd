@@ -4,6 +4,7 @@ const Stage = preload("res://stage.gd")
 const Drop = preload("res://drop.gd")
 const UI = preload("res://ui.gd")
 const Mission = preload("res://mission.gd")
+const Run = preload("res://run.gd")
 var mission: Mission
 const PORT := 20801
 const SPAWNS := [-1.6,1.6,-3.3,2.85]
@@ -21,6 +22,7 @@ var look := Vector2.ZERO
 var blocked_time := 0.0
 var frame := 0
 var manual := false # Automated tests can supply the same movement input as a player.
+var last_world := {}
 
 func _ready():
 	add_child(cam)
@@ -45,6 +47,7 @@ func clear():
 		stage = null
 		jump = null
 	runners.clear()
+	last_world.clear()
 	target_open = false
 	blocked_time = 0.0
 
@@ -52,9 +55,9 @@ func lobby(message := "WASD   Bewegen    ·    Strg   Schleichen\nF   Tür    ·
 	clear()
 	stage = Stage.new()
 	add_child(stage)
-	stage.office()
+	stage.office(true)
 	stage.slide(0)
-	mission = Mission.new(self)
+	mission = Run.new(self)
 	cam.position = Vector3(2.95,1.55,2.93)
 	cam.look_at(Vector3(-0.2,1.45,0))
 	ui.menu(false,message)
@@ -78,6 +81,14 @@ func start(kind: String):
 		jump.reset(cam)
 		capture()
 		return
+	if kind=="training":
+		clear()
+		stage = Stage.new()
+		add_child(stage)
+		stage.office()
+		stage.slide(0)
+		mission = Mission.new(self)
+		kind = "solo"
 	mode = kind
 	if kind!="solo":
 		var net := ENetMultiplayerPeer.new()
@@ -115,6 +126,7 @@ func addresses() -> String:
 func peer_joined(id: int):
 	if mode!="host":
 		return
+	last_world.clear()
 	var slots := []
 	for other in runners:
 		var r: Dictionary = runners[other]
@@ -204,6 +216,9 @@ func _unhandled_input(event: InputEvent):
 			look.x -= delta.x
 			look.y = clampf(look.y-delta.y,-1.45,1.45)
 			follow()
+	if event is InputEventMouseButton and event.pressed and connected and not mission.training:
+		if event.button_index in [MOUSE_BUTTON_LEFT,MOUSE_BUTTON_RIGHT]:
+			send_action("pulse" if event.button_index==MOUSE_BUTTON_LEFT else "fire")
 	if event is InputEventKey and event.pressed and not event.echo:
 		if mode=="drop":
 			if event.physical_keycode==KEY_SPACE:
@@ -212,17 +227,22 @@ func _unhandled_input(event: InputEvent):
 				jump.reset(cam)
 		elif connected and event.physical_keycode==KEY_F:
 			use_door()
-		elif connected and event.physical_keycode in [KEY_E,KEY_1,KEY_2,KEY_3]:
+		elif connected and event.physical_keycode in [KEY_E,KEY_1,KEY_2,KEY_3,KEY_G,KEY_O]:
 			var id := multiplayer.get_unique_id()
 			var action := mission.focus(id,look)
 			match event.physical_keycode:
 				KEY_1: action = "bluff"
 				KEY_2: action = "divert"
 				KEY_3: action = "cancel"
-			if mode=="join":
-				interact.rpc_id(1,action,look)
-			else:
-				mission.act(id,action,look)
+				KEY_G: action = "drop_case"
+				KEY_O: action = "open_case"
+			send_action(action)
+
+func send_action(action: String):
+	if mode=="join":
+		interact.rpc_id(1,action,look)
+	else:
+		mission.act(1,action,look)
 
 @rpc("any_peer","reliable")
 func interact(action: String, aim: Vector2):
@@ -305,13 +325,16 @@ func motion(input: Vector2, aim: Vector2, low: bool):
 		runners[id].aim = aim
 		runners[id].last = frame
 
-@rpc("authority","unreliable_ordered")
-func snapshot(states: Dictionary, world: Dictionary):
+@rpc("authority","call_remote","reliable",1)
+func sync_mission(world: Dictionary):
 	mission.state = world
+
+@rpc("authority","unreliable_ordered")
+func snapshot(states: Dictionary, crouching: Array):
 	for id in states:
 		if runners.has(id):
 			if id!=multiplayer.get_unique_id():
-				runners[id].low = world.people[id].low
+				runners[id].low = id in crouching
 			runners[id].goal = states[id].origin
 			runners[id].body.basis = states[id].basis
 
@@ -319,6 +342,7 @@ func simulate(dt: float):
 	if not target_open and stage.aperture>0 and occupied():
 		set_door(true)
 	var states := {}
+	var crouching := []
 	for id in runners:
 		var r: Dictionary = runners[id]
 		var body: CharacterBody3D = r.body
@@ -326,6 +350,8 @@ func simulate(dt: float):
 			r.axis = Vector2.ZERO
 		body.rotation.y = r.aim.x
 		var v := Vector3(r.axis.x,0,r.axis.y).rotated(Vector3.UP,r.aim.x)*(1.45 if r.low else 3.25)
+		if not mission.training:
+			v *= mission.mobility(id)
 		# Two move_and_slide calls can see the same old physics snapshot.
 		# Use the latest transforms and preserve motion along the tangent.
 		for other in runners:
@@ -348,9 +374,16 @@ func simulate(dt: float):
 				body.position = before
 				break
 		states[id] = body.transform
+		if r.low:
+			crouching.append(id)
 	mission.step(dt)
 	if mode=="host" and frame%2==0 and runners.size()>1:
-		snapshot.rpc(states,mission.state)
+		# Keep motion below the datagram limit. Send the larger shared mission
+		# separately so a lost frame never discards a keycard or an outcome.
+		snapshot.rpc(states,crouching)
+		if frame%6==0 and last_world!=mission.state:
+			last_world = mission.state.duplicate(true)
+			sync_mission.rpc(last_world)
 
 func _physics_process(dt: float):
 	frame += 1
@@ -373,7 +406,10 @@ func _physics_process(dt: float):
 		if frame%2==0:
 			motion.rpc_id(1,me.axis,me.aim,me.low)
 		for r in runners.values():
-			r.body.position = r.body.position.lerp(r.goal,minf(1,dt*38))
+			if absf(r.body.position.y-r.goal.y)>2:
+				r.body.position = r.goal
+			else:
+				r.body.position = r.body.position.lerp(r.goal,minf(1,dt*38))
 	else:
 		simulate(dt)
 	for r in runners.values():

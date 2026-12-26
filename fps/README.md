@@ -1,6 +1,17 @@
-# Feuerprobe · M1 – Die Keycard
+# Feuerprobe · M2 – Der Koffer
 
-Dieser spielbare Ausschnitt verbindet Schleichen und Täuschung mit Koop. Die Crew soll die Vault-Keycard auf 111 beschaffen. Der Träger bringt sie zum türkis beleuchteten Treffpunkt am Westende des Personalgangs. Die Sprungprobe bleibt ein separater Solo-Test. Die Browserpläne laufen unabhängig davon.
+Im Solo- und LAN-Modus holt die Crew einen schwarzen Aktenkoffer aus der Sammlung auf 110 und flieht durch das Foyer von 111. Johnson verlangt den versiegelten Koffer und untersagt Zusatzbeute. Die frühere Keycard-Mission bleibt als eigenes Solo-Training verfügbar. Nur im Training endet der Auftrag am türkis markierten Treffpunkt im Westen. Die Sprungprobe und die Browserpläne laufen unabhängig davon.
+
+## Der erste vollständige Run
+
+1. **Gala und Eventbüro** – Beschaffe die Karte und Venns Irisfreigabe in beliebiger Reihenfolge. Durch den offenen Durchgang am Ostende des Personalgangs geht es in die Galerie. Dr. Venn steht im Nordosten bei den Kunstobjekten. Mit E ansprechen und mit 1 eine private Besichtigung vereinbaren oder mit 2 einen Dienstauftrag vorzeigen. Die Freigabe gilt für die Crew.
+2. **Sammlerlift** – Im Südosten der Galerie auf die Leuchtschrift zielen und E drücken. Jede Figur wechselt einzeln nach 1,25 Sekunden die Etage. Auf 110 nach Süden abbiegen und dem Korridor nach Westen folgen.
+3. **Sensoren** – Unter den roten Lichtschranken Strg halten. Die stationäre Wächterdrohne reagiert auf aufrechte Runner, bei Alarm auch auf schleichende. Anvisieren und mit der linken Maustaste für 16 Sekunden betäuben oder mit der rechten laut schießen. Die Drohne kann kurz betäuben oder bei Alarm das Bewegungstempo senken. Der Waffentest ist auf die Drohne beschränkt.
+4. **Tresor** – Nach der Biegung Richtung Norden liegt rechts der Vorraum. Den linken Leser mit E bedienen. Mit 1 liest der Kartenträger die Karte, mit 2 ruft ein beliebiger Runner die Freigabe ab. Für den zweiten Faktor erneut E drücken. Beide Reihenfolgen sind möglich. Ab dem ersten gültigen Faktor laufen 90 Sekunden für alle. Ablauf kostet einen Alert-Punkt. Beide Faktoren bleiben für einen neuen Versuch verfügbar. Die rechte Notöffnung umgeht beide Prüfungen und löst Alarm aus.
+5. **Sammlung** – Koffer hinten rechts am türkis beleuchteten Sockel mit E nehmen. G legt ihn am Boden ab, ein Mitspieler kann ihn mit E aufnehmen. Zum Öffnen zweimal O drücken. Der Träger hat keine Hand für die Waffe frei. Bei Verbindungsverlust fällt der Koffer zu Boden.
+6. **Flucht** – Durch den Sensorgang zurück zum Sammlerlift. Auf 111 dem Salon nach Westen folgen, im Südwesten durch die goldene Türöffnung ins Foyer. Der Glasaufzug liegt an der Südwand ganz im Westen. Der Träger bestätigt mit E und 1. Mitspieler im Umkreis von 3 m um den Lift entkommen mit ihm. Der Abschluss bewertet Alert, Koffersiegel, Zusatzbeute und die Zahl der Entkommenen. Esc und „Zurück zur Auswahl“ starten eine neue Runde.
+
+Das ist ein spielbarer Prototyp mit vereinfachter Architektur, Platzhalterfiguren, festem Dialog und einem direkten Etagenwechsel. Venn vergibt eine digitale Freigabe. Der alternative Zugang ist eine Notöffnung. Bewegliche Kabine, Klimakanal, Verfolgung, vollständiges Kampfsystem, Speicherstände und weitere Etagen sind noch offen.
 
 ## Die Karte beschaffen
 
@@ -10,7 +21,7 @@ Mit **E** am Ziel interagieren. **Strg** halten, um langsamer und geduckt zu sch
 2. **Büro** – Gegenüber der Bürotür am Kameraterminal eine 20 Sekunden lange Schleife starten. Die Bürotür mit F öffnen und zur schwarzen Kassette am Ausgabefenster schleichen. Warten, bis die Wache wegsieht. Die Kamera und die Wache beobachten das Büro unabhängig voneinander.
 3. **Koop** – Während ein Runner an der Ausgabe mit 2 einen Anruf bei der Küche auslöst, hat die Crew 16 Sekunden Zeit, die Karte unbeobachtet von der Wache zu nehmen. Verlässt der Träger das Spiel, bleibt die Karte an seinem letzten Standort liegen. Zum Aufheben nach unten sehen.
 
-Die Wache hält ihren Posten. Verfolgung, Kampf, freie Gespräche und weitere Etagen sind noch nicht umgesetzt. Der Alarm ist für diese Probe ein gemeinsamer Status mit Einfluss auf die Ausgabe und Auswertung. Für eine neue Runde im Menü zur Auswahl zurückkehren.
+Die Wache hält ihren Posten. Bei Alarm ist der direkte Weg ins Büro weiter möglich.
 
 ## Start auf Windows
 
@@ -26,11 +37,11 @@ Die lokale Fassung startet per Doppelklick auf **build/Feuerprobe.exe**. Das ein
 
 Godot 4.8 stable Standard, GDScript, Forward+, Windows x86-64. Referenzgerät für den Starttest war ein Ryzen 7 5825U mit integrierter Radeon-Grafik. Der Prototyp verwendet einfache Körper und Beschriftungen. Er bildet einen Grundrissausschnitt mit geschlossenen Grenzen ab.
 
-`tools/level.cjs` übernimmt aus den projekteigenen Plänen den Personalgang, den Personalflur, das Eventbüro, die Öffnungen, den Tisch, die Keycard, die Kameradaten sowie die östliche Dachfläche und die Kuppel. Neue Daten vom Repository-Stamm mit `node fps/tools/level.cjs` erzeugen. Das Spiel liest die mitgelieferte `layout.json`. Nur bei der Erzeugung und beim Datenvergleich wird Node.js benötigt.
+`tools/level.cjs` übernimmt ausgewählte Raummaße, Öffnungen und Objektpositionen aus den Plänen. Für M2 gehören Venn, beide Aufzüge, die Lichtschranken, Sammlung, Tresortür und Koffer dazu. Die vereinfachten Verbindungsräume liegen in `venue.gd`. Neue Daten vom Repository-Stamm mit `node fps/tools/level.cjs` erzeugen. Das Spiel liest die mitgelieferte `layout.json`. Nur bei der Erzeugung und beim Datenvergleich wird Node.js benötigt.
 
 20 Planeinheiten entsprechen einem Meter. Im Büro dient die Schwelle als Ursprung, beim Sprung die Markierung 9. Die Tür ist 1,50 m breit, der engste Durchlass 1,10 m. Zwei Kapseln mit je 0,60 m Durchmesser passen dort nur nacheinander durch.
 
-Der Host berechnet Bewegung, Abstand, Türzustand und Kollisionen. Clients senden Richtung und Blickwinkel. Der Host überträgt Positionsstände mit 30 Hz und Türwechsel zuverlässig. Dies ist ein LAN-Prototyp ohne Vorhersage, Hostwechsel oder Internetvermittlung.
+Der Host berechnet Bewegung, Abstand, Türzustand und Kollisionen. Clients senden Richtung und Blickwinkel. Der Host überträgt Positionsstände mit 30 Hz. Türwechsel und Änderungen am Missionsstand werden zuverlässig übertragen, die Missionsdaten separat mit bis zu 10 Hz. Dies ist ein LAN-Prototyp ohne Vorhersage, Hostwechsel oder Internetvermittlung.
 
 ## Tests und Export
 
@@ -43,4 +54,4 @@ $godot = (Resolve-Path .godot-tools/Godot_v4.8-stable_win64_console.exe).Path
 & $godot --headless --path fps --export-release Windows
 ```
 
-Bei einer anderen Installation den Pfad zur Konsolen-EXE anpassen. Die Tests vergleichen den Planexport und prüfen Tür, Einklemmschutz, Bewegung und Sprungsteuerung. Beide Solorouten laufen mit Bewegungseingaben vom Start bis zum Treffpunkt. Weitere Szenarien starten an gezielten Testpositionen. Die Koop-Probe umfasst zwei Prozesse auf Loopback, die Ablenkung, die Entnahme und das gemeinsame Ergebnis. Doppelzugriff und Verlust des Trägers werden separat in der Hostlogik simuliert. Die Bildprüfung legt Ansichten in build ab. Tests auf mehreren PCs und zu viert stehen aus.
+Bei einer anderen Installation den Pfad zur Konsolen-EXE anpassen. Die automatisierten Tests prüfen den Planexport, Tür, Kollisionen und Sprungsteuerung. Zwei Trainingswege und zwei vollständige Runs nutzen Bewegungseingaben und direkte Interaktionsaufrufe. Der Koop-Test nutzt zwei Prozesse auf Loopback und gezielt gesetzte Testpositionen für Ablenkung, Karte, getrennte Freigaben und Teamergebnis. Die Bildprüfung legt Ansichten in build ab. Tests auf mehreren PCs und zu viert stehen aus.

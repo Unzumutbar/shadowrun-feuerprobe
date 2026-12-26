@@ -59,11 +59,11 @@ func build(game):
 	column.add_theme_constant_override("separation",10)
 	label(column,"M  /  MERIDIAN SPIRE     •     SEATTLE  2080",14,ICE)
 	label(column,"FEUERPROBE",43)
-	heading = label(column,"M1    /    DIE KEYCARD     •     EBENE 111",14,Color("f4c27c"))
+	heading = label(column,"M2    /    DIE FEUERPROBE     •     111 + 110",14,Color("f4c27c"))
 	column.add_child(HSeparator.new())
 	resume = button("Fortsetzen",game.capture,true)
 	exit_session = button("Zurück zur Auswahl",game.lobby)
-	options.append(button("Solo   /   Ebene 111",game.start.bind("solo"),true))
+	options.append(button("Solo   /   Der Koffer",game.start.bind("solo"),true))
 	options.append(button("LAN-Runde hosten",game.start.bind("host")))
 	address.placeholder_text = "IPv4-Adresse des Hosts"
 	address.text = "127.0.0.1"
@@ -71,6 +71,7 @@ func build(game):
 	column.add_child(address)
 	options.append(address)
 	options.append(button("LAN beitreten",game.start.bind("join")))
+	options.append(button("Training   /   Die Keycard",game.start.bind("training")))
 	options.append(button("Sprungprobe   /   Ostdach",game.start.bind("drop")))
 	button("Beenden",get_tree().quit)
 	note = label(column,"",15,ICE)
@@ -178,3 +179,5 @@ func run_hud(mission, id: int, look: Vector2, runners: Dictionary):
 		dialogue.text = p.note
 	else:
 		dialogue.visible = false
+	if not mission.training:
+		mission.hud(self,id,action,pos)

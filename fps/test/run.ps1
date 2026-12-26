@@ -6,7 +6,9 @@ $logs = New-Item "$root\build\checks" -ItemType Directory -Force
 $testArgs = '--path "' + $root + '" --headless --script res://test/check.gd -- '
 
 function Start-RunnerCheck([string]$Role) {
-    Start-Process -FilePath $engine -ArgumentList ($testArgs + $Role) -PassThru -WindowStyle Hidden -RedirectStandardOutput "$logs\$Role.log" -RedirectStandardError "$logs\$Role.err.log"
+    $argsForTest = $testArgs + $Role
+    if ($Role -eq 'solo') { $argsForTest = '--fixed-fps 60 ' + $argsForTest }
+    Start-Process -FilePath $engine -ArgumentList $argsForTest -PassThru -WindowStyle Hidden -RedirectStandardOutput "$logs\$Role.log" -RedirectStandardError "$logs\$Role.err.log"
 }
 
 function Confirm-RunnerCheck($Process, [string]$Role) {

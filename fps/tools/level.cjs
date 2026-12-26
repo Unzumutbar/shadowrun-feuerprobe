@@ -21,7 +21,22 @@ const local = r=>rect(gala,r,reader.x+reader.w/2,office.y);
 const wall = o=>o.x+o.w/2===office.x+office.w;
 const point = item=>local({...item,w:0,h:0}).slice(0,2);
 const camera = gala.items.find(o=>o.k==='cam' && o.x>office.x && o.x<office.x+office.w && o.y>office.y && o.y<office.y+office.h);
+const vault = floor('p7_110','L110');
+assert.equal(vault.scale,gala.scale);
+function center(r) {
+  const [x,z,w,d]=local(r);
+  return [x+w/2,z+d/2];
+}
+const lift=room(gala,'Sammler-|lift');
+assert.deepEqual(center(lift),center(room(vault,'Sammler-|lift')));
 const data = {
+  run:{
+    venn:point(gala.items.find(o=>o.k==='venn'&&!o.gm)),
+    lift:center(lift), exit:center(room(gala,'Glasaufzug')),
+    collection:local(room(vault,'Sammlung')), case:center(vault.items.find(o=>o.lbl==='Koffer')),
+    gate:center(vault.ops.find(o=>o.k==='vault')),
+    beams:vault.items.filter(o=>o.k==='beam').map(o=>point({x:o.x1,y:o.y1})[0])
+  },
   key:point(gala.items.find(o=>o.k==='key' && o.y>office.y && o.y<office.y+office.h)),
   sensor:{pos:point(camera),angle:camera.a,spread:camera.spread,range:camera.len/gala.scale},
   office:local(office), cross:local(room(gala,'Personalgang')), hall:local(room(gala,'Personalflur')),

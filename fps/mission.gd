@@ -23,8 +23,10 @@ var console_lamp: MeshInstance3D
 var guard_strip: MeshInstance3D
 var display: Label3D
 var card_home: Vector3
+var training := true
 
-func _init(session):
+func _init(session, practice := true):
+	training = practice
 	game = session
 	scene = game.stage
 	var key: Array = scene.plan.key
@@ -64,7 +66,7 @@ func build():
 		scene.block(scene,p+Vector3(0.24,-0.08,0.069),Vector3(0.13,0.17,0.02),color,true)
 	scene.sign_at(scene,"04    /    PERSONAL",BADGE+Vector3(0,0.62,0),0,0.13)
 	scene.sign_at(scene,"←   AUSGABE     /     111",Vector3(5.66,1.83,-0.75),-PI/2,0.095,teal)
-	scene.sign_at(scene,"TREFFPUNKT",Vector3(-7.17,1.56,-0.75),PI/2,0.13,teal)
+	scene.sign_at(scene,"TREFFPUNKT" if training else "PERSONAL",Vector3(-7.17,1.56,-0.75),PI/2,0.13,teal)
 	for x in [-0.62,0.62]:
 		scene.block(scene,EXIT+Vector3(x,0.008,0),Vector3(0.045,0.01,1.27),teal,true)
 	for z in [-0.62,0.62]:
@@ -161,7 +163,7 @@ func take(id: int, method: String):
 		state.people[id].suspicion = 100.0
 		state.people[id].cause = "Wache · Entnahme"
 		state.alarm = true
-	notice(id,"Keycard gesichert. Zurück zum Treffpunkt.")
+	notice(id,"Keycard gesichert. Zurück zum Treffpunkt." if training else "Vault-Keycard gesichert.")
 
 func act(id: int, action: String, aim: Vector2):
 	if state.done or not state.people.has(id) or not aim.is_finite():
@@ -249,7 +251,7 @@ func step(dt: float):
 		var p: Dictionary = state.people[id]
 		var pos: Vector3 = game.runners[id].body.position
 		var eye := pos+Vector3.UP*(1.0 if p.low else 1.55)
-		var inside: bool = pos.z>0.04 and pos.x<scene.plan.hall[0]
+		var inside: bool = pos.z>0.04 and pos.z<3.5 and pos.x>-2.75 and pos.x<scene.plan.hall[0]
 		var cause := ""
 		if inside and camera_sees(eye):
 			cause = "Kamera"
@@ -269,5 +271,5 @@ func step(dt: float):
 				state.alarm = true
 		else:
 			p.suspicion = maxf(0,p.suspicion-dt*18)
-		if state.owner==id and pos.distance_to(EXIT)<0.83:
+		if training and state.owner==id and pos.distance_to(EXIT)<0.83:
 			state.done = true

@@ -84,7 +84,7 @@ func wall(x: float, z: float, w: float, d: float, tint := STEEL):
 		block(self, Vector3(x,y,z), Vector3(w+0.018,0.16,d+0.018), INK)
 	block(self, Vector3(x,0.19,z), Vector3(w+0.022,0.017,d+0.022), GOLD)
 
-func office():
+func office(full := false):
 	environment("121c30",0.48)
 	var a: Array = plan.office
 	var left: float = a[0]
@@ -106,9 +106,14 @@ func office():
 	wall((right+half)/2,0,right-half,0.16,INK)
 	wall(left,depth/2,0.12,depth)
 	wall((left+right)/2,depth,a[2],0.14,"493846")
-	wall(end,(north+south)/2,0.14,south-north)
-	for z in [north,south]:
-		wall(right+width/2,z,width,0.14)
+	if full:
+		# Service double door at y=400..430, plus the foyer entrance.
+		wall(end,(north+back)/2,0.14,back-north)
+		wall(end,south/2,0.14,south)
+	else:
+		wall(end,(north+south)/2,0.14,south-north)
+		wall(right+width/2,south,width,0.14)
+	wall(right+width/2,north,width,0.14)
 	var p: Array = plan.passage
 	var win: Array = plan.window
 	for edge in [[north,p[1]],[p[1]+p[3],win[1]],[win[1]+win[3],south]]:
