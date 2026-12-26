@@ -2,6 +2,10 @@ node_modules/
 .DS_Store
 Thumbs.db
 *.log
+/.godot-tools/
+/fps/.godot/
+/fps/build/*
+!/fps/build/.gdignore
 
 # Offizielle Regelwerk-Dokumente: urheberrechtlich geschützt, niemals committen
 official-documents/

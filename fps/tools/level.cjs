@@ -1,0 +1,37 @@
+// Build a small, reproducible subset of the existing floor plans in metres.
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const assert = require('node:assert/strict');
+
+function floor(file, key) {
+  const src = fs.readFileSync(path.join(__dirname, '../../src/plaene',file+'.js'),'utf8');
+  return vm.runInNewContext(src+'\n;'+key);
+}
+const gala = floor('p4_111','L111'), roof = floor('p6_dach','LDACH');
+const room = (level,name)=>level.rooms.find(r=>r.label===name);
+const office = room(gala,'Eventbüro');
+const reader = gala.ops.find(o=>o.k==='reader' && o.y+o.h/2===office.y && o.x>=office.x && o.x<office.x+office.w);
+const anchor = roof.marks?.find(p=>p.n===9) || Object.values(roof).flat().find(p=>p?.n===9 && Number.isFinite(p.x));
+function rect(level,r,x,z) {
+  assert.ok(r);
+  return [r.x-x,r.y-z,r.w,r.h].map(v=>v/level.scale);
+}
+const local = r=>rect(gala,r,reader.x+reader.w/2,office.y);
+const wall = o=>o.x+o.w/2===office.x+office.w;
+const data = {
+  office:local(office), cross:local(room(gala,'Personalgang')), hall:local(room(gala,'Personalflur')),
+  doorway:reader.w/gala.scale,
+  window:local(gala.ops.find(o=>wall(o)&&o.k==='window'&&o.y>=office.y&&o.y<office.y+office.h)),
+  passage:local(gala.ops.find(o=>wall(o)&&o.k==='open'&&o.y<office.y&&o.y>room(gala,'Personalgang').y)),
+  table:local(gala.items.find(o=>o.lbl==='Tisch'&&o.y>office.y&&o.y<office.y+office.h)),
+  east:rect(roof,room(roof,'Flachdach über Suite'),anchor.x,anchor.y),
+  dome:rect(roof,room(roof,'Glasdach Atrium'),anchor.x,anchor.y)
+};
+assert.equal(data.cross[1]+data.cross[3],0);
+assert.equal(data.office[0]+data.office[2],data.hall[0]);
+assert.ok(data.doorway>1.3 && data.passage[3]>.7);
+const json = JSON.stringify(data,null,2)+'\n';
+const dest = path.join(__dirname,'../layout.json');
+if (process.argv.includes('--check')) assert.equal(fs.readFileSync(dest,'utf8').replaceAll('\r',''),json);
+else fs.writeFileSync(dest,json);
