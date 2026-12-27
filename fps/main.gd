@@ -92,12 +92,14 @@ func start(kind: String):
 	mode = kind
 	if kind!="solo":
 		var net := ENetMultiplayerPeer.new()
-		if kind=="host" and Array(OS.get_cmdline_user_args()).any(func(arg): return arg in ["host","skyhost","cargohost","upperhost","righost","planthost"]):
+		if kind=="host" and Array(OS.get_cmdline_user_args()).any(func(arg): return arg in ["host","skyhost","cargohost","upperhost","righost","planthost","squadhost"]):
 			net.set_bind_ip("127.0.0.1")
 		var err := net.create_server(PORT,3) if kind=="host" else net.create_client(address,PORT)
 		if err!=OK:
 			lobby("LAN-Start fehlgeschlagen: "+error_string(err))
 			return
+		# All traffic goes through the host. Clients never address one another.
+		multiplayer.server_relay = false
 		multiplayer.multiplayer_peer = net
 	if kind!="join":
 		add_runner(1,0)
@@ -152,7 +154,12 @@ func peer_left(id: int):
 		runners[id].body.queue_free()
 		runners.erase(id)
 		if mode=="host":
-			despawn.rpc(id)
+			# Let ENet finish polling simultaneous disconnects before sending.
+			announce_departure.call_deferred(id,mission)
+
+func announce_departure(id: int,session: Mission):
+	if mode=="host" and mission==session and not runners.has(id) and runners.size()>1:
+		despawn.rpc(id)
 
 @rpc("authority","reliable")
 func despawn(id: int):

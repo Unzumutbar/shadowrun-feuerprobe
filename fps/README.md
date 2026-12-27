@@ -1,4 +1,4 @@
-# Feuerprobe · M4 – Der ganze Turm · Wartungswege und Notstrom
+# Feuerprobe · M4 – Der ganze Turm
 
 Im Solo- und LAN-Modus holt die Crew einen schwarzen Aktenkoffer aus der Sammlung auf 110. Johnson verlangt den versiegelten Koffer und untersagt Zusatzbeute. Im Menü wählen Solo-Spieler oder Host den gemeinsamen Einstieg über Glasaufzug, Wartungsgondel, Fallschirm oder Catering P2. Der Personalgang auf 111 bleibt als Schnellstart verfügbar. Die Crew kann mit dem Glasaufzug, der Gondel, dem Catering-Van oder dem Skycab fliehen. Für das separate Keycard-Training bleibt der türkis markierte Treffpunkt im Westen das Ziel.
 
@@ -67,6 +67,14 @@ Die Bewegung in Schacht und Kanal folgt einer festen Bahn mit freiem Blick. Bei 
 - **Löschzentrale** – Bei Alarm füllt sich der Sensorgang einmal für 18 Sekunden mit Schaum. Er verlangsamt die Crew und verkürzt die Sichtweite der Drohne. An der Westwand südlich der Steigleiter mit E und 1 sperren oder mit E und 2 gezielt auslösen.
 - **Rückzugsräume** – Das Atelier liegt östlich der Tresorkonsole. An den Enden des westlichen Technikrings sind Lüftung und Kühlwasser erreichbar.
 
+## Personalwege und Nebenräume
+
+Auf **P2** verbindet die Umkleide an der Nordseite der Fahrgasse die Anlieferung mit dem Frachtvorraum. Das Wachbüro liegt nebenan. Durch das Drohnendepot kommt ihr vom Lift zu den Stellplätzen. Westlich der Laderampe liegen Kistenlager und Müllraum. Die Fahrerlounge ist von der VIP-Vorfahrt aus zugänglich.
+
+Auf **111** führt der Personalflur in Küche, Materiallager und Sicherheitsraum. Die Küche hat einen zweiten Ausgang zur Fracht. Das Lager führt zum Wartungsschacht. Die Umkleide liegt gegenüber dem Terminal für den Dienstauftrag. Im Salon öffnet sich nördlich des Atriums ein zusätzlicher Gang mit Blick zum Wintergarten.
+
+Diese Räume sind begehbare Prototypen. Die Möbel dienen der Orientierung und Deckung. Die Spinde, Wachmonitore und geparkten Lieferdrohnen haben noch keine eigene Bedienung.
+
 ## Über das Dach einsteigen
 
 Vor **Solo / Der Koffer** oder **LAN-Runde hosten** den Einstieg **Fallschirm** wählen. Die Wahl des Hosts gilt für alle. Für erste Flugversuche gibt es **Sprungprobe / Ostdach** mit Neustart über **R** und ohne Alert für Fehlanflüge.
@@ -124,6 +132,8 @@ Für M4 übernimmt der Export Pförtnerfenster, Fahrzeuge, Ladung, Rollwagen und
 
 `plant.gd` baut Schacht, Technikring, Löschzentrale, USV, Drohnenknoten und Klimakanal. `maintenance.gd` prüft die Belegung, bewegt die Figuren und verarbeitet die Schaltbefehle auf dem Host. Der Planexport prüft die gemeinsame Schachtposition auf 111, 112 und Dach.
 
+`operations.gd` steuert die Räume und Geräte auf 110. `private_wing.gd` verbindet die Bibliothek, das Arbeitszimmer, die Suite und den Privatlift. `annex.gd` ergänzt die Nebenräume und Ortsangaben auf 111 und P2.
+
 Der Host berechnet Bewegung, Abstand, Türzustand und Kollisionen. Clients senden Richtung und Blickwinkel. Der Host überträgt Positionsstände mit 30 Hz. Türwechsel und Änderungen am Missionsstand werden zuverlässig übertragen, die Missionsdaten separat mit bis zu 10 Hz. Dies ist ein LAN-Prototyp ohne Vorhersage, Hostwechsel oder Internetvermittlung.
 
 ## Tests und Export
@@ -139,4 +149,8 @@ $godot = (Resolve-Path .godot-tools/Godot_v4.8-stable_win64_console.exe).Path
 
 Bei einer anderen Installation den Pfad zur Konsolen-EXE anpassen. Die automatisierten Tests prüfen den Planexport, Tür, Kollisionen, Sprungsteuerung, Fehlanflug, Rettung und beide Abstiege. Zwei Trainingswege und acht vollständige Runs einschließlich aller vier Einstiege nutzen Bewegungseingaben und direkte Interaktionsaufrufe. Der Wartungstest führt vom Personalgang über die USV und den Klimakanal bis zur Gondelflucht. Weitere Tests prüfen beide Richtungen der Steigleiter unter Lockdown, blockierte Ausstiege, Stromausfall während einer Fahrt, Liftsperren und abgesagte Flüge.
 
-Die Koop-Tests nutzen je zwei Prozesse auf Loopback und gezielt gesetzte Testpositionen. Sie prüfen Ablenkung, Karte, getrennte Freigaben, Teamergebnis, zeitversetzte Absprünge, die gemeinsame Luke, gleichzeitige Abstiege, die Rückfrage beim Pförtner sowie Einzel- und Gruppenfahrten im Frachtaufzug. Beim Skycab bucht der Client auf 112, während der Host auf dem Dach wartet. Bei der Gondel wählt der Client das Ziel, bleibt auf dem Dach zurück und ruft die Gondel im Lockdown erneut. Der Schachttest prüft den gemeinsamen Notstromzustand, die Belegung und die Kofferablage bei Verbindungsabbruch. Die Bildprüfung legt Ansichten in build ab. Tests auf mehreren PCs und zu viert stehen aus.
+Mit `./fps/test/run.ps1 -MatrixOnly` lassen sich die Übergangsregeln für Alert 0, 2, 4 und 6 mit und ohne Netzstrom prüfen. Die Matrix setzt die Figur an den jeweiligen Zugang, löst die normale Interaktion aus und verkürzt die verbleibende Fahrtzeit. Sie prüft die Richtung, Berechtigung und Ankunft der Aufzüge, der Personaltreppe, der Wendeltreppe, der Steigleiter, des geöffneten Lüftungskanals und der Gondel. Die längeren Lauftests prüfen Wege und Animationen separat.
+
+Die Duo-Tests nutzen je zwei Prozesse auf Loopback und gezielt gesetzte Testpositionen. Sie prüfen Ablenkung, Karte, getrennte Freigaben, Teamergebnis, zeitversetzte Absprünge, die gemeinsame Luke, gleichzeitige Abstiege, die Rückfrage beim Pförtner sowie Einzel- und Gruppenfahrten im Frachtaufzug. Der Client kann den Feueralarm auslösen und die Gruppe auf 110 bringen. Beim Skycab bucht der Client auf 112, während der Host auf dem Dach wartet. Bei der Gondel wählt der Client das Ziel, bleibt auf dem Dach zurück und ruft die Gondel im Lockdown erneut. Der Schachttest prüft den gemeinsamen Notstromzustand, die Belegung und die Kofferablage bei Verbindungsabbruch.
+
+Der Vierertest startet einen Host und drei lokale Clients. Er setzt für die einzelnen Abschnitte die Positionen, Lieferfreigabe und Kofferübernahme vor. Er prüft den Sonderhalt, vier getrennte Ausstiegsplätze, den Treppenweg bei Notstrom und Lockdown, die gemeinsame Flucht und zwei gleichzeitige Verbindungsabbrüche. Mit `./fps/test/run.ps1 -SquadOnly` lässt er sich einzeln starten. Die Bildprüfung legt Ansichten in `build` ab. Mehrere physische PCs und eine durchgehende Viererrunde mit menschlichen Spielern stehen noch aus.

@@ -27,13 +27,19 @@ func run():
 	root.add_child(game)
 	var sky := kind.begins_with("sky")
 	game.ui.entry.selected = game.UI.Entry.ROOF if kind=="skyhost" else game.UI.Entry.SERVICE
-	if kind in ["cargo","cargohost"]:
+	if kind in ["cargo","cargohost","squadhost"]:
 		game.ui.entry.selected = game.UI.Entry.CATERING
 	if kind=="righost":
 		game.ui.entry.selected = game.UI.Entry.GONDOLA
-	game.start("solo" if kind in ["cargo","upper","stairs","rig","guest","plant","ops","wing"] else kind.trim_prefix("sky").trim_prefix("cargo").trim_prefix("upper").trim_prefix("rig").trim_prefix("plant"))
+	var local := kind in ["cargo","upper","stairs","rig","guest","plant","ops","wing","annex"]
+	var mode := "host" if kind.ends_with("host") else "join"
+	game.start("solo" if local or kind=="solo" else mode)
 	game.manual = true
-	if kind=="wing":
+	if kind.begins_with("squad"):
+		await squad_checks(kind=="squadhost")
+	elif kind=="annex":
+		await annex_checks()
+	elif kind=="wing":
 		await private_checks()
 	elif kind=="ops":
 		await operations_checks()
@@ -630,6 +636,75 @@ func plant_checks():
 	choose("exit",Vector2(PI,0),"bluff")
 	verify(m.state.cars.glass.remaining==0,"glass lift disabled on backup")
 
+func line_up(at: Vector3):
+	var positions := [Vector3.ZERO,Vector3.BACK*0.86,Vector3.FORWARD*0.86,Vector3.LEFT*0.81]
+	for r in game.runners.values():
+		r.body.position = at+positions[r.slot]
+
+func together(level: float) -> bool:
+	return game.runners.size()==4 and game.runners.values().all(func(r): return absf(r.body.position.y-level)<0.06)
+
+func squad_checks(is_host: bool):
+	var m = game.mission
+	var ready := await wait_for(func(): return game.connected and m.state.people.size()==4 and together(-480),25)
+	verify(ready,"four runners at van")
+	if not ready:
+		return
+	if is_host:
+		await create_timer(0.9).timeout
+		m.state.registered = true
+		m.state.delivered = true
+		game.runners[1].body.position = Vector3(20,-480,-9.65)
+		choose("dispatch",Vector2.ZERO,"bluff")
+		line_up(Vector3(-2,-480,-9.75))
+		select_stop("freight",1,"bluff")
+	verify(await wait_for(func(): return m.state.special_stop and together(-4),12),"four passengers arrive on 110")
+	if is_host:
+		for r in game.runners.values():
+			var neighbors: Array = game.runners.values().filter(func(other): return other.body.position.distance_to(r.body.position)<0.69)
+			verify(neighbors.size()==1,"landing space for slot %d"%r.slot)
+		await create_timer(0.85).timeout
+		m.state.carrier = 1
+		m.state.unlocked = true
+		m.escalate(6)
+		m.state.blackout = 45.0
+		line_up(Vector3(-2,-4,-5.5))
+		select_stop("stairs",1,"bluff")
+	verify(await wait_for(func(): return m.state.fire_alarm and m.state.blackout>0 and together(-480),14),"crew returns via fire door under lockdown")
+	if is_host:
+		for r in game.runners.values():
+			r.body.position = Vector3(7.25+[0,-0.83,0.83,1.66][r.slot],-480,3.8)
+		choose("van",Vector2(PI,0),"bluff")
+	verify(await wait_for(func(): return m.state.done and m.state.extraction=="P2" and m.state.total==4 and m.state.escaped==4),"four-player extraction replicated")
+	# Two clients leave together. The survivor must receive both despawns.
+	var local_id = game.multiplayer.get_unique_id()
+	if is_host or game.runners[local_id].slot==1:
+		verify(await wait_for(func(): return game.runners.size()==2 and m.state.people.size()==2),"two simultaneous departures replicated")
+		await create_timer(1.0).timeout
+		if is_host:
+			await create_timer(0.7).timeout
+
+func visit(points: Array,room: String):
+	await route(points)
+	verify(game.mission.annex.name_at(game.runners[1].body.position)==room,"visit "+room)
+
+func annex_checks():
+	await physics_frame
+	await visit([[-5,-0.75],[-5,2.4]],"UMKLEIDE")
+	await visit([[-5,-0.75],[4.67,-0.75],[4.67,5.25],[1,5.25]],"SICHERHEITSRAUM")
+	await visit([[4.67,5.25],[4.67,-5.5],[1.6,-5.5]],"MATERIALLAGER")
+	await visit([[-2,-5.5],[-2,-9.6],[-0.75,-9.6],[-0.75,-15.5]],"KÜCHE")
+	await visit([[-0.75,-12.63],[4.65,-12.63],[4.65,-0.75],[15.25,-0.75],[15.25,-12],[8,-12]],"SALON NORD")
+	await route([[15.25,-12],[15.25,-0.75],[4.65,-0.75],[4.65,-9.75],[-2.2,-9.75]])
+	await travel("freight",0,-480)
+	await visit([[-0.75,-9.75],[-0.75,-15.5]],"DROHNENDEPOT")
+	await visit([[4.65,-15.5],[-0.75,-15.5],[-0.75,-8.6],[9.75,-8.6]],"UMKLEIDE")
+	await visit([[9.75,-4],[14,-4],[14,-8.6]],"WACHBÜRO")
+	await visit([[14,-4],[0.8,-4],[0.8,1.1],[-2.4,1.1],[-2.4,2.46],[-5,2.46]],"KISTENLAGER")
+	await visit([[-2.4,2.46],[-2.4,1.1],[2.98,1.1],[2.98,10.5],[-5,10.5]],"MÜLLRAUM")
+	await visit([[2.98,10.5],[2.98,4.35],[28,4.35],[28,12],[24.35,12]],"FAHRERLOUNGE")
+	await walk_to(28,12)
+
 func private_checks():
 	var m = game.mission
 	var me = game.runners[1]
@@ -971,6 +1046,10 @@ func full_runs(entries := ["quiet","loud","roof"]):
 			verify(m.state.stun>0,"nonlethal pulse")
 		else:
 			await walk_to(27.5,8.5)
+			for i in 160:
+				await physics_frame
+			verify(m.state.foam_time>0 and m.state.people[1].injury==0,"alarm foam hides runner at 4.7 metres")
+			await walk_to(25,8.5)
 			for i in 160:
 				await physics_frame
 			verify(m.state.tripped and m.state.people[1].injury>0,"alarm and armed drone response")

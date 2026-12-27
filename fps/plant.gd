@@ -34,7 +34,6 @@ func build_core(venue,h: Array):
 	var z: float = h[1]+h[3]/2
 	shaft = Vector3(x+0.12,0,z)
 	venue.slab(x,-4,-0.5,-1.5,0,"293746")
-	venue.line(-0.5,-4,-0.5,-1.5,0,STEEL)
 	s.solid(Vector3(-2.1,2.77,-4),Vector3(2.4,0.8,0.16),DARK)
 	s.sign_at(s,"DEPOT    /    SCHACHT",Vector3(-2.1,2.73,-4.1),PI,0.16,AMBER)
 	s.sign_at(s,"↓    SCHACHT    110",Vector3(-2.12,1.8,-1.58),PI,0.15,AMBER)

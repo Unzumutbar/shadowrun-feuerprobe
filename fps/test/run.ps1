@@ -1,4 +1,4 @@
-param([string]$Godot = "$PSScriptRoot\..\..\.godot-tools\Godot_v4.8-stable_win64_console.exe")
+param([string]$Godot = "$PSScriptRoot\..\..\.godot-tools\Godot_v4.8-stable_win64_console.exe", [switch]$SquadOnly, [switch]$MatrixOnly)
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path "$PSScriptRoot\..").Path
 $engine = (Get-Command $Godot).Source
@@ -7,12 +7,13 @@ $testArgs = '--path "' + $root + '" --headless --script res://test/check.gd -- '
 
 function Start-RunnerCheck([string]$Role) {
     $argsForTest = $testArgs + $Role
-    if ($Role -in 'solo','cargo','upper','guest','rig','plant','ops','wing') { $argsForTest = '--fixed-fps 60 ' + $argsForTest }
+    if ($Role -eq 'matrix') { $argsForTest = $argsForTest.Replace('res://test/check.gd', 'res://test/matrix.gd') }
+    if ($Role -in 'solo','cargo','upper','guest','rig','plant','ops','wing','annex') { $argsForTest = '--fixed-fps 60 ' + $argsForTest }
     Start-Process -FilePath $engine -ArgumentList $argsForTest -PassThru -WindowStyle Hidden -RedirectStandardOutput "$logs\$Role.log" -RedirectStandardError "$logs\$Role.err.log"
 }
 
 function Confirm-RunnerCheck($Process, [string]$Role) {
-    if (!$Process.WaitForExit(120000)) {
+    if (!$Process.WaitForExit(240000)) {
         $Process.Kill()
         throw "$Role timeout"
     }
@@ -25,8 +26,28 @@ function Confirm-RunnerCheck($Process, [string]$Role) {
     }
 }
 
+function Test-RunnerSquad {
+    $server = Start-RunnerCheck squadhost
+    Start-Sleep -Milliseconds 1200
+    $crew = foreach ($role in 'squad1','squad2','squad3') {
+        $process = Start-RunnerCheck $role
+        [pscustomobject]@{ Process = $process; Role = $role }
+        Start-Sleep -Milliseconds 450
+    }
+    Confirm-RunnerCheck $server squadhost
+    foreach ($member in $crew) {
+        Confirm-RunnerCheck $member.Process $member.Role
+    }
+}
+
 node "$root\tools\level.cjs" --check
 if ($LASTEXITCODE -ne 0) { throw 'Layout mismatch' }
+if ($SquadOnly) {
+    Test-RunnerSquad
+    return
+}
+Confirm-RunnerCheck (Start-RunnerCheck matrix) matrix
+if ($MatrixOnly) { return }
 Confirm-RunnerCheck (Start-RunnerCheck solo) solo
 Confirm-RunnerCheck (Start-RunnerCheck cargo) cargo
 Confirm-RunnerCheck (Start-RunnerCheck upper) upper
@@ -35,6 +56,7 @@ Confirm-RunnerCheck (Start-RunnerCheck rig) rig
 Confirm-RunnerCheck (Start-RunnerCheck plant) plant
 Confirm-RunnerCheck (Start-RunnerCheck ops) ops
 Confirm-RunnerCheck (Start-RunnerCheck wing) wing
+Confirm-RunnerCheck (Start-RunnerCheck annex) annex
 $server = Start-RunnerCheck host
 Start-Sleep -Milliseconds 900
 $client = Start-RunnerCheck join
@@ -65,3 +87,4 @@ Start-Sleep -Milliseconds 900
 $client = Start-RunnerCheck plantjoin
 Confirm-RunnerCheck $server planthost
 Confirm-RunnerCheck $client plantjoin
+Test-RunnerSquad

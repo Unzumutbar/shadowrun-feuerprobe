@@ -54,6 +54,13 @@ assert.deepEqual(shaft,local(room(roof,'Schachtkopf')));
 const duct=vault.items.find(o=>o.k==='duct').pts.map(([x,y])=>point({x,y}));
 assert.equal(duct[0][1],duct[1][1]);
 const data = {
+  annex:{
+    staff:local(room(gala,'Umkleide')), security:local(room(gala,'Sicherheitsraum')),
+    kitchen:local(room(gala,'Küche')), material:local(room(gala,'Materiallager')),
+    lockers:local(room(garage,'Umkleide')), office:local(room(garage,'Sicherheits-|büro Garage')),
+    depot:local(room(garage,'Lieferdrohnen-Depot')), lounge:local(room(garage,'Fahrer-|Lounge')),
+    boxes:local(room(garage,'Kisten-|lager')), refuse:local(room(garage,'Müll-|raum'))
+  },
   privateWing:{
     library:local(room(gala,'Bibliothek & Rauchsalon')),study:local(room(gala,'Arbeitszimmer')),
     balcony:local(room(gala,'Privatbalkon')),lift:local(room(gala,'Privat-|lift')),

@@ -8,6 +8,8 @@ const Transit = preload("res://transit.gd")
 const Maintenance = preload("res://maintenance.gd")
 const Operations = preload("res://operations.gd")
 const Wing = preload("res://private_wing.gd")
+const Annex = preload("res://annex.gd")
+var annex: Annex
 var wing: Wing
 var ops: Operations
 var maintenance: Maintenance
@@ -34,6 +36,7 @@ func _init(session):
 	transit = Transit.new(session,jump.roof,venue,state)
 	ops = Operations.new(scene,venue,state)
 	wing = Wing.new(scene,venue,jump.roof,state)
+	annex = Annex.new(scene,venue,delivery.garage)
 	maintenance = Maintenance.new(scene,venue)
 	state.merge({
 		blackout=0.0,vent_open=false,
@@ -441,6 +444,9 @@ func step(dt: float):
 		security(id,game.runners[id].body.position,dt)
 
 func objective(id: int, pos: Vector3) -> String:
+	var side_room := annex.hint(pos)
+	if side_room!="":
+		return side_room
 	if delivery.in_p2(pos):
 		return delivery.objective(state,pos)
 	var accessible: bool = state.unlocked or state.vent_open
@@ -580,6 +586,9 @@ func hud(ui, id: int, action: String, pos: Vector3):
 		zone = "112    /    "+upper.zone(pos)
 	if pos.y>7.9:
 		zone = "DACH    /    SKYCAB"
+	var room := annex.name_at(pos)
+	if room!="":
+		zone = ("P2" if delivery.in_p2(pos) else "111")+"    /    "+room
 	if p.vehicle!="" and state.done:
 		zone = "EG    /    STRASSE"
 	var team := "Karte %s     Iris %s"%["✓" if state.owner else "–","✓" if state.iris else "–"]
