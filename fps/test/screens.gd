@@ -150,7 +150,12 @@ func run():
 		["pyramid",Vector3(16.25,8,-10.85),PI,-0.04],
 		["terracegate",Vector3(22.5,0,-17.35),-PI/2,0.07],
 		["basejump",Vector3(28.6,8,12.9),PI,-0.18],
-		["belay",Vector3(24.62,4,12.85),PI,-0.22]
+		["belay",Vector3(24.62,4,12.85),PI,-0.22],
+		["ceiling",Vector3(-5.4,0,2.8),-PI/2,0.44],
+		["port",Vector3(-5.15,0,-12.38),PI/2,-0.23],
+		["pantry",Vector3(3.55,4,-10.65),0.29,-0.16],
+		["vip",Vector3(32.75,-480,12),-PI/2,-0.06],
+		["ground",Vector3(-3.9,-444,24.8),0.52,-0.04]
 	]:
 		player.body.position = spot[1]
 		game.look = Vector2(spot[2],spot[3])

@@ -101,15 +101,26 @@ func office(full := false):
 		var center := Vector3(r[0]+r[2]/2,-0.1,r[1]+r[3]/2)
 		solid(center,Vector3(r[2],0.2,r[3]), "525663" if r==a else "283645")
 		solid(center+Vector3.UP*3.4,Vector3(r[2],0.2,r[3]),INK)
-	wall((start+right)/2,back,right-start,0.12)
+	if full:
+		# The ventilation trunk clears the top of both partitions at x=1.5.
+		for z in [back,0.0]:
+			var west := start if z==back else half
+			wall((west+1)/2,z,1-west,0.14)
+			solid(Vector3(1.5,1.19,z),Vector3(1,2.38,0.14),STEEL)
+			wall((right+2)/2,z,right-2,0.14)
+		wall(left,1.15,0.12,2.3)
+		solid(Vector3(left,1.19,2.8),Vector3(0.12,2.38,1),STEEL)
+		wall(left,(depth+3.3)/2,0.12,depth-3.3)
+	else:
+		wall((start+right)/2,back,right-start,0.12)
+		wall((right+half)/2,0,right-half,0.16,INK)
+		wall(left,depth/2,0.12,depth)
 	wall(start,back/2,0.12,-back)
 	if full:
 		wall((start-5.75)/2,0,-5.75-start,0.16,INK)
 		wall((-4.25-half)/2,0,4.25-half,0.16,INK)
 	else:
 		wall((start-half)/2,0,-half-start,0.16,INK)
-	wall((right+half)/2,0,right-half,0.16,INK)
-	wall(left,depth/2,0.12,depth)
 	wall((left+right)/2,depth,a[2],0.14,"493846")
 	if full:
 		# Service double door at y=400..430, plus the foyer entrance.

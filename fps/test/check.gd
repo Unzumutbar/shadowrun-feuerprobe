@@ -402,6 +402,8 @@ func special_checks():
 	var p = w.people[1]
 	await physics_frame
 	await physics_frame
+	await dispatch_checks()
+	await lobby_checks()
 	r.body.position = Vector3(2.4,0,-16.93)
 	await route([[26.6,-16.93],[26.6,-16.34],[31.55,-16.34],[31.55,-9.4]])
 	verify(r.body.position.z> -10,"kitchen to gallery via terrace and conservatory")
@@ -430,6 +432,141 @@ func special_checks():
 			await physics_frame
 		verify(p.route=="" and r.body.position.distance_to(m.special.targets[key])<0.08,"arrived "+key+" at "+str(r.body.position))
 	verify(w.done and w.extraction=="Fallschirm" and w.escaped==1,"jump extraction in lockdown")
+	await special_group_checks()
+
+func special_group_checks():
+	# Exercise the host's roster and arrival order without requiring extra LAN clients.
+	game.lobby()
+	game.ui.entry.selected = game.UI.Entry.SERVICE
+	game.start("solo")
+	var m = game.mission
+	var w = m.state
+	await physics_frame
+	await physics_frame
+	game.add_runner(2,1,m.dispatch.exits.kitchen_lift)
+	w.owner = 2
+	m.act(2,"kitchen_lift",Vector2(PI,0))
+	m.act(2,"bluff",Vector2(PI,0))
+	game.peer_left(2)
+	m.dispatch.step(m,4)
+	verify(w.dropped and not w.shipping and w.owner==0 and w.card==m.dispatch.trays.pantry_lift,"shipment survives sender disconnect")
+	var ledge = m.special.anchors.basejump+Vector3.FORWARD
+	game.runners[1].body.position = ledge+Vector3.LEFT
+	game.add_runner(3,1,ledge)
+	game.add_runner(4,2,ledge+Vector3.RIGHT)
+	game.add_runner(5,3,ledge+Vector3.FORWARD*3)
+	w.carrier = 3
+	m.act(3,"basejump",Vector2(PI,0))
+	m.act(3,"bluff",Vector2(PI,0))
+	verify(w.people[1].route=="basejump" and w.people[5].route=="","only nearby crew jump")
+	for i in 790:
+		if w.done:
+			break
+		await physics_frame
+	verify(w.done and w.total==4 and w.escaped==3,"group landing counts carrier and companions once")
+	verify(game.runners[1].body.position.distance_to(game.runners[3].body.position)>6,"separate parachute lanes")
+
+func dispatch_checks():
+	var m = game.mission
+	var w = m.state
+	var r = game.runners[1]
+	var p = w.people[1]
+	var d = m.dispatch
+	for key in d.CRAWL:
+		r.body.position = d.slots[key]+(Vector3.LEFT if key=="staff_void" else Vector3.FORWARD)
+		r.aim = Vector2(-PI/2 if key=="staff_void" else PI,0.64)
+		choose(key,r.aim,"bluff")
+		verify(p.route==key,"entry "+key)
+		for i in 245:
+			await physics_frame
+		verify(p.route=="" and r.body.position.distance_to(d.OFFICE)<0.06 and r.body.collision_layer==2,"office exit "+key)
+	r.body.position = Vector3(-2.35,m.delivery.Garage.Y,6.12)
+	r.aim = Vector2.ZERO
+	w.catering = true
+	choose("crate",r.aim,"bluff")
+	verify(p.route=="crate" and w.freight_time>0 and not w.delivered,"unscanned crate reserves freight")
+	for i in 305:
+		await physics_frame
+	verify(r.body.position.distance_to(d.exits.crate)<0.06,"crate to freight hall")
+	for key in d.PORTS:
+		r.body.position = d.exits[key]
+		r.aim = Vector2(PI/2 if key.ends_with("port") else (PI if key=="kitchen_lift" else 0),-0.18)
+		verify(m.focus(1,r.aim)==key,"terminal reachable "+key+" focus="+m.focus(1,r.aim))
+		w.owner = 1
+		w.dropped = false
+		choose(key,r.aim,"bluff")
+		m.take(1,"Dienstauftrag")
+		verify(w.shipping and w.owner==0,"card stays unique in transit")
+		m.dispatch.step(m,3.1)
+		var to = d.options(key)[0]
+		r.body.position = d.exits[to]
+		r.aim = Vector2(PI/2 if to.ends_with("port") else (PI if to=="kitchen_lift" else 0),-0.53)
+		choose("card",r.aim)
+		verify(w.owner==1 and not w.dropped,"card pickup "+to)
+	for key in ["kitchen_lift","pantry_lift"]:
+		r.body.position = d.exits[key]
+		r.aim = Vector2(PI if key=="kitchen_lift" else 0,-0.18)
+		choose(key,r.aim,"next_stop")
+		choose("bluff",r.aim)
+		verify(p.route==key,"squeeze into "+key)
+		for i in 305:
+			await physics_frame
+		verify(r.body.position.distance_to(d.exits[d.options(key)[0]])<0.08,"ride to opposite floor")
+	w.alert = 6
+	choose("kitchen_lift",Vector2(PI,0),"bluff")
+	verify(w.owner==1 and not w.shipping,"lockdown prevents dispatch")
+	w.alert = 0
+	w.alarm = false
+	r.body.position = d.exits.depot_port
+	r.aim = Vector2(PI/2,0)
+	p.transponder = true
+	choose("depot_port",r.aim,"next_stop")
+	choose("divert",r.aim)
+	verify(not p.transponder and not w.parcel.is_empty(),"transponder dispatched separately")
+	w.blackout = 2.0
+	d.step(m,4)
+	r.body.position = d.exits.roof_port
+	choose("roof_port",r.aim)
+	verify(p.transponder and w.parcel.is_empty(),"delivery survives blackout and can be collected")
+	w.blackout = 0
+
+func lobby_checks():
+	var m = game.mission
+	var w = m.state
+	var r = game.runners[1]
+	var p = w.people[1]
+	var y = m.delivery.Garage.Y
+	var car = w.cars.glass
+	r.body.position = Vector3(34.75,y,-5.1)
+	await walk_to(34.75,-17.5)
+	verify(r.body.position.y>y+0.9,"ramp climbs to P1 approach")
+	await route([[34.75,-4],[9.75,-4],[9.75,-8.65],[1.5,-8.65]])
+	verify(absf(r.body.position.y-y)<0.05 and r.body.position.x<3.75,"pedestrian route via changing room to freight")
+	r.body.position = Vector3(34.15,y,12)
+	choose("vip",Vector2(-PI/2,0),"divert")
+	for i in 245:
+		await physics_frame
+	verify(absf(r.body.position.y+444)<0.05,"VIP to ground-floor lobby")
+	await route([[-4.5,24.16],[-4.5,21.13]])
+	r.aim = Vector2.ZERO
+	choose("ground",r.aim)
+	verify(car.remaining>0 and not car.escape and p.vehicle=="","empty glass lift requested from lobby")
+	m.transit.advance(m,9)
+	choose("ground",r.aim,"bluff")
+	verify(p.vehicle=="glass","invitation accepted in EG")
+	m.transit.advance(m,9)
+	verify(p.vehicle=="" and absf(r.body.position.y)<0.01 and not w.done,"arrived in foyer 111")
+	await walk_to(-4.5,14.4)
+	choose("foyer",Vector2(PI,0),"bluff")
+	m.transit.advance(m,9)
+	verify(p.vehicle=="" and absf(r.body.position.y+444)<0.05 and not w.done,"return to lobby without extraction")
+	w.blackout = 90
+	await walk_to(-7.3,21.64)
+	choose("stairs",Vector2(PI/2,0),"divert")
+	for i in 245:
+		await physics_frame
+	verify(absf(r.body.position.y-y)<0.05,"stairs back to P2 during blackout")
+	w.blackout = 0
 
 func special_team(hosting: bool):
 	var m = game.mission
@@ -439,6 +576,13 @@ func special_team(hosting: bool):
 	var bottom := Vector3(4.7,0,-15.36)
 	if hosting:
 		var peer = game.runners.keys().filter(func(k): return k!=1)[0]
+		game.runners[1].body.position = m.dispatch.exits.pantry_lift
+		game.runners[peer].body.position = m.dispatch.exits.kitchen_lift
+		w.owner = peer
+		verify(await wait_for(func(): return w.shipping,8),"client dispatched card from kitchen")
+		verify(await wait_for(func(): return w.dropped),"shipment reached pantry")
+		choose("card",Vector2(0,-0.5))
+		verify(w.owner==1,"host collected client card on 112")
 		game.runners[1].body.position = top+Vector3.RIGHT*1.12
 		game.runners[peer].body.position = bottom
 		verify(await wait_for(func(): return w.people[peer].route=="rungs",10),"client starts climb")
@@ -453,6 +597,10 @@ func special_team(hosting: bool):
 		verify(w.carrier==0 and w.bag.y>8 and not w.done and w.people[1].route=="" and game.runners[1].body.position.y==8,"crew and case recovered on roof")
 	else:
 		game.look = Vector2(PI,0)
+		verify(await wait_for(func(): return m.state.owner==id and game.runners[id].body.position.distance_to(m.dispatch.exits.kitchen_lift)<0.2),"client at dumbwaiter")
+		game.send_action("kitchen_lift")
+		game.send_action("bluff")
+		verify(await wait_for(func(): return m.state.owner==1,8),"host has card")
 		verify(await wait_for(func(): return game.runners[id].body.position.distance_to(bottom)<0.2),"client at ladder")
 		game.send_action("rungs")
 		game.send_action("bluff")

@@ -53,7 +53,13 @@ assert.deepEqual(shaft,local(room(upper,'Technikschacht')));
 assert.deepEqual(shaft,local(room(roof,'Schachtkopf')));
 const duct=vault.items.find(o=>o.k==='duct').pts.map(([x,y])=>point({x,y}));
 assert.equal(duct[0][1],duct[1][1]);
+const hatch = (level,x)=>center(level.items.find(o=>o.k==='shaft' && o.x===x && o.y===165));
+const drone=hatch(gala,40), pantry=hatch(gala,225);
+assert.deepEqual(drone,hatch(garage,40));
+assert.deepEqual(pantry,hatch(upper,225));
 const data = {
+  dispatch:{drone,pantry,port:local(room(roof,'Drohnen-|port')),
+    ramp:local(room(garage,'Rampe')),vip:local(room(garage,'VIP-|Lobby-|aufzug'))},
   annex:{
     staff:local(room(gala,'Umkleide')), security:local(room(gala,'Sicherheitsraum')),
     kitchen:local(room(gala,'Küche')), material:local(room(gala,'Materiallager')),

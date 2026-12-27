@@ -3,7 +3,8 @@ extends RefCounted
 const Exterior = preload("res://exterior.gd")
 const CAB := "glass"
 const RIG := "gondola"
-const ACTIONS := ["depart","dock","maintenance"]
+const ACTIONS := ["depart","dock","maintenance","ground","foyer"]
+const GROUND_LOBBY := Vector3(-4.5,Exterior.GROUND,21.13)
 var game
 var scene: Exterior
 var entry := ""
@@ -35,7 +36,7 @@ func start(world: Dictionary,name: String):
 
 func station(name: String,stop: int) -> Vector3:
 	if name==CAB:
-		return lobby
+		return GROUND_LOBBY if stop==0 else lobby
 	return landing if stop==2 else desk
 
 func clear_spot(origin: Vector3,name: String) -> Vector3:
@@ -65,7 +66,7 @@ func safe_drop(world: Dictionary,id: int,pos: Vector3) -> Vector3:
 	if p.vehicle=="":
 		return pos
 	var car: Dictionary = world.cars[p.vehicle]
-	return station(p.vehicle,maxi(car.stop,1))
+	return station(p.vehicle,car.stop if p.vehicle==CAB else maxi(car.stop,1))
 
 func focus(world: Dictionary,id: int,pos: Vector3) -> String:
 	var name: String = world.people[id].vehicle
@@ -77,7 +78,7 @@ func focus(world: Dictionary,id: int,pos: Vector3) -> String:
 		return "maintenance"
 	return ""
 
-func begin(m,id: int,name: String,target: int,empty := false):
+func begin(m,id: int,name: String,target: int,empty := false,transfer := false):
 	var w: Dictionary = m.state
 	var car: Dictionary = w.cars[name]
 	if name==CAB and w.blackout>0:
@@ -87,22 +88,22 @@ func begin(m,id: int,name: String,target: int,empty := false):
 		return
 	var origin := station(name,car.stop)
 	var radius := 3.0 if name==CAB else 2.75
-	if name==CAB:
+	if name==CAB and car.stop==1:
 		origin = m.venue.exit-Vector3.UP*1.4
-	var leaving := target==0
+	var leaving := target==0 and not empty and not transfer
 	if leaving and (w.carrier!=id or game.runners[id].body.position.distance_to(origin)>radius):
 		return
 	car.target = target
 	car.escape = leaving
-	car.duration = 8.0 if car.stop==0 or leaving else 3.4
+	car.duration = 8.0 if car.stop==0 or target==0 else 3.4
 	car.remaining = car.duration
 	if empty:
-		m.notice(id,"Gondel unterwegs. Am Terminal warten.")
+		m.notice(id,"Glasaufzug unterwegs. Am Terminal warten." if name==CAB else "Gondel unterwegs. Am Terminal warten.")
 		return
 	for peer in game.runners:
 		var r: Dictionary = game.runners[peer]
 		var p: Dictionary = w.people[peer]
-		if car.stop==0:
+		if car.stop==0 and not transfer:
 			if p.vehicle!=name:
 				continue
 		elif p.vehicle!="" or p.phase!="" or p.transit>0 or r.body.position.distance_to(origin)>radius:
@@ -118,9 +119,16 @@ func begin(m,id: int,name: String,target: int,empty := false):
 func interact(m,id: int,key: String,here: String) -> bool:
 	var w: Dictionary = m.state
 	var p: Dictionary = w.people[id]
-	if key=="exit" and here=="exit" and w.cars.glass.remaining>0:
-		m.notice(id,"Aufzug bereits in Fahrt.")
-		return true
+	if here in ["ground","foyer","exit"] and (key==here or (p.choice==here and key in ["bluff","divert"])):
+		var current := 0 if here=="ground" else 1
+		if w.cars.glass.remaining>0 or w.people.values().any(func(peer): return peer.vehicle==CAB):
+			m.notice(id,"Glasaufzug belegt.")
+			p.choice = ""
+			return true
+		if w.cars.glass.stop!=current:
+			begin(m,id,CAB,current,true)
+			p.choice = ""
+			return true
 	if key=="cancel" and p.choice in ACTIONS:
 		p.choice = ""
 		return true
@@ -139,15 +147,18 @@ func interact(m,id: int,key: String,here: String) -> bool:
 		return p.vehicle!=""
 	p.choice = ""
 	var first := key=="bluff"
-	if here=="depart":
-		if p.vehicle==CAB:
+	if here=="foyer":
+		if first:
+			begin(m,id,CAB,0,false,true)
+	elif here in ["depart","ground"]:
+		if p.vehicle==CAB or here=="ground":
 			if not first and not w.refused:
 				w.refused = true
 				m.notice(id,"Name fehlt auf der Liste. Mit E Einladung zeigen oder Kontakt anrufen.")
 				return true
 			if not first:
 				m.escalate(1)
-			begin(m,id,CAB,1)
+			begin(m,id,CAB,1,false,here=="ground")
 		else:
 			if first:
 				w.work_order = true
@@ -209,7 +220,10 @@ func advance(m,dt: float):
 			var r: Dictionary = game.runners[peer]
 			r.body.position = clear_spot(station(name,car.stop),name)
 			r.body.velocity = Vector3.ZERO
-			m.notice(peer,"111   /   Willkommen zur Gala. Nach Osten zum Salon." if name==CAB else ("Dach   /   Abstieg über Wintergarten, Leiter oder Skycab-Lobby." if car.stop==2 else "110   /   Schleuse. Nach Westen, dann nach Süden zur Wartungstür."))
+			if name==CAB:
+				m.notice(peer,"111   /   Willkommen zur Gala. Nach Osten zum Salon." if car.stop==1 else "EG   /   Nach Westen zur Personaltreppe und zum VIP-Lift.")
+			else:
+				m.notice(peer,"Dach   /   Abstieg über Wintergarten, Leiter oder Skycab-Lobby." if car.stop==2 else "110   /   Schleuse. Nach Westen, dann nach Süden zur Wartungstür.")
 
 func hud(ui,w: Dictionary,p: Dictionary,pos: Vector3,action: String) -> bool:
 	if w.done:
@@ -217,9 +231,10 @@ func hud(ui,w: Dictionary,p: Dictionary,pos: Vector3,action: String) -> bool:
 	var name: String = p.vehicle
 	if name=="" and action not in ACTIONS:
 		return false
-	var car: Dictionary = w.cars[name if name!="" else RIG]
+	var glass: bool = name==CAB or action in ["ground","foyer"]
+	var car: Dictionary = w.cars[CAB if glass else RIG]
 	var moving: bool = car.remaining>0
-	var title := "GLASAUFZUG" if name==CAB else "WARTUNGSGONDEL"
+	var title := "GLASAUFZUG" if glass else "WARTUNGSGONDEL"
 	if action=="maintenance":
 		title = "TECHNIKFLUR OST"
 	var up := pos.y>2
@@ -234,11 +249,16 @@ func hud(ui,w: Dictionary,p: Dictionary,pos: Vector3,action: String) -> bool:
 		ui.task.text = "EINSTIEG    /    Gästeliste prüfen" if name==CAB else "EINSTIEG    /    Einsatzort wählen"
 		ui.readout.text = "EG    /    Die Crew fährt gemeinsam    ·    Maus   Umsehen"
 		if moving:
-			var target := "EG   /   Flucht" if car.escape else ("111   /   Gala" if name==CAB else ("110   /   Schleuse" if car.target==1 else "Dach"))
+			var target := "EG   /   Flucht" if car.escape else ("EG   /   Lobby" if car.target==0 else ("111   /   Gala" if name==CAB else ("110   /   Schleuse" if car.target==1 else "Dach")))
 			ui.task.text = "ZIEL   /   %s    ·    %.1f s"%[target,car.remaining]
 			ui.readout.text = "Höhe   %.0f m    /    Maus   Umsehen"%maxf(0,pos.y-Exterior.GROUND)
 		else:
 			ui.prompt.text = "E    Anmeldung" if name==CAB else "E    Gondel steuern"
+	elif glass:
+		var current := 0 if action=="ground" else 1
+		ui.task.text = "EG    /    Gästeliste prüfen" if current==0 else "111    /    Rückfahrt zur Lobby"
+		ui.readout.text = "Gruppe im Umkreis von 3 m"
+		ui.prompt.text = "Aufzug unterwegs   %.1f s"%car.remaining if moving else ("E   Einsteigen" if current==car.stop else "E   Glasaufzug rufen")
 	elif action=="maintenance":
 		ui.task.text = "110   /   Wartungstür   ·   Lichtschranke hinter dem Durchgang"
 		ui.readout.text = "Strg    Geduckt passieren"
@@ -251,7 +271,9 @@ func hud(ui,w: Dictionary,p: Dictionary,pos: Vector3,action: String) -> bool:
 	if p.choice!="" and p.choice==action:
 		ui.dialogue.visible = true
 		ui.prompt.text = ""
-		if action=="depart" and name==CAB:
+		if action=="foyer":
+			ui.dialogue.text = "1   Zum Erdgeschoss     ·     3   Zurück"
+		elif glass:
 			ui.dialogue.text = "GALA    /    Wer hat Sie eingeladen?\n1   Einladung vorzeigen    ·    2   %s    ·    3   Zurück"%("Kontakt anrufen (+1 Alert)" if w.refused else "Nur Namen nennen")
 		elif action=="depart":
 			ui.dialogue.text = "FASSADENDIENST   /   Ziel wählen\n1   Wartungsauftrag 110    ·    2   Dach (+1 Alert)    ·    3   Zurück"

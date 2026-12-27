@@ -6,13 +6,13 @@ const BLUE := "42556a"
 const TEAL := "58efdf"
 const AMBER := "ffc37d"
 const LABELS := {
-	"staff":["UMKLEIDE","Nach Norden in den Personalgang"],
+	"staff":["UMKLEIDE","Deckenluke im Osten zum Eventbüro   ·   Personalgang im Norden"],
 	"security":["SICHERHEITSRAUM","Ostausgang zum Personalflur"],
-	"kitchen":["KÜCHE","Südausgang zur Fracht    ·    Ostausgang zum Personalflur"],
-	"material":["MATERIALLAGER","Steigleiter im Südwesten    ·    Personalflur im Osten"],
+	"kitchen":["KÜCHE","Drohnen im Westen   ·   Speiseaufzug im Südosten   ·   Terrasse im Osten"],
+	"material":["MATERIALLAGER","Deckenluke zum Eventbüro   ·   Steigleiter im Südwesten"],
 	"lockers":["UMKLEIDE","Westen zur Fracht    ·    Süden zur Fahrgasse"],
 	"office":["WACHBÜRO","Nach Süden zur Fahrgasse"],
-	"depot":["DROHNENDEPOT","Südausgang zur Fracht    ·    Osten zu den Stellplätzen"],
+	"depot":["DROHNENDEPOT","Drohnenschacht im Südwesten   ·   Südausgang zur Fracht"],
 	"lounge":["FAHRERLOUNGE","Ostausgang zur VIP-Vorfahrt"],
 	"boxes":["KISTENLAGER","Ostausgang zur Laderampe"],
 	"refuse":["MÜLLRAUM","Ostausgang zur Laderampe"]

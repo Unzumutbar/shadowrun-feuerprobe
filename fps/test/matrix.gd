@@ -32,6 +32,54 @@ func transition(key: String,at: Vector3,aim: Vector2,target: float,allowed: bool
 	expect(absf(r.body.position.y-(target if allowed else at.y))<0.05,title+" destination")
 	expect(p.transit==0 and p.route=="",title+" released")
 
+func check_special(alert: int,outage: bool):
+	var normal := not outage and alert<6
+	var d = m.dispatch
+	for key in d.CRAWL:
+		var staff: bool = key=="staff_void"
+		var at: Vector3 = d.slots[key]+(Vector3.LEFT if staff else Vector3.FORWARD)
+		transition(key,at,Vector2(-PI/2 if staff else PI,0.64),0,true)
+		expect(r.body.position.distance_to(d.OFFICE)<0.01,"correct office landing")
+	transition("crate",Vector3(-2.35,-480,6.12),Vector2.ZERO,0,normal)
+	for key in d.PORTS:
+		var at: Vector3 = d.exits[key]
+		var aim := Vector2(PI/2 if key.ends_with("port") else (PI if key=="kitchen_lift" else 0),-0.18)
+		for i in 2:
+			var dest: String = d.options(key)[i]
+			if dest=="ride":
+				transition(key,at,aim,4-at.y,normal,"bluff",1)
+				w.alert = alert
+				w.alarm = alert>=4
+				continue
+			r.body.position = at
+			w.owner = 1
+			w.dropped = false
+			choose(key,aim)
+			if i:
+				choose("next_stop",aim)
+			choose("bluff",aim)
+			expect(w.shipping==normal and (w.owner==0)==normal,"%s to %s authorization"%[key,dest])
+			if normal:
+				d.step(m,4)
+				expect(w.dropped and w.card==d.trays[dest] and not w.shipping,"card arrived at "+dest)
+	w.owner = 0
+	w.dropped = false
+	w.card = m.card_home
+	w.lid = 1.0
+	w.unlatched = false
+	for key in ["pyramid","atrium","balcony","rungs","ascender"]:
+		var south: bool = key=="balcony"
+		var at: Vector3 = m.special.anchors[key]+Vector3.BACK*(-1.04 if south else 1.04)
+		if key=="rungs":
+			at.z = -15.36
+		var aim := Vector2(PI if south or key=="rungs" else 0,0)
+		transition(key,at,aim,m.special.targets[key].y,true)
+		if key=="pyramid":
+			expect(w.alert==mini(6,alert+int(not outage)),"skylight contact")
+			w.alert = alert
+			w.alarm = alert>=4
+		expect(r.body.position.distance_to(m.special.targets[key])<0.01,key+" landing")
+
 func check_state(alert: int,outage: bool):
 	scenario = "Alert %s, outage %s"%[alert,outage]
 	w.alert = alert
@@ -60,6 +108,7 @@ func check_state(alert: int,outage: bool):
 	for key in ["freight","stairs"]:
 		var routes := {-480.0:[0,-4],-4.0:[0,-480],0.0:[-480,-4]}
 		if key=="stairs":
+			routes[-480.0].append(-444)
 			routes[0.0].append(4)
 			routes[4.0] = [0,8]
 			routes[8.0] = [4]
@@ -69,6 +118,10 @@ func check_state(alert: int,outage: bool):
 			expect(m.delivery.destinations(key,at).size()==stops.size(),key+" station count")
 			for i in stops.size():
 				transition(key,at,west,stops[i],normal or key=="stairs","divert",i)
+	transition("stairs",Vector3(-7.3,-444,21.64),west,-480,true)
+	transition("vip",Vector3(34.15,-480,12),east,-444,normal)
+	transition("vip",Vector3(-7.3,-444,24.16),west,-480,normal)
+	check_special(alert,outage)
 	for stop in [2,1]:
 		r.body.position = m.transit.station("gondola",stop)
 		w.work_order = true

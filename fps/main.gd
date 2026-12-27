@@ -299,6 +299,8 @@ func request_door(open: bool, aim: Vector2):
 func operate(id: int, open: bool, aim: Vector2):
 	if not runners.has(id) or open==target_open or not aim.is_finite():
 		return
+	if not mission.training and mission.state.people[id].transit>0:
+		return
 	if not can_use(runners[id].body.position,aim):
 		return
 	if not open and occupied():
@@ -370,7 +372,8 @@ func simulate(dt: float):
 			r.low = false
 			states[id] = body.transform
 			continue
-		if not mission.training and (mission.special.simulate(mission,id,r) or mission.wing.simulate(mission,id,r) or mission.maintenance.simulate(mission,id,r) or mission.jump.simulate(id,r,dt)):
+		if not mission.training and (mission.special.simulate(mission,id,r) or mission.dispatch.simulate(mission,id,r)
+				or mission.wing.simulate(mission,id,r) or mission.maintenance.simulate(mission,id,r) or mission.jump.simulate(id,r,dt)):
 			states[id] = body.transform
 			continue
 		var v := Vector3(r.axis.x,0,r.axis.y).rotated(Vector3.UP,r.aim.x)*(1.45 if r.low else 3.25)

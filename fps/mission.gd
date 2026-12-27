@@ -9,7 +9,7 @@ const EXIT := Vector3(-6.34,0,-0.75)
 const LOOP_TIME := 20.0
 const TALK_TIME := 16.0
 var state := {
-	owner=0, dropped=false, card=Vector3.ZERO, method="", done=false, alarm=false,
+	owner=0, dropped=false, shipping=false, card=Vector3.ZERO, method="", done=false, alarm=false,
 	loop=0.0, cooldown=0.0, speaker=0, talk=0.0, attention=0.0, facing=PI/2,
 	last_sound=Vector3.ZERO, people={}
 }
@@ -113,7 +113,7 @@ func build():
 	draw()
 
 func draw():
-	card.visible = state.owner==0 and not state.done
+	card.visible = state.owner==0 and not state.shipping and not state.done
 	card.position = state.card+Vector3.UP*0.07
 	guard.rotation.y = state.facing
 	display.text = "ALARM" if state.alarm else ("IM GESPRÄCH" if state.talk>0 else ("HÖRT ETWAS" if state.attention>0 else "SECURITY"))
@@ -144,7 +144,7 @@ func focus(id: int, aim: Vector2) -> String:
 		return "loop"
 	if pos.x>scene.plan.hall[0] and nearby(id,GUARD,2.25,aim):
 		return "guard"
-	if state.owner==0 and (state.dropped or (pos.z>0 and pos.x<scene.plan.hall[0])) and nearby(id,state.card+Vector3.UP*0.07,2.0,aim):
+	if state.owner==0 and not state.shipping and (state.dropped or (pos.z>0 and pos.x<scene.plan.hall[0])) and nearby(id,state.card+Vector3.UP*0.07,2.0,aim):
 		return "card"
 	return ""
 
@@ -154,7 +154,7 @@ func notice(id: int, line: String):
 	p.ttl = 3.2
 
 func take(id: int, method: String):
-	if state.owner!=0 or state.done:
+	if state.owner!=0 or state.shipping or state.done:
 		return
 	state.owner = id
 	state.dropped = false
@@ -180,7 +180,7 @@ func act(id: int, action: String, aim: Vector2):
 		if action=="bluff":
 			if not p.badge:
 				notice(id,"„Ohne Dienstauftrag keine Ausgabe.“")
-			elif state.alarm or state.owner!=0 or state.dropped:
+			elif state.alarm or state.owner!=0 or state.dropped or state.shipping:
 				notice(id,"„Die Ausgabe ist gesperrt.“")
 			else:
 				take(id,"Dienstauftrag")

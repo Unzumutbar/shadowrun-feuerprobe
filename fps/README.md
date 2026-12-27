@@ -1,6 +1,6 @@
 # Feuerprobe · M4 – Der ganze Turm
 
-Im Solo- und LAN-Modus holt die Crew einen schwarzen Aktenkoffer aus der Sammlung auf 110. Johnson verlangt den versiegelten Koffer und untersagt Zusatzbeute. Im Menü wählen Solo-Spieler oder Host den gemeinsamen Einstieg über Glasaufzug, Wartungsgondel, Fallschirm oder Catering P2. Der Personalgang auf 111 bleibt als Schnellstart verfügbar. Die Crew kann mit dem Glasaufzug, der Gondel, dem Catering-Van oder dem Skycab fliehen. Für das separate Keycard-Training bleibt der türkis markierte Treffpunkt im Westen das Ziel.
+Im Solo- und LAN-Modus holt die Crew einen schwarzen Aktenkoffer aus der Sammlung auf 110. Johnson verlangt den versiegelten Koffer und untersagt Zusatzbeute. Im Menü wählen Solo-Spieler oder Host den gemeinsamen Einstieg über Glasaufzug, Wartungsgondel, Fallschirm oder Catering P2. Der Personalgang auf 111 bleibt als Schnellstart verfügbar. Die Crew kann mit dem Glasaufzug, der Gondel, dem Catering-Van, dem Skycab oder per Fallschirm fliehen. Für das separate Keycard-Training bleibt der türkis markierte Treffpunkt im Westen das Ziel.
 
 ## Als Gäste im Glasaufzug
 
@@ -35,8 +35,23 @@ Im Arbeitszimmer führt die Holzverkleidung im Osten mit E und 1 zum Privatlift 
 1. **Lieferauftrag** – „Einstieg / Catering P2“ wählen und Solo oder eine LAN-Runde starten. Am Van nach Westen durch das mittlere Ladetor gehen. Am türkis markierten Tablet auf dem Servierwagen mit E den Auftrag für Schicht 04 lesen. Der Wagen fährt selbstständig zum Scanner.
 2. **Pförtner** – Der Fahrgasse nach Osten folgen. Am Fenster mit E ansprechen. Mit 1 den Auftrag vorlegen und die Crew dauerhaft anmelden. Alternativ mit 2 eine Rückfrage bei der Küche auslösen. Dann bleiben 30 Sekunden, um den Frachtaufzug zu starten. Der Wagen muss in beiden Fällen gescannt sein. Im Koop kann jemand am Lift warten, während ein Partner die Küche anrufen lässt.
 3. **Frachtaufzug** – Am Westende der Fahrgasse nach Norden gehen. E am türkis beleuchteten Aufzug, dann 1 für alle im Umkreis von 2,5 m um die Tür oder 2 für eine Einzelfahrt. Der Lift fährt direkt auf 111. Dort nach Osten in den Personalflur, dann nach Süden zum Eventbüro. Der Lieferauftrag ersetzt keinen Dienstausweis.
-4. **Personaltreppe** – Die gelbe Tür südlich des Aufzugs erlaubt den Wechsel zwischen P2 und 111 auch bei Lockdown ab Alert 6. Wer beim Catering-Einstieg ohne bestätigte Anmeldung die Treppe nach oben nimmt, kostet die Crew zwei Alert-Punkte.
+4. **Personaltreppe** – Die gelbe Tür südlich des Aufzugs erlaubt den Wechsel zwischen P2 und 111 auch bei Lockdown ab Alert 6. Wer beim Catering-Einstieg ohne bestätigte Anmeldung die Treppe direkt auf 111 nimmt, kostet die Crew zwei Alert-Punkte. Der kurze Weg ins Erdgeschoss bleibt unauffällig.
 5. **Rückfahrt** – Auf 111 den Personalflur nach Norden entlanggehen, dann nach Westen in den Kernflur. Mit Lift oder Treppe nach P2. Auf der Nordseite des Vans bestätigt der Kofferträger mit E und 1 die Flucht. Im Umkreis von drei Metern entkommt die Crew gemeinsam.
+
+### Alternative Wege aus P2
+
+- **VIP-Vorfahrt** – Im Südosten führt der rote Teppich zum Lobbyaufzug. Mit E und 1 die Gruppe mitnehmen oder mit E und 2 allein ins Erdgeschoss fahren. Im Westen der EG-Lobby führen die beiden Türen zurück nach P2. Der VIP-Lift sperrt bei Lockdown oder Notstrom. Die Personaltreppe bleibt offen. Auf P2 mit E, zweimal 4 und 1 oder 2 das EG über die Treppe erreichen.
+- **Glasaufzug** – In der EG-Lobby zur Nordwand gehen. Falls die Kabine oben ist, zuerst mit E rufen. Sobald sie da ist, mit E und 1 die Einladung vorzeigen. Die Crew im Umkreis von drei Metern fährt mit. Oben fährt man ohne Koffer mit E und 1 wieder zur Lobby. Mit Koffer startet dieselbe Bestätigung die Flucht. Ein leerer Aufzug lässt sich von beiden Seiten rufen. Bei Notstrom pausieren neue Fahrten.
+- **Rampe** – Von der Rampe im Nordosten nach Süden zur Fahrgasse, westwärts zur Umkleide und durch deren Westtür zum Frachtvorraum gehen. Die Rampe zeigt den begehbaren Abschnitt innerhalb von P2. Der gemeinsame Catering-Start bleibt beim Van.
+- **Transportkiste** – Westlich des Vans am Kistenstapel die markierte Kiste anvisieren. E und 1 bringt eine Person ohne Lieferfreigabe in den Kernflur auf 111. Die Kiste belegt den Frachtaufzug. Lockdown und Notstrom verhindern den Start. Die beiden Liefertermine 01:30 und 05:00 wechseln sich ab. Die Wartezeit bis zur Abfahrt entfällt im Prototyp.
+
+### Spezialwege im Servicebereich
+
+- **Deckenhohlraum** – In der Umkleide oder im Materiallager auf 111 nach oben zu den goldenen Markierungen schauen. Mit E und 1 über die Trennwand ins Eventbüro kriechen. Beide Zugänge teilen sich den Ausstieg und tragen zusammen eine Person. Kamera und Wache bleiben im Büro aktiv.
+- **Drohnenschacht** – Im Depot P2, in der Küche 111 oder am Drohnenport im Nordwesten des Dachs das Terminal mit E öffnen. Mit 4 zwischen den beiden anderen Zielen wechseln. 1 verschickt die eigene Vault-Keycard, 2 den angelegten Wartungstransponder. Die Lieferung dauert drei Sekunden. Am Ziel mit E abholen. Der Schacht ist nur für Gegenstände geeignet.
+- **Speiseaufzug** – Am südöstlichen Küchenfenster auf 111 oder am westlichen Ende der Lounge-Bar auf 112 verschickt man die gleichen Gegenstände. Mit E, 4 und 1 kann ein Runner ohne Koffer selbst mitfahren. Der enge Durchstieg kostet einen Alert-Punkt. Eine Körperbauprüfung gibt es im Prototyp noch nicht.
+
+Die Terminals zeigen normale Bereitschaft in Türkis, Lieferungen in Gold und eine Sperre in Rot. Neue Transporte pausieren bei Lockdown und Notstrom. Angefangene Lieferungen kommen an. Die Keycard steht dem Absender während der Fahrt nicht mehr zur Verfügung. Am Ziel kann jedes Crewmitglied sie nehmen. Die Lieferung läuft auf dem Host auch dann weiter, wenn der Absender die Verbindung verliert.
 
 ### Sonderhalt und Personaltreppe
 
@@ -156,7 +171,9 @@ $godot = (Resolve-Path .godot-tools/Godot_v4.8-stable_win64_console.exe).Path
 
 Bei einer anderen Installation den Pfad zur Konsolen-EXE anpassen. Die automatisierten Tests prüfen den Planexport, Tür, Kollisionen, Sprungsteuerung, Fehlanflug, Rettung und beide Abstiege. Zwei Trainingswege und acht vollständige Runs einschließlich aller vier Einstiege nutzen Bewegungseingaben und direkte Interaktionsaufrufe. Der Wartungstest führt vom Personalgang über die USV und den Klimakanal bis zur Gondelflucht. Weitere Tests prüfen beide Richtungen der Steigleiter unter Lockdown, blockierte Ausstiege, Stromausfall während einer Fahrt, Liftsperren und abgesagte Flüge.
 
-Mit `./fps/test/run.ps1 -MatrixOnly` lassen sich die Übergangsregeln für Alert 0, 2, 4 und 6 mit und ohne Netzstrom prüfen. Die Matrix setzt die Figur an den jeweiligen Zugang, löst die normale Interaktion aus und verkürzt die verbleibende Fahrtzeit. Sie prüft die Richtung, Berechtigung und Ankunft der Aufzüge, der Personaltreppe, der Wendeltreppe, der Steigleiter, des geöffneten Lüftungskanals und der Gondel. Die längeren Lauftests prüfen Wege und Animationen separat.
+Mit `./fps/test/run.ps1 -MatrixOnly` lassen sich die Übergangsregeln für Alert 0, 2, 4 und 6 mit und ohne Netzstrom prüfen. Die Matrix setzt die Figur an den jeweiligen Zugang, löst die normale Interaktion aus und verkürzt die verbleibende Fahrtzeit. Sie prüft Aufzüge, Treppen, Steigleiter, Lüftungskanal, Gondel, Seilzugänge, Deckenhohlraum, Kiste und Versandziele. Die längeren Lauftests prüfen Wege und Animationen separat.
+
+Der Spezialwegetest läuft durch beide Terrassentüren und vom Rampenfuß über die Umkleide zur Fracht. Weitere Abschnitte prüfen die EG-Lobby, den Versand von Karte und Transponder, die Rückwege aufs Dach und die Fallschirmflucht. Der zugehörige Duo-Test prüft die Übergabe der Karte von 111 nach 112, Gegenverkehr auf der Leiter und den Verbindungsabbruch des Kofferträgers im Sprung.
 
 Die Duo-Tests nutzen je zwei Prozesse auf Loopback und gezielt gesetzte Testpositionen. Sie prüfen Ablenkung, Karte, getrennte Freigaben, Teamergebnis, zeitversetzte Absprünge, die gemeinsame Luke, gleichzeitige Abstiege, die Rückfrage beim Pförtner sowie Einzel- und Gruppenfahrten im Frachtaufzug. Der Client kann den Feueralarm auslösen und die Gruppe auf 110 bringen. Beim Skycab bucht der Client auf 112, während der Host auf dem Dach wartet. Bei der Gondel wählt der Client das Ziel, bleibt auf dem Dach zurück und ruft die Gondel im Lockdown erneut. Der Schachttest prüft den gemeinsamen Notstromzustand, die Belegung und die Kofferablage bei Verbindungsabbruch.
 
