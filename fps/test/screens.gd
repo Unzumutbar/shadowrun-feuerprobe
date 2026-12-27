@@ -92,4 +92,32 @@ func run():
 		player.body.position = spot[1]
 		game.look = Vector2(spot[2],spot[3])
 		await shot(spot[0])
+	game.mission.state.booked = true
+	for spot in [
+		["salon",Vector3(23.5,0,-0.75),PI,0.42],
+		["vip",Vector3(23.5,4,0.88),1.08,-0.16],
+		["water",Vector3(9,4,8.35),-2.17,-0.17],
+		["reception",Vector3(0,4,5.75),2.82,-0.04],
+		["steps",Vector3(4.5,4,5.7),PI,0.5],
+		["pad",Vector3(2.6,8,11.75),1.12,-0.18],
+		["atrium",Vector3(21.3,8,4.2),0.73,-0.39]
+	]:
+		player.body.position = spot[1]
+		game.look = Vector2(spot[2],spot[3])
+		await shot(spot[0])
+	for kind in [game.UI.Entry.GUEST,game.UI.Entry.GONDOLA]:
+		game.lobby()
+		game.ui.entry.selected = kind
+		game.start("solo")
+		var name := "glass" if kind==game.UI.Entry.GUEST else "gondola"
+		await shot(name+"_street")
+		game.send_action("depart")
+		game.send_action("bluff")
+		game.mission.state.cars[name].remaining = 2.8
+		game.look.y = -0.22
+		await shot(name+"_ride")
+		game.mission.state.cars[name].remaining = 0.02
+		await create_timer(0.1).timeout
+		game.look = Vector2(0,0) if kind==game.UI.Entry.GUEST else Vector2(PI/2,0)
+		await shot(name+"_arrival")
 	quit()

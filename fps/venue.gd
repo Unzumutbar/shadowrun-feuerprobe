@@ -112,17 +112,17 @@ func gala():
 		s.block(s,Vector3(x,0.008,4.95),Vector3(0.032,0.01,8.5),GOLD)
 	for x in [8,16,24,32]:
 		for z in [-8.45,5.9]:
-			if x==32 and z<0:
+			if (x==32 and z<0) or (x==24 and z>0) or (x==16 and z<0):
 				continue
 			s.solid(Vector3(x,1.6,z),Vector3(0.52,3.2,0.52),INK)
 			for y in [0.26,2.88,3.03]:
 				s.block(s,Vector3(x,y,z),Vector3(0.57,0.055,0.57),GOLD,true)
-		if x!=16:
+		if x!=16 and x!=24:
 			s.block(s,Vector3(x,3.09,-1.3),Vector3(0.15,0.12,16.9),INK)
 			s.block(s,Vector3(x,3.02,-1.3),Vector3(0.04,0.02,16.9),GOLD,true)
 	for x in [9,15,21,27,33]:
 		for z in [-6,3]:
-			if z>2 or x==9 or x>=27:
+			if (z>2 and x!=21) or x==9 or x>=27:
 				s.block(s,Vector3(x,3.11,z),Vector3(3.2,0.11,0.18),GOLD,true)
 			s.light(Vector3(x,2.64,z),GOLD,1.75,6)
 		for j in 4:
@@ -133,7 +133,7 @@ func gala():
 		var art := Vector3(x,1,-4.8)
 		pedestal(art,1.2,GOLD)
 		sculpture(art,TEAL if x==27 else GOLD,2+x%3)
-		figure(Vector3(x-1.7,0,2.9),"30404b",-PI/2)
+		figure(Vector3(x-1.7 if x!=12 else 9.15,0,2.9),"30404b",-PI/2)
 		figure(Vector3(x-0.45,0,2.6),"993f54",PI/2)
 	for x in [-4,3,10]:
 		s.light(Vector3(x,2.5,10.6),GOLD,1.7,6)
@@ -173,7 +173,7 @@ func lower(data: Dictionary):
 	for r in [[x,z,right,z],[x,z,x,front],[right,z,right,front],[x,front,gate_x-0.75,front],
 			[gate_x+0.75,front,right,front],[14.75,front,14.75,10],[14.75,10,38.75,10],
 			[38.75,10,38.75,3.5],[31.75,3.5,38.75,3.5],[31.75,3.5,31.75,7],
-			[17.75,7,31.75,7],[17.75,2,17.75,7],[17.75,2,23.75,2],[23.75,2,23.75,front]]:
+			[17.75,7,28.75,7],[17.75,2,17.75,7],[17.75,2,23.75,2],[23.75,2,23.75,front]]:
 		line(r[0],r[1],r[2],r[3],-4,"1d283a")
 	for pos in [Vector3(34,-1.45,8.5),Vector3(28,-1.45,8.5),Vector3(22,-1.45,8.5),Vector3(16,-1.45,8.5),
 			Vector3(16,-1.45,4),Vector3(16,-1.45,0),Vector3(21,-1.45,0)]:

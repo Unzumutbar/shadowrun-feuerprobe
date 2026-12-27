@@ -75,21 +75,23 @@ func deck():
 	var z := atrium.position.y
 	var r := atrium.end.x
 	var back := atrium.end.y
-	for a in [[-7.25,-14,x,14.5],[r,-14,25.75,14.5],[25.75,-10,38.75,14.5],[x,-14,r,z],[x,back,r,14.5]]:
+	var sx: float = s.plan.upper.skyStair[0]
+	for a in [[-7.25,-14,x,7],[r,-14,25.75,7],[25.75,-10,38.75,14.5],[x,-14,r,z],[x,back,r,7],
+			[-7.25,7,sx,14.5],[sx,7,5.75,8.5],[sx,13,5.75,14.5]]:
 		var span := Vector3(a[2]-a[0],0.24,a[3]-a[1])
 		var pos := Vector3((a[0]+a[2])/2,H-0.12,(a[1]+a[3])/2)
 		s.solid(pos,span,"293746")
-	# Upper storey is a closed facade until its interior is modelled.
-	for edge in [[-7.25,14.5,38.75,14.5],[38.75,14.5,38.75,-10],[-7.25,-14,-7.25,14.5],
-			[-7.25,-14,25.75,-14],[25.75,-14,25.75,-10],[25.75,-10,38.75,-10]]:
+	# The terrace is open to the sky. The penthouse supplies its glazed facade.
+	for edge in [[-7.25,14.5,5.75,14.5],[25.75,14.5,38.75,14.5],[38.75,14.5,38.75,-10],
+			[-7.25,-14,-7.25,14.5],[-7.25,-14,25.75,-14],[25.75,-14,25.75,-10],
+			[25.75,-10,38.75,-10],[5.75,7,25.75,7],[5.75,7,5.75,14.5],[25.75,7,25.75,14.5]]:
 		var a := Vector3(edge[0],H,edge[1])
 		var b := Vector3(edge[2],H,edge[3])
-		s.solid((a+b)/2-Vector3.UP*2.35,(a-b).abs()+Vector3(0.08,4.7,0.08),DARK)
 		rod(s,a-Vector3.UP*0.35,b-Vector3.UP*0.35,0.14,GOLD,true)
 		if a.z==-14 and b.z==-14:
 			rail(a,Vector3(ladder.x-0.78,H,-14))
 			rail(Vector3(ladder.x+0.78,H,-14),b)
-		elif not (a.z==-10 and b.z==-10) and not (a.x==25.75 and b.x==25.75):
+		elif not (a.z==-10 and b.z==-10) and not (a.x==25.75 and b.x==25.75 and a.z<0):
 			rail(a,b)
 	# A light frame around the glass. Walking over the skylight would be unsafe.
 	var mid := Vector3((x+r)/2,H+3.9,(z+back)/2)
@@ -111,12 +113,15 @@ func deck():
 		rod(s,(a+b)/2,mid,0.08,RIB)
 		rod(s,a.lerp(mid,0.45),b.lerp(mid,0.45),0.065,RIB)
 	# Keep the upper walls flush to the outside of the atrium.
-	for a in [[5.75,-10,x,7],[r,-10,38.75,7],[x,-10,r,z],[x,back,r,7]]:
+	var stair: Array = s.plan.upper.stair
+	for a in [[5.75,-10,x,7],[r,-10,38.75,back],[stair[0]+stair[2],back,38.75,7],
+			[r,stair[1]+stair[3],stair[0]+stair[2],7],[x,-10,r,z],[x,back,r,7]]:
 		s.solid(Vector3((a[0]+a[2])/2,3.29,(a[1]+a[3])/2),Vector3(a[2]-a[0],0.18,a[3]-a[1]),DARK)
 	for i in 4:
 		var a: Vector3 = corners[i]
 		var b: Vector3 = corners[(i+1)%4]
-		s.block(s,(a+b)/2-Vector3.UP*2.35,(a-b).abs()+Vector3(0.06,4.7,0.06),RIB)
+		s.block(s,(a+b)/2-Vector3.UP*4.3,(a-b).abs()+Vector3(0.06,0.6,0.06),RIB)
+		rail(a-Vector3.UP*4,b-Vector3.UP*4)
 		rod(s,a-Vector3.UP*4.63,b-Vector3.UP*4.63,0.06,GOLD,true)
 	for i in 48:
 		var angle := i*TAU/48
@@ -162,9 +167,10 @@ func roof_markings():
 	# Flush seams and recessed lights keep the walkable surface clear.
 	for i in range(1,12):
 		var x := -7.25+3.8*i
-		for ends in [[-14,atrium.position.y],[atrium.end.y,14.5]] if x>atrium.position.x and x<atrium.end.x else [[-10 if x>25.75 else -14,14.5]]:
+		var south := 7.0 if x>3.25 and x<25.75 else 14.5
+		for ends in [[-14,atrium.position.y],[atrium.end.y,south]] if x>atrium.position.x and x<atrium.end.x else [[-10 if x>25.75 else -14,south]]:
 			rod(s,Vector3(x,H,ends[0]),Vector3(x,H,ends[1]),0.016,DARK)
-	for z in [-10,-6,-2,2,6,10,14]:
+	for z in [-10,-6,-2,2,6]:
 		for ends in [[-7.25,atrium.position.x],[atrium.end.x,38.75]] if z>=atrium.position.y and z<=atrium.end.y else [[-7.25,38.75]]:
 			rod(s,Vector3(ends[0],H,z),Vector3(ends[1],H,z),0.016,DARK)
 	for i in 9:
@@ -177,11 +183,11 @@ func roof_markings():
 			rod(s,start,start+Vector3.FORWARD*0.6,0.047,CYAN,true)
 	for i in 6:
 		var x := -5.0+4.75*i
-		for z in [4.6,12.7]:
+		for z in [4.6]:
 			var p := Vector3(x,H+0.015,z)
 			s.block(s,p,Vector3(1.8,0.025,0.22),RIB)
 			rod(s,p-Vector3.RIGHT*0.74,p+Vector3.RIGHT*0.74,0.038,"6294c6",true)
-	s.sign_at(s,"M    /    M E R I D I A N",Vector3(6.5,H+0.025,8.5),0,1.5,"829db8")
+	s.sign_at(s,"M    /    M E R I D I A N",Vector3(1.5,H+0.025,1.5),0,1.0,"829db8")
 	s.get_child(-1).rotation.x = -PI/2
 	s.light(Vector3(15,H+2,-12),GOLD,1.15,7)
 	s.light(Vector3(1,H+2,7),"6698ea",1.3,11)
@@ -270,9 +276,10 @@ func skyline():
 			for color in [shade,tint]:
 				if not batches.has(color):
 					batches[color] = []
-			batches[shade].append(Transform3D(Basis.from_scale(Vector3(w,260,w)),pos-Vector3.UP*130))
+			var height := h+445
+			batches[shade].append(Transform3D(Basis.from_scale(Vector3(w,height,w)),pos-Vector3.UP*height/2))
 			batches[tint].append(Transform3D(Basis.from_scale(Vector3(w+0.12,0.42,w+0.12)),pos-Vector3.UP*1.3))
-			for n in 19:
+			for n in (int(height/4) if absi(i)<=4 and absi(j)<=4 else 19):
 				var row := pos-Vector3.UP*(4+n*3.5)
 				var offset := rng.randf_range(-0.3,0.3)*w
 				for axis in [0,2]:
@@ -294,11 +301,11 @@ func skyline():
 		models.multimesh = batch
 		sky.add_child(models)
 	# Tower shaft and the approach aircraft's rear ramp.
-	s.block(sky,Vector3(15.75,-132,-2.5),Vector3(45.8,255,33.8),DARK)
+	s.block(sky,Vector3(15.75,-224.5,-2.5),Vector3(45.8,440,33.8),DARK)
 	for k in [-1,1]:
 		s.block(sky,Vector3(15.75+k*22.96,-2.35,-2.5),Vector3(0.08,4.6,34),DARK)
 		s.block(sky,Vector3(15.75,-2.35,-2.5+k*16.96),Vector3(46,4.6,0.08),DARK)
-	for i in 45:
+	for i in 109:
 		s.block(sky,Vector3(15.75,-8-i*4,-2.5),Vector3(45.9,0.11,33.9),RIB)
 	var ramp := target+Vector3(-9,92,32.5)
 	s.block(sky,ramp-Vector3.UP*0.12,Vector3(8,0.24,7),DARK)
@@ -353,7 +360,8 @@ func update(world: Dictionary, camera: Camera3D, assist: bool):
 	rope.visible = world.lid>0.92
 	var t := Time.get_ticks_msec()*0.001
 	var pos := camera.position
-	var outside := pos.y>=H or (pos.y>0 and pos.z< -14 and pos.x<25.75)
+	var exterior := pos.y> -445 and (pos.x>38.8 or pos.z>16.5)
+	var outside := pos.y>=H or (pos.y>0 and pos.z< -14 and pos.x<25.75) or (pos.y>4 and pos.z>7 and pos.x>5.75 and pos.x<25.75) or exterior
 	var flash := smoothstep(0.24,0.0,absf(fmod(t,9.6)-4.5)) if outside else 0.0
 	arc.visible = flash>0.3
 	s.env.background_color = Color("233456").lerp(Color("aec9f0"),flash*0.65)
@@ -362,5 +370,5 @@ func update(world: Dictionary, camera: Camera3D, assist: bool):
 	beacon.visible = fmod(t,1.4)<0.82
 	guide.visible = assist and pos.y>H+4
 	if rain:
-		rain.emitting = outside
+		rain.emitting = outside and pos.z<=16.5
 		rain.position = pos+Vector3.UP*6

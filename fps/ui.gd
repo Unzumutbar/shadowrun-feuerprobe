@@ -4,7 +4,7 @@ const ICE := Color("79f6dc")
 var panel := PanelContainer.new()
 var column := VBoxContainer.new()
 var address := LineEdit.new()
-enum Entry { SERVICE, ROOF, CATERING }
+enum Entry { SERVICE, ROOF, CATERING, GUEST, GONDOLA }
 var entry := OptionButton.new()
 var note: Label
 var heading: Label
@@ -61,13 +61,15 @@ func build(game):
 	column.add_theme_constant_override("separation",7)
 	label(column,"M  /  MERIDIAN SPIRE     •     SEATTLE  2080",14,ICE)
 	label(column,"FEUERPROBE",43)
-	heading = label(column,"M4    /    DER GANZE TURM     •     ANLIEFERUNG",14,Color("f4c27c"))
+	heading = label(column,"M4    /    DER GANZE TURM     •     FASSADE",14,Color("f4c27c"))
 	column.add_child(HSeparator.new())
 	resume = button("Fortsetzen",game.capture,true)
 	exit_session = button("Zurück zur Auswahl",game.lobby)
 	entry.add_item("Einstieg    /    Personalgang 111",Entry.SERVICE)
 	entry.add_item("Einstieg    /    Fallschirm",Entry.ROOF)
 	entry.add_item("Einstieg    /    Catering P2",Entry.CATERING)
+	entry.add_item("Einstieg    /    Gäste im Glasaufzug",Entry.GUEST)
+	entry.add_item("Einstieg    /    Wartungsgondel",Entry.GONDOLA)
 	entry.add_theme_stylebox_override("normal",box(Color("1d3448")))
 	entry.add_theme_color_override("font_color",ICE)
 	entry.tooltip_text = "Solo und Host wählen den Einstieg für die Crew."

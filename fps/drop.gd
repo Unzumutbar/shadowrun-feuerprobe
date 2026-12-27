@@ -62,7 +62,7 @@ func action(id: int, p: Dictionary, key: String) -> bool:
 		return true
 	if p.phase!="":
 		return true
-	if pos.y<H-0.1:
+	if pos.y<H-0.1 or key not in ["ladder","hatch"]:
 		return false
 	var world: Dictionary = game.mission.state
 	if key!=focus(pos):

@@ -7,7 +7,7 @@ $testArgs = '--path "' + $root + '" --headless --script res://test/check.gd -- '
 
 function Start-RunnerCheck([string]$Role) {
     $argsForTest = $testArgs + $Role
-    if ($Role -in 'solo','cargo') { $argsForTest = '--fixed-fps 60 ' + $argsForTest }
+    if ($Role -in 'solo','cargo','upper','guest','rig') { $argsForTest = '--fixed-fps 60 ' + $argsForTest }
     Start-Process -FilePath $engine -ArgumentList $argsForTest -PassThru -WindowStyle Hidden -RedirectStandardOutput "$logs\$Role.log" -RedirectStandardError "$logs\$Role.err.log"
 }
 
@@ -29,6 +29,9 @@ node "$root\tools\level.cjs" --check
 if ($LASTEXITCODE -ne 0) { throw 'Layout mismatch' }
 Confirm-RunnerCheck (Start-RunnerCheck solo) solo
 Confirm-RunnerCheck (Start-RunnerCheck cargo) cargo
+Confirm-RunnerCheck (Start-RunnerCheck upper) upper
+Confirm-RunnerCheck (Start-RunnerCheck guest) guest
+Confirm-RunnerCheck (Start-RunnerCheck rig) rig
 $server = Start-RunnerCheck host
 Start-Sleep -Milliseconds 900
 $client = Start-RunnerCheck join
@@ -44,3 +47,13 @@ Start-Sleep -Milliseconds 900
 $client = Start-RunnerCheck cargojoin
 Confirm-RunnerCheck $server cargohost
 Confirm-RunnerCheck $client cargojoin
+$server = Start-RunnerCheck upperhost
+Start-Sleep -Milliseconds 900
+$client = Start-RunnerCheck upperjoin
+Confirm-RunnerCheck $server upperhost
+Confirm-RunnerCheck $client upperjoin
+$server = Start-RunnerCheck righost
+Start-Sleep -Milliseconds 900
+$client = Start-RunnerCheck rigjoin
+Confirm-RunnerCheck $server righost
+Confirm-RunnerCheck $client rigjoin

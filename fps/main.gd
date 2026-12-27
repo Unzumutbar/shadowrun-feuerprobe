@@ -74,6 +74,11 @@ func start(kind: String):
 		mission.jump.practice = kind=="drop"
 		mission.jump.enabled = kind=="drop" or ui.entry.selected==UI.Entry.ROOF
 		mission.state.catering = kind!="drop" and ui.entry.selected==UI.Entry.CATERING
+		if kind!="drop":
+			if ui.entry.selected==UI.Entry.GUEST:
+				mission.transit.start(mission.state,"glass")
+			elif ui.entry.selected==UI.Entry.GONDOLA:
+				mission.transit.start(mission.state,"gondola")
 		if kind=="drop":
 			kind = "solo"
 	if kind=="training":
@@ -87,7 +92,7 @@ func start(kind: String):
 	mode = kind
 	if kind!="solo":
 		var net := ENetMultiplayerPeer.new()
-		if kind=="host" and Array(OS.get_cmdline_user_args()).any(func(arg): return arg in ["host","skyhost","cargohost"]):
+		if kind=="host" and Array(OS.get_cmdline_user_args()).any(func(arg): return arg in ["host","skyhost","cargohost","upperhost","righost"]):
 			net.set_bind_ip("127.0.0.1")
 		var err := net.create_server(PORT,3) if kind=="host" else net.create_client(address,PORT)
 		if err!=OK:
@@ -163,6 +168,8 @@ func spawn(id: int, slot: int, pos: Vector3):
 func add_runner(id: int, slot: int, pos := Vector3(-1.6,0,-0.75)):
 	if mode!="join" and not mission.training and mission.state.catering:
 		pos = mission.delivery.spawn(slot)
+	elif mode!="join" and not mission.training and mission.transit.entry!="":
+		pos = mission.transit.spawn(mission.state,slot)
 	var body := CharacterBody3D.new()
 	body.collision_layer = 2
 	body.collision_mask = 3
@@ -178,6 +185,8 @@ func add_runner(id: int, slot: int, pos := Vector3(-1.6,0,-0.75)):
 	var yaw := atan2(pos.x,pos.z)
 	if not mission.training and mission.delivery.in_p2(pos):
 		yaw = 1.94
+	elif pos.y< -440:
+		yaw = PI if pos.z>16.5 else -PI/2
 	if id==multiplayer.get_unique_id():
 		look = Vector2(yaw,0)
 	else:
@@ -337,6 +346,8 @@ func snapshot(states: Dictionary, crouching: Array):
 			runners[id].body.basis = states[id].basis
 
 func simulate(dt: float):
+	if not mission.training:
+		mission.transit.advance(mission,dt)
 	if not target_open and stage.aperture>0 and occupied():
 		set_door(true)
 	var states := {}
@@ -347,6 +358,10 @@ func simulate(dt: float):
 		if id!=1 and frame-r.last>18:
 			r.axis = Vector2.ZERO
 		body.rotation.y = r.aim.x
+		if not mission.training and mission.state.people[id].vehicle!="":
+			r.low = false
+			states[id] = body.transform
+			continue
 		if not mission.training and mission.jump.simulate(id,r,dt):
 			states[id] = body.transform
 			continue
@@ -406,7 +421,8 @@ func _physics_process(dt: float):
 		me.low = Input.is_physical_key_pressed(KEY_CTRL)
 		me.brake = Input.is_physical_key_pressed(KEY_SHIFT)
 	if mode=="join":
-		if mission.state.people.has(multiplayer.get_unique_id()) and mission.state.people[multiplayer.get_unique_id()].phase!="":
+		var person: Dictionary = mission.state.people.get(multiplayer.get_unique_id(),{})
+		if person.get("phase","")!="" or person.get("vehicle","")!="":
 			me.low = false
 		if frame%2==0:
 			motion.rpc_id(1,me.axis,me.aim,me.low,me.brake)

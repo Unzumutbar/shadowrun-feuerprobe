@@ -1,6 +1,28 @@
-# Feuerprobe · M4 – Der ganze Turm · Erster Abschnitt
+# Feuerprobe · M4 – Der ganze Turm · Glasaufzug und Wartungsgondel
 
-Im Solo- und LAN-Modus holt die Crew einen schwarzen Aktenkoffer aus der Sammlung auf 110. Johnson verlangt den versiegelten Koffer und untersagt Zusatzbeute. Im Menü wählen Solo-Spieler oder Host zwischen Personalgang 111, Fallschirm und Catering P2. Alle drei Wege erlauben die Flucht durch das Foyer auf 111 oder mit dem Catering-Van auf P2. Die frühere Keycard-Mission bleibt als eigenes Solo-Training verfügbar. Nur im Training endet der Auftrag am türkis markierten Treffpunkt im Westen.
+Im Solo- und LAN-Modus holt die Crew einen schwarzen Aktenkoffer aus der Sammlung auf 110. Johnson verlangt den versiegelten Koffer und untersagt Zusatzbeute. Im Menü wählen Solo-Spieler oder Host den gemeinsamen Einstieg über Glasaufzug, Wartungsgondel, Fallschirm oder Catering P2. Der Personalgang auf 111 bleibt als Schnellstart verfügbar. Die Crew kann mit dem Glasaufzug, der Gondel, dem Catering-Van oder dem Skycab fliehen. Für das separate Keycard-Training bleibt der türkis markierte Treffpunkt im Westen das Ziel.
+
+## Als Gäste im Glasaufzug
+
+1. **Gästeliste** – „Einstieg / Gäste im Glasaufzug“ wählen. Im Erdgeschoss mit E anmelden. Mit 1 zeigt die Crew ihre Einladung. Wer mit 2 nur einen Namen nennt, wird abgewiesen. Dann mit E und 1 die Einladung nachreichen oder mit E und 2 einen Kontakt anrufen. Der Anruf kostet einen Alert-Punkt.
+2. **Ankunft** – Die Fahrt endet im Foyer auf 111. Durch das Foyer nach Osten und dann nach Norden durch den goldenen Durchgang zum Salon gehen. Venn steht im Nordosten der Galerie.
+3. **Flucht** – Am Glasaufzug mit dem Koffer zur südlichen Tür schauen. Mit E und 1 die Talfahrt bestätigen. Alle im Umkreis von drei Metern um die Kabinenmitte fahren mit. Die Auswertung erscheint bei der Ankunft auf Straßenniveau.
+
+## Über die Ostfassade mit der Wartungsgondel
+
+1. **Einsatzort** – „Einstieg / Wartungsgondel“ wählen. Mit E und 1 den Wartungsauftrag für die technische Schleuse auf 110 nutzen. E und 2 führt direkt aufs Dach und erhöht den Alert um einen Punkt.
+2. **Schleuse auf 110** – Nach Westen gehen und im Technikflur nach Süden abbiegen. An der Wartungstür E drücken. Mit 1 den Auftrag vorlegen oder mit 2 den Alarmkontakt auslösen (+1 Alert). Strg vor dem Durchgang halten. Direkt dahinter liegt eine Lichtschranke. Nach Osten zum Sammlerlift auf 111 oder nach Westen zum Tresor gehen. Die Wartungsfreigabe gilt nur für die Tür.
+3. **Rückruf** – Am östlichen Dachrand südlich der Landezone oder in der Schleuse auf 110 mit E die leere Gondel rufen. Ist sie angedockt, wechselt E und 1 zwischen Dach und Schleuse. Eine Fahrt vom Dach nach 110 ohne Auftrag kostet einen Alert-Punkt. Die Gondel bleibt auch bei Lockdown verfügbar.
+4. **Flucht** – Mit Koffer am Terminal E und 2 drücken. Die Crew im Umkreis von 2,75 m fährt mit. Wer weiter weg steht, bleibt auf der Etage. Wenn der Kofferträger unterwegs die Verbindung verliert, kehren die übrigen Fahrgäste zum Startpunkt zurück. Koffer und mitgeführte Karte liegen dort zur Abholung bereit.
+
+Die erste Fahrt startet für alle gemeinsam. Danach kann sich die Gruppe aufteilen. Während der Fahrt bleibt der Blick mit der Maus frei, die Standplätze sind fest. Die Straßenkulisse ist nicht begehbar. Die Gästekontrolle verwendet einen kurzen Dialog. Kleidung und Ausrüstung werden noch nicht ausgewertet.
+
+## Über 112 zum Skycab
+
+1. **Freitreppe** – Im Salon auf 111 am östlichen Rand des Atriums auf die breite goldbeleuchtete Treppe zugehen. Nach Süden hinaufgehen. Beide neuen Treppen sind in beiden Richtungen mit WASD begehbar. Wer vom Dach kommt, findet die Treppe zur Lobby gleich östlich des Skycab-Landekreises und steigt nach Norden ab.
+2. **VIP-Lounge** – Der Umgang führt um den offenen Luftraum des Salons. Im Norden liegt die Bar, im Westen die Wartungsgalerie und im Osten die Suite. Die überwachte Tür der Suite lässt sich mit E und 1 öffnen. Das kostet einen Alert-Punkt. Die Terrasse mit dem Infinity-Pool liegt im Süden.
+3. **Buchen** – Vom oberen Ende der Freitreppe über die Terrasse nach Westen zur Skycab-Lobby gehen. Das Terminal an der Nordseite des Empfangs mit E bedienen. Mit 1 Venns Freigabe nutzen oder mit 2 eine Ersatzbuchung für einen Alert-Punkt auslösen. Die Buchung gilt für alle. Ein Teammitglied kann bereits buchen, während die übrige Crew noch in der Sammlung ist.
+4. **Abflug** – Über die Treppe im Südosten der Lobby aufs Dach gehen. Skycab 07 braucht sieben Sekunden für den Anflug. Im türkis markierten Kreis bestätigt der Kofferträger mit E und 1 den Abflug. Wer weiter als drei Meter vom Mittelpunkt entfernt ist, bleibt zurück. Bei Alert 6 wird die Buchung storniert. Beide Treppen bleiben frei, sodass die Crew über 111 oder P2 entkommen kann.
 
 ## Als Catering-Service über P2 einsteigen
 
@@ -10,7 +32,7 @@ Im Solo- und LAN-Modus holt die Crew einen schwarzen Aktenkoffer aus der Sammlun
 4. **Personaltreppe** – Die gelbe Tür südlich des Aufzugs erlaubt den Wechsel zwischen P2 und 111 auch bei Lockdown ab Alert 6. Wer beim Catering-Einstieg ohne bestätigte Anmeldung die Treppe nach oben nimmt, kostet die Crew zwei Alert-Punkte.
 5. **Rückfahrt** – Auf 111 den Personalflur nach Norden entlanggehen, dann nach Westen in den Kernflur. Mit Lift oder Treppe nach P2. Auf der Nordseite des Vans bestätigt der Kofferträger mit E und 1 die Flucht. Im Umkreis von drei Metern entkommt die Crew gemeinsam.
 
-Dieser erste Abschnitt von M4 beginnt am geparkten Van. Lift und Treppe verwenden zeitgesteuerte Übergänge. Auf P2 sind Anlieferung, Kontrolle und Zugang zur Fracht spielbar. Die übrigen Nebenräume, Sonderhalt 110, Stromausfall, Etage 112, Gästefahrt im Glasaufzug und Wartungsgondel stehen noch aus.
+Der Catering-Einstieg beginnt am geparkten Van. Zwischen P2 und 111 verwenden Lift und Personaltreppe zeitgesteuerte Übergänge. Auf P2 sind Anlieferung, Kontrolle und Zugang zur Fracht spielbar. Weitere Nebenräume, Sonderhalt 110, Stromausfall und Schachtwege stehen noch aus.
 
 ## Über das Dach einsteigen
 
@@ -21,7 +43,7 @@ Vor **Solo / Der Koffer** oder **LAN-Runde hosten** den Einstieg **Fallschirm** 
 3. **Wintergarten** – Nach Norden zum türkis eingerahmten Glasfeld gehen. Mit E die klemmende Luke lösen, nach dem Öffnen erneut E drücken und am Seil auf 111 absteigen. Der Durchgang im Süden führt direkt in die Galerie zu Dr. Venn.
 4. **Außenleiter** – Alternativ den goldenen Pfeilen am Nordrand nach Westen folgen und mit E zur Terrasse absteigen. Nach Süden geht es durch den Personalflur zum Eventbüro. Pro Seil oder Leiter kann eine Person gleichzeitig absteigen. Die Crew kann beide Wege parallel nutzen.
 
-Dach, Wintergarten und Gala liegen in derselben Szene. Während des Abstiegs bleibt die Blickrichtung frei. Die Gewitternacht ist visuell umgesetzt. Flugphysik und Rettungswinde sind vereinfacht, der Einstieg durch die Luke und über die Leiter folgt festen Bahnen. Die Glaspyramide ist ein Oberlicht. Etage 112 hat noch keinen begehbaren Innenraum.
+Dach, VIP-Ebene, Wintergarten und Gala liegen in derselben Szene. Während des Abstiegs bleibt die Blickrichtung frei. Die Gewitternacht ist visuell umgesetzt. Flugphysik und Rettungswinde sind vereinfacht, der Einstieg durch die Luke und über die Leiter folgt festen Bahnen. Die Glaspyramide ist ein Oberlicht.
 
 ## Der erste vollständige Run
 
@@ -63,6 +85,10 @@ Godot 4.8 stable Standard, GDScript, Forward+, Windows x86-64. Referenzgerät f�
 
 Für M4 übernimmt der Export Pförtnerfenster, Fahrzeuge, Ladung, Rollwagen und die Übergänge aus dem P2-Plan. `garage.gd` baut die Anlieferung und den Kernflur. `delivery.gd` verwaltet Lieferschein, Rückfrage, Gruppentransport und die Flucht im Van.
 
+`penthouse.gd` baut die obere Etage, Treppen und Skycab aus den Plandaten von 111, 112 und Dach. Die Freitreppe hat eine glatte Kollisionsfläche unter den Stufen. Die Dachtreppe ist für eine begehbare Steigung in Richtung Lobby verlängert. Der Pool reicht bis zur Außenkante. Die Buchung und der Anflug werden vom Host gesteuert. Der Abflug endet mit der Auswertung. Pool und Kabine dienen der Darstellung.
+
+`exterior.gd` baut die Fahrzeuge, die Straßenkulisse und die Schleuse. `transit.gd` verwaltet Ziele, Fahrtzeiten, Standplätze und die Rückkehr bei einem Verbindungsabbruch. Die Fahrt zwischen Straße und Turm dauert im Prototyp acht Sekunden. Die Gondel braucht 3,4 Sekunden zwischen Schleuse und Dach.
+
 Der Host berechnet Bewegung, Abstand, Türzustand und Kollisionen. Clients senden Richtung und Blickwinkel. Der Host überträgt Positionsstände mit 30 Hz. Türwechsel und Änderungen am Missionsstand werden zuverlässig übertragen, die Missionsdaten separat mit bis zu 10 Hz. Dies ist ein LAN-Prototyp ohne Vorhersage, Hostwechsel oder Internetvermittlung.
 
 ## Tests und Export
@@ -76,6 +102,6 @@ $godot = (Resolve-Path .godot-tools/Godot_v4.8-stable_win64_console.exe).Path
 & $godot --headless --path fps --export-release Windows
 ```
 
-Bei einer anderen Installation den Pfad zur Konsolen-EXE anpassen. Die automatisierten Tests prüfen den Planexport, Tür, Kollisionen, Sprungsteuerung, Fehlanflug, Rettung und beide Abstiege. Zwei Trainingswege und vier vollständige Runs einschließlich Dacheinstieg und Catering nutzen Bewegungseingaben und direkte Interaktionsaufrufe. Der P2-Test prüft auch die Liftsperre und beide Treppenrichtungen bei Lockdown.
+Bei einer anderen Installation den Pfad zur Konsolen-EXE anpassen. Die automatisierten Tests prüfen den Planexport, Tür, Kollisionen, Sprungsteuerung, Fehlanflug, Rettung und beide Abstiege. Zwei Trainingswege und sieben vollständige Runs einschließlich aller vier Einstiege nutzen Bewegungseingaben und direkte Interaktionsaufrufe. Die Tests prüfen auch die Liftsperre, abgesagte Flüge, Rückwege bei Lockdown und einen simulierten Verbindungsabbruch während der Gondelflucht.
 
-Die Koop-Tests nutzen je zwei Prozesse auf Loopback und gezielt gesetzte Testpositionen. Sie prüfen Ablenkung, Karte, getrennte Freigaben, Teamergebnis, zeitversetzte Absprünge, die gemeinsame Luke, gleichzeitige Abstiege, die Rückfrage beim Pförtner sowie Einzel- und Gruppenfahrten im Frachtaufzug. Die Bildprüfung legt Ansichten in build ab. Tests auf mehreren PCs und zu viert stehen aus.
+Die Koop-Tests nutzen je zwei Prozesse auf Loopback und gezielt gesetzte Testpositionen. Sie prüfen Ablenkung, Karte, getrennte Freigaben, Teamergebnis, zeitversetzte Absprünge, die gemeinsame Luke, gleichzeitige Abstiege, die Rückfrage beim Pförtner sowie Einzel- und Gruppenfahrten im Frachtaufzug. Beim Skycab bucht der Client auf 112, während der Host auf dem Dach wartet. Bei der Gondel wählt der Client das Ziel, bleibt auf dem Dach zurück und ruft die Gondel im Lockdown erneut. Die Bildprüfung legt Ansichten in build ab. Tests auf mehreren PCs und zu viert stehen aus.

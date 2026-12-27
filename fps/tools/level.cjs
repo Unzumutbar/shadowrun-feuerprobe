@@ -37,7 +37,34 @@ const desk=room(garage,'Pförtner');
 const port=garage.ops.find(o=>o.k==='window' && o.x>=desk.x);
 const cargo = garage.items.find(o=>o.lbl==='Catering-Van');
 const cart = garage.items.find(o=>o.lbl==='Rollwagen');
+const upper=floor('p5_112','L112');
+assert.equal(upper.scale,gala.scale);
+const stair=upper.items.find(o=>o.k==='stair' && o.x===620);
+assert.deepEqual(local(stair),local(gala.items.find(o=>o.k==='stair' && o.x===620)));
+assert.deepEqual(local(room(upper,'Luftraum Atrium')),local(room(roof,'Glasdach Atrium')));
+const skyStair=upper.items.find(o=>o.k==='stair' && o.x===250);
+assert.deepEqual(local(skyStair),local(roof.items.find(o=>o.k==='stair' && o.x===250)));
+const pad=roof.items.find(o=>o.k==='pad');
+const dock=room(vault,'Technische Schleuse');
+const passage=room(vault,'Technikflur Ost');
+assert.equal(passage.x+passage.w,dock.x);
 const data = {
+  facade:{
+    glass:local(room(gala,'Glasaufzug')), dock:local(dock), passage:local(passage),
+    airlock:center(vault.ops.find(o=>o.k==='gate' && o.x===956)),
+    roof:center(room(roof,'Gondel')),
+    service:center(vault.ops.find(o=>o.k==='reader' && o.y===566 && o.x===775))
+  },
+  upper:{
+    stair:local(stair), skyStair:local(skyStair),
+    lounge:local(room(upper,'VIP-Lounge & Umgang')), suite:local(room(upper,'Private Suite')),
+    terrace:local(room(upper,'Sky-Terrasse')), lobby:local(room(upper,'Skycab-Lobby')),
+    pool:local(upper.items.find(o=>o.k==='pool')),
+    desk:local(upper.items.find(o=>o.lbl==='Empfang')),
+    entrance:center(upper.ops.find(o=>o.lbl==='Privat')),
+    bed:local(upper.items.find(o=>o.lbl==='Bett')),
+    pad:point(pad),radius:pad.r/roof.scale
+  },
   garage:{
     plate:rect(gala,{x:garage.plate[0],y:garage.plate[1],w:garage.plate[2],h:garage.plate[3]},reader.x+reader.w/2,office.y),
     booth:local(desk), counter:center(port),
