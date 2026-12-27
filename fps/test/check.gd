@@ -47,6 +47,7 @@ func run():
 	elif kind=="cargo":
 		await full_runs(["cargo"])
 		await cargo_checks()
+		await service_checks()
 	elif kind=="solo":
 		await solo()
 		await mission_solo()
@@ -405,6 +406,10 @@ func cargo_team(is_host: bool):
 		choose("freight",Vector2(PI/2,0),"bluff")
 		verify(await wait_for(func(): return game.runners.size()==2 and game.runners.values().all(func(r): return r.body.position.y> -1)),"two crew members ride together")
 		verify(game.runners.has(other) and game.runners[1].body.position.distance_to(game.runners[other].body.position)>0.7,"distinct dismount positions")
+		game.runners[1].body.position = Vector3(-2.7,0,-6.36)
+		game.runners[other].body.position = Vector3(-2.2,0,-5.5)
+		verify(await wait_for(func(): return m.state.fire_alarm),"client opens fire door")
+		verify(await wait_for(func(): return game.runners.values().all(func(r): return absf(r.body.position.y+4)<0.05)),"team reaches 110 via stairs")
 		await create_timer(0.7).timeout
 	else:
 		verify(await wait_for(func(): return m.state.manifest and m.focus(id,Vector2.ZERO)=="porter"),"client sees delivery and gatekeeper")
@@ -414,6 +419,11 @@ func cargo_team(is_host: bool):
 		verify(await wait_for(func(): return m.state.callback>0),"client sees callback")
 		verify(await wait_for(func(): return game.runners.has(1) and game.runners[1].body.position.y> -1,20),"client sees teammate on 111")
 		verify(await wait_for(func(): return game.runners[id].body.position.y> -1,8),"client rides to 111")
+		game.look = Vector2(PI/2,0)
+		verify(await wait_for(func(): return m.focus(id,game.look)=="stairs"),"client reaches stairwell")
+		for key in ["stairs","next_stop","bluff"]:
+			game.send_action(key)
+		verify(await wait_for(func(): return m.state.fire_alarm and m.state.alert==2 and absf(game.runners[id].body.position.y+4)<0.05),"fire alarm and destination replicated")
 
 func cargo_checks():
 	game.lobby()
@@ -435,6 +445,64 @@ func cargo_checks():
 		for i in 250:
 			await physics_frame
 		verify(absf(r.body.position.y-(0.0 if direction else y))<0.05,"stairs during lockdown, up=%s"%direction)
+
+func select_stop(key: String,cycles: int,answer := "divert"):
+	var west := Vector2(PI/2,0)
+	choose(key,west)
+	for step in cycles:
+		choose("next_stop",west)
+	choose(answer,west)
+
+func travel(key: String,cycles: int,y: float):
+	select_stop(key,cycles)
+	verify(game.mission.state.people[1].route==key,"departure by "+key)
+	for tick in (155 if key=="freight" else 250):
+		await physics_frame
+	verify(absf(game.runners[1].body.position.y-y)<0.05,"%s arrival at %s"%[key,y])
+
+func service_checks():
+	var m = game.mission
+	var r = game.runners[1]
+	var y = m.delivery.Garage.Y
+	m.state.alert = 0
+	m.state.alarm = false
+	await walk_to(-2.2,-9.75)
+	select_stop("freight",1)
+	verify(m.state.people[1].transit==0 and m.state.people[1].note.contains("Sonderhalt"),"no unscheduled stop without GLT")
+	await route([[-2.2,-4],[20,-4],[20,-9.65]])
+	choose("dispatch",Vector2.ZERO,"bluff")
+	verify(m.state.special_stop,"enable 110 from garage control room")
+	await route([[20,-4],[-2.2,-4],[-2.2,-9.75]])
+	select_stop("freight",1)
+	verify(m.state.people[1].transit==0 and m.state.people[1].note.contains("Lieferfreigabe"),"GLT preserves cargo check")
+	m.state.registered = true
+	m.state.delivered = true
+	await travel("freight",1,-4)
+	await route([[6.75,-9.75],[6.75,-6],[6.75,-9.75],[-2.2,-9.75]])
+	await travel("freight",0,0)
+	await travel("freight",1,-4)
+	await travel("freight",1,y)
+	await walk_to(-2.2,-5.5)
+	select_stop("stairs",1,"cancel")
+	verify(not m.state.fire_alarm and m.state.alert==0,"cancel does not release fire door")
+	await travel("stairs",1,-4)
+	verify(m.state.fire_alarm and m.state.alert==2,"fire door releases once +2")
+	await travel("stairs",0,0)
+	verify(m.state.alert==2,"fire door stays open")
+	await travel("stairs",2,4)
+	await travel("stairs",1,8)
+	verify(m.state.alert==3,"roof alarm contact")
+	m.state.people[1].badge = true
+	await travel("stairs",0,4)
+	verify(m.state.alert==3,"staff badge accepted on roof")
+	m.escalate(6)
+	m.state.blackout = 90.0
+	await travel("stairs",1,8)
+	await travel("stairs",0,4)
+	await travel("stairs",0,0)
+	await travel("stairs",1,-4)
+	await travel("stairs",1,y)
+	verify(m.state.alert==6 and m.state.blackout>0 and m.delivery.in_p2(r.body.position),"return from roof to van floor under lockdown without mains")
 
 func catering_entry():
 	var m = game.mission

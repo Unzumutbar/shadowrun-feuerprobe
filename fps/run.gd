@@ -44,7 +44,7 @@ func add(id: int):
 	super(id)
 	jump.add(id,state.people[id])
 	transit.attach(state,id)
-	state.people[id].merge({choice="",route="",transit=0.0,shock=0.0,exposure=0.0,confirm=0.0,injury=0.0})
+	state.people[id].merge({choice="",route="",stop=0.0,transit=0.0,shock=0.0,exposure=0.0,confirm=0.0,injury=0.0})
 
 func remove(id: int, pos: Vector3):
 	jump.air.erase(id)
@@ -103,6 +103,9 @@ func focus(id: int, aim: Vector2) -> String:
 	var utility := maintenance.focus(self,id,pos,aim)
 	if utility!="":
 		return utility
+	var access := delivery.focus(self,id,pos,aim)
+	if access!="" or delivery.in_p2(pos):
+		return access if access!="" else super(id,aim)
 	if pos.y>7.9:
 		if state.carrier==id and pos.distance_to(upper.pad)<2.6:
 			return "skyexit"
@@ -114,9 +117,6 @@ func focus(id: int, aim: Vector2) -> String:
 		if nearby(id,upper.desk,2.45,aim):
 			return "book"
 		return super(id,aim)
-	var access := delivery.focus(self,id,pos,aim)
-	if access!="" or delivery.in_p2(pos):
-		return access if access!="" else super(id,aim)
 	if down:
 		if not state.loot and nearby(id,venue.loot+Vector3.UP*0.12,1.9,aim):
 			return "loot"
@@ -204,6 +204,11 @@ func act(id: int, action: String, aim: Vector2):
 	var here := focus(id,aim)
 	if transit.interact(self,id,action,here):
 		return
+	if action=="next_stop":
+		if here in ["stairs","freight"] and p.choice==here:
+			var stops := delivery.destinations(here,pos)
+			p.stop = stops[(stops.find(p.stop)+1)%stops.size()]
+		return
 	if action in ["pulse","fire"]:
 		weapon(id,action,aim)
 		return
@@ -284,6 +289,8 @@ func act(id: int, action: String, aim: Vector2):
 			notice(id,"Schicht 04 · Der Servierwagen fährt zum Scanner.")
 		else:
 			p.choice = here
+			if here in ["stairs","freight"]:
+				p.stop = delivery.destinations(here,pos)[0]
 		return
 	if action==here and here in LABELS:
 		p.dialog = false
@@ -518,6 +525,7 @@ func hud(ui, id: int, action: String, pos: Vector3):
 				ui.dialogue.visible = true
 				ui.dialogue.text = "Siegel brechen?    O   Öffnen     ·     3   Abbrechen"
 			ui.task.reset_size()
+			delivery.hud(ui,state,p,action,pos)
 		return
 	var zone := "110    /    "+maintenance.zone(pos)
 	if delivery.in_p2(pos):

@@ -111,6 +111,8 @@ func arrive(m,id: int,p: Dictionary):
 
 func zone(pos: Vector3) -> String:
 	if pos.x<5.75:
+		if pos.z< -3.5:
+			return "KERNVORRAUM"
 		return "NOTSTROM" if pos.z>2.5 else "LÖSCHZENTRALE"
 	if pos.x<7.75 or pos.z< -15.5 or pos.z>10:
 		return "DROHNENKNOTEN" if pos.z>10 and pos.x>23.75 else "TECHNIKRING"
@@ -124,6 +126,8 @@ func objective(w: Dictionary,pos: Vector3) -> String:
 	if absf(pos.y+4)>0.1:
 		return ""
 	if pos.x<5.75:
+		if pos.z< -3.5:
+			return "KERN    /    Fracht und Treppe im Westen    ·    Durchgang zum Ring im Nordosten"
 		if pos.z>2.5:
 			return "USV    /    Schalter an der Südwand. Nach Norden zurück zur Löschzentrale."
 		return "LÖSCHZENTRALE    /    USV im Süden    ·    Ring im Osten    ·    Steigleiter im Westen"

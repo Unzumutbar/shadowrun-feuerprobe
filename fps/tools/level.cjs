@@ -76,6 +76,8 @@ const data = {
     pad:point(pad),radius:pad.r/roof.scale
   },
   garage:{
+    control:local(room(garage,'Technikraum')), core:local(room(vault,'Kernvorraum')),
+    controlDoor:center(garage.ops.find(o=>o.lbl==='Technik')),
     plate:rect(gala,{x:garage.plate[0],y:garage.plate[1],w:garage.plate[2],h:garage.plate[3]},reader.x+reader.w/2,office.y),
     booth:local(desk), counter:center(port),
     freight:center(garage.ops.find(o=>o.k==='lift')), stairs:center(garage.ops.find(o=>o.k==='fire')),
@@ -108,6 +110,10 @@ const data = {
   east:rect(roof,room(roof,'Flachdach über Suite'),anchor.x,anchor.y),
   dome:rect(roof,room(roof,'Glasdach Atrium'),anchor.x,anchor.y)
 };
+assert.deepEqual(data.garage.freight,center(vault.ops.find(o=>o.k==='hidden' && o.x===106 && o.y===215)));
+assert.deepEqual(data.garage.stairs,center(vault.ops.find(o=>o.k==='fire')));
+assert.deepEqual(local(room(garage,'Personal-|treppe')),local(room(upper,'Personal-|treppe')));
+assert.deepEqual(local(room(garage,'Personal-|treppe')),local(room(roof,'Dach-|ausstieg')));
 assert.equal(data.cross[1]+data.cross[3],0);
 assert.equal(data.office[0]+data.office[2],data.hall[0]);
 assert.ok(data.doorway>1.3 && data.passage[3]>.7);

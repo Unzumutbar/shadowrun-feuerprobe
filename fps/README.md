@@ -32,7 +32,13 @@ Die erste Fahrt startet für alle gemeinsam. Danach kann sich die Gruppe aufteil
 4. **Personaltreppe** – Die gelbe Tür südlich des Aufzugs erlaubt den Wechsel zwischen P2 und 111 auch bei Lockdown ab Alert 6. Wer beim Catering-Einstieg ohne bestätigte Anmeldung die Treppe nach oben nimmt, kostet die Crew zwei Alert-Punkte.
 5. **Rückfahrt** – Auf 111 den Personalflur nach Norden entlanggehen, dann nach Westen in den Kernflur. Mit Lift oder Treppe nach P2. Auf der Nordseite des Vans bestätigt der Kofferträger mit E und 1 die Flucht. Im Umkreis von drei Metern entkommt die Crew gemeinsam.
 
-Der Catering-Einstieg beginnt am geparkten Van. Zwischen P2 und 111 verwenden Lift und Personaltreppe zeitgesteuerte Übergänge. Auf P2 sind Anlieferung, Kontrolle und Zugang zur Fracht spielbar. Weitere Nebenräume und der Sonderhalt auf 110 stehen noch aus.
+### Sonderhalt und Personaltreppe
+
+An Frachtaufzug und Personaltreppe öffnet **E** die Auswahl. **4** wechselt das Ziel, **1** nimmt die Gruppe im Umkreis von 2,5 m mit, **2** bestätigt den Einzelweg und **3** bricht ab. Die Übergänge sind zeitgesteuert. P2 und 111 bleiben gegenseitig vorausgewählt.
+
+- **Sonderhalt 110** – An der Nordseite der Fahrgasse liegt westlich vom Pförtner der Technikraum. Am GLT-Terminal mit E und 1 den Halt für die ganze Crew einrichten. Die Lieferkontrolle bleibt bestehen. Wer über den Technikring zum Kernvorraum auf 110 gekommen ist, kann von innen die Schachttür bei der ersten Fahrt entriegeln. Lockdown und Notstrom sperren den Lift.
+- **Brandschutztür** – Die erste bestätigte Treppenverbindung von oder nach 110 löst Feueralarm aus (+2 Alert). Die Tür bleibt für die Crew entriegelt. Auf 110 erreicht ihr über den nordöstlichen Durchgang des Kernvorraums den Technikring.
+- **Dachkontakt** – Von 111 über 112 geht es bis aufs Dach. Wer den Übergang zwischen 112 und Dach ohne Dienstausweis auslöst, erhöht den Alert um einen Punkt. Auch unter Lockdown und bei Stromausfall bleibt die Treppe nutzbar. Die Evakuierung der Gäste gehört zu den noch offenen Reaktionen der Figuren.
 
 ## Durch den Wartungsschacht zur Sammlung
 

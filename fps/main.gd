@@ -233,13 +233,14 @@ func _unhandled_input(event: InputEvent):
 				KEY_H: mission.jump.assist = not mission.jump.assist
 		elif connected and event.physical_keycode==KEY_F:
 			use_door()
-		elif connected and event.physical_keycode in [KEY_E,KEY_1,KEY_2,KEY_3,KEY_G,KEY_O]:
+		elif connected and event.physical_keycode in [KEY_E,KEY_1,KEY_2,KEY_3,KEY_4,KEY_G,KEY_O]:
 			var id := multiplayer.get_unique_id()
 			var action := mission.focus(id,look)
 			match event.physical_keycode:
 				KEY_1: action = "bluff"
 				KEY_2: action = "divert"
 				KEY_3: action = "cancel"
+				KEY_4: action = "next_stop"
 				KEY_G: action = "drop_case"
 				KEY_O: action = "open_case"
 			send_action(action)

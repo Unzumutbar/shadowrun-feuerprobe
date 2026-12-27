@@ -17,6 +17,9 @@ var cart: Node3D
 var rail := Curve3D.new()
 var lamps := []
 var displays := []
+var stair_displays := []
+var control: Vector3
+var panel: MeshInstance3D
 
 func point(pair: Array, height := 0.0) -> Vector3:
 	return Vector3(pair[0],Y+height,pair[1])
@@ -31,8 +34,10 @@ func _init(stage,venue):
 	van = Vector3(v[0]+v[2]/2,Y+1.4,v[1]-0.18)
 	garage(venue)
 	core()
-	for level in [Y,0.0]:
-		portal(freight,level,false)
+	service(venue)
+	for level in [Y,-4.0,0.0,4.0,8.0]:
+		if level<=0:
+			portal(freight,level,false)
 		portal(stairs,level,true)
 	trolley()
 
@@ -65,6 +70,37 @@ func core():
 	s.sign_at(s,"P2    /    FRACHT    →",Vector3(1.47,1.65,south-0.065),PI,0.18,ICE)
 	s.sign_at(s,"↓    EVENTBÜRO",Vector3(5.655,1.6,-9.75),-PI/2,0.17,AMBER)
 
+func service(venue):
+	var r: Array = data.core
+	venue.slab(r[0],r[1],r[0]+r[2],r[1]+r[3],-4,"304256")
+	wall(r[0],r[1],r[0]+r[2],r[1],-4)
+	wall(r[0],r[1],r[0],r[1]+r[3],-4)
+	for x in [-1,3]:
+		s.light(Vector3(x,-1.32,-8),ICE,2,6)
+		s.block(s,Vector3(x,-0.91,-8),Vector3(0.17,0.06,5.3),ICE,true)
+		s.solid(Vector3(x+0.3,-3.35,-4.23),Vector3(2.1,1.3,1.18),INK)
+		s.block(s,Vector3(x+0.3,-3.05,-4.23),Vector3(2.12,0.07,1.2),AMBER)
+	s.sign_at(s,"110    /    KERN    →    TECHNIKRING",Vector3(1,-2.36,-11.41),0,0.26,ICE)
+	s.sign_at(s,"FRACHT    /    TREPPE",Vector3(5.83,-2.38,-7.11),PI/2,0.18,AMBER)
+	for y in [4.0,8.0]:
+		s.solid(Vector3(-5.5,y+1.53,-5.75),Vector3(3.5,3.06,4.5),BLUE)
+		s.solid(Vector3(-5.5,y+3.1,-5.75),Vector3(3.6,0.14,4.6),INK)
+		s.light(Vector3(-2.6,y+2.55,-5.5),AMBER,1.7,5)
+	var room: Array = data.control
+	wall(room[0],room[1],room[0],room[1]+room[3])
+	control = Vector3(data.controlDoor[0],Y+1.44,room[1]+0.36)
+	s.solid(control,Vector3(2.2,2.7,0.48),INK)
+	panel = s.block(s,control+Vector3.BACK*0.26,Vector3(1.75,0.11,0.04),ICE,true)
+	s.sign_at(s,"GLT    /    FRACHT",control+Vector3(0,0.5,0.27),0,0.18)
+	s.sign_at(s,"SONDERHALT    110",control+Vector3(0,-0.42,0.27),0,0.13,AMBER)
+	control.z += 0.32
+	for x in [17.6,22]:
+		s.solid(Vector3(x,Y+1.22,-9.6),Vector3(1.1,2.44,2.9),BLUE)
+		for i in 7:
+			s.block(s,Vector3(x,Y+0.35+0.29*i,-8.12),Vector3(0.91,0.14,0.07),INK)
+	s.sign_at(s,"TECHNIK    /    GLT",Vector3(20,Y+2.71,-6.37),0,0.15,AMBER)
+	s.light(Vector3(20,Y+2.47,-8.85),ICE,1.7,5)
+
 func portal(at: Vector3,level: float,emergency: bool):
 	var color := AMBER if emergency else ICE
 	var base := Vector3(at.x-0.07,level,at.z)
@@ -74,7 +110,15 @@ func portal(at: Vector3,level: float,emergency: bool):
 		s.block(s,base+Vector3(0.055,1.17,sign*1.08),Vector3(0.04,2.34,0.046),color,true)
 	s.block(s,base+Vector3(0.08,1.42,0),Vector3(0.024,0.48,1.82),INK)
 	s.sign_at(s,"NOTTREPPE" if emergency else "FRACHT",base+Vector3(0.1,1.44,0),PI/2,0.19,color)
-	s.sign_at(s,"↑   111" if level==Y else "↓   P2",base+Vector3(0.1,2.15,0),PI/2,0.22,color)
+	var sign_text := "↑   111" if level==Y else "↓   P2"
+	if level==-4:
+		sign_text = "110   /   KERN"
+	elif level>0:
+		sign_text = "↓   112" if level==8 else "↑   DACH    ↓   111"
+	s.sign_at(s,sign_text,base+Vector3(0.1,2.15,0),PI/2,0.18,color)
+	if emergency:
+		s.sign_at(s,"",base+Vector3(0.1,1.01,0),PI/2,0.1,AMBER)
+		stair_displays.append(s.get_child(-1))
 	if not emergency:
 		lamps.append(s.block(s,base+Vector3(0.06,2.44,0),Vector3(0.04,0.065,2.1),ICE,true))
 		s.sign_at(s,"",base+Vector3(0.1,1.01,0),PI/2,0.1,ICE)
@@ -87,10 +131,11 @@ func garage(venue):
 	s.solid(mid+Vector3.UP*3.4,Vector3(a[2],0.2,a[3]),INK)
 	for edge in [[-7.25,-19.5,38.75,-19.5],[-7.25,-19.5,-7.25,14.5],[-7.25,14.5,38.75,14.5],
 			[38.75,-19.5,38.75,14.5],[-7.25,-11.5,3.75,-11.5],[-3.75,-11.5,-3.75,14.5],
-			[3.75,-19.5,3.75,-5.5],[3.75,-6.5,22.75,-6.5],[22.75,-6.5,22.75,-11.5],
+			[3.75,-19.5,3.75,-5.5],[3.75,-6.5,19.25,-6.5],[20.75,-6.5,22.75,-6.5],[22.75,-6.5,22.75,-11.5],
 			[3.75,-11.5,22.75,-11.5],[3.75,-2.5,3.75,2.75],[3.75,5.25,3.75,5.95],
 			[3.75,8.65,3.75,10.2],[3.75,13.2,3.75,14.5],[30.75,-19.5,30.75,-6.5]]:
 		wall(edge[0],edge[1],edge[2],edge[3])
+	s.solid(Vector3(20,Y+2.8,-6.5),Vector3(1.6,0.8,0.16),INK)
 	for r in data.crates:
 		var p := Vector3(r[0]+r[2]/2,Y+0.48,r[1]+r[3]/2)
 		s.solid(p,Vector3(r[2],0.96,r[3]),"866449")
@@ -211,8 +256,11 @@ func update(world: Dictionary):
 		var tangent := cart.position-rail.sample_baked(maxf(world.cart_distance-0.2,0))
 		cart.rotation.y = atan2(-tangent.z,tangent.x)
 	cart.visible = not world.delivered
-	var locked: bool = world.alert>=6
+	var locked: bool = world.alert>=6 or world.blackout>0
+	panel.material_override = s.paint(AMBER if world.special_stop else ICE,true)
+	for label in stair_displays:
+		label.text = "110  /  ENTRIEGELT" if world.fire_alarm else "110  /  BRANDSCHUTZ"
 	for lamp in lamps:
 		lamp.material_override = s.paint(RED if locked else ICE,true)
 	for label in displays:
-		label.text = "LOCKDOWN" if locked else ("IN FAHRT" if world.freight_time>0 else "BEREIT")
+		label.text = "LOCKDOWN" if world.alert>=6 else ("NOTSTROM" if locked else ("IN FAHRT" if world.freight_time>0 else ("110  /  FREI" if world.special_stop else "BEREIT")))

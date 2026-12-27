@@ -87,6 +87,9 @@ func run():
 		["van",Vector3(7.5,-480,0.2),PI,-0.06],
 		["porter",Vector3(29.6,-480,-4.4),0,0.0],
 		["freight",Vector3(0,-480,-8.6),1.46,-0.04],
+		["control",Vector3(20,-480,-7.2),0,-0.12],
+		["foyer110",Vector3(3.2,-4,-7.9),1.56,-0.08],
+		["staffroof",Vector3(0.55,8,-3.96),1.24,0],
 		["core",Vector3(3.35,0,-9.6),1.55,-0.02]
 	]:
 		player.body.position = spot[1]
