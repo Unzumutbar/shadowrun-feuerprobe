@@ -8,7 +8,7 @@ $testArgs = '--path "' + $root + '" --headless --script res://test/check.gd -- '
 function Start-RunnerCheck([string]$Role) {
     $argsForTest = $testArgs + $Role
     if ($Role -eq 'matrix') { $argsForTest = $argsForTest.Replace('res://test/check.gd', 'res://test/matrix.gd') }
-    if ($Role -in 'solo','cargo','upper','guest','rig','plant','ops','wing','annex') { $argsForTest = '--fixed-fps 60 ' + $argsForTest }
+    if ($Role -in 'solo','cargo','upper','guest','rig','plant','ops','wing','annex','special') { $argsForTest = '--fixed-fps 60 ' + $argsForTest }
     Start-Process -FilePath $engine -ArgumentList $argsForTest -PassThru -WindowStyle Hidden -RedirectStandardOutput "$logs\$Role.log" -RedirectStandardError "$logs\$Role.err.log"
 }
 
@@ -57,6 +57,7 @@ Confirm-RunnerCheck (Start-RunnerCheck plant) plant
 Confirm-RunnerCheck (Start-RunnerCheck ops) ops
 Confirm-RunnerCheck (Start-RunnerCheck wing) wing
 Confirm-RunnerCheck (Start-RunnerCheck annex) annex
+Confirm-RunnerCheck (Start-RunnerCheck special) special
 $server = Start-RunnerCheck host
 Start-Sleep -Milliseconds 900
 $client = Start-RunnerCheck join
@@ -87,4 +88,9 @@ Start-Sleep -Milliseconds 900
 $client = Start-RunnerCheck plantjoin
 Confirm-RunnerCheck $server planthost
 Confirm-RunnerCheck $client plantjoin
+$server = Start-RunnerCheck specialhost
+Start-Sleep -Milliseconds 900
+$client = Start-RunnerCheck specialjoin
+Confirm-RunnerCheck $server specialhost
+Confirm-RunnerCheck $client specialjoin
 Test-RunnerSquad

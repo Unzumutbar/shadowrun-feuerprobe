@@ -9,6 +9,8 @@ const Maintenance = preload("res://maintenance.gd")
 const Operations = preload("res://operations.gd")
 const Wing = preload("res://private_wing.gd")
 const Annex = preload("res://annex.gd")
+const Special = preload("res://special.gd")
+var special: Special
 var annex: Annex
 var wing: Wing
 var ops: Operations
@@ -37,6 +39,7 @@ func _init(session):
 	ops = Operations.new(scene,venue,state)
 	wing = Wing.new(scene,venue,jump.roof,state)
 	annex = Annex.new(scene,venue,delivery.garage)
+	special = Special.new(scene,jump.roof,transit,state)
 	maintenance = Maintenance.new(scene,venue)
 	state.merge({
 		blackout=0.0,vent_open=false,
@@ -59,8 +62,10 @@ func remove(id: int, pos: Vector3):
 	jump.air.erase(id)
 	if state.people.has(id):
 		pos = transit.safe_drop(state,id,pos)
-		if state.people[id].route in ["shaft","duct","spiral","private_lift"]:
+		if state.people[id].route in Special.TIME or state.people[id].route in ["shaft","duct","spiral","private_lift"]:
 			pos = state.people[id].origin
+		if state.carrier==id and state.people[id].route=="basejump":
+			special.abort_jump(self)
 	if state.carrier==id and not state.done:
 		put_down(pos)
 	super(id,pos)
@@ -109,6 +114,9 @@ func focus(id: int, aim: Vector2) -> String:
 		return "case"
 	if state.dropped and nearby(id,state.card+Vector3.UP*0.07,2.0,aim):
 		return "card"
+	var access_point := special.focus(self,id,pos,aim)
+	if access_point!="":
+		return access_point
 	var ride_action := transit.focus(state,id,pos)
 	if ride_action!="":
 		return ride_action
@@ -220,6 +228,8 @@ func act(id: int, action: String, aim: Vector2):
 	if jump.action(id,p,action):
 		return
 	var here := focus(id,aim)
+	if special.interact(self,id,action,here):
+		return
 	if transit.interact(self,id,action,here):
 		return
 	if action=="next_stop":
@@ -409,6 +419,8 @@ func step(dt: float):
 	state.arrival = maxf(0,state.arrival-dt)
 	if state.releasing:
 		state.lid = move_toward(state.lid,1.0,dt*0.65)
+	if state.unlatched:
+		state.skylight = move_toward(state.skylight,1.0,dt*1.65)
 	if state.alarm:
 		state.alert = maxi(state.alert,4)
 	state.stun = maxf(0,state.stun-dt)
@@ -433,7 +445,9 @@ func step(dt: float):
 		if p.transit>0:
 			p.transit = maxf(0,p.transit-dt)
 			if p.transit<=0:
-				if p.route in ["shaft","duct"]:
+				if p.route in Special.TIME:
+					special.arrive(self,id,p)
+				elif p.route in ["shaft","duct"]:
 					maintenance.arrive(self,id,p)
 				elif p.route in ["spiral","private_lift"]:
 					wing.arrive(self,id,p)
@@ -489,7 +503,7 @@ func objective(id: int, pos: Vector3) -> String:
 	if not down and pos.z< -10 and pos.x>25.75:
 		return "WINTERGARTEN    /    Durch die Tür nach Süden zur Galerie"
 	if not down and pos.z< -14:
-		return "TERRASSE    /    Nach Süden durch den Personalflur zum Eventbüro"
+		return "TERRASSE    /    Küche im Westen   ·   Wintergarten im Osten   ·   Leiter zum Dach"
 	if accessible and state.carrier==0 and state.bag.y> -2:
 		return "Koffer auf 111 bergen   ·   %.1f m"%pos.distance_to(state.bag)
 	if accessible and state.carrier==0 and delivery.in_p2(state.bag):
@@ -544,6 +558,8 @@ func objective(id: int, pos: Vector3) -> String:
 
 func hud(ui, id: int, action: String, pos: Vector3):
 	var p: Dictionary = state.people[id]
+	if special.hud(ui,state,p,action):
+		return
 	if maintenance.hud(ui,state,p,pos,action):
 		return
 	if transit.hud(ui,state,p,pos,action):
@@ -553,7 +569,7 @@ func hud(ui, id: int, action: String, pos: Vector3):
 			if state.booked:
 				ui.task.text = "SKYCAB 07    /    %s    ·    %.1f m zum Landekreis"%["Ankunft in %d s"%ceili(state.arrival) if state.arrival>0 else "Bereit",pos.distance_to(upper.pad)]
 			elif state.carrier or state.alert>=6:
-				ui.task.text = "DACH    /    Treppe im Südwesten zur Skycab-Lobby auf 112" if state.alert<6 else "LOCKDOWN    /    Über die Treppe nach unten zum Glasaufzug oder nach P2"
+				ui.task.text = "DACH    /    Fallschirm im Südosten   %.1f m    ·    Treppe im Südwesten zur Lobby 112"%pos.distance_to(special.anchors.basejump)
 			elif pos.x<7 and pos.z>4:
 				ui.task.text = "DACH    /    Östlich des Landekreises über die Treppe nach Norden auf 112"
 			if action in LABELS:

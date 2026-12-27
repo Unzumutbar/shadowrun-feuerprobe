@@ -75,7 +75,7 @@ func action(id: int, p: Dictionary, key: String) -> bool:
 	if key in ["ladder","hatch"]:
 		var route := "ladder" if via_ladder else "rope"
 		for person in world.people.values():
-			if person.phase==route:
+			if person.phase==route or person.route==("rungs" if via_ladder else "ascender"):
 				game.mission.notice(id,"Abstieg belegt. Kurz warten.")
 				return true
 		var bottom := station-Vector3.UP*H
@@ -226,7 +226,8 @@ func update(world: Dictionary):
 	roof.update(world,game.cam,assist)
 	for id in game.runners:
 		if world.people.has(id):
-			game.runners[id].rig.visible = world.people[id].phase=="glide"
+			var p: Dictionary = world.people[id]
+			game.runners[id].rig.visible = p.phase=="glide" or (p.route=="basejump" and p.transit<7.2)
 
 func hud(ui, id: int, p: Dictionary, pos: Vector3) -> bool:
 	if p.phase=="" and pos.y<H-0.1:

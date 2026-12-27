@@ -19,6 +19,8 @@ var mast: Vector3
 var target: Vector3
 var glass := StandardMaterial3D.new()
 var lid := Node3D.new()
+var skylight := Node3D.new()
+var salon_line: MeshInstance3D
 var rain: GPUParticles3D
 var beacon: MeshInstance3D
 var arc := Node3D.new()
@@ -69,6 +71,17 @@ func rail(a: Vector3, b: Vector3):
 	rod(s,a+2*offset,b+2*offset,0.07,RIB)
 	rod(s,a+Vector3.UP*0.12,b+Vector3.UP*0.12,0.035,GOLD,true)
 
+func glazing(parent: Node3D, points: Array, normal: Vector3):
+	var surface := ImmediateMesh.new()
+	surface.surface_begin(Mesh.PRIMITIVE_TRIANGLES,glass)
+	for point in points:
+		surface.surface_set_normal(normal)
+		surface.surface_add_vertex(point-parent.position)
+	surface.surface_end()
+	var face := MeshInstance3D.new()
+	face.mesh = surface
+	parent.add_child(face)
+
 func deck():
 	# Solid deck around the glazed pyramid. The opening continues down into the salon.
 	var x := atrium.position.x
@@ -101,18 +114,29 @@ func deck():
 	for i in 4:
 		var a: Vector3 = corners[i]
 		var b: Vector3 = corners[(i+1)%4]
-		var surface := ImmediateMesh.new()
-		surface.surface_begin(Mesh.PRIMITIVE_TRIANGLES,glass)
-		for point in [a,b,mid]:
-			surface.surface_set_normal((mid-a).cross(b-a).normalized())
-			surface.surface_add_vertex(point)
-		surface.surface_end()
-		var face := MeshInstance3D.new()
-		face.mesh = surface
-		s.add_child(face)
-		rail(a,b)
+		var normal := (mid-a).cross(b-a).normalized()
+		var rib := (a+b)/2
+		if i==0:
+			var l := a.lerp(b,0.39)
+			var u := a.lerp(b,0.61)
+			var c := l.lerp(mid,0.4)
+			var d := u.lerp(mid,0.4)
+			glazing(s,[a,l,mid,u,b,mid,c,d,mid],normal)
+			s.add_child(skylight)
+			skylight.position = (c+d)/2
+			glazing(skylight,[l,u,d,d,c,l],normal)
+			for edge in [[l,u],[u,d],[d,c],[c,l]]:
+				rod(skylight,edge[0]-skylight.position,edge[1]-skylight.position,0.08,CYAN,true)
+			rail(a,l)
+			rail(u,b)
+			s.solid(rib+Vector3.UP*0.52,Vector3(u.x-l.x,1.04,0.06),DARK).visible = false
+			rib = skylight.position
+			salon_line = rod(s,rib,rib+Vector3.DOWN*9.38,0.036,GOLD,true)
+		else:
+			glazing(s,[a,b,mid],normal)
+			rail(a,b)
 		rod(s,a,mid,0.11,GOLD,true)
-		rod(s,(a+b)/2,mid,0.08,RIB)
+		rod(s,rib,mid,0.08,RIB)
 		rod(s,a.lerp(mid,0.45),b.lerp(mid,0.45),0.065,RIB)
 	# Keep the upper walls flush to the outside of the atrium.
 	var stair: Array = s.plan.upper.stair
@@ -152,7 +176,15 @@ func deck():
 	roof_markings()
 	# Enclosed northern terrace. The ladder moves through the gap in the parapet.
 	s.solid(Vector3(14.75,-0.1,-16.75),Vector3(22,0.2,5.5),RIB)
-	rail(Vector3(3.75,0,-14),Vector3(3.75,0,-19.5))
+	rail(Vector3(3.75,0,-14),Vector3(3.75,0,-16))
+	rail(Vector3(3.75,0,-18),Vector3(3.75,0,-19.5))
+	for gate in [3.75,25.75]:
+		for edge_z in [-16,-18]:
+			rod(s,Vector3(gate,0,edge_z),Vector3(gate,2.4,edge_z),0.065,GOLD,true)
+		s.solid(Vector3(gate,2.61,-17),Vector3(0.14,0.42,2),DARK)
+		for direction in [-1,1]:
+			var label := ("KÜCHE" if gate<4 else "TERRASSE") if direction>0 else ("TERRASSE" if gate<4 else "WINTERGARTEN")
+			s.sign_at(s,label,Vector3(gate+direction*0.08,2.61,-17),direction*PI/2,0.13,CYAN)
 	rail(Vector3(3.75,0,-19.5),Vector3(25.75,0,-19.5))
 	s.solid(Vector3(15.75,1.6,-14),Vector3(20,3.2,0.1),DARK)
 	for k in [-1,1]:
@@ -203,13 +235,20 @@ func conservatory():
 	for edge in [[a.x,b.y,a.x,a.y],[a.x,a.y,b.x,a.y],[b.x,a.y,b.x,b.y]]:
 		var u := Vector3(edge[0],0,edge[1])
 		var v := Vector3(edge[2],0,edge[3])
-		pane((u+v)*0.5+Vector3.UP*4,(v-u).abs()+Vector3(0.08,8,0.08))
+		var west := u.x==a.x and v.x==a.x
+		if west:
+			pane(Vector3(a.x,4,-13),Vector3(0.08,8,6))
+			pane(Vector3(a.x,4,-18.75),Vector3(0.08,8,1.5))
+			pane(Vector3(a.x,5.4,-17),Vector3(0.08,5.2,2))
+		else:
+			pane((u+v)*0.5+Vector3.UP*4,(v-u).abs()+Vector3(0.08,8,0.08))
 		# The western end meets the maintenance walkway, leave the last 4 m open.
 		var rail_start := Vector3(a.x,H,-14) if u.x==a.x and u.z==b.y else u+Vector3.UP*H
 		rail(rail_start,v+Vector3.UP*H)
 		for j in 5:
 			var p := u.lerp(v,j/5.0)
-			rod(s,p,p+Vector3.UP*8,0.12,RIB)
+			var trim := 2.8 if west and p.z< -16 and p.z> -18 else 0.0
+			rod(s,p+Vector3.UP*trim,p+Vector3.UP*8,0.12,RIB)
 			for k in [0.0,1.0]:
 				var foot: Vector3 = p+(v-u)*k/5
 				rod(s,foot+Vector3.UP*5,p+(v-u)*0.1+Vector3.UP*8,0.065,GOLD)
@@ -358,6 +397,8 @@ func canopy(body: Node3D):
 	return rig
 
 func update(world: Dictionary, camera: Camera3D, assist: bool):
+	skylight.rotation.x = world.skylight*1.72
+	salon_line.visible = world.skylight>0.95
 	lid.rotation.x = -world.lid*1.45
 	rope.visible = world.lid>0.92
 	var t := Time.get_ticks_msec()*0.001

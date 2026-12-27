@@ -31,12 +31,14 @@ func run():
 		game.ui.entry.selected = game.UI.Entry.CATERING
 	if kind=="righost":
 		game.ui.entry.selected = game.UI.Entry.GONDOLA
-	var local := kind in ["cargo","upper","stairs","rig","guest","plant","ops","wing","annex"]
+	var local := kind in ["cargo","upper","stairs","rig","guest","plant","ops","wing","annex","special"]
 	var mode := "host" if kind.ends_with("host") else "join"
 	game.start("solo" if local or kind=="solo" else mode)
 	game.manual = true
 	if kind.begins_with("squad"):
 		await squad_checks(kind=="squadhost")
+	elif kind=="special":
+		await special_checks()
 	elif kind=="annex":
 		await annex_checks()
 	elif kind=="wing":
@@ -67,7 +69,9 @@ func run():
 		var ready := await wait_for(func(): return game.connected and game.runners.size()==2,12)
 		verify(ready,"two runners on "+kind)
 		if ready:
-			if kind.begins_with("plant"):
+			if kind.begins_with("special"):
+				await special_team(kind=="specialhost")
+			elif kind.begins_with("plant"):
 				await plant_team(kind=="planthost")
 			elif kind.begins_with("rig"):
 				await facade_team(kind=="righost")
@@ -390,6 +394,72 @@ func choose(action: String, aim: Vector2, response := ""):
 	game.mission.act(1,action,aim)
 	if response!="":
 		game.mission.act(1,response,aim)
+
+func special_checks():
+	var m = game.mission
+	var w = m.state
+	var r = game.runners[1]
+	var p = w.people[1]
+	await physics_frame
+	await physics_frame
+	r.body.position = Vector3(2.4,0,-16.93)
+	await route([[26.6,-16.93],[26.6,-16.34],[31.55,-16.34],[31.55,-9.4]])
+	verify(r.body.position.z> -10,"kitchen to gallery via terrace and conservatory")
+	await route([[31.55,-16.34],[26.6,-16.34],[26.6,-16.93],[2.4,-16.93]])
+	verify(r.body.position.x<3.75,"return through both terrace gates")
+	w.lid = 1.0
+	for key in ["pyramid","atrium","balcony","rungs","ascender","basejump"]:
+		var south: bool = key in ["balcony","basejump"]
+		r.body.position = m.special.anchors[key]+Vector3.BACK*(-1.04 if south else 1.04)
+		if key=="rungs":
+			r.body.position.z = -15.36
+		r.aim = Vector2(PI if south or key=="rungs" else 0,0)
+		if key=="basejump":
+			choose(key,r.aim,"bluff")
+			verify(p.route=="","jump requires carrier")
+			w.carrier = 1
+		choose(key,r.aim,"bluff")
+		verify(p.route==key,"attached "+key)
+		if key=="pyramid":
+			verify(w.alert==1,"alarm contact")
+			m.escalate(6)
+			w.blackout = 90
+		for i in 860:
+			if p.transit<=0:
+				break
+			await physics_frame
+		verify(p.route=="" and r.body.position.distance_to(m.special.targets[key])<0.08,"arrived "+key+" at "+str(r.body.position))
+	verify(w.done and w.extraction=="Fallschirm" and w.escaped==1,"jump extraction in lockdown")
+
+func special_team(hosting: bool):
+	var m = game.mission
+	var w = m.state
+	var id = game.multiplayer.get_unique_id()
+	var top := Vector3(4.7,8,-13.1)
+	var bottom := Vector3(4.7,0,-15.36)
+	if hosting:
+		var peer = game.runners.keys().filter(func(k): return k!=1)[0]
+		game.runners[1].body.position = top+Vector3.RIGHT*1.12
+		game.runners[peer].body.position = bottom
+		verify(await wait_for(func(): return w.people[peer].route=="rungs",10),"client starts climb")
+		choose("ladder",Vector2.ZERO)
+		verify(w.people[1].phase=="","no opposing descent")
+		verify(await wait_for(func(): return w.people[peer].route=="",9),"ladder released")
+		game.runners[1].body.position = Vector3(27.5,8,13.2)
+		game.runners[peer].body.position = Vector3(28.6,8,13.2)
+		w.carrier = peer
+		verify(await wait_for(func(): return w.people[1].route=="basejump"),"both jumping")
+		verify(await wait_for(func(): return game.runners.size()==1,9),"lost carrier")
+		verify(w.carrier==0 and w.bag.y>8 and not w.done and w.people[1].route=="" and game.runners[1].body.position.y==8,"crew and case recovered on roof")
+	else:
+		game.look = Vector2(PI,0)
+		verify(await wait_for(func(): return game.runners[id].body.position.distance_to(bottom)<0.2),"client at ladder")
+		game.send_action("rungs")
+		game.send_action("bluff")
+		verify(await wait_for(func(): return m.state.carrier==id,11),"client has case")
+		game.send_action("basejump")
+		game.send_action("bluff")
+		verify(await wait_for(func(): return game.runners[id].body.position.y< -10),"synchronized fall")
 
 func cargo_team(is_host: bool):
 	var m = game.mission

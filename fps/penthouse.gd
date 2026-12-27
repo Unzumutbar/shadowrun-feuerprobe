@@ -228,7 +228,7 @@ func terrace():
 		var edge: Vector3 = at+Vector3.RIGHT*side*r[2]/2
 		s.block(s,edge+Vector3.UP*0.53,Vector3(0.11,0.12,depth),ICE,true)
 		s.light(edge+Vector3.UP*1.0,ICE,1.35,4)
-		sofa(Vector3(x+side*7.58,4,13.4),"738793")
+		sofa(Vector3(x+side*6.58,4,13.4),"738793")
 	s.block(s,Vector3(x,4.52,r[1]),Vector3(r[2],0.08,0.1),ICE,true)
 	s.sign_at(s,"SKYCAB    /    ←    EMPFANG",Vector3(5.85,5.6,9.7),PI/2,0.17,ICE)
 

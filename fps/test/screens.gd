@@ -146,7 +146,11 @@ func run():
 		["ring",Vector3(7.5,-4,-16.3),-1.42,-0.1],
 		["duct",Vector3(36.76,-4,-13.21),2.27,-0.07],
 		["grille",Vector3(35.85,-4,-11.25),PI/2,0.19],
-		["inside",Vector3(27.5,-4,-11.25),PI/2,-0.3]
+		["inside",Vector3(27.5,-4,-11.25),PI/2,-0.3],
+		["pyramid",Vector3(16.25,8,-10.85),PI,-0.04],
+		["terracegate",Vector3(22.5,0,-17.35),-PI/2,0.07],
+		["basejump",Vector3(28.6,8,12.9),PI,-0.18],
+		["belay",Vector3(24.62,4,12.85),PI,-0.22]
 	]:
 		player.body.position = spot[1]
 		game.look = Vector2(spot[2],spot[3])

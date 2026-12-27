@@ -84,7 +84,14 @@ Vor **Solo / Der Koffer** oder **LAN-Runde hosten** den Einstieg **Fallschirm** 
 3. **Wintergarten** – Nach Norden zum türkis eingerahmten Glasfeld gehen. Mit E die klemmende Luke lösen, nach dem Öffnen erneut E drücken und am Seil auf 111 absteigen. Der Durchgang im Süden führt direkt in die Galerie zu Dr. Venn.
 4. **Außenleiter** – Alternativ den goldenen Pfeilen am Nordrand nach Westen folgen und mit E zur Terrasse absteigen. Nach Süden geht es durch den Personalflur zum Eventbüro. Pro Seil oder Leiter kann eine Person gleichzeitig absteigen. Die Crew kann beide Wege parallel nutzen.
 
-Dach, VIP-Ebene, Wintergarten und Gala liegen in derselben Szene. Während des Abstiegs bleibt die Blickrichtung frei. Die Gewitternacht ist visuell umgesetzt. Flugphysik und Rettungswinde sind vereinfacht, der Einstieg durch die Luke und über die Leiter folgt festen Bahnen. Die Glaspyramide ist ein Oberlicht.
+## Über die Fassade und durchs Atrium
+
+Die markierten Zugänge mit E prüfen, mit 1 bestätigen oder mit 3 abbrechen. Die Bewegungen folgen festen Bahnen mit freiem Blick. Auch bei Lockdown bleiben diese Wege offen.
+
+- **Nordterrasse** – Auf 111 von der Küche nach Osten über die Terrasse in den Wintergarten und durch den südlichen Ausgang in die Galerie gehen. Beide Durchgänge sind in beiden Richtungen begehbar. Die Außenleiter und das Seil unter der geöffneten Wintergartenluke führen wieder aufs Dach. Gegenverkehr muss warten.
+- **Glaspyramide** – An der Nordseite des Oberlichts die Klappe lösen und direkt in den Salon auf 111 abseilen. Der Alarmkontakt kostet beim ersten Öffnen einen Alert-Punkt, außer während eines Stromausfalls. Vom südlichen Geländer des Atriums auf 112 führt ein zweites Seil hinunter.
+- **Sky-Terrasse** – Rechts am östlichen Sofa vorbei zur südöstlichen Ecke gehen. Das schräge Seil führt auf den Privatbalkon auf 111. Die drei Abseilwege sind Einbahnstraßen.
+- **Fallschirmflucht** – Am südöstlichen Dachrand bei den türkisen Pfeilen sammeln. Der Kofferträger startet den gemeinsamen Absprung. Wer höchstens drei Meter von der Markierung entfernt und handlungsfähig ist, springt mit. Die Schirme öffnen automatisch. Erst die Landung auf Straßenniveau beendet den Run. Bei Verbindungsabbruch des Kofferträgers kehren die anderen zum Absprungpunkt zurück.
 
 ## Der erste vollständige Run
 
