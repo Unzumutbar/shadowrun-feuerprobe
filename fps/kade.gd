@@ -100,7 +100,7 @@ func step(m,dt: float):
 		p.clearance = maxf(0,p.clearance-dt)
 		var pos: Vector3 = m.game.runners[id].body.position
 		var delta: Vector3 = pos-k.at
-		var seen: bool = k.distracted<=0 and p.phase=="" and p.vehicle=="" and p.transit<=0 and absf(pos.y)<0.2 and delta.length()<6.5 and forward.dot(delta.normalized())>0.48
+		var seen: bool = k.distracted<=0 and p.down<=0 and p.phase=="" and p.vehicle=="" and p.transit<=0 and absf(pos.y)<0.2 and delta.length()<6.5 and forward.dot(delta.normalized())>0.48
 		if seen and p.mask>0 and delta.length()>1.75:
 			seen = false
 		if seen:

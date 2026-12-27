@@ -39,6 +39,10 @@ func display(m,id: int):
 				mark(m,m.sensor,"Kamera",AMBER,13)
 			if not w.destroyed and w.stun<=0:
 				mark(m,m.venue.bot,"Wächter",AMBER,13)
+			if m.response.on_site(w):
+				for i in 2:
+					if m.response.able(w,i):
+						mark(m,m.response.position(w,i)+Vector3.UP*1.5,"Eingreifteam",AMBER,13)
 			if w.sensor_time<=0:
 				for x in m.scene.plan.run.beams:
 					mark(m,Vector3(x,-2.62,8.5),"Laser",AMBER,12)
@@ -54,7 +58,7 @@ func display(m,id: int):
 				mark(m,m.wardrobe.attendants[i].position+Vector3.UP*1.5,"Personal",VIOLET,14,false)
 			for peer in m.game.runners:
 				if id!=peer and w.people.has(peer):
-					mark(m,m.game.runners[peer].body.position+Vector3.UP*1.5,"Crew · "+("verletzt" if w.people[peer].injury>0 else "stabil"),ICE,14,false)
+					mark(m,m.game.runners[peer].body.position+Vector3.UP*1.5,"Crew · "+("am Boden" if w.people[peer].down>0 else ("verletzt" if w.people[peer].injury>0 else "stabil")),ICE,14,false)
 			mark(m,g.watcher(w),"Watcher",AMBER,14,false)
 			if not w.unlocked:
 				mark(m,m.venue.gate.position,"Manabarriere",VIOLET,14,false)

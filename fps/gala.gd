@@ -105,6 +105,25 @@ func venn_at(w: Dictionary) -> Vector3:
 	var d: float = (w.gala.clock-w.gala.evac)*WALK if evacuating(w) else 0.0
 	return escape.sample_baked(minf(d,escape.get_baked_length()))
 
+# Where a guest stands right now. The injured stay where they were hit.
+func spot(w: Dictionary,i: int) -> Vector3:
+	if w.hurt.has(i):
+		return w.hurt[i][0]
+	var path := routes[i]
+	if not evacuating(w):
+		return path.get_point_position(0)
+	return path.sample_baked(clampf((w.gala.clock-w.gala.evac-delays[i])*WALK,0,path.get_baked_length()))
+
+func aimed(m,eye: Vector3,beam: Vector3) -> Array:
+	var best := [-1,INF]
+	for i in count:
+		if m.state.hurt.has(i):
+			continue
+		var distance: float = m.Rescue.aimed(eye,beam,spot(m.state,i))
+		if distance>=0 and distance<best[1] and m.visible_between(eye,eye+beam*distance):
+			best = [i,distance]
+	return best
+
 func listening_group(m,id: int,aim: Vector2) -> int:
 	var g: Dictionary = m.state.gala
 	var pos: Vector3 = m.game.runners[id].body.position
@@ -226,7 +245,10 @@ func draw(m):
 		var look: Vector3 = GROUPS[group]-point
 		var duck := 0.0
 		var running := false
-		if g.evac>=0:
+		if w.hurt.has(i):
+			point = w.hurt[i][0]
+			duck = 1.0
+		elif g.evac>=0:
 			var elapsed: float = shown-g.evac
 			var distance := (elapsed-delays[i])*WALK
 			var length := path.get_baked_length()

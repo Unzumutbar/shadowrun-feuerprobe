@@ -9,6 +9,7 @@ const PORT := 20801
 const SPAWNS := [-1.6,1.6,-3.3,2.85]
 const EYE := 1.65
 const RADIUS := 0.30
+const TINTS := [Stage.ICE,Stage.GOLD,"ed89ac","8fafff"]
 var ui := UI.new()
 var cam := Camera3D.new()
 var stage: Stage
@@ -93,7 +94,7 @@ func start(kind: String):
 	mode = kind
 	if kind!="solo":
 		var net := ENetMultiplayerPeer.new()
-		if kind=="host" and Array(OS.get_cmdline_user_args()).any(func(arg): return arg in ["host","skyhost","cargohost","upperhost","righost","planthost","specialhost","squadhost","crewhost","kithost","galahost"]):
+		if kind=="host" and Array(OS.get_cmdline_user_args()).any(func(arg): return arg in ["host","skyhost","cargohost","upperhost","righost","planthost","specialhost","squadhost","crewhost","kithost","galahost","rescuehost"]):
 			net.set_bind_ip("127.0.0.1")
 		var err := net.create_server(PORT,3) if kind=="host" else net.create_client(address,PORT)
 		if err!=OK:
@@ -206,7 +207,7 @@ func add_runner(id: int, slot: int, pos := Vector3(-1.6,0,-0.75)):
 	if id==multiplayer.get_unique_id():
 		look = Vector2(yaw,0)
 	else:
-		var tint: String = [Stage.ICE,Stage.GOLD,"ed89ac","8fafff"][slot]
+		var tint: String = TINTS[slot]
 		for side in [-1,1]:
 			stage.block(body,Vector3(0.13*side,0.44,0),Vector3(0.19,0.83,0.22),Stage.INK)
 			stage.block(body,Vector3(0.256*side,1.15,0),Vector3(0.12,0.57,0.19),Stage.STEEL).set_meta("jacket",true)
@@ -222,6 +223,7 @@ func add_runner(id: int, slot: int, pos := Vector3(-1.6,0,-0.75)):
 		# Initial world state can arrive on the mission channel before spawn.
 		mission.jump.add(id,mission.state.people[id])
 		mission.gear.build_drone(id,stage)
+		mission.rescue.build(id,self)
 
 func _unhandled_input(event: InputEvent):
 	if mode.is_empty():
@@ -290,6 +292,8 @@ func follow():
 	if not mission.training:
 		mission.gear.camera(mission,multiplayer.get_unique_id(),cam)
 	cam.rotation = Vector3(look.y,look.x,0)
+	if not mission.training:
+		mission.rescue.camera(mission,multiplayer.get_unique_id(),cam)
 
 func can_use(pos: Vector3, aim: Vector2) -> bool:
 	# Aim at the portal or reader, even when the leaf is hidden inside its pocket.
@@ -316,7 +320,7 @@ func operate(id: int, open: bool, aim: Vector2):
 		return
 	if not mission.training:
 		var p = mission.state.people[id]
-		if p.transit>0 or p.changing>0 or mission.gear.busy(p):
+		if p.down>0 or p.transit>0 or p.changing>0 or mission.gear.busy(p):
 			return
 	if not can_use(runners[id].body.position,aim):
 		return
@@ -396,7 +400,8 @@ func simulate(dt: float):
 			states[id] = body.transform
 			continue
 		if not mission.training and (mission.special.simulate(mission,id,r) or mission.dispatch.simulate(mission,id,r)
-				or mission.wing.simulate(mission,id,r) or mission.maintenance.simulate(mission,id,r) or mission.jump.simulate(id,r,dt)):
+				or mission.wing.simulate(mission,id,r) or mission.maintenance.simulate(mission,id,r) or mission.jump.simulate(id,r,dt)
+				or mission.rescue.simulate(mission,id,r,dt)):
 			states[id] = body.transform
 			continue
 		var v := Vector3(r.axis.x,0,r.axis.y).rotated(Vector3.UP,r.aim.x)*(1.45 if r.low else 3.25)

@@ -1,4 +1,4 @@
-param([string]$Godot = "$PSScriptRoot\..\..\.godot-tools\Godot_v4.8-stable_win64_console.exe", [switch]$SquadOnly, [switch]$MatrixOnly, [switch]$CrewOnly, [switch]$KitOnly, [switch]$GalaOnly)
+param([string]$Godot = "$PSScriptRoot\..\..\.godot-tools\Godot_v4.8-stable_win64_console.exe", [switch]$SquadOnly, [switch]$MatrixOnly, [switch]$CrewOnly, [switch]$KitOnly, [switch]$GalaOnly, [switch]$RescueOnly)
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path "$PSScriptRoot\..").Path
 $engine = (Get-Command $Godot).Source
@@ -11,9 +11,13 @@ function Start-RunnerCheck([string]$Role) {
     if ($Role -like 'crew*') { $argsForTest = $argsForTest.Replace('res://test/check.gd', 'res://test/crew.gd') }
     if ($Role -like 'kit*') { $argsForTest = $argsForTest.Replace('res://test/check.gd', 'res://test/kit.gd') }
     if ($Role -like 'gala*') { $argsForTest = $argsForTest.Replace('res://test/check.gd', 'res://test/gala.gd') }
-    if ($Role -in 'crew','kit','gala') { $argsForTest = '--fixed-fps 60 ' + $argsForTest }
+    if ($Role -like 'rescue*') { $argsForTest = $argsForTest.Replace('res://test/check.gd', 'res://test/rescue.gd') }
+    if ($Role -in 'crew','kit','gala','rescue') { $argsForTest = '--fixed-fps 60 ' + $argsForTest }
     if ($Role -in 'solo','cargo','upper','guest','rig','plant','ops','wing','annex','special') { $argsForTest = '--fixed-fps 60 ' + $argsForTest }
-    Start-Process -FilePath $engine -ArgumentList $argsForTest -PassThru -WindowStyle Hidden -RedirectStandardOutput "$logs\$Role.log" -RedirectStandardError "$logs\$Role.err.log"
+    $process = Start-Process -FilePath $engine -ArgumentList $argsForTest -PassThru -WindowStyle Hidden -RedirectStandardOutput "$logs\$Role.log" -RedirectStandardError "$logs\$Role.err.log"
+    # Windows PowerShell 5.1 only keeps the exit code once the handle was read.
+    $null = $process.Handle
+    $process
 }
 
 function Confirm-RunnerCheck($Process, [string]$Role) {
@@ -71,8 +75,21 @@ function Test-Gala {
     Confirm-RunnerCheck $client galajoin
 }
 
+function Test-Rescue {
+    Confirm-RunnerCheck (Start-RunnerCheck rescue) rescue
+    $server = Start-RunnerCheck rescuehost
+    Start-Sleep -Milliseconds 900
+    $client = Start-RunnerCheck rescuejoin
+    Confirm-RunnerCheck $server rescuehost
+    Confirm-RunnerCheck $client rescuejoin
+}
+
 node "$root\tools\level.cjs" --check
 if ($LASTEXITCODE -ne 0) { throw 'Layout mismatch' }
+if ($RescueOnly) {
+    Test-Rescue
+    return
+}
 if ($GalaOnly) {
     Test-Gala
     return
@@ -136,6 +153,7 @@ Start-Sleep -Milliseconds 900
 $client = Start-RunnerCheck specialjoin
 Confirm-RunnerCheck $server specialhost
 Confirm-RunnerCheck $client specialjoin
+Test-Rescue
 Test-Gala
 Test-RunnerKit
 Test-RunnerCrew

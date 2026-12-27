@@ -340,6 +340,8 @@ func walk_to(x: float, z: float):
 	var destination := Vector3(x,0,z)
 	var stalled := 0
 	for tick in 1800:
+		if game.mission.state.get("team",{}).get("target",0)==1:
+			await defend()
 		var delta: Vector3 = destination-r.body.position
 		delta.y = 0
 		if delta.length()<0.04:
@@ -354,6 +356,28 @@ func walk_to(x: float, z: float):
 			break
 	r.axis = Vector2.ZERO
 	verify(false,"path blocked at %s towards %s"%[r.body.position,destination])
+
+# Free both hands, stun every guard in sight and pick the case up again.
+func defend():
+	var m = game.mission
+	var w = m.state
+	var r = game.runners[1]
+	var carrying: bool = w.carrier==1
+	r.axis = Vector2.ZERO
+	choose("drop_case",r.aim)
+	for tick in 240:
+		if w.team.target!=1:
+			break
+		for i in 2:
+			if w.team.crew[i].stun<=0:
+				var delta: Vector3 = m.response.position(w,i)+Vector3.UP*1.4-(r.body.position+Vector3.UP*game.EYE)
+				choose("pulse",Vector2(atan2(-delta.x,-delta.z),asin(delta.normalized().y)))
+		await physics_frame
+	# The second guard may still be behind a corner. walk_to() calls again.
+	verify(w.people[1].down==0 and w.team.crew.any(func(g): return g.stun>0),"runner stuns the response team in time")
+	if carrying:
+		choose("case",Vector2(r.aim.x,-1.4))
+		verify(w.carrier==1,"case recovered after the encounter")
 
 func walk_runs():
 	for social in [true,false]:

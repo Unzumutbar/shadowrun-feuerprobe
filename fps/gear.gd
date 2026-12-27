@@ -117,11 +117,18 @@ func medkit(m,id: int,aim: Vector2) -> bool:
 	var target := id
 	for peer in m.game.runners:
 		var other: Dictionary = w.people[peer]
-		if peer!=id and (other.injury>0 or other.shock>0) and m.nearby(id,m.game.runners[peer].body.position+Vector3.UP,2.7,aim):
+		var chest: Vector3 = m.game.runners[peer].body.position+Vector3.UP*(0.4 if other.down>0 else 1.0)
+		if peer!=id and (other.down>0 or other.injury>0 or other.shock>0) and m.nearby(id,chest,2.7,aim):
 			target = peer
 			break
+	var stranger: int = m.rescue.patient(m,id,aim)
+	if target==id and stranger<0:
+		m.rescue.treat(m,id,stranger)
+		return true
 	var p: Dictionary = w.people[target]
-	if p.injury<=0 and p.shock<=0:
+	if p.down>0:
+		m.rescue.recover(m,target,"Mit dem Medkit versorgt.")
+	elif p.injury<=0 and p.shock<=0:
 		m.notice(id,"Keine Verletzung. Bei Bedarf Partner in Reichweite anvisieren.")
 		return false
 	p.injury = 0.0

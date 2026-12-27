@@ -214,3 +214,5 @@ func run_hud(mission, id: int, look: Vector2, runners: Dictionary):
 	if not mission.training:
 		mission.hud(self,id,action,pos)
 		mission.gear.hud(mission,self,id)
+		mission.rescue.hud(mission,self,id)
+		mission.response.hud(mission,self,id)

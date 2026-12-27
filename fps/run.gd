@@ -19,6 +19,10 @@ const Kade = preload("res://kade.gd")
 var kade: Kade
 const Gear = preload("res://gear.gd")
 var gear: Gear
+const Rescue = preload("res://rescue.gd")
+var rescue: Rescue
+const Response = preload("res://response.gd")
+var response: Response
 var dispatch: Dispatch
 var special: Special
 var annex: Annex
@@ -32,7 +36,7 @@ var jump: Drop
 const LOWER := Vector3.DOWN*4
 const AUTH_TIME := 90.0
 const LABELS := {
-	"listen":"Gespräch belauschen",
+	"listen":"Gespräch belauschen","aid":"Verletzten helfen",
 	"venn":"Venn ansprechen","lift":"Sammlerlift benutzen","reader":"Tresorkonsole",
 	"service":"Notöffnung  /  Löst Alarm aus","case":"Koffer nehmen","loot":"Edelsteine nehmen  /  Vertragsbruch",
 	"exit":"Flucht bestätigen","book":"Skycab reservieren","suite":"Privaten Leser prüfen",
@@ -56,6 +60,8 @@ func _init(session):
 	wardrobe = Wardrobe.new(scene,venue,delivery.Garage.Y,state)
 	kade = Kade.new(scene,venue,state)
 	gear = Gear.new(self)
+	rescue = Rescue.new(state)
+	response = Response.new(scene,venue,state)
 	maintenance = Maintenance.new(scene,venue)
 	state.merge({
 		blackout=0.0,vent_open=false,
@@ -76,9 +82,11 @@ func add(id: int):
 	kade.add(state.people[id])
 	gear.add(id,state.people[id],scene)
 	state.people[id].merge({choice="",route="",stop=0.0,transit=0.0,shock=0.0,exposure=0.0,confirm=0.0,injury=0.0,transponder=false})
+	rescue.add(self,id)
 
 func remove(id: int, pos: Vector3):
 	gear.remove(id)
+	rescue.remove(self,id)
 	jump.air.erase(id)
 	if state.people.has(id):
 		pos = transit.safe_drop(state,id,pos)
@@ -99,7 +107,7 @@ func mobility(id: int) -> float:
 	if state.done or p.transit>0 or p.shock>0 or p.hold>0:
 		return 0
 	var foam := 0.62 if ops.foamed(state,game.runners[id].body.position) else 1.0
-	return gear.speed(p)*foam*(0.8 if state.carrier==id else 1.0)*(0.58 if p.injury>0 else 1.0)
+	return gear.speed(p)*rescue.mobility(p)*foam*(0.8 if state.carrier==id else 1.0)*(0.58 if p.injury>0 else 1.0)
 
 func draw():
 	super()
@@ -121,6 +129,8 @@ func draw():
 			var body: CharacterBody3D = game.runners[id].body
 			var route: String = state.people.get(id,{}).get("route","")
 			body.visible = route not in Dispatch.RIDES and not (route=="duct" and body.position.y> -3.12)
+		rescue.draw(self)
+		response.draw(self)
 
 func focus(id: int, aim: Vector2) -> String:
 	if state.done or not state.people.has(id):
@@ -135,8 +145,12 @@ func focus(id: int, aim: Vector2) -> String:
 		return "recover"
 	if p.phase!="":
 		return ""
+	if p.down>0 or rescue.occupied(p):
+		return ""
 	if gear.busy(p):
 		return "device" if gear.scanning(p) else ""
+	if rescue.patient(self,id,aim)!=0:
+		return "aid"
 	var down := pos.y< -2
 	if state.carrier==0 and nearby(id,state.bag,2.1,aim):
 		return "case"
@@ -243,14 +257,32 @@ func ride(id: int):
 func weapon(id: int, action: String, aim: Vector2):
 	var p: Dictionary = state.people[id]
 	var pos: Vector3 = game.runners[id].body.position
-	if absf(pos.y)<0.2 and pos.x>5.75 and pos.x<38.75 and pos.z>=-10 and pos.z<7 and state.carrier!=id:
-		gala.noise(self,id,pos+Vector3.UP*1.45,action=="fire")
+	var eye := pos+Vector3.UP*(1.0 if game.runners[id].low else 1.65)
+	var beam := Vector3.FORWARD.rotated(Vector3.RIGHT,aim.y).rotated(Vector3.UP,aim.x)
+	if absf(pos.y)<0.2 and state.carrier!=id:
+		var lethal := action=="fire"
+		var guard := response.aimed(self,eye,beam)
+		var guest := gala.aimed(self,eye,beam) if lethal else [-1,INF]
+		var bystander: bool = guest[0]>=0 and guest[1]<guard[1]
+		if guard[0]>=0 and not bystander:
+			if p.recoil<=0:
+				p.recoil = 0.7
+				p.hostile = 20.0
+				response.strike(self,id,guard[0],lethal)
+			return
+		if bystander:
+			p.hostile = 20.0
+			state.hurt[guest[0]] = [gala.spot(state,guest[0]),false]
+		if pos.x>5.75 and pos.x<38.75 and pos.z>=-10 and pos.z<7:
+			gala.noise(self,id,pos+Vector3.UP*1.45,lethal)
+		if bystander:
+			if not state.alarm:
+				escalate(4)
+			notice(id,"Gast getroffen · Versorgung nötig · Das Honorar sinkt.")
 		return
 	if pos.y> -2 or delivery.in_p2(pos) or state.destroyed or state.carrier==id:
 		return
-	var eye := pos+Vector3.UP*(1.0 if game.runners[id].low else 1.65)
 	var delta := venue.bot-eye
-	var beam := Vector3.FORWARD.rotated(Vector3.RIGHT,aim.y).rotated(Vector3.UP,aim.x)
 	var hit := delta.length()<14 and beam.dot(delta)>0 and delta.cross(beam).length()<0.52 and visible_between(eye,venue.bot)
 	if action=="fire":
 		escalate(4)
@@ -267,13 +299,19 @@ func act(id: int, action: String, aim: Vector2):
 		return
 	var p: Dictionary = state.people[id]
 	var pos: Vector3 = game.runners[id].body.position
-	if p.shock>0 or p.transit>0:
+	if p.down>0 or p.shock>0 or p.transit>0:
+		return
+	if rescue.occupied(p):
+		if action=="cancel":
+			rescue.release(p)
 		return
 	if not gear.busy(p) and jump.action(id,p,action):
 		return
 	if gear.interact(self,id,action,aim):
 		return
 	var here := focus(id,aim)
+	if rescue.interact(self,id,action,here,aim):
+		return
 	if wardrobe.interact(self,id,action,here,aim):
 		return
 	if kade.interact(self,id,action,here):
@@ -426,9 +464,15 @@ func finish(via := "Glasaufzug",aboard := []):
 			state.escaped += 1
 	if not aboard.is_empty():
 		state.escaped = aboard.size()
-	state.pay = (6 if state.alert<=1 else (5 if state.alert<=5 else 3))-int(state.loot)
+	# Injured guests or staff cost as much as a lockdown, even when treated.
+	var fee := 6 if state.alert<=1 else (5 if state.alert<=5 else 3)
+	state.pay = (fee if state.hurt.is_empty() else 3)-int(state.loot)
 	if state.opened or state.loot:
 		state.verdict = "Veyrath lehnt die Crew ab · Vertragsbruch"
+	elif rescue.untreated(state)>0:
+		state.verdict = "Veyrath lehnt die Crew ab · Verletzte zurückgelassen"
+	elif not state.hurt.is_empty():
+		state.verdict = "Auftrag erfüllt · Verletzte wurden versorgt"
 	elif state.alert<=1 and state.escaped==state.total:
 		state.verdict = "Veyrath bietet euch einen Folgeauftrag an"
 	else:
@@ -446,15 +490,14 @@ func security(id: int, pos: Vector3, dt: float):
 				escalate(4)
 				notice(id,"Lichtschranke ausgelöst. Alarm!")
 	var reach := 2.8 if ops.foamed(state,pos) else 6.0
-	if state.destroyed or state.stun>0 or p.transponder or pos.distance_to(venue.bot)>reach or (not state.alarm and p.low) or gear.protected_by_crew(self,pos):
+	if state.destroyed or state.stun>0 or p.transponder or not rescue.targetable(p) or pos.distance_to(venue.bot)>reach or (not state.alarm and p.low) or gear.protected_by_crew(self,pos):
 		p.exposure = 0.0
 		return
 	p.exposure += dt
 	if p.exposure>=2.4:
 		p.exposure = 0.0
 		if state.alarm:
-			p.injury = 4.0
-			notice(id,"Wächter feuert · Bewegung für 4 s verlangsamt.")
+			rescue.hit(self,id,"Wächter feuert")
 		else:
 			p.shock = 1.2
 			notice(id,"Betäubungstreffer · 1,2 s bewegungsunfähig.")
@@ -470,6 +513,8 @@ func step(dt: float):
 	dispatch.step(self,dt)
 	wardrobe.step(self,dt)
 	kade.step(self,dt)
+	rescue.step(self,dt)
+	response.step(self,dt)
 	ops.step(state,dt)
 	state.blackout = maxf(0,state.blackout-dt)
 	if state.alert>=6:

@@ -8,11 +8,11 @@ const TIPS := [
 	"12 s schwerer erkennbar. Kameras bleiben aktiv.",
 	"Gerät anvisieren und mit E einen lokalen Eingriff starten.",
 	"Mit WASD und Blickrichtung 20 s erkunden. Erneut drücken für Rückkehr.",
-	"Schützt die Crew im Umkreis von 5 m für 12 s vor der Wächterdrohne.",
+	"Schützt die Crew im Umkreis von 5 m für 12 s vor Drohne und Eingreifteam.",
 	"Lenkt Kade und die Bürowache 10 s ab. Gäste in der Nähe drehen sich um.",
 	"Zeigt 15 s lang Wachen, Kameras und aktive Lichtschranken.",
 	"Zeigt 15 s lang Auren und den Watcher. Vorsicht vor der Manabarriere.",
-	"Versorgt einen verletzten Partner im Blickfeld oder dich selbst."
+	"Versorgt sofort: Partner, verletzte Gäste oder dich selbst. Hilft auch am Boden."
 ]
 const MASS := [0,1,1,2,2,2,1,1,1,1]
 const DURATION := [0,35,12,16,20,12,0,15,15,0]

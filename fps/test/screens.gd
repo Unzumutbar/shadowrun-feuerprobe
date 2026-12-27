@@ -10,9 +10,63 @@ func shot(id):
 	var filename = ProjectSettings.globalize_path("res://build/"+id+".png")
 	root.get_texture().get_image().save_png(filename)
 
+# Set up the moments around a hit without waiting for the response team.
+func rescue_shots():
+	game.lobby()
+	game.ui.entry.selected = game.UI.Entry.SERVICE
+	game.ui.loadout.choose(0)
+	game.start("solo")
+	game.manual = true
+	var hall := Vector3(20,0,-0.75)
+	game.runners[1].body.position = hall
+	game.add_runner(7,1,hall+Vector3(1.5,0,0.2))
+	await physics_frame
+	await physics_frame
+	var m = game.mission
+	var w = m.state
+	game.set_physics_process(false)
+	m.rescue.fall(m,7)
+	for p in w.people.values():
+		p.ttl = 0.0
+	game.look = Vector2(-1.5,-0.5)
+	game.send_action("aid")
+	await frame("firstaid")
+	w.people[1].choice = ""
+	w.alarm = true
+	w.alert = 4
+	m.gala.step(m,0.1)
+	m.gala.step(m,25)
+	w.team.eta = 0.0
+	w.team.at = m.response.beat.get_closest_offset(hall+Vector3.RIGHT*7)
+	w.team.yaw = PI/2
+	for i in 2:
+		w.team.crew[i].d = w.team.at-i*m.response.SPACING
+	w.team.target = 1
+	w.team.aim = 1.4
+	game.look = Vector2(-1.5,-0.06)
+	await frame("response")
+	w.team.crew[1].stun = 9.0
+	w.team.target = 0
+	w.hurt[32] = [hall+Vector3(2.6,0,-1.5),false]
+	await frame("casualty")
+	m.rescue.fall(m,1)
+	w.people[1].ttl = 0.0
+	await frame("downed")
+	game.set_physics_process(true)
+
+func frame(id: String):
+	game.follow()
+	game.mission.draw()
+	game.ui.run_hud(game.mission,1,game.look,game.runners)
+	await shot(id)
+
 func run():
 	game = load("res://main.tscn").instantiate()
 	root.add_child(game)
+	if "rescue" in OS.get_cmdline_user_args():
+		await rescue_shots()
+		quit()
+		return
 	await shot("lobby")
 	game.ui.loadout.choose(3)
 	await shot("loadout")
@@ -236,4 +290,5 @@ func run():
 		player.aim = game.look
 		game.send_action("kit_q")
 		await shot("view"+str(role))
+	await rescue_shots()
 	quit()
