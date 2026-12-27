@@ -8,6 +8,7 @@ const PAPER = "efede4"
 var plan: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://layout.json"))
 var palette := {}
 var door: StaticBody3D
+var env: Environment
 var indicators := []
 var aperture := 0.0
 var half: float = plan.doorway / 2.0
@@ -69,7 +70,7 @@ func light(pos: Vector3, tint: String, power: float, reach: float):
 
 func environment(sky: String, ambient: float):
 	var world := WorldEnvironment.new()
-	var env := Environment.new()
+	env = Environment.new()
 	env.background_mode = Environment.BG_COLOR
 	env.background_color = Color(sky)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
@@ -110,10 +111,11 @@ func office(full := false):
 		# Service double door at y=400..430, plus the foyer entrance.
 		wall(end,(north+back)/2,0.14,back-north)
 		wall(end,south/2,0.14,south)
+		# The north end of the service hall opens onto the escape ladder.
 	else:
 		wall(end,(north+south)/2,0.14,south-north)
 		wall(right+width/2,south,width,0.14)
-	wall(right+width/2,north,width,0.14)
+		wall(right+width/2,north,width,0.14)
 	var p: Array = plan.passage
 	var win: Array = plan.window
 	for edge in [[north,p[1]],[p[1]+p[3],win[1]],[win[1]+win[3],south]]:

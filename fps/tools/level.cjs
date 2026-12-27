@@ -30,6 +30,14 @@ function center(r) {
 const lift=room(gala,'Sammler-|lift');
 assert.deepEqual(center(lift),center(room(vault,'Sammler-|lift')));
 const data = {
+  roof:{
+    landing:local(roof.items.find(o=>o.cls==='lz')),
+    mast:point(roof.items.find(o=>o.k==='mast')),
+    ladder:point(roof.items.find(o=>o.k==='ladder')),
+    garden:local(room(roof,'Glasdach Wintergarten')),
+    atrium:local(room(roof,'Glasdach Atrium')),
+    east:local(room(roof,'Flachdach über Suite'))
+  },
   run:{
     venn:point(gala.items.find(o=>o.k==='venn'&&!o.gm)),
     lift:center(lift), exit:center(room(gala,'Glasaufzug')),

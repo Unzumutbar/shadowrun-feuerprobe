@@ -1,7 +1,6 @@
 extends Node3D
 
 const Stage = preload("res://stage.gd")
-const Drop = preload("res://drop.gd")
 const UI = preload("res://ui.gd")
 const Mission = preload("res://mission.gd")
 const Run = preload("res://run.gd")
@@ -13,7 +12,6 @@ const RADIUS := 0.30
 var ui := UI.new()
 var cam := Camera3D.new()
 var stage: Stage
-var jump: Drop
 var mode := ""
 var connected := false
 var runners := {}
@@ -45,7 +43,6 @@ func clear():
 		remove_child(stage)
 		stage.queue_free()
 		stage = null
-		jump = null
 	runners.clear()
 	last_world.clear()
 	target_open = false
@@ -71,16 +68,11 @@ func start(kind: String):
 	if kind=="join" and not address.is_valid_ip_address():
 		ui.note.text = "Bitte die IP-Adresse des Hosts eingeben."
 		return
-	if kind=="drop":
-		clear()
-		mode = kind
-		jump = Drop.new()
-		stage = jump
-		add_child(jump)
-		jump.build()
-		jump.reset(cam)
-		capture()
-		return
+	if kind in ["drop","solo","host"]:
+		mission.jump.practice = kind=="drop"
+		mission.jump.enabled = kind=="drop" or ui.rooftop.button_pressed
+		if kind=="drop":
+			kind = "solo"
 	if kind=="training":
 		clear()
 		stage = Stage.new()
@@ -92,7 +84,7 @@ func start(kind: String):
 	mode = kind
 	if kind!="solo":
 		var net := ENetMultiplayerPeer.new()
-		if kind=="host" and OS.get_cmdline_user_args().has("host"):
+		if kind=="host" and (OS.get_cmdline_user_args().has("host") or OS.get_cmdline_user_args().has("skyhost")):
 			net.set_bind_ip("127.0.0.1")
 		var err := net.create_server(PORT,3) if kind=="host" else net.create_client(address,PORT)
 		if err!=OK:
@@ -107,8 +99,7 @@ func start(kind: String):
 func capture():
 	get_viewport().gui_release_focus()
 	ui.play()
-	if mode!="drop":
-		follow()
+	follow()
 
 func pause_menu():
 	var info := "Die LAN-Runde läuft weiter." if mode in ["host","join"] else "Pause"
@@ -142,7 +133,7 @@ func peer_joined(id: int):
 			if runners.values().any(func(r): return r.body.position.distance_to(pos)<0.68):
 				continue
 			add_runner(id,slot,pos)
-			spawn.rpc(id,slot,pos)
+			spawn.rpc(id,slot,runners[id].body.position)
 			door_state.rpc_id(id,target_open,stage.aperture)
 			return
 	multiplayer.multiplayer_peer.disconnect_peer(id)
@@ -195,6 +186,9 @@ func add_runner(id: int, slot: int, pos := Vector3(-1.6,0,-0.75)):
 	runners[id] = {body=body,slot=slot,axis=Vector2.ZERO,aim=Vector2(yaw,0),last=frame,goal=pos,low=false}
 	if not mission.state.people.has(id):
 		mission.add(id)
+	elif not mission.training:
+		# Initial world state can arrive on the mission channel before spawn.
+		mission.jump.add(id,mission.state.people[id])
 
 func _unhandled_input(event: InputEvent):
 	if mode.is_empty():
@@ -209,22 +203,18 @@ func _unhandled_input(event: InputEvent):
 		return
 	if event is InputEventMouseMotion:
 		var delta: Vector2 = event.relative*0.002
-		if mode=="drop":
-			cam.rotation.y -= delta.x
-			cam.rotation.x = clampf(cam.rotation.x-delta.y,-1.55,1.3)
-		else:
-			look.x -= delta.x
-			look.y = clampf(look.y-delta.y,-1.45,1.45)
-			follow()
+		look.x -= delta.x
+		look.y = clampf(look.y-delta.y,-1.52,1.45)
+		follow()
 	if event is InputEventMouseButton and event.pressed and connected and not mission.training:
 		if event.button_index in [MOUSE_BUTTON_LEFT,MOUSE_BUTTON_RIGHT]:
 			send_action("pulse" if event.button_index==MOUSE_BUTTON_LEFT else "fire")
 	if event is InputEventKey and event.pressed and not event.echo:
-		if mode=="drop":
-			if event.physical_keycode==KEY_SPACE:
-				jump.deployed = true
-			if event.physical_keycode==KEY_R:
-				jump.reset(cam)
+		if connected and not mission.training and event.physical_keycode in [KEY_SPACE,KEY_R,KEY_H]:
+			match event.physical_keycode:
+				KEY_SPACE: send_action("jump")
+				KEY_R: send_action("retry")
+				KEY_H: mission.jump.assist = not mission.jump.assist
 		elif connected and event.physical_keycode==KEY_F:
 			use_door()
 		elif connected and event.physical_keycode in [KEY_E,KEY_1,KEY_2,KEY_3,KEY_G,KEY_O]:
@@ -317,11 +307,12 @@ func door_state(open: bool, fraction: float):
 	stage.slide(fraction)
 
 @rpc("any_peer","unreliable_ordered")
-func motion(input: Vector2, aim: Vector2, low: bool):
+func motion(input: Vector2, aim: Vector2, low: bool, brake: bool):
 	var id := multiplayer.get_remote_sender_id()
 	if mode=="host" and runners.has(id) and input.is_finite() and aim.is_finite():
 		runners[id].axis = input.limit_length()
 		runners[id].low = low
+		runners[id].brake = brake
 		runners[id].aim = aim
 		runners[id].last = frame
 
@@ -349,6 +340,9 @@ func simulate(dt: float):
 		if id!=1 and frame-r.last>18:
 			r.axis = Vector2.ZERO
 		body.rotation.y = r.aim.x
+		if not mission.training and mission.jump.simulate(id,r,dt):
+			states[id] = body.transform
+			continue
 		var v := Vector3(r.axis.x,0,r.axis.y).rotated(Vector3.UP,r.aim.x)*(1.45 if r.low else 3.25)
 		if not mission.training:
 			v *= mission.mobility(id)
@@ -358,6 +352,8 @@ func simulate(dt: float):
 			if other==id:
 				continue
 			var delta: Vector3 = body.position-runners[other].body.position
+			if absf(delta.y)>1.83:
+				continue
 			delta.y = 0
 			var distance := delta.length()
 			if distance>2*RADIUS+dt*3.25 or distance<0.0001:
@@ -387,12 +383,7 @@ func simulate(dt: float):
 
 func _physics_process(dt: float):
 	frame += 1
-	if mode.is_empty() or (ui.panel.visible and mode in ["solo","drop"]):
-		return
-	if mode=="drop":
-		jump.step(cam,dt,axis(),Input.is_physical_key_pressed(KEY_SHIFT))
-		ui.status.text = "OSTDACH   /   %.1f m Höhe   ·   %.1f m zum Ziel   ·   Wind → 1,2 m/s"%[maxf(0,cam.position.y-EYE),jump.distance]
-		ui.prompt.text = jump.verdict+"   /   R   Neustart   ·   Esc   Menü" if jump.finished else ("WASD   Steuern   /   Shift   Bremsen" if jump.deployed else "Leertaste   Schirm öffnen   /   Auto bei 33 m")
+	if mode.is_empty() or (ui.panel.visible and mode=="solo"):
 		return
 	if not connected:
 		ui.status.text = "Verbindung läuft …    Esc   Menü"
@@ -402,9 +393,12 @@ func _physics_process(dt: float):
 		me.axis = axis()
 		me.aim = look
 		me.low = Input.is_physical_key_pressed(KEY_CTRL)
+		me.brake = Input.is_physical_key_pressed(KEY_SHIFT)
 	if mode=="join":
+		if mission.state.people.has(multiplayer.get_unique_id()) and mission.state.people[multiplayer.get_unique_id()].phase!="":
+			me.low = false
 		if frame%2==0:
-			motion.rpc_id(1,me.axis,me.aim,me.low)
+			motion.rpc_id(1,me.axis,me.aim,me.low,me.brake)
 		for r in runners.values():
 			if absf(r.body.position.y-r.goal.y)>2:
 				r.body.position = r.goal

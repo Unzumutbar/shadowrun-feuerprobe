@@ -1,6 +1,8 @@
 extends "res://mission.gd"
 
 const Venue = preload("res://venue.gd")
+const Drop = preload("res://drop.gd")
+var jump: Drop
 const LOWER := Vector3.DOWN*4
 const AUTH_TIME := 90.0
 const LABELS := {
@@ -13,7 +15,9 @@ var venue: Venue
 func _init(session):
 	super(session,false)
 	venue = Venue.new(scene)
+	jump = Drop.new(session)
 	state.merge({
+		lid=0.0, releasing=false,
 		iris=false, factor="", seconds=0.0, expired=0, unlocked=false, opening=0.0,
 		carrier=0, bag=venue.case_home+Vector3.UP*0.19, opened=false, loot=false,
 		alert=0, bypass=false, tripped=false, stun=0.0, destroyed=false,
@@ -23,9 +27,11 @@ func _init(session):
 
 func add(id: int):
 	super(id)
+	jump.add(id,state.people[id])
 	state.people[id].merge({choice="",transit=0.0,shock=0.0,exposure=0.0,confirm=0.0,injury=0.0})
 
 func remove(id: int, pos: Vector3):
+	jump.air.erase(id)
 	if state.carrier==id and not state.done:
 		put_down(pos)
 	super(id,pos)
@@ -36,7 +42,7 @@ func put_down(pos: Vector3):
 
 func mobility(id: int) -> float:
 	var p: Dictionary = state.people[id]
-	if state.done or p.transit>0 or p.shock>0:
+	if state.done or p.transit>0 or p.shock>0 or p.hold>0:
 		return 0
 	return (0.8 if state.carrier==id else 1.0)*(0.58 if p.injury>0 else 1.0)
 
@@ -44,6 +50,7 @@ func draw():
 	super()
 	if venue:
 		venue.update(state)
+		jump.update(state)
 
 func focus(id: int, aim: Vector2) -> String:
 	if state.done or not state.people.has(id):
@@ -52,6 +59,12 @@ func focus(id: int, aim: Vector2) -> String:
 	if p.transit>0 or p.shock>0:
 		return ""
 	var pos: Vector3 = game.runners[id].body.position
+	if p.phase=="edge":
+		return "recover"
+	if p.phase!="":
+		return ""
+	if pos.y>7.9:
+		return jump.focus(pos)
 	var down := pos.y< -2
 	if state.carrier==0 and nearby(id,state.bag,2.1,aim):
 		return "case"
@@ -136,6 +149,8 @@ func act(id: int, action: String, aim: Vector2):
 	var p: Dictionary = state.people[id]
 	var pos: Vector3 = game.runners[id].body.position
 	if p.shock>0 or p.transit>0:
+		return
+	if jump.action(id,p,action):
 		return
 	var here := focus(id,aim)
 	if action in ["pulse","fire"]:
@@ -245,6 +260,8 @@ func step(dt: float):
 	if state.done:
 		return
 	super(dt)
+	if state.releasing:
+		state.lid = move_toward(state.lid,1.0,dt*0.65)
 	if state.alarm:
 		state.alert = maxi(state.alert,4)
 	state.stun = maxf(0,state.stun-dt)
@@ -272,6 +289,10 @@ func step(dt: float):
 
 func objective(id: int, pos: Vector3) -> String:
 	var down := pos.y< -2
+	if not down and pos.z< -10 and pos.x>25.75:
+		return "WINTERGARTEN    /    Durch die Tür nach Süden zur Galerie"
+	if not down and pos.z< -14:
+		return "TERRASSE    /    Nach Süden durch den Personalflur zum Eventbüro"
 	if state.unlocked and state.carrier==0 and state.bag.y> -2:
 		return "Koffer auf 111 bergen   ·   %.1f m"%pos.distance_to(state.bag)
 	if state.carrier!=0:
@@ -312,6 +333,8 @@ func objective(id: int, pos: Vector3) -> String:
 
 func hud(ui, id: int, action: String, pos: Vector3):
 	var p: Dictionary = state.people[id]
+	if not state.done and jump.hud(ui,id,p,pos):
+		return
 	var zone := "110    /    SAMMLUNG" if pos.z< -2.5 else "110    /    SICHERHEIT"
 	if pos.y> -2:
 		zone = "111    /    SERVICE"

@@ -57,6 +57,24 @@ func run():
 	game.lobby()
 	game.start("drop")
 	game.set_physics_process(true)
-	game.cam.position = Vector3(-1,34,14)
+	var jump = game.mission.jump
+	var runner = game.runners[1]
+	var p = game.mission.state.people[1]
+	await shot("approach")
+	game.send_action("jump")
+	runner.body.position = jump.roof.target+Vector3(-1,30,14)
+	game.send_action("jump")
 	await shot("roof")
+	p.phase = ""
+	for spot in [
+		["landing",Vector3(31,8,7),0,-0.21],
+		["deck",Vector3(30,8,-9.6),1.53,-0.12],
+		["hatch",Vector3(32,8,-10.65),0,-0.91],
+		["garden",Vector3(32,0,-12.15),PI,0.18],
+		["flowers",Vector3(30.8,0,-10.6),0.18,0.14],
+		["ladder",Vector3(5,8,-12.9),0,-0.49]
+	]:
+		runner.body.position = spot[1]
+		game.look = Vector2(spot[2],spot[3])
+		await shot(spot[0])
 	quit()

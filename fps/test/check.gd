@@ -25,7 +25,9 @@ func run():
 	var kind := OS.get_cmdline_user_args()[0]
 	game = load("res://main.tscn").instantiate()
 	root.add_child(game)
-	game.start(kind)
+	var sky := kind.begins_with("sky")
+	game.ui.rooftop.button_pressed = sky and kind=="skyhost"
+	game.start(kind.trim_prefix("sky"))
 	game.manual = true
 	if kind=="solo":
 		await solo()
@@ -36,7 +38,9 @@ func run():
 		var ready := await wait_for(func(): return game.connected and game.runners.size()==2,12)
 		verify(ready,"two runners on "+kind)
 		if ready:
-			if kind=="host":
+			if sky:
+				await roof_team(kind=="skyhost")
+			elif kind=="host":
 				await host()
 			else:
 				await client()
@@ -130,16 +134,108 @@ func solo():
 	verify(await wait_for(func(): return game.stage.aperture==0),"close from inside")
 	game.lobby()
 	game.start("drop")
-	var jump = game.jump
-	for i in 1200:
-		jump.step(game.cam,1.0/60,Vector2.ZERO,false)
-	verify(jump.finished and jump.deployed,"automatic deployment and landing")
-	print("Landing ",jump.verdict," at ",game.cam.position)
-	jump.reset(game.cam)
-	jump.deployed = true
-	for i in 600:
-		jump.step(game.cam,1.0/60,Vector2.RIGHT,true)
-	verify(game.cam.position.x>0 and game.cam.position.y>65,"steering and braking")
+	await sky_entry()
+
+func rappel_to_gallery():
+	var m = game.mission
+	var r = game.runners[1]
+	var p = m.state.people[1]
+	verify(p.phase=="ready" and r.body.position.y>99,"aircraft start")
+	game.send_action("jump")
+	var auto_open := false
+	for tick in 750:
+		await physics_frame
+		if p.phase=="glide":
+			auto_open = true
+	verify(auto_open and p.phase=="" and absf(r.body.position.y-8)<0.02,"automatic deployment and landing")
+	print("Landing ",p.landing," at ",r.body.position)
+	await route([[31.5,-8.5],[32.25,-10.65]])
+	game.send_action("hatch")
+	for tick in 105:
+		await physics_frame
+	verify(m.state.lid==1.0,"winter garden hatch open")
+	game.send_action("hatch")
+	var previous: float = game.cam.position.y
+	var smooth := true
+	for tick in 260:
+		await physics_frame
+		if absf(game.cam.position.y-previous)>0.1:
+			smooth = false
+		previous = game.cam.position.y
+	verify(smooth and r.body.position.y<0.01 and p.phase=="","continuous descent through glass roof")
+	await route([[31.55,-11.6],[31.55,-6.45]])
+	choose("venn",Vector2(PI,0),"bluff")
+	verify(m.state.iris,"gallery and Venn reachable after rappel")
+
+func sky_entry():
+	await rappel_to_gallery()
+	var m = game.mission
+	var r = game.runners[1]
+	var p = m.state.people[1]
+	game.send_action("retry")
+	game.send_action("jump")
+	game.send_action("jump")
+	r.brake = true
+	r.axis = Vector2.RIGHT
+	for tick in 400:
+		await physics_frame
+	verify(p.phase=="glide" and r.body.position.x>31 and r.body.position.y>77,"early deployment, steering and braking")
+	r.brake = false
+	for tick in 1150:
+		await physics_frame
+	verify(p.phase=="edge","missed approach caught")
+	r.axis = Vector2.ZERO
+	game.send_action("recover")
+	for tick in 195:
+		await physics_frame
+	verify(p.phase=="" and absf(r.body.position.y-8)<0.02,"winch rescue")
+	await route([[31.5,-8.5],[28.5,-11.8],[4.7,-11.8],[4.7,-13.1]])
+	game.send_action("ladder")
+	for tick in 370:
+		await physics_frame
+	verify(p.phase=="" and absf(r.body.position.y)<0.02,"ladder descent")
+	await route([[4.75,-0.75],[-1.6,-0.75]])
+	verify(m.focus(1,Vector2.ZERO)=="loop","service corridor reachable from ladder")
+
+func roof_team(is_host: bool):
+	var id = game.multiplayer.get_unique_id()
+	var m = game.mission
+	verify(await wait_for(func(): return m.state.people.has(id) and m.state.people[id].phase=="ready"),"roof entry synchronized")
+	if not is_host:
+		await create_timer(1.7).timeout
+	game.send_action("jump")
+	if is_host:
+		await create_timer(1.1).timeout
+		var other = game.runners.keys().filter(func(k): return k!=1)[0]
+		verify(m.state.people[other].phase=="ready" and m.state.people[1].phase=="free","independent launch times")
+	var landed := await wait_for(func(): return game.runners.size()==2 and game.runners.keys().all(func(k): return m.state.people.has(k) and m.state.people[k].phase=="" and absf(game.runners[k].body.position.y-8)<0.03),16)
+	verify(landed,"both runners landed")
+	if not landed:
+		return
+	if is_host:
+		var other = game.runners.keys().filter(func(k): return k!=1)[0]
+		game.runners[1].body.position = Vector3(31.5,8,-11)
+		game.runners[other].body.position = Vector3(33,8,-11)
+		game.send_action("hatch")
+		verify(await wait_for(func(): return m.state.lid>=1,3),"shared hatch unlocked")
+		game.send_action("hatch")
+		await create_timer(1.0).timeout
+		verify(m.state.people[1].phase=="rope" and m.state.people[other].phase=="","one runner per rope")
+		game.runners[other].body.position = Vector3(4.7,8,-13.1)
+		verify(await wait_for(func(): return m.state.people.has(other) and m.state.people[other].phase=="ladder" and m.state.people[1].phase=="rope",2.5),"simultaneous ladder and rope")
+		verify(await wait_for(func(): return game.runners.has(other) and game.runners[other].body.position.y<0.1,7),"host sees teammate on terrace")
+		await create_timer(0.65).timeout
+	else:
+		var active := await wait_for(func(): return m.state.lid>=1 and m.state.people.has(1) and m.state.people[1].phase=="rope")
+		verify(active,"client sees shared hatch and rope")
+		if not active:
+			return
+		game.send_action("hatch")
+		verify(await wait_for(func(): return m.state.people[id].note.contains("belegt")),"occupied rope blocks second user")
+		verify(await wait_for(func(): return m.focus(id,game.look)=="ladder",2.5),"client reaches ladder")
+		game.send_action("ladder")
+		verify(await wait_for(func(): return game.runners.has(1) and game.runners[1].body.position.y<0.1),"client sees teammate on 111")
+		verify(await wait_for(func(): return game.runners.has(id) and game.runners[id].body.position.y<0.1),"client reaches terrace on 111")
 
 func mission_solo():
 	game.lobby()
@@ -259,8 +355,10 @@ func choose(action: String, aim: Vector2, response := ""):
 		game.mission.act(1,response,aim)
 
 func full_runs():
-	for quiet in [true,false]:
+	for entry in ["quiet","loud","roof"]:
+		var quiet: bool = entry!="loud"
 		game.lobby()
+		game.ui.rooftop.button_pressed = entry=="roof"
 		game.start("solo")
 		var m = game.mission
 		var me = game.runners[1]
@@ -268,11 +366,16 @@ func full_runs():
 		var north := Vector2.ZERO
 		await physics_frame
 		if quiet:
-			await walk_to(4.55,-0.75)
-			await route([[31.85,-0.75],[31.85,-3.9]])
-			choose("venn",north,"bluff")
+			if entry=="roof":
+				await rappel_to_gallery()
+				await route([[30.65,-6.45],[30.65,-0.75]])
+			else:
+				await walk_to(4.55,-0.75)
+				await route([[31.85,-0.75],[31.85,-3.9]])
+				choose("venn",north,"bluff")
+				await walk_to(31.85,-0.75)
 			verify(m.state.iris and not m.state.owner,"Venn before keycard")
-			await route([[31.85,-0.75],[-4.65,-0.75]])
+			await walk_to(-4.65,-0.75)
 			choose("badge",north)
 			await route([[4.55,-0.75],[4.55,0.2]])
 			choose("guard",Vector2(-2.78,0),"bluff")

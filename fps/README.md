@@ -1,6 +1,17 @@
-# Feuerprobe · M2 – Der Koffer
+# Feuerprobe · M3 – Der Sprung
 
-Im Solo- und LAN-Modus holt die Crew einen schwarzen Aktenkoffer aus der Sammlung auf 110 und flieht durch das Foyer von 111. Johnson verlangt den versiegelten Koffer und untersagt Zusatzbeute. Die frühere Keycard-Mission bleibt als eigenes Solo-Training verfügbar. Nur im Training endet der Auftrag am türkis markierten Treffpunkt im Westen. Die Sprungprobe und die Browserpläne laufen unabhängig davon.
+Im Solo- und LAN-Modus holt die Crew einen schwarzen Aktenkoffer aus der Sammlung auf 110 und flieht durch das Foyer von 111. Johnson verlangt den versiegelten Koffer und untersagt Zusatzbeute. Der Run beginnt im Personalgang oder mit einem Fallschirmsprung über der Meridian Spire. Die frühere Keycard-Mission bleibt als eigenes Solo-Training verfügbar. Nur im Training endet der Auftrag am türkis markierten Treffpunkt im Westen.
+
+## Über das Dach einsteigen
+
+Vor **Solo / Der Koffer** oder **LAN-Runde hosten** den Schalter **Dacheinstieg** einschalten. Die Wahl des Hosts gilt für alle. Ohne Schalter startet die Crew wie bisher im Personalgang. Für erste Flugversuche gibt es **Sprungprobe / Ostdach** mit Neustart über **R** und ohne Alert für Fehlanflüge.
+
+1. **Abspringen** – Jeder entscheidet selbst, wann er mit der Leertaste abspringt. Ein zweiter Druck öffnet den Schirm. Bei 33 m Resthöhe löst die Automatik aus. Mit der Maus die Flugrichtung bestimmen, mit WASD korrigieren, bei offenem Schirm mit Umschalt bremsen. H schaltet die türkise Zielhilfe um.
+2. **Landen** – Die türkisen Ecken markieren die 9 × 12 m große Landezone auf dem Ostdach. Für den ersten Versuch die anfängliche Blickrichtung halten und den Schirm automatisch öffnen lassen. Wind kann die Flugbahn versetzen. Eine harte Landung oder ein Fehlanflug erhöht den Alert um einen Punkt. Fängt die Sicherungsleine einen Runner ab, holt ihn E zurück auf das Dach.
+3. **Wintergarten** – Nach Norden zum türkis eingerahmten Glasfeld gehen. Mit E die klemmende Luke lösen, nach dem Öffnen erneut E drücken und am Seil auf 111 absteigen. Der Durchgang im Süden führt direkt in die Galerie zu Dr. Venn.
+4. **Außenleiter** – Alternativ den goldenen Pfeilen am Nordrand nach Westen folgen und mit E zur Terrasse absteigen. Nach Süden geht es durch den Personalflur zum Eventbüro. Pro Seil oder Leiter kann eine Person gleichzeitig absteigen. Die Crew kann beide Wege parallel nutzen.
+
+Dach, Wintergarten und Gala liegen in derselben Szene. Während des Abstiegs bleibt die Blickrichtung frei. Die Gewitternacht ist visuell umgesetzt. Flugphysik und Rettungswinde sind vereinfacht, der Einstieg durch die Luke und über die Leiter folgt festen Bahnen. Die Glaspyramide ist ein Oberlicht. Etage 112 hat noch keinen begehbaren Innenraum.
 
 ## Der erste vollständige Run
 
@@ -27,10 +38,9 @@ Die Wache hält ihren Posten. Bei Alarm ist der direkte Weg ins Büro weiter mö
 
 Die lokale Fassung startet per Doppelklick auf **build/Feuerprobe.exe**. Das eingebettete Spiel benötigt weder Node.js noch einen installierten Editor. Die EXE ist ein lokaler Build und wird nicht versioniert. Alternativ **project.godot** mit Godot 4.8 Standard öffnen und F5 drücken.
 
-- **Solo** startet auf 111 im Personalgang. Mit WASD bewegen und mit der Maus umsehen. Mit F auf die Tür oder den Leser zielen und öffnen oder schließen. Ein belegter Durchgang hält die Tür offen. Das Ausgabefenster liegt um die Ecke im langen Personalflur.
+- **Solo** startet standardmäßig auf 111 im Personalgang. Mit WASD bewegen und mit der Maus umsehen. Mit F auf die Tür oder den Leser zielen und öffnen oder schließen. Ein belegter Durchgang hält die Tür offen. Das Ausgabefenster liegt um die Ecke im langen Personalflur.
 - **LAN-Runde hosten** startet die Simulation für maximal vier Personen auf dem ersten PC. Esc zeigt die lokalen IPv4-Adressen an. Nur im vertrauten lokalen Netz benutzen. Es gibt keine Anmeldung oder Verschlüsselung.
 - **LAN beitreten** verbindet den zweiten PC mit der im Menü eingetragenen Adresse des Hosts über UDP 20801. Beide PCs benötigen dieselbe Fassung. Für zwei Fenster auf demselben PC die EXE zweimal öffnen und 127.0.0.1 verwenden. Bei einer Firewall-Rückfrage nur das private Netz zulassen. Keine Portweiterleitung erforderlich.
-- **Sprungprobe** startet über dem Ostdach. Maus dreht die Blick- und Flugrichtung, WASD steuert, Leertaste öffnet den Schirm, Umschalt bremst. Bei 33 m Resthöhe öffnet der Schirm automatisch. Der türkisfarbene Kreis hat 2,5 m Radius. R startet erneut.
 - **Esc** gibt die Maus frei und öffnet das Menü. Solo pausiert. In LAN-Runden läuft die Simulation weiter. Wenn der Host die Runde verlässt, kehren die Clients zur Auswahl zurück.
 
 ## Projekt und Daten
@@ -39,7 +49,7 @@ Godot 4.8 stable Standard, GDScript, Forward+, Windows x86-64. Referenzgerät f�
 
 `tools/level.cjs` übernimmt ausgewählte Raummaße, Öffnungen und Objektpositionen aus den Plänen. Für M2 gehören Venn, beide Aufzüge, die Lichtschranken, Sammlung, Tresortür und Koffer dazu. Die vereinfachten Verbindungsräume liegen in `venue.gd`. Neue Daten vom Repository-Stamm mit `node fps/tools/level.cjs` erzeugen. Das Spiel liest die mitgelieferte `layout.json`. Nur bei der Erzeugung und beim Datenvergleich wird Node.js benötigt.
 
-20 Planeinheiten entsprechen einem Meter. Im Büro dient die Schwelle als Ursprung, beim Sprung die Markierung 9. Die Tür ist 1,50 m breit, der engste Durchlass 1,10 m. Zwei Kapseln mit je 0,60 m Durchmesser passen dort nur nacheinander durch.
+20 Planeinheiten entsprechen einem Meter. Die Büroschwelle ist der gemeinsame Ursprung. Die Tür ist 1,50 m breit, der engste Durchlass 1,10 m. Zwei Kapseln mit je 0,60 m Durchmesser passen dort nur nacheinander durch. Für M3 kommen Landezone, Ostdach, Mast, Leiter und Glasdächer aus dem Dachplan. `roof.gd` baut die Geometrie, `drop.gd` steuert Anflug, Landung und Abstieg.
 
 Der Host berechnet Bewegung, Abstand, Türzustand und Kollisionen. Clients senden Richtung und Blickwinkel. Der Host überträgt Positionsstände mit 30 Hz. Türwechsel und Änderungen am Missionsstand werden zuverlässig übertragen, die Missionsdaten separat mit bis zu 10 Hz. Dies ist ein LAN-Prototyp ohne Vorhersage, Hostwechsel oder Internetvermittlung.
 
@@ -54,4 +64,4 @@ $godot = (Resolve-Path .godot-tools/Godot_v4.8-stable_win64_console.exe).Path
 & $godot --headless --path fps --export-release Windows
 ```
 
-Bei einer anderen Installation den Pfad zur Konsolen-EXE anpassen. Die automatisierten Tests prüfen den Planexport, Tür, Kollisionen und Sprungsteuerung. Zwei Trainingswege und zwei vollständige Runs nutzen Bewegungseingaben und direkte Interaktionsaufrufe. Der Koop-Test nutzt zwei Prozesse auf Loopback und gezielt gesetzte Testpositionen für Ablenkung, Karte, getrennte Freigaben und Teamergebnis. Die Bildprüfung legt Ansichten in build ab. Tests auf mehreren PCs und zu viert stehen aus.
+Bei einer anderen Installation den Pfad zur Konsolen-EXE anpassen. Die automatisierten Tests prüfen den Planexport, Tür, Kollisionen, Sprungsteuerung, Fehlanflug, Rettung und beide Abstiege. Zwei Trainingswege und drei vollständige Runs einschließlich Dacheinstieg nutzen Bewegungseingaben und direkte Interaktionsaufrufe. Die Koop-Tests nutzen je zwei Prozesse auf Loopback und gezielt gesetzte Testpositionen für Ablenkung, Karte, getrennte Freigaben, Teamergebnis und beide Dachzugänge. Der zweite Test prüft auch zeitversetzte Absprünge, die gemeinsame Luke und das belegte Seil. Die Bildprüfung legt Ansichten in build ab. Tests auf mehreren PCs und zu viert stehen aus.

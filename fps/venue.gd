@@ -39,11 +39,12 @@ func _init(stage):
 	gala()
 	lower(data)
 
-func slab(x: float,z: float,x2: float,z2: float,y: float,colour: String):
+func slab(x: float,z: float,x2: float,z2: float,y: float,colour: String, ceiling := true):
 	var size := Vector3(x2-x,0.18,z2-z)
 	var center := Vector3((x+x2)/2,y-0.09,(z+z2)/2)
 	s.solid(center,size,colour)
-	s.solid(center+Vector3.UP*3.38,size,INK)
+	if ceiling:
+		s.solid(center+Vector3.UP*3.38,size,INK)
 
 func line(x: float,z: float,x2: float,z2: float,y: float,colour: String):
 	var center := Vector3((x+x2)/2,y+1.6,(z+z2)/2)
@@ -96,10 +97,10 @@ func sculpture(at: Vector3, tint: String, count: int):
 	art_pieces.append(pivot)
 
 func gala():
-	slab(5.75,-10,38.75,7,0,"67404b")
+	slab(5.75,-10,38.75,7,0,"67404b",false)
 	slab(-7.25,7,13.75,14.5,0,"464958")
 	slab(-6.25,14.5,-2.75,16.5,0,INK)
-	for r in [[5.75,-10,38.75,-10],[38.75,-10,38.75,7],[13.75,7,38.75,7],
+	for r in [[5.75,-10,30.55,-10],[32.55,-10,38.75,-10],[38.75,-10,38.75,7],[13.75,7,38.75,7],
 			[5.75,7,9,7],[12,7,13.75,7],[-7.25,7,3.75,7],[13.75,7,13.75,14.5],
 			[-7.25,7,-7.25,14.5],[-7.25,14.5,-6.25,14.5],[-2.75,14.5,13.75,14.5],
 			[-6.25,14.5,-6.25,16.5],[-6.25,16.5,-2.75,16.5],[-2.75,16.5,-2.75,14.5],
@@ -111,17 +112,22 @@ func gala():
 		s.block(s,Vector3(x,0.008,4.95),Vector3(0.032,0.01,8.5),GOLD)
 	for x in [8,16,24,32]:
 		for z in [-8.45,5.9]:
+			if x==32 and z<0:
+				continue
 			s.solid(Vector3(x,1.6,z),Vector3(0.52,3.2,0.52),INK)
 			for y in [0.26,2.88,3.03]:
 				s.block(s,Vector3(x,y,z),Vector3(0.57,0.055,0.57),GOLD,true)
-		s.block(s,Vector3(x,3.09,-1.3),Vector3(0.15,0.12,16.9),INK)
-		s.block(s,Vector3(x,3.02,-1.3),Vector3(0.04,0.02,16.9),GOLD,true)
+		if x!=16:
+			s.block(s,Vector3(x,3.09,-1.3),Vector3(0.15,0.12,16.9),INK)
+			s.block(s,Vector3(x,3.02,-1.3),Vector3(0.04,0.02,16.9),GOLD,true)
 	for x in [9,15,21,27,33]:
 		for z in [-6,3]:
-			s.block(s,Vector3(x,3.11,z),Vector3(4.7,0.11,0.18),GOLD,true)
+			if z>2 or x==9 or x>=27:
+				s.block(s,Vector3(x,3.11,z),Vector3(3.2,0.11,0.18),GOLD,true)
 			s.light(Vector3(x,2.64,z),GOLD,1.75,6)
 		for j in 4:
-			s.block(s,Vector3(x+j-1.5,1.6,-9.86),Vector3(0.055,3,0.09),GOLD)
+			if x+j-1.5<30.55 or x+j-1.5>32.55:
+				s.block(s,Vector3(x+j-1.5,1.6,-9.86),Vector3(0.055,3,0.09),GOLD)
 	# The main path from the office into the gallery stays clear.
 	for x in [12,20,27]:
 		var art := Vector3(x,1,-4.8)

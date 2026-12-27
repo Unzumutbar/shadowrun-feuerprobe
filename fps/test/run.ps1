@@ -33,3 +33,8 @@ Start-Sleep -Milliseconds 900
 $client = Start-RunnerCheck join
 Confirm-RunnerCheck $server host
 Confirm-RunnerCheck $client join
+$server = Start-RunnerCheck skyhost
+Start-Sleep -Milliseconds 900
+$client = Start-RunnerCheck skyjoin
+Confirm-RunnerCheck $server skyhost
+Confirm-RunnerCheck $client skyjoin

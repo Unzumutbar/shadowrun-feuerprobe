@@ -4,6 +4,7 @@ const ICE := Color("79f6dc")
 var panel := PanelContainer.new()
 var column := VBoxContainer.new()
 var address := LineEdit.new()
+var rooftop := CheckButton.new()
 var note: Label
 var heading: Label
 var status: Label
@@ -56,13 +57,16 @@ func build(game):
 	background.border_color = ICE
 	panel.add_theme_stylebox_override("panel",background)
 	panel.add_child(column)
-	column.add_theme_constant_override("separation",10)
+	column.add_theme_constant_override("separation",7)
 	label(column,"M  /  MERIDIAN SPIRE     •     SEATTLE  2080",14,ICE)
 	label(column,"FEUERPROBE",43)
-	heading = label(column,"M2    /    DIE FEUERPROBE     •     111 + 110",14,Color("f4c27c"))
+	heading = label(column,"M3    /    DER SPRUNG     •     DACH + 111 + 110",14,Color("f4c27c"))
 	column.add_child(HSeparator.new())
 	resume = button("Fortsetzen",game.capture,true)
 	exit_session = button("Zurück zur Auswahl",game.lobby)
+	rooftop.text = "Dacheinstieg   /   Solo & Host"
+	column.add_child(rooftop)
+	options.append(rooftop)
 	options.append(button("Solo   /   Der Koffer",game.start.bind("solo"),true))
 	options.append(button("LAN-Runde hosten",game.start.bind("host")))
 	address.placeholder_text = "IPv4-Adresse des Hosts"
