@@ -50,8 +50,10 @@ func run():
 	game.mission.state.people[1].ttl = 0
 	for spot in [
 		["gala",Vector3(7,0,-0.75),-1.55,0],
+		["party",Vector3(13.45,0,0.42),-2.37,0],
 		["pool",Vector3(12.05,4,8.35),-2.45,-0.39],
 		["waterline",Vector3(15.75,3.5,12.25),PI,-0.28],
+		["listen",Vector3(29.35,0,-3.8),0,0],
 		["venn",Vector3(31.85,0,-3.6),0,0],
 		["sensors",Vector3(31.1,-4,8.5),PI/2,-0.12],
 		["gate",Vector3(20.75,-4,1.4),0,0],
@@ -61,11 +63,27 @@ func run():
 		me.body.position = spot[1]
 		game.look = Vector2(spot[2],spot[3])
 		me.aim = game.look
+		if spot[0]=="listen":
+			game.send_action("listen")
 		if spot[0]=="venn":
 			game.mission.act(1,"venn",game.look)
 		if spot[0]=="vault":
 			game.mission.unlock(false)
 		await shot(spot[0])
+	me.body.position = Vector3(13.45,0,0.42)
+	game.look = Vector2(-2.37,-0.13)
+	game.send_action("pulse")
+	game.mission.gala.step(game.mission,0.8)
+	await shot("cover")
+	game.send_action("fire")
+	game.mission.gala.step(game.mission,0.01)
+	game.mission.gala.step(game.mission,3.8)
+	game.look = Vector2(-1.6,-0.1)
+	await shot("evacuation")
+	game.mission.gala.step(game.mission,16)
+	me.body.position = Vector3(30.2,0,-11)
+	game.look = Vector2(0.25,0)
+	await shot("shelter")
 	game.lobby()
 	game.start("drop")
 	game.set_physics_process(true)

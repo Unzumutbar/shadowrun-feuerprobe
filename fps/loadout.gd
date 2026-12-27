@@ -9,7 +9,7 @@ const TIPS := [
 	"Gerät anvisieren und mit E einen lokalen Eingriff starten.",
 	"Mit WASD und Blickrichtung 20 s erkunden. Erneut drücken für Rückkehr.",
 	"Schützt die Crew im Umkreis von 5 m für 12 s vor der Wächterdrohne.",
-	"Lenkt Kade und die Bürowache 10 s ab, wenn sie in Hörweite sind.",
+	"Lenkt Kade und die Bürowache 10 s ab. Gäste in der Nähe drehen sich um.",
 	"Zeigt 15 s lang Wachen, Kameras und aktive Lichtschranken.",
 	"Zeigt 15 s lang Auren und den Watcher. Vorsicht vor der Manabarriere.",
 	"Versorgt einen verletzten Partner im Blickfeld oder dich selbst."

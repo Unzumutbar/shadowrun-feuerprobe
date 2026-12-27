@@ -115,7 +115,7 @@ func build(game):
 	prompt.position.y += 88
 	task = label(self,"",17)
 	task.position = Vector2(24,52)
-	readout = label(self,"",16,ICE)
+	readout = label(self,"",16)
 	readout.position = Vector2(24,117)
 	dialogue = label(self,"",19)
 	dialogue.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
@@ -184,7 +184,7 @@ func run_hud(mission, id: int, look: Vector2, runners: Dictionary):
 	if world.alarm:
 		info.append("ALARM  /  Flucht möglich")
 	readout.text = "    •    ".join(info)
-	readout.modulate = Color("ff987a") if world.alarm or p.suspicion>0 else Color.WHITE
+	readout.modulate = Color("ffae92") if world.alarm or p.suspicion>0 else ICE
 	readout.visible = true
 	readout.reset_size()
 	var action: String = mission.focus(id,look)

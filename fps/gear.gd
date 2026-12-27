@@ -138,15 +138,21 @@ func lure(m,id: int,pos: Vector3) -> bool:
 	var guard: bool = source.distance_to(m.GUARD)<9 and m.visible_between(source,m.GUARD)
 	var officer: Vector3 = w.kade.at+m.kade.HEAD
 	var kade: bool = source.distance_to(officer)<9 and m.visible_between(source,officer)
-	if not guard and not kade:
-		m.notice(id,"Kein Wachpersonal in Hörweite.")
+	var groups: int = m.gala.watch(m,source,8.0)
+	if not guard and not kade and groups==0:
+		m.notice(id,"Niemand in Hörweite.")
 		return false
 	if guard:
 		w.talk = maxf(w.talk,10.0)
 	if kade:
 		w.kade.distracted = maxf(w.kade.distracted,10.0)
 	for peer in w.people:
-		m.notice(peer,"Locksender · %s abgelenkt · 10 s"%("Kade und Bürowache" if guard and kade else ("Kade" if kade else "Bürowache")))
+		var message := "Locksender"
+		if guard or kade:
+			message += " · %s abgelenkt · 10 s"%("Kade und Bürowache" if guard and kade else ("Kade" if kade else "Bürowache"))
+		if groups>0:
+			message += " · Gäste schauen sich um"
+		m.notice(peer,message)
 	return true
 
 func interact(m,id: int,action: String,aim: Vector2) -> bool:

@@ -1,6 +1,6 @@
 # Feuerprobe · M5 – Konsequenzen und Crew
 
-**M5 ist in Arbeit.** Verkleidungen, Kontrollen durch Kade und die bewegliche Vault-Keycard sind spielbar. Hinzu kommen acht Runner-Vorlagen, frei kombinierbare Ausrüstung, Gerätezugriff, Drohnenflug, Astralsicht und erste Teamhilfe. Offen sind vor allem die Reaktionen der Gäste, der Ausbau von Kampf und Rettung sowie die Abnahme von drei vollständigen Koop-Strategien.
+**M5 ist in Arbeit.** Verkleidungen, Kontrollen durch Kade und die bewegliche Vault-Keycard sind spielbar. Hinzu kommen acht Runner-Vorlagen, frei kombinierbare Ausrüstung, Gerätezugriff, Drohnenflug, Astralsicht, erste Teamhilfe und eine Gala mit 80 Gästen. Offen sind vor allem der Ausbau von Kampf und Rettung sowie die Abnahme von drei vollständigen Koop-Strategien.
 
 **M4 ist als spielbarer Prototyp abgeschlossen.** Für jeden der vier Einstiege gibt es einen automatisierten Run bis zur Flucht. Die Übergangstests prüfen auch die regulären Fahrten zwischen Foyer und EG in beiden Richtungen unter Lockdown und bei Stromausfall. Getrennte Gruppen, Wiederabholung und Verbindungsabbrüche wurden mit lokalen Instanzen geprüft. Der Test auf vier physischen PCs steht für M6 an.
 
@@ -56,6 +56,17 @@ Kade holt die Karte auf jeder vierten Runde ab, sofern sie noch in der Kassette 
 - **Abwarten** – Kade legt die Karte nach der Runde zurück. Bereits mitgenommene, abgelegte oder versandte Karten bleiben bei ihrer Crew oder an ihrem Ablageort.
 
 Kade folgt einer festen Route und blockiert die Laufwege nicht. Das Wiedererkennen gilt bislang nur für seine eigenen Beobachtungen. Die beiden Umkleiden haben je eine Person mit einem festen Blickrhythmus.
+
+## Unter den Gästen auf 111
+
+Im Salon unterhalten sich 16 Gruppen mit jeweils fünf Gästen. Geht auf eine ruhige Gruppe zu, schaut sie an und drückt **E**, um einen Gesprächsfetzen zu hören. Die Gäste geben Hinweise auf Kades Rundgang, die Freigaben am Tresor und mögliche Fluchtwege. Wenn Kade die Karte trägt, sprechen einige Gruppen darüber. Venn, Kade und Gegenstände haben beim Interagieren Vorrang.
+
+- **Ablenkung** – Ein Locksender in der Nähe oder eine dicht vorbeifliegende Mikrodrohne unterbricht das Gespräch. Die Gruppe blickt zur Quelle. Bleibt es ruhig, plaudert sie nach einigen Sekunden weiter. Wände schirmen die Gruppen ab.
+- **Betäubungsimpuls** – Mit der linken Maustaste erschreckt ihr nahe Gäste. Sie ducken sich und melden den Vorfall. Pro gemeldetem Impuls steigt der Alert um einen Punkt, unabhängig von der Anzahl betroffener Gruppen.
+- **Evakuierung** – Ein Schuss mit der rechten Maustaste in der Galerie löst Alarm aus. Auch Gebäudealarm und Feueralarm führen zur Räumung. Die Gruppen suchen gestaffelt im Salon Nord und im Foyer Schutz. Eine Evakuierung dauert für den Rest des Runs an.
+- **Dr. Venn** – Bei der Evakuierung verlässt sie die Galerie durch den nordöstlichen Durchgang zum Wintergarten. Ein laufendes Gespräch bricht ab. Folgt ihr und sprecht sie dort erneut an. Eine bereits erteilte Irisfreigabe bleibt erhalten.
+
+Die Gäste sind im aktuellen Prototyp durchlässig, damit die Wege für die Crew frei bleiben. Schüsse auf 111 lösen Reaktionen aus. Verletzungen von Zivilisten und ihre Versorgung sind noch offen.
 
 ## Als Gäste im Glasaufzug
 
@@ -205,7 +216,9 @@ Godot 4.8 stable Standard, GDScript, Forward+, Windows x86-64. Referenzgerät f�
 
 Für M4 übernimmt der Export Pförtnerfenster, Fahrzeuge, Ladung, Rollwagen und die Übergänge aus dem P2-Plan. `garage.gd` baut die Anlieferung und den Kernflur. `delivery.gd` verwaltet Lieferschein, Rückfrage, Gruppentransport und die Flucht im Van.
 
-`penthouse.gd` baut die obere Etage, Treppen und Skycab aus den Plandaten von 111, 112 und Dach. Die Freitreppe hat eine glatte Kollisionsfläche unter den Stufen. Die Dachtreppe ist für eine begehbare Steigung in Richtung Lobby verlängert. Der Pool reicht bis zur Außenkante. Die Buchung und der Anflug werden vom Host gesteuert. Der Abflug endet mit der Auswertung. Pool und Kabine dienen der Darstellung.
+`penthouse.gd` baut die obere Etage, Treppen und Skycab aus den Plandaten von 111, 112 und Dach. Die Freitreppe hat eine glatte Kollisionsfläche unter den Stufen. Die Dachtreppe ist für eine begehbare Steigung in Richtung Lobby verlängert. Der begehbare Pool reicht bis zur Außenkante. Die Wasseroberfläche wird in `water.gdshader` animiert. Die Buchung und der Anflug werden vom Host gesteuert. Der Abflug endet mit der Auswertung.
+
+`gala.gd` verwaltet die Gespräche, lokalen Vorfälle und die Wege bei der Räumung. Der Host synchronisiert die Zeit, die betroffenen Gruppen und den Evakuierungsbeginn. Daraus berechnet jedes Gerät die Routen der 80 Gäste und Venns Position. `guests.gd` zeichnet alle Gäste mit einem MultiMesh und aktualisiert entfernte Figuren seltener.
 
 `exterior.gd` baut die Fahrzeuge, die Straßenkulisse und die Schleuse. `transit.gd` verwaltet Ziele, Fahrtzeiten, Standplätze und die Rückkehr bei einem Verbindungsabbruch. Die Fahrt zwischen Straße und Turm dauert im Prototyp acht Sekunden. Die Gondel braucht 3,4 Sekunden zwischen Schleuse und Dach.
 
@@ -216,6 +229,8 @@ Für M4 übernimmt der Export Pförtnerfenster, Fahrzeuge, Ladung, Rollwagen und
 Der Host berechnet Bewegung, Abstand, Türzustand und Kollisionen. Clients senden Richtung und Blickwinkel. Der Host überträgt Positionsstände mit 30 Hz. Türwechsel und Änderungen am Missionsstand werden zuverlässig übertragen, die Missionsdaten separat mit bis zu 10 Hz. Dies ist ein LAN-Prototyp ohne Vorhersage, Hostwechsel oder Internetvermittlung.
 
 ## Tests und Export
+
+Mit `./fps/test/run.ps1 -GalaOnly` prüft ihr alle 80 Fluchtwege und Venns Route gegen die Geometrie, die Gesprächshinweise, die Reichweite der Ablenkung, den Feueralarm und die Freigabe nach der Evakuierung. Im Duo löst der Client den Alarm aus und holt Venns Freigabe für beide. Der Test `upper` führt durch alle drei Einstiege des Pools und prüft die äußere Glaskante.
 
 Mit `./fps/test/run.ps1 -KitOnly` prüft ihr die Ausrüstung. Die Tests setzen für einzelne Situationen Positionen und Zustände vor. Sie prüfen die Vorlagen, freie Kombinationen, Drohnenkollision, Abbrüche am Cyberdeck, vier Geräte, die Entdeckung durch den Watcher, Ablenkung, Schutz und Versorgung. Im Duo öffnet Kessel die Bürotür vom Client aus und Bastion aktiviert auf dem Host das Schutzfeld.
 

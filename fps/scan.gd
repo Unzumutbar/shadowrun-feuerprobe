@@ -43,12 +43,12 @@ func display(m,id: int):
 				for x in m.scene.plan.run.beams:
 					mark(m,Vector3(x,-2.62,8.5),"Laser",AMBER,12)
 			if mode==Item.SCOUT:
-				mark(m,m.venue.venn,"Venn",ICE,13)
+				mark(m,m.gala.venn_at(w),"Venn",ICE,13)
 				if w.owner==0 and not w.shipping:
 					mark(m,w.card+Vector3.UP*0.15,"Keycard",ICE,10)
 		Item.ASTRAL:
 			mark(m,m.GUARD,"Wache · "+("abgelenkt" if w.talk>0 else "wach"),VIOLET,14,false)
-			mark(m,m.venue.venn,"Venn",VIOLET,14,false)
+			mark(m,m.gala.venn_at(w),"Venn",VIOLET,14,false)
 			mark(m,w.kade.at+Vector3.UP*1.56,"Kade · "+("abgelenkt" if w.kade.distracted>0 else "wach"),VIOLET,14,false)
 			for i in m.wardrobe.attendants.size():
 				mark(m,m.wardrobe.attendants[i].position+Vector3.UP*1.5,"Personal",VIOLET,14,false)

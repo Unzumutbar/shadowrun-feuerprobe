@@ -93,7 +93,7 @@ func start(kind: String):
 	mode = kind
 	if kind!="solo":
 		var net := ENetMultiplayerPeer.new()
-		if kind=="host" and Array(OS.get_cmdline_user_args()).any(func(arg): return arg in ["host","skyhost","cargohost","upperhost","righost","planthost","specialhost","squadhost","crewhost","kithost"]):
+		if kind=="host" and Array(OS.get_cmdline_user_args()).any(func(arg): return arg in ["host","skyhost","cargohost","upperhost","righost","planthost","specialhost","squadhost","crewhost","kithost","galahost"]):
 			net.set_bind_ip("127.0.0.1")
 		var err := net.create_server(PORT,3) if kind=="host" else net.create_client(address,PORT)
 		if err!=OK:

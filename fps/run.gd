@@ -1,6 +1,8 @@
 extends "res://mission.gd"
 
 const Venue = preload("res://venue.gd")
+const Gala = preload("res://gala.gd")
+var gala: Gala
 const Drop = preload("res://drop.gd")
 const Delivery = preload("res://delivery.gd")
 const Penthouse = preload("res://penthouse.gd")
@@ -30,6 +32,7 @@ var jump: Drop
 const LOWER := Vector3.DOWN*4
 const AUTH_TIME := 90.0
 const LABELS := {
+	"listen":"Gespräch belauschen",
 	"venn":"Venn ansprechen","lift":"Sammlerlift benutzen","reader":"Tresorkonsole",
 	"service":"Notöffnung  /  Löst Alarm aus","case":"Koffer nehmen","loot":"Edelsteine nehmen  /  Vertragsbruch",
 	"exit":"Flucht bestätigen","book":"Skycab reservieren","suite":"Privaten Leser prüfen",
@@ -40,6 +43,7 @@ var venue: Venue
 func _init(session):
 	super(session,false)
 	venue = Venue.new(scene)
+	gala = Gala.new(scene,venue,state)
 	jump = Drop.new(session)
 	delivery = Delivery.new(session,venue,state)
 	upper = Penthouse.new(scene,jump.roof,venue)
@@ -101,6 +105,7 @@ func draw():
 	super()
 	if venue:
 		venue.update(state)
+		gala.draw(self)
 		jump.update(state)
 		delivery.garage.update(state)
 		upper.update(state)
@@ -181,7 +186,7 @@ func focus(id: int, aim: Vector2) -> String:
 		if not state.unlocked and nearby(id,venue.service,1.85,aim):
 			return "service"
 	else:
-		if not state.iris and nearby(id,venue.venn,2.4,aim):
+		if not state.iris and not gala.moving(state) and nearby(id,gala.venn_at(state),2.4,aim):
 			return "venn"
 		if nearby(id,venue.exit+Vector3.BACK*0.76,2.6,aim):
 			return "exit" if state.carrier==id else "foyer"
@@ -190,7 +195,10 @@ func focus(id: int, aim: Vector2) -> String:
 	var office := super(id,aim)
 	if office!="" and p.choice!="kade":
 		return office
-	return kade.focus(self,id,aim)
+	var officer := kade.focus(self,id,aim)
+	if officer=="" and gala.listening_group(self,id,aim)>=0:
+		return "listen"
+	return officer
 
 func escalate(amount: int):
 	state.alert = mini(6,state.alert+amount)
@@ -235,6 +243,9 @@ func ride(id: int):
 func weapon(id: int, action: String, aim: Vector2):
 	var p: Dictionary = state.people[id]
 	var pos: Vector3 = game.runners[id].body.position
+	if absf(pos.y)<0.2 and pos.x>5.75 and pos.x<38.75 and pos.z>=-10 and pos.z<7 and state.carrier!=id:
+		gala.noise(self,id,pos+Vector3.UP*1.45,action=="fire")
+		return
 	if pos.y> -2 or delivery.in_p2(pos) or state.destroyed or state.carrier==id:
 		return
 	var eye := pos+Vector3.UP*(1.0 if game.runners[id].low else 1.65)
@@ -368,6 +379,8 @@ func act(id: int, action: String, aim: Vector2):
 	if action==here and here in LABELS:
 		p.dialog = false
 		match here:
+			"listen":
+				gala.listen(self,id,aim)
 			"book","skyexit":
 				if state.alert>=6:
 					notice(id,"Lockdown. Skycab gesperrt. Flucht über Glasaufzug oder P2.")
@@ -451,6 +464,7 @@ func step(dt: float):
 	if state.done:
 		return
 	super(dt)
+	gala.step(self,dt)
 	gear.step(self,dt)
 	delivery.step(state,dt)
 	dispatch.step(self,dt)
@@ -505,6 +519,8 @@ func step(dt: float):
 		security(id,game.runners[id].body.position,dt)
 
 func objective(id: int, pos: Vector3) -> String:
+	if absf(pos.y)<0.2 and gala.evacuating(state) and not state.iris and not state.carrier and not state.unlocked and not state.vent_open:
+		return "WINTERGARTEN    /    "+("Venn folgt dem Fluchtweg nach Nordosten" if gala.moving(state) else "Dr. Venn im Nordosten ansprechen   ·   %.1f m"%pos.distance_to(gala.venn_at(state)))
 	if state.escorted and not state.carrier and not state.unlocked and not state.vent_open:
 		return kade.hint(state,pos)
 	if (state.dropped and absf(state.card.y-Delivery.EG)<2) or (not state.carrier and absf(state.bag.y-Delivery.EG)<2):
@@ -600,7 +616,7 @@ func objective(id: int, pos: Vector3) -> String:
 	if state.owner!=0 and state.iris:
 		return "SAMMLERLIFT    /    Im Südosten der Galerie hinunter auf 110   ·   %.1f m"%pos.distance_to(venue.lift)
 	if pos.x>5.75 and not state.iris:
-		return "GALERIE    /    Dr. Venn im Nordosten ansprechen   ·   %.1f m"%pos.distance_to(venue.venn)
+		return "GALERIE    /    Dr. Venn im Nordosten ansprechen   ·   %.1f m"%pos.distance_to(gala.venn_at(state))
 	if state.owner!=0:
 		return "GALA    /    Durch den Personalgang nach Osten, dann zu Dr. Venn"
 	if pos.x>5.75:
@@ -674,6 +690,8 @@ func hud(ui, id: int, action: String, pos: Vector3):
 	ui.task.reset_size()
 	if not state.done:
 		ui.readout.text += "    /    "+Wardrobe.NAMES[p.outfit]+(" ✓" if Wardrobe.proof(state,p) else "")
+		if absf(pos.y)<0.2 and pos.x>5.75 and gala.hint(state)!="":
+			ui.readout.text += "    /    "+gala.hint(state)
 	if state.blackout>0:
 		ui.readout.text += "    /    NOTSTROM   %d s"%ceili(state.blackout)
 	if absf(pos.y+4)<0.2:

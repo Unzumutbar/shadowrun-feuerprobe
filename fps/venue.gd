@@ -138,13 +138,9 @@ func gala():
 		var art := Vector3(x,1,-4.8)
 		pedestal(art,1.2,GOLD)
 		sculpture(art,TEAL if x==27 else GOLD,2+x%3)
-		var guest_x: float = x-1.6 if x==20 else x
-		figure(Vector3(guest_x-1.7 if x!=12 else 9.15,0,2.9),"30404b",-PI/2)
-		figure(Vector3(guest_x-0.45,0,2.6),"993f54",PI/2)
 	for x in [-4,3,10]:
 		s.light(Vector3(x,2.5,10.6),GOLD,1.7,6)
 		s.block(s,Vector3(x,3.12,10.6),Vector3(5,0.06,0.15),GOLD,true)
-	figure(venn-Vector3.UP*venn.y,"086d70",2.4,true)
 	s.sign_at(s,"VESPERLINE   /   COLLECTIONS",Vector3(22,2,-9.89),0,0.4)
 	s.sign_at(s,"GALA     /     111",Vector3(5.66,2.6,-0.75),-PI/2,0.115,GOLD)
 	s.sign_at(s,"SERVICE",Vector3(5.86,2.64,-0.75),PI/2,0.14)
