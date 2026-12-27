@@ -20,7 +20,6 @@ func add(id: int, p: Dictionary):
 	p.merge({phase="",landing="",hold=0.0})
 	var r: Dictionary = game.runners[id]
 	r.rig = roof.canopy(r.body)
-	r.brake = false
 	air[id] = {elapsed=0.0,from=Vector3.ZERO,to=Vector3.ZERO,speed=Vector3.ZERO}
 	if enabled:
 		prepare(id,p)
@@ -32,7 +31,7 @@ func add(id: int, p: Dictionary):
 func prepare(id: int, p: Dictionary):
 	var r: Dictionary = game.runners[id]
 	r.axis = Vector2.ZERO
-	r.brake = false
+	r.shift = false
 	r.body.velocity = Vector3.ZERO
 	p.ttl = 0.0
 	r.body.position = roof.target+Vector3(-10.8+1.2*r.slot,92,29)
@@ -146,7 +145,7 @@ func flight(id: int, r: Dictionary, p: Dictionary, dt: float):
 	if body.position.y-H<=33:
 		p.phase = "glide"
 	var deployed: bool = p.phase=="glide"
-	var braking: bool = deployed and r.brake
+	var braking: bool = deployed and r.shift
 	var gust := 0.45*sin(game.frame*0.036)
 	wind = Vector2(1.2+gust,-0.28-0.3*gust)
 	game.mission.state.wind_speed = snappedf(wind.length(),0.1)

@@ -2,10 +2,13 @@ extends SceneTree
 
 var game
 func _initialize():
+	# Leave keyboard and mouse to whoever is working on this computer.
+	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_NO_FOCUS,true)
 	run.call_deferred()
 
-func shot(id):
-	for i in 6:
+func shot(id,frames := 6):
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	for i in frames:
 		await RenderingServer.frame_post_draw
 	var filename = ProjectSettings.globalize_path("res://build/"+id+".png")
 	root.get_texture().get_image().save_png(filename)
@@ -18,7 +21,7 @@ func rescue_shots():
 	game.start("solo")
 	game.manual = true
 	var hall := Vector3(20,0,-0.75)
-	game.runners[1].body.position = hall
+	game.place(game.runners[1],hall)
 	game.add_runner(7,1,hall+Vector3(1.5,0,0.2))
 	await physics_frame
 	await physics_frame
@@ -54,6 +57,53 @@ func rescue_shots():
 	await frame("downed")
 	game.set_physics_process(true)
 
+# The weapon in every position that a player sees, and a partner next to it.
+func weapon_shots():
+	game.lobby()
+	game.ui.loadout.choose(0)
+	game.start("range")
+	game.manual = true
+	var gun = game.weapon
+	var me = game.runners[1]
+	await create_timer(0.5).timeout
+	await shot("weapon_pulse")
+	gun.switch(game)
+	await create_timer(0.4).timeout
+	gun.pull(true)
+	var left: int = gun.rounds
+	for i in 600:
+		await process_frame
+		if gun.streak>3 and gun.rounds<left:
+			break
+		left = gun.rounds
+	# The flash lasts two frames at 60 Hz. Hold it for the picture.
+	gun.hands.flare_time = 0.05
+	await shot("weapon_fire",1)
+	gun.pull(false)
+	gun.aiming = true
+	await create_timer(0.5).timeout
+	game.look = me.aim
+	await shot("weapon_sights")
+	gun.aiming = false
+	gun.fill(game)
+	await create_timer(0.85).timeout
+	await shot("weapon_reload",1)
+	await create_timer(0.8).timeout
+	me.axis = Vector2.UP
+	me.shift = true
+	await create_timer(0.7).timeout
+	await shot("weapon_sprint",1)
+	me.axis = Vector2.ZERO
+	me.shift = false
+	game.add_runner(7,1,me.body.position+Vector3(2.4,0,-0.9))
+	game.runners[7].aim = Vector2(-1.9,0)
+	game.runners[7].armed = true
+	await create_timer(0.6).timeout
+	await shot("weapon_partner")
+	game.pause_menu()
+	await shot("settings")
+	game.capture()
+
 func frame(id: String):
 	game.follow()
 	game.mission.draw()
@@ -63,8 +113,12 @@ func frame(id: String):
 func run():
 	game = load("res://main.tscn").instantiate()
 	root.add_child(game)
-	if "rescue" in OS.get_cmdline_user_args():
-		await rescue_shots()
+	var only := OS.get_cmdline_user_args()
+	if "rescue" in only or "weapon" in only:
+		if "rescue" in only:
+			await rescue_shots()
+		if "weapon" in only:
+			await weapon_shots()
 		quit()
 		return
 	await shot("lobby")
@@ -82,11 +136,13 @@ func run():
 	await shot("door")
 	game.use_door()
 	await create_timer(0.9).timeout
+	game.set_process(false)
 	game.cam.position = Vector3(0,1.65,-0.68)
 	game.cam.rotation = Vector3(-0.15,PI,0)
 	game.set_physics_process(false)
 	await shot("office")
 	game.set_physics_process(true)
+	game.set_process(true)
 	game.manual = true
 	var me = game.runners[1]
 	me.body.position = Vector3(4.62,0,0.12)
@@ -291,4 +347,5 @@ func run():
 		game.send_action("kit_q")
 		await shot("view"+str(role))
 	await rescue_shots()
+	await weapon_shots()
 	quit()

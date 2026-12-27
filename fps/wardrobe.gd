@@ -130,13 +130,11 @@ func draw(m):
 	for id in m.game.runners:
 		if not m.state.people.has(id):
 			continue
-		var body: Node3D = m.game.runners[id].body
+		var figure: Node3D = m.game.runners[id].figure
 		var outfit: int = m.state.people[id].outfit
-		if body.get_meta("outfit",-1)!=outfit:
-			for child in body.get_children():
-				if child.has_meta("jacket"):
-					child.material_override = m.scene.paint(COLORS[outfit])
-			body.set_meta("outfit",outfit)
+		if figure and figure.get_meta("outfit",-1)!=outfit:
+			figure.dress(COLORS[outfit])
+			figure.set_meta("outfit",outfit)
 
 func hud(m,ui,id: int,action: String):
 	var p: Dictionary = m.state.people[id]

@@ -114,13 +114,14 @@ func spot(w: Dictionary,i: int) -> Vector3:
 		return path.get_point_position(0)
 	return path.sample_baked(clampf((w.gala.clock-w.gala.evac-delays[i])*WALK,0,path.get_baked_length()))
 
-func aimed(m,eye: Vector3,beam: Vector3) -> Array:
-	var best := [-1,INF]
+# First guest within the given distance, as index and distance.
+func aimed(m,eye: Vector3,beam: Vector3,reach: float) -> Array:
+	var best := [-1,reach]
 	for i in count:
 		if m.state.hurt.has(i):
 			continue
-		var distance: float = m.Rescue.aimed(eye,beam,spot(m.state,i))
-		if distance>=0 and distance<best[1] and m.visible_between(eye,eye+beam*distance):
+		var distance: float = m.Rescue.aimed(eye,beam,spot(m.state,i),1.8,reach)
+		if distance>=0 and distance<best[1]:
 			best = [i,distance]
 	return best
 
@@ -230,7 +231,7 @@ func draw(m):
 		for side in ["Left","Right"]:
 			curator.get_node(side+"Leg").rotation.x = 0
 			curator.get_node(side+"Sleeve").rotation.x = 0
-	guests.node.visible = cam.y> -0.5 and cam.y<12 and cam.distance_to(Vector3(21,1,0))<54
+	guests.node.visible = count>0 and cam.y> -0.5 and cam.y<12 and cam.distance_to(Vector3(21,1,0))<54
 	if not guests.node.visible or DisplayServer.get_name()=="headless":
 		return
 	# Interpolate only the decorative guests between LAN snapshots.

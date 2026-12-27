@@ -216,12 +216,12 @@ func sky_entry():
 	game.send_action("retry")
 	game.send_action("jump")
 	game.send_action("jump")
-	r.brake = true
+	r.shift = true
 	r.axis = Vector2.RIGHT
 	for tick in 400:
 		await physics_frame
 	verify(p.phase=="glide" and r.body.position.x>31 and r.body.position.y>77,"early deployment, steering and braking")
-	r.brake = false
+	r.shift = false
 	for tick in 1150:
 		await physics_frame
 	verify(p.phase=="edge","missed approach caught")
@@ -348,7 +348,8 @@ func walk_to(x: float, z: float):
 			r.axis = Vector2.ZERO
 			return
 		r.aim = Vector2(atan2(-delta.x,-delta.z),0)
-		r.axis = Vector2.UP
+		# Ease off like a player. Runners need a few steps to stop.
+		r.axis = Vector2.UP*clampf(delta.length()/0.5,0.2,1)
 		var before: Vector3 = r.body.position
 		await physics_frame
 		stalled = stalled+1 if before.distance_to(r.body.position)<0.002 else 0
@@ -1031,9 +1032,12 @@ func operations_checks():
 	choose("foam",west,"divert")
 	verify(m.state.foam_time==18.0 and m.state.foam_used,"manual foam discharge")
 	me.body.position = Vector3(28,-4,8.5)
+	# The camera follows with the next rendered frame.
+	await physics_frame
 	await physics_frame
 	verify(m.mobility(1)<0.7 and game.stage.env.fog_density>0.1,"foam obscures sensor corridor")
 	me.body.position = Vector3(30.25,-4,-1)
+	await physics_frame
 	await physics_frame
 	verify(m.mobility(1)==1 and game.stage.env.fog_density<0.01,"outside foam volume")
 	m.state.foam_time = 0.02
@@ -1331,8 +1335,10 @@ func full_runs(entries := ["quiet","loud","roof"]):
 			for i in 160:
 				await physics_frame
 			verify(m.state.tripped and m.state.people[1].injury>0,"alarm and armed drone response")
-			choose("fire",Vector2(PI/2,0))
-			verify(m.state.destroyed,"drone disabled by shot")
+			for bullet in 3:
+				verify(not m.state.destroyed,"drone still in the air")
+				choose("fire",Vector2(PI/2,0))
+			verify(m.state.destroyed,"drone disabled by three hits")
 		await route([[16.3,8.5],[16.3,0]])
 		me.low = false
 		if quiet:

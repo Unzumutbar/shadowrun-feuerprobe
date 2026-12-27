@@ -269,6 +269,9 @@ func fight():
 	verify(w.team.crew.all(func(g): return g.stun==0),"team recovers")
 	p.recoil = 0.0
 	near = m.response.position(w,1)
+	for bullet in 4:
+		choose("fire",aim_at(near+Vector3.UP*1.2))
+	verify(w.hurt.is_empty() and w.alert==4,"vest stops four bullets")
 	choose("fire",aim_at(near+Vector3.UP*1.2))
 	verify(w.hurt.size()==1 and w.alert==6,"live fire injures a guard and raises the alert")
 	verify(w.team.crew.filter(func(g): return g.out).size()==1,"injured guard stays down")

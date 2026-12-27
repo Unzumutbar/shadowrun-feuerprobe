@@ -67,11 +67,14 @@ func targetable(p: Dictionary) -> bool:
 	return p.down<=0 and p.grace<=0 and p.phase=="" and p.vehicle=="" and p.transit<=0
 
 # A first hit slows. Another one before the runner has recovered puts them down.
-func hit(m,id: int,line: String) -> bool:
+func hit(m,id: int,line: String,from := Vector3.INF) -> bool:
 	var p: Dictionary = m.state.people[id]
 	if not targetable(p):
 		return false
 	release(p)
+	m.game.report_wound(id,from)
+	if m.response.practice:
+		return true
 	if p.injury<=0:
 		p.injury = LIMP
 		m.notice(id,line+" · Bewegung für 4 s verlangsamt.")
@@ -228,25 +231,19 @@ func simulate(m,id: int,r: Dictionary,dt: float) -> bool:
 	return true
 
 # Distance along the shot to an upright person, or -1 for a miss.
-static func aimed(eye: Vector3,beam: Vector3,foot: Vector3,height := 1.8) -> float:
+static func aimed(eye: Vector3,beam: Vector3,foot: Vector3,height := 1.8,reach := RANGE,radius := 0.3) -> float:
 	var flat := Vector2(beam.x,beam.z)
 	if flat.length()<0.05:
 		return -1.0
 	var delta := Vector2(foot.x-eye.x,foot.z-eye.z)
 	var t := delta.dot(flat)/flat.length_squared()
 	var y := eye.y+beam.y*t-foot.y
-	if t<=0 or t>RANGE or (delta-flat*t).length()>0.3 or y< -0.05 or y>height:
+	if t<=0 or t>reach or (delta-flat*t).length()>radius or y< -0.05 or y>height:
 		return -1.0
 	return t
 
 func untreated(w: Dictionary) -> int:
 	return w.hurt.values().filter(func(entry): return not entry[1]).size()
-
-func camera(m,id: int,cam: Camera3D):
-	var p: Dictionary = m.state.people.get(id,{})
-	if p.get("down",0.0)>0 and p.vehicle=="" and not m.state.done:
-		cam.position.y = m.game.runners[id].body.position.y+0.42
-		cam.rotation.z = 0.42
 
 func draw(m):
 	var w: Dictionary = m.state
@@ -254,12 +251,15 @@ func draw(m):
 	for id in fallen:
 		var p: Dictionary = w.people.get(id,{})
 		var lying: bool = p.get("down",0.0)>0 and p.vehicle=="" and p.transit<=0
+		var fresh: bool = lying and not fallen[id].visible
 		fallen[id].visible = lying and id!=me
 		if lying and m.game.runners.has(id):
 			var body: Node3D = m.game.runners[id].body
 			body.visible = false
 			fallen[id].position = body.position
 			fallen[id].rotation.y = body.rotation.y
+			if fresh:
+				fallen[id].reset_physics_interpolation()
 	for key in w.hurt:
 		if not labels.has(key):
 			m.scene.sign_at(m.scene,"",w.hurt[key][0]+Vector3.UP*1.35,0,0.15)

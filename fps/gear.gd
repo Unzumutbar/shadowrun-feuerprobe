@@ -71,16 +71,12 @@ func stop(p: Dictionary):
 	p.device = ""
 	p.progress = 0.0
 
-func camera(m,id: int,cam: Camera3D):
-	var p: Dictionary = m.state.people.get(id,{})
-	cam.fov = 83
-	if p.is_empty() or m.state.done:
-		return
-	if p.view==Item.SCOUT:
-		cam.position = drone_position(m,id,p)
-		cam.fov = 99
-	elif p.view==Item.ASTRAL:
-		cam.fov = 66
+# Position of the pilot's camera between two physics ticks.
+func lens(id: int,p: Dictionary) -> Vector3:
+	var drone: Node3D = drones[id]
+	if not drone.has_meta("flying"):
+		return p.drone_at
+	return drone.get_meta("flying").lerp(drone.position,Engine.get_physics_interpolation_fraction())
 
 # Smooth the 10 Hz network samples for the pilot and observers alike.
 # The host still uses the swept sphere position for all collisions.
@@ -97,8 +93,12 @@ func draw(m):
 		var flying: bool = p.get("view",0)==Item.SCOUT and not m.state.done
 		drone.visible = flying and id!=m.game.multiplayer.get_unique_id()
 		if flying:
-			drone.position = drone_position(m,id,p)
-			drone.set_meta("flying",true)
+			var next := drone_position(m,id,p)
+			if not drone.has_meta("flying"):
+				drone.position = next
+				drone.reset_physics_interpolation()
+			drone.set_meta("flying",drone.position)
+			drone.position = next
 			drone.rotation.y = m.game.runners[id].body.rotation.y
 		elif drone.has_meta("flying"):
 			drone.remove_meta("flying")

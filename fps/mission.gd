@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Motion = preload("res://motion.gd")
 # One authoritative copy on the host. Clients receive the same small state
 # for presentation, never a request to create or remove an inventory item.
 const GUARD := Vector3(5.12,1.56,1.53)
@@ -236,8 +237,9 @@ func step(dt: float):
 		p.ttl = maxf(0,p.ttl-dt)
 		if pos.distance_to(GUARD)>2.7:
 			p.dialog = false
-		if not p.low and r.body.get_real_velocity().length()>1.0 and state.talk<=0:
-			var audible := 4.3 if pos.z>0 and pos.x<scene.plan.hall[0] else 3.0
+		var steps := Motion.noise(r)
+		if steps>0 and state.talk<=0:
+			var audible := (4.3 if pos.z>0 and pos.x<scene.plan.hall[0] else 3.0)*steps
 			if pos.distance_to(GUARD+Vector3.DOWN*GUARD.y)<audible:
 				state.last_sound = pos
 				state.attention = 2.4

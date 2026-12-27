@@ -1,6 +1,6 @@
 # Feuerprobe · M5 – Konsequenzen und Crew
 
-**M5 ist in Arbeit.** Verkleidungen, Kontrollen durch Kade und die bewegliche Vault-Keycard sind spielbar. Hinzu kommen acht Runner-Vorlagen, frei kombinierbare Ausrüstung, Gerätezugriff, Drohnenflug, Astralsicht, eine Gala mit 80 Gästen sowie Treffer, Erste Hilfe und ein Eingreifteam auf 111. Offen ist vor allem die Abnahme von drei vollständigen Koop-Strategien.
+**M5 ist in Arbeit.** Verkleidungen, Kontrollen durch Kade und die bewegliche Vault-Keycard sind spielbar. Hinzu kommen acht Runner-Vorlagen, frei kombinierbare Ausrüstung, Gerätezugriff, Drohnenflug, Astralsicht, eine Gala mit 80 Gästen sowie Treffer, Erste Hilfe und ein Eingreifteam auf 111. Laufen, Rutschen, Zielen und Schießen lassen sich in der **Schießprobe** ausprobieren. Drei vollständige Koop-Strategien laufen im automatisierten Test vom Einstieg bis zur Flucht durch. Das Durchspielen mit Menschen steht noch aus.
 
 **M4 ist als spielbarer Prototyp abgeschlossen.** Für jeden der vier Einstiege gibt es einen automatisierten Run bis zur Flucht. Die Übergangstests prüfen auch die regulären Fahrten zwischen Foyer und EG in beiden Richtungen unter Lockdown und bei Stromausfall. Getrennte Gruppen, Wiederabholung und Verbindungsabbrüche wurden mit lokalen Instanzen geprüft. Der Test auf vier physischen PCs steht für M6 an.
 
@@ -28,6 +28,27 @@ Drückt **Q** oder **C** zum Aktivieren. Unten links stehen Wirkzeit und anschli
 - **Mikrodrohne** erkundet 20 Sekunden mit **WASD** und Blickrichtung. Zum Steigen nach oben schauen und vorwärts fliegen. Der Körper bleibt stehen und ist verwundbar. Die Verbindung reicht 18 m. Türen und Wände blockieren die Drohne. Die Crew sieht sie im Raum. Der Pilot kann aus der Ferne weder schießen noch Gegenstände aufnehmen.
 - **Gefahrensinn** markiert sichtbare Bedrohungen 15 Sekunden lang. **Astralsicht** zeigt 15 Sekunden Auren im Umkreis von 14 m auch durch Wände. Ihr bewegt euch langsamer und seht die Barriere am Vault. Kommt euch der Watcher zu nahe, endet der Blick und der Alert steigt um eins.
 - **Schutzfeld** hält Treffer der Wächterdrohne und des Eingreifteams 12 Sekunden lang für Teammitglieder in Sichtweite bis 5 m ab. Mit dem **Medkit** versorgt ihr sofort einen verletzten Partner in Blickrichtung bis 2,7 m, einen verletzten Gast oder euch selbst. Es hilft auch Teammitgliedern am Boden wieder auf.
+
+## Bewegung und Waffe
+
+| Eingabe | Wirkung |
+| --- | --- |
+| WASD | Gehen (4,2 m/s) |
+| Umschalt | Nach vorn sprinten (6,6 m/s) |
+| Strg | Ducken, aus dem Sprint heraus rutschen |
+| Linke Maustaste | Feuern |
+| Rechte Maustaste halten | Zielen |
+| X oder Mausrad | Zwischen Impuls und scharf wechseln |
+| R | Nachladen |
+
+Die Waffe bleibt unter der Jacke, bis ihr feuert oder zielt. Acht Sekunden nach der letzten Benutzung verschwindet sie wieder, bei Alarm bleibt sie in der Hand. Schießen geht nur mit freien Händen, also nicht mit Koffer, bei Erster Hilfe, während einer Fahrt oder mit aktivem Cyberdeck. Wer feuert oder zielt, sprintet nicht. Nachladen klappt auch im Sprint.
+
+- **Impuls** – Leise, bis 18 m. Betäubt eine Sicherheitskraft für 12 und die Wächterdrohne für 16 Sekunden.
+- **Scharf** – Dauerfeuer bis 45 m, 30 Schuss im Magazin, unbegrenzter Vorrat. Der erste scharfe Schuss löst Alarm aus, weitere kosten nichts zusätzlich. Eine Sicherheitskraft fällt nach fünf Körper- oder zwei Kopftreffern, die Wächterdrohne nach drei Treffern.
+
+Das Fadenkreuz zeigt die tatsächliche Streuung. Zielen, Ducken und kurze Feuerstöße verringern sie. Der Rückstoß zieht nach oben und lässt sich mit der Maus ausgleichen. Markierungen am Fadenkreuz bestätigen Treffer, Kopftreffer und ausgeschaltete Gegner. Teammitglieder könnt ihr nicht treffen.
+
+Mit **Schießprobe** im Startmenü übt ihr ohne Folgen. In der leeren Galerie warten zwei Sicherheitskräfte, die nach kurzer Zeit wieder aufstehen. Alert und Verletzungen zählen dort nicht. Mausgeschwindigkeit, Sichtfeld, Kamerabewegung und Lautstärke stellt ihr im Pausenmenü mit **Esc** ein. Die Werte gelten nur für den eigenen PC.
 
 ## Verkleidung und Kontrolle
 
@@ -62,8 +83,8 @@ Kade folgt einer festen Route und blockiert die Laufwege nicht. Das Wiedererkenn
 Im Salon unterhalten sich 16 Gruppen mit jeweils fünf Gästen. Geht auf eine ruhige Gruppe zu, schaut sie an und drückt **E**, um einen Gesprächsfetzen zu hören. Die Gäste geben Hinweise auf Kades Rundgang, die Freigaben am Tresor und mögliche Fluchtwege. Wenn Kade die Karte trägt, sprechen einige Gruppen darüber. Venn, Kade und Gegenstände haben beim Interagieren Vorrang.
 
 - **Ablenkung** – Ein Locksender in der Nähe oder eine dicht vorbeifliegende Mikrodrohne unterbricht das Gespräch. Die Gruppe blickt zur Quelle. Bleibt es ruhig, plaudert sie nach einigen Sekunden weiter. Wände schirmen die Gruppen ab.
-- **Betäubungsimpuls** – Mit der linken Maustaste erschreckt ihr nahe Gäste. Sie ducken sich und melden den Vorfall. Pro gemeldetem Impuls steigt der Alert um einen Punkt, unabhängig von der Anzahl betroffener Gruppen.
-- **Evakuierung** – Ein Schuss mit der rechten Maustaste in der Galerie löst Alarm aus. Auch Gebäudealarm und Feueralarm führen zur Räumung. Die Gruppen suchen gestaffelt im Salon Nord und im Foyer Schutz. Eine Evakuierung dauert für den Rest des Runs an.
+- **Betäubungsimpuls** – Ein Impuls erschreckt nahe Gäste. Sie ducken sich und melden den Vorfall. Pro gemeldetem Impuls steigt der Alert um einen Punkt, unabhängig von der Anzahl betroffener Gruppen.
+- **Evakuierung** – Ein scharfer Schuss löst Alarm aus. Auch Gebäudealarm und Feueralarm führen zur Räumung. Die Gruppen suchen gestaffelt im Salon Nord und im Foyer Schutz. Eine Evakuierung dauert für den Rest des Runs an.
 - **Dr. Venn** – Bei der Evakuierung verlässt sie die Galerie durch den nordöstlichen Durchgang zum Wintergarten. Ein laufendes Gespräch bricht ab. Folgt ihr und sprecht sie dort erneut an. Eine bereits erteilte Irisfreigabe bleibt erhalten.
 
 Die Gäste sind im aktuellen Prototyp durchlässig, damit die Wege für die Crew frei bleiben. Schüsse auf 111 lösen Reaktionen aus und können Gäste verletzen.
@@ -76,12 +97,28 @@ Der erste Treffer verlangsamt euch für vier Sekunden. Trifft in dieser Zeit ein
 - **In Deckung ziehen** – Mit **E** und **2** greifen, mit **3** loslassen. Beide Hände sind dabei belegt. Den Koffer vorher mit **G** ablegen. Gruppenfahrten nehmen Verletzte in Reichweite mit, Gondel und Glasaufzug versorgen sie an Bord.
 - **Ohne Hilfe** – Nach 40 Sekunden steht ihr selbst wieder auf. Allein oder wenn die ganze Crew liegt, dauert es 10 Sekunden. Das kostet einen Alert-Punkt.
 
-Bei Alarm trifft nach 45 Sekunden ein **Eingreifteam** auf 111 ein. Zwei Sicherheitskräfte laufen zwischen Foyer, Salon und Sammlerlift. Sie sehen aufrechte Runner bis 11 m und geduckte bis 7 m. Ein roter Zielstrahl kündigt den Schuss 2,2 Sekunden vorher an. Verliert das Team den Sichtkontakt, sucht es kurz an der nächsten Stelle seiner Route. Verkleidungen mit passendem Nachweis und Kades Freigabe schützen, solange ihr weder den Koffer tragt noch das Team angreift und Kade euer Gesicht nicht gemeldet hat.
+Bei Alarm trifft nach 45 Sekunden ein **Eingreifteam** auf 111 ein. Zwei Sicherheitskräfte laufen zwischen Foyer, Salon und Sammlerlift. Sie sehen aufrechte Runner bis 11 m und geduckte bis 7 m. Ein roter Zielstrahl kündigt den Schuss 2,2 Sekunden vorher an. Verliert das Team den Sichtkontakt, sucht es kurz an der nächsten Stelle seiner Route. Scharfe Schüsse auf 111 locken es an. Zehn Sekunden lang sieht es dann mehr als doppelt so weit und läuft schneller. Verkleidungen mit passendem Nachweis und Kades Freigabe schützen, solange ihr weder den Koffer tragt noch das Team angreift und Kade euer Gesicht nicht gemeldet hat.
 
-- **Linke Maustaste** betäubt eine Sicherheitskraft für 12 Sekunden, ohne den Alert zu erhöhen.
-- **Rechte Maustaste** verletzt sie schwer und erhöht den Alert um zwei Punkte.
+- **Impuls** betäubt eine Sicherheitskraft für 12 Sekunden, ohne den Alert zu erhöhen.
+- **Scharfe Treffer** stören sie beim Zielen. Geht sie schwer verletzt zu Boden, steigt der Alert um zwei Punkte.
 
-Gäste in der Schusslinie werden ebenfalls verletzt. Verletzte Gäste und Sicherheitskräfte versorgt ihr mit **E** und **1**. Sobald Außenstehende verletzt wurden, zahlt Johnson höchstens 3 Nuyen. Bleiben sie unversorgt zurück, lehnt Veyrath die Crew ab. Auf Dr. Venn wirken Schüsse im Prototyp nicht. Das Eingreifteam bleibt auf 111 und verlässt seine Route nicht.
+Gäste in der Schusslinie werden ebenfalls verletzt. Verletzte Gäste und Sicherheitskräfte versorgt ihr mit **E** und **1**. Sobald Außenstehende verletzt wurden, zahlt Johnson höchstens 3 Nuyen. Bleiben sie unversorgt zurück, lehnt Veyrath die Crew ab. Dr. Venn, Kade, die Bürowache und das übrige Personal reagieren im Prototyp nicht auf Treffer. Das Eingreifteam bleibt auf 111 und verlässt seine Route nicht.
+
+## Drei Strategien für zwei
+
+Diese drei Abläufe führen zu zweit vom Einstieg bis zur Flucht. Die Runner sind Vorschläge. Nur im dritten Ablauf kommt mit dem Schutzfeld Ausrüstung zum Einsatz. Einzelheiten zu den Stationen stehen in den folgenden Abschnitten.
+
+| Strategie | Einstieg | Flucht | Alert | Honorar |
+| --- | --- | --- | --- | --- |
+| Gästeliste | Glasaufzug | Skycab | 0 | 6 |
+| Stromausfall | Wartungsgondel | Gondel | 1 | 6 |
+| Frontal | Fallschirm | Glasaufzug | 6 | 3 |
+
+**Gästeliste** (Velvet und Chamäleon) – Eine Person holt Venns Freigabe. Die andere wartet im Salon auf Kade, lässt sich als Venns Gast bestätigen und holt innerhalb von 75 Sekunden die Karte am Ausgabefenster. Am Tresor gibt eine Person die Karte frei, die zweite Venns Iris. Danach nimmt die eine den Koffer, während die andere auf 112 das Skycab bucht. Treffpunkt ist der Landekreis auf dem Dach.
+
+**Stromausfall** (Kessel und Zephyr) – Von der Schleuse geht eine Person durch den Technikring zur USV, die andere zum Gitter M 07 in der Klimatechnik. Erst wenn beide bereitstehen, das Netz trennen. Dann bleiben 90 Sekunden, um das Gitter leise zu lösen und den Koffer zu holen. Die Tresortür bleibt zu. Die Gondel fährt auch bei Notstrom. Mit der Abfahrt warten, bis beide in der Schleuse stehen.
+
+**Frontal** (Bastion und Stille) – Beide springen aufs Dach und seilen sich nacheinander in den Wintergarten ab. Auf 110 schießt eine Person die Wächterdrohne ab, die andere löst die Notöffnung aus. Oben wartet das Eingreifteam. Geht jemand zu Boden, das Schutzfeld aktivieren und dann Erste Hilfe leisten. Auf dem Weg zum Glasaufzug geht die Person ohne Koffer voraus und betäubt das Team mit Impulsen.
 
 ## Als Gäste im Glasaufzug
 
@@ -175,7 +212,7 @@ Diese Räume sind begehbare Prototypen. Die Möbel dienen der Orientierung und D
 
 ## Über das Dach einsteigen
 
-Vor **Solo / Der Koffer** oder **LAN-Runde hosten** den Einstieg **Fallschirm** wählen. Die Wahl des Hosts gilt für alle. Für erste Flugversuche gibt es **Sprungprobe / Ostdach** mit Neustart über **R** und ohne Alert für Fehlanflüge.
+Vor **Solo / Der Koffer** oder **LAN-Runde hosten** den Einstieg **Fallschirm** wählen. Die Wahl des Hosts gilt für alle. Für erste Flugversuche gibt es die **Sprungprobe** am Ostdach mit Neustart über **R** und ohne Alert für Fehlanflüge.
 
 1. **Abspringen** – Jeder entscheidet selbst, wann er mit der Leertaste abspringt. Ein zweiter Druck öffnet den Schirm. Bei 33 m Resthöhe löst die Automatik aus. Mit der Maus die Flugrichtung bestimmen, mit WASD korrigieren, bei offenem Schirm mit Umschalt bremsen. H schaltet die türkise Zielhilfe um.
 2. **Landen** – Die türkisen Ecken markieren die 9 × 12 m große Landezone auf dem Ostdach. Für den ersten Versuch die anfängliche Blickrichtung halten und den Schirm automatisch öffnen lassen. Wind kann die Flugbahn versetzen. Eine harte Landung oder ein Fehlanflug erhöht den Alert um einen Punkt. Fängt die Sicherungsleine einen Runner ab, holt ihn E zurück auf das Dach.
@@ -195,16 +232,16 @@ Die markierten Zugänge mit E prüfen, mit 1 bestätigen oder mit 3 abbrechen. D
 
 1. **Gala und Eventbüro** – Beschaffe die Karte und Venns Irisfreigabe in beliebiger Reihenfolge. Durch den offenen Durchgang am Ostende des Personalgangs geht es in die Galerie. Dr. Venn steht im Nordosten bei den Kunstobjekten. Mit E ansprechen und mit 1 eine private Besichtigung vereinbaren oder mit 2 einen Dienstauftrag vorzeigen. Die Freigabe gilt für die Crew.
 2. **Sammlerlift** – Im Südosten der Galerie auf die Leuchtschrift zielen und E drücken. Jede Figur wechselt einzeln nach 1,25 Sekunden die Etage. Auf 110 nach Süden abbiegen und dem Korridor nach Westen folgen.
-3. **Sensoren** – Unter den roten Lichtschranken Strg halten. Die stationäre Wächterdrohne reagiert auf aufrechte Runner, bei Alarm auch auf schleichende. Anvisieren und mit der linken Maustaste für 16 Sekunden betäuben oder mit der rechten laut schießen. Die Drohne kann kurz betäuben oder bei Alarm das Bewegungstempo senken. Ein zweiter Treffer kurz darauf wirft euch zu Boden.
+3. **Sensoren** – Unter den roten Lichtschranken Strg halten. Die stationäre Wächterdrohne reagiert auf aufrechte Runner, bei Alarm auch auf schleichende. Ein Impuls betäubt sie für 16 Sekunden. Drei scharfe Treffer zerstören sie, der erste Schuss löst Alarm aus. Die Drohne kann kurz betäuben oder bei Alarm das Bewegungstempo senken. Ein zweiter Treffer kurz darauf wirft euch zu Boden.
 4. **Tresor** – Nach der Biegung Richtung Norden liegt rechts der Vorraum. Den linken Leser mit E bedienen. Mit 1 liest der Kartenträger die Karte, mit 2 ruft ein beliebiger Runner die Freigabe ab. Für den zweiten Faktor erneut E drücken. Beide Reihenfolgen sind möglich. Ab dem ersten gültigen Faktor laufen 90 Sekunden für alle. Ablauf kostet einen Alert-Punkt. Beide Faktoren bleiben für einen neuen Versuch verfügbar. Die rechte Notöffnung umgeht beide Prüfungen und löst Alarm aus.
 5. **Sammlung** – Koffer hinten rechts am türkis beleuchteten Sockel mit E nehmen. G legt ihn am Boden ab, ein Mitspieler kann ihn mit E aufnehmen. Zum Öffnen zweimal O drücken. Der Träger hat keine Hand für die Waffe frei. Bei Verbindungsverlust fällt der Koffer zu Boden.
 6. **Flucht** – Durch den Sensorgang zurück zum Sammlerlift. Auf 111 dem Salon nach Westen folgen, im Südwesten durch die goldene Türöffnung ins Foyer. Der Glasaufzug liegt an der Südwand ganz im Westen. Der Träger bestätigt mit E und 1. Mitspieler im Umkreis von 3 m um den Lift entkommen mit ihm. Der Abschluss bewertet Alert, Koffersiegel, Zusatzbeute und die Zahl der Entkommenen. Esc und „Zurück zur Auswahl“ starten eine neue Runde.
 
-Der Prototyp verwendet vereinfachte Architektur, Platzhalterfiguren und feste Dialoge. Venn vergibt eine digitale Freigabe. Alternativ führen die Notöffnung und der Klimakanal zur Sammlung. Der Sammlerlift wechselt die Etage nach einer kurzen Wartezeit. Freie Verfolgung abseits der festen Route, Munition und Speicherstände sind noch offen.
+Der Prototyp verwendet vereinfachte Architektur, Platzhalterfiguren und feste Dialoge. Venn vergibt eine digitale Freigabe. Alternativ führen die Notöffnung und der Klimakanal zur Sammlung. Der Sammlerlift wechselt die Etage nach einer kurzen Wartezeit. Freie Verfolgung abseits der festen Route, begrenzte Munition und Speicherstände sind noch offen.
 
 ## Die Karte beschaffen
 
-Mit **E** am Ziel interagieren. **Strg** halten, um langsamer und geduckt zu schleichen. Die Wache dreht sich zu lauten Schritten um und blickt durch das Ausgabefenster. Der Verdacht sinkt, sobald sich ein Runner aus der Wahrnehmung löst. Bei 100 Prozent wird die ganze Crew gemeldet. Die Flucht bleibt möglich, aber die freiwillige Ausgabe ist dann gesperrt.
+Mit **E** am Ziel interagieren. **Strg** halten, um langsamer und geduckt zu schleichen. Die Wache dreht sich zu lauten Schritten um und blickt durch das Ausgabefenster. Einen Sprint hört sie fast anderthalbmal so weit wie normales Gehen. Der Verdacht sinkt, sobald sich ein Runner aus der Wahrnehmung löst. Bei 100 Prozent wird die ganze Crew gemeldet. Die Flucht bleibt möglich, aber die freiwillige Ausgabe ist dann gesperrt.
 
 1. **Dienstauftrag** – Am goldenen Terminal auf der Westseite Schicht 04 fälschen. Nach Osten zum Durchgang gehen und die Wache vor dem Ausgabefenster ansprechen. Mit 1 Kades Auftrag vorgeben, mit 2 eine fehlende Lieferung melden oder mit 3 abbrechen. Die Ausgabe akzeptiert den eigenen Dienstausweis oder Kades persönliche Freigabe.
 2. **Büro** – Gegenüber der Bürotür am Kameraterminal eine 20 Sekunden lange Schleife starten. Die Bürotür mit F öffnen und zur schwarzen Kassette am Ausgabefenster schleichen. Warten, bis die Wache wegsieht. Die Kamera und die Wache beobachten das Büro unabhängig voneinander.
@@ -216,9 +253,9 @@ Die Wache hält ihren Posten. Bei Alarm ist der direkte Weg ins Büro weiter mö
 
 Die lokale Fassung startet per Doppelklick auf **build/Feuerprobe.exe**. Das eingebettete Spiel benötigt weder Node.js noch einen installierten Editor. Die EXE ist ein lokaler Build und wird nicht versioniert. Alternativ **project.godot** mit Godot 4.8 Standard öffnen und F5 drücken.
 
-- **Solo** startet standardmäßig auf 111 im Personalgang. Mit WASD bewegen und mit der Maus umsehen. Mit F auf die Tür oder den Leser zielen und öffnen oder schließen. Ein belegter Durchgang hält die Tür offen. Das Ausgabefenster liegt um die Ecke im langen Personalflur.
+- **Solo** startet standardmäßig auf 111 im Personalgang. Mit WASD bewegen und mit der Maus umsehen. Alle Tasten stehen unter „Bewegung und Waffe“. Mit F auf die Tür oder den Leser zielen und öffnen oder schließen. Ein belegter Durchgang hält die Tür offen. Das Ausgabefenster liegt um die Ecke im langen Personalflur.
 - **LAN-Runde hosten** startet die Simulation für maximal vier Personen auf dem ersten PC. Esc zeigt die lokalen IPv4-Adressen an. Nur im vertrauten lokalen Netz benutzen. Es gibt keine Anmeldung oder Verschlüsselung.
-- **LAN beitreten** verbindet den zweiten PC mit der im Menü eingetragenen Adresse des Hosts über UDP 20801. Beide PCs benötigen dieselbe Fassung. Für zwei Fenster auf demselben PC die EXE zweimal öffnen und 127.0.0.1 verwenden. Bei einer Firewall-Rückfrage nur das private Netz zulassen. Keine Portweiterleitung erforderlich.
+- **LAN beitreten** verbindet den zweiten PC mit der im Menü eingetragenen Adresse des Hosts über UDP 20801. Beide PCs benötigen dieselbe Fassung. Für zwei Fenster auf demselben PC die EXE zweimal öffnen und 127.0.0.1 verwenden. Ist der Port belegt, beide Seiten mit demselben anderen Port starten, zum Beispiel `Feuerprobe.exe -- port=20802`. Bei einer Firewall-Rückfrage nur das private Netz zulassen. Keine Portweiterleitung erforderlich.
 - **Esc** gibt die Maus frei und öffnet das Menü. Solo pausiert. In LAN-Runden läuft die Simulation weiter. Wenn der Host die Runde verlässt, kehren die Clients zur Auswahl zurück.
 
 ## Projekt und Daten
@@ -237,15 +274,23 @@ Für M4 übernimmt der Export Pförtnerfenster, Fahrzeuge, Ladung, Rollwagen und
 
 `rescue.gd` verwaltet Treffer, Erste Hilfe, das Ziehen und die Liste verletzter Außenstehender. `response.gd` steuert Anfahrt, Route, Sicht und Schüsse des Eingreifteams auf dem Host.
 
+`motion.gd` enthält die Laufregeln für Host und Client. `view.gd` bewegt die Kamera in jedem gezeichneten Bild. `weapon.gd` steuert Magazin, Streuung und Rückstoß der eigenen Waffe, `hands.gd` zeichnet sie. `combat.gd` prüft jeden Schuss auf dem Host. Leuchtspuren und Einschläge kommen aus `effects.gd`, Fadenkreuz und Treffermarkierungen aus `reticle.gd`. `figure.gd` baut die beweglichen Figuren der Crew und des Eingreifteams. Alle Bewegungen werden berechnet, Animationsdateien gibt es nicht. `settings.gd` speichert die persönlichen Einstellungen.
+
+`node fps/tools/sound.cjs` erzeugt die Geräusche in `sound/`. Eigene Aufnahmen legt ihr als WAV-Datei mit demselben Namen ab, zum Beispiel `shot_1.wav` bis `shot_6.wav`. Das Spiel wechselt zwischen den vorhandenen Varianten. Ein erneuter Aufruf des Skripts überschreibt die Dateien.
+
 `exterior.gd` baut die Fahrzeuge, die Straßenkulisse und die Schleuse. `transit.gd` verwaltet Ziele, Fahrtzeiten, Standplätze und die Rückkehr bei einem Verbindungsabbruch. Die Fahrt zwischen Straße und Turm dauert im Prototyp acht Sekunden. Die Gondel braucht 3,4 Sekunden zwischen Schleuse und Dach.
 
 `plant.gd` baut Schacht, Technikring, Löschzentrale, USV, Drohnenknoten und Klimakanal. `maintenance.gd` prüft die Belegung, bewegt die Figuren und verarbeitet die Schaltbefehle auf dem Host. Der Planexport prüft die gemeinsame Schachtposition auf 111, 112 und Dach.
 
 `operations.gd` steuert die Räume und Geräte auf 110. `private_wing.gd` verbindet die Bibliothek, das Arbeitszimmer, die Suite und den Privatlift. `annex.gd` ergänzt die Nebenräume und Ortsangaben auf 111 und P2.
 
-Der Host berechnet Bewegung, Abstand, Türzustand und Kollisionen. Clients senden Richtung und Blickwinkel. Der Host überträgt Positionsstände mit 30 Hz. Türwechsel und Änderungen am Missionsstand werden zuverlässig übertragen, die Missionsdaten separat mit bis zu 10 Hz. Dies ist ein LAN-Prototyp ohne Vorhersage, Hostwechsel oder Internetvermittlung.
+Der Host entscheidet über Bewegung, Abstand, Türzustand, Kollisionen und Treffer. Clients senden Richtung, Blickwinkel und Tasten mit 60 Hz. Die eigene Figur bewegt jeder Client sofort nach denselben Regeln und korrigiert sie, wenn der Stand des Hosts abweicht. Bei Schüssen zählt, was der Schütze auf dem eigenen Bildschirm trifft. Feuerrate, Sichtlinie und Abstand prüft der Host. Er überträgt Positionsstände mit 30 Hz. Türwechsel und Änderungen am Missionsstand werden zuverlässig übertragen, die Missionsdaten separat mit bis zu 10 Hz. Dies ist ein LAN-Prototyp ohne Hostwechsel oder Internetvermittlung.
 
 ## Tests und Export
+
+Mit `./fps/test/run.ps1 -PlansOnly` prüft ihr die drei Koop-Strategien vom Einstieg bis zur Flucht. Host und Client laufen mit Bewegungseingaben und lösen dieselben Aktionen aus wie Spieler. Der Test versetzt keine Figur und setzt weder Zeiten noch Gegenstände oder Freigaben. Er rechnet dreimal so viele Schritte pro Sekunde, jeder Schritt entspricht weiter 1/60 Sekunde. Die drei Paare laufen gleichzeitig auf eigenen Ports und brauchen zusammen etwa eine Minute. Für Echtzeit `--headless --path fps --script res://test/plans.gd -- socialhost realtime` und kurz danach `socialjoin realtime` starten, ebenso mit `outage` und `assault`.
+
+Mit `./fps/test/run.ps1 -FeelOnly` prüft ihr Laufen und Schießen. Der Test misst Tempo, Anlauf und Bremsweg, löst das Rutschen aus und kontrolliert Feuerrate, Magazin, Rückstoß, Zielen, Schaden und Schießprobe. Außerdem prüft er, welche Treffermeldungen der Host ablehnt. Im Duo schaltet der Client eine Sicherheitskraft aus. Mit `--script res://test/screens.gd -- weapon` entstehen nur die Ansichten der Waffe.
 
 Mit `./fps/test/run.ps1 -RescueOnly` prüft ihr Treffer, Versorgung, Abbrüche, das Ziehen durch die Bürotür, die Route und Sichtregeln des Eingreifteams sowie die Folgen für verletzte Gäste. Im Duo versorgen sich Host und Client gegenseitig, und der Client betäubt eine Sicherheitskraft. Der laute Run im Test `solo` legt den Koffer bei Sichtkontakt ab, betäubt das Team und setzt die Flucht fort. Mit `--script res://test/screens.gd -- rescue` entstehen nur die Ansichten zu diesem Abschnitt.
 
@@ -270,6 +315,6 @@ Mit `./fps/test/run.ps1 -MatrixOnly` lassen sich die Übergangsregeln für Alert
 
 Der Spezialwegetest läuft durch beide Terrassentüren und vom Rampenfuß über die Umkleide zur Fracht. Weitere Abschnitte prüfen die EG-Lobby, den Versand von Karte und Transponder, die Rückwege aufs Dach und die Fallschirmflucht. Der zugehörige Duo-Test prüft die Übergabe der Karte von 111 nach 112, Gegenverkehr auf der Leiter und den Verbindungsabbruch des Kofferträgers im Sprung.
 
-Die Duo-Tests nutzen je zwei Prozesse auf Loopback und gezielt gesetzte Testpositionen. Sie prüfen Ablenkung, Karte, getrennte Freigaben, Teamergebnis, zeitversetzte Absprünge, die gemeinsame Luke, gleichzeitige Abstiege, die Rückfrage beim Pförtner sowie Einzel- und Gruppenfahrten im Frachtaufzug. Der Client kann den Feueralarm auslösen und die Gruppe auf 110 bringen. Beim Skycab bucht der Client auf 112, während der Host auf dem Dach wartet. Bei der Gondel wählt der Client das Ziel, bleibt auf dem Dach zurück und ruft die Gondel im Lockdown erneut. Der Schachttest prüft den gemeinsamen Notstromzustand, die Belegung und die Kofferablage bei Verbindungsabbruch.
+Die übrigen Duo-Tests nutzen je zwei Prozesse auf Loopback und gezielt gesetzte Testpositionen. Sie prüfen Ablenkung, Karte, getrennte Freigaben, Teamergebnis, zeitversetzte Absprünge, die gemeinsame Luke, gleichzeitige Abstiege, die Rückfrage beim Pförtner sowie Einzel- und Gruppenfahrten im Frachtaufzug. Der Client kann den Feueralarm auslösen und die Gruppe auf 110 bringen. Beim Skycab bucht der Client auf 112, während der Host auf dem Dach wartet. Bei der Gondel wählt der Client das Ziel, bleibt auf dem Dach zurück und ruft die Gondel im Lockdown erneut. Der Schachttest prüft den gemeinsamen Notstromzustand, die Belegung und die Kofferablage bei Verbindungsabbruch.
 
 Der Vierertest startet einen Host und drei lokale Clients. Er setzt für die einzelnen Abschnitte die Positionen, Lieferfreigabe und Kofferübernahme vor. Er prüft den Sonderhalt, vier getrennte Ausstiegsplätze, den Treppenweg bei Notstrom und Lockdown, die gemeinsame Flucht und zwei gleichzeitige Verbindungsabbrüche. Mit `./fps/test/run.ps1 -SquadOnly` lässt er sich einzeln starten. Die Bildprüfung legt Ansichten in `build` ab. Mehrere physische PCs und eine durchgehende Viererrunde mit menschlichen Spielern stehen noch aus.

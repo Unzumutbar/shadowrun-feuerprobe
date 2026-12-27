@@ -23,6 +23,8 @@ const Rescue = preload("res://rescue.gd")
 var rescue: Rescue
 const Response = preload("res://response.gd")
 var response: Response
+const Combat = preload("res://combat.gd")
+var combat: Combat
 var dispatch: Dispatch
 var special: Special
 var annex: Annex
@@ -61,7 +63,8 @@ func _init(session):
 	kade = Kade.new(scene,venue,state)
 	gear = Gear.new(self)
 	rescue = Rescue.new(state)
-	response = Response.new(scene,venue,state)
+	response = Response.new(scene,state)
+	combat = Combat.new(state)
 	maintenance = Maintenance.new(scene,venue)
 	state.merge({
 		blackout=0.0,vent_open=false,
@@ -85,6 +88,7 @@ func add(id: int):
 	rescue.add(self,id)
 
 func remove(id: int, pos: Vector3):
+	combat.quota.erase(id)
 	gear.remove(id)
 	rescue.remove(self,id)
 	jump.air.erase(id)
@@ -254,46 +258,6 @@ func ride(id: int):
 		return
 	notice(id,"Ziel belegt. Lift erneut anfordern.")
 
-func weapon(id: int, action: String, aim: Vector2):
-	var p: Dictionary = state.people[id]
-	var pos: Vector3 = game.runners[id].body.position
-	var eye := pos+Vector3.UP*(1.0 if game.runners[id].low else 1.65)
-	var beam := Vector3.FORWARD.rotated(Vector3.RIGHT,aim.y).rotated(Vector3.UP,aim.x)
-	if absf(pos.y)<0.2 and state.carrier!=id:
-		var lethal := action=="fire"
-		var guard := response.aimed(self,eye,beam)
-		var guest := gala.aimed(self,eye,beam) if lethal else [-1,INF]
-		var bystander: bool = guest[0]>=0 and guest[1]<guard[1]
-		if guard[0]>=0 and not bystander:
-			if p.recoil<=0:
-				p.recoil = 0.7
-				p.hostile = 20.0
-				response.strike(self,id,guard[0],lethal)
-			return
-		if bystander:
-			p.hostile = 20.0
-			state.hurt[guest[0]] = [gala.spot(state,guest[0]),false]
-		if pos.x>5.75 and pos.x<38.75 and pos.z>=-10 and pos.z<7:
-			gala.noise(self,id,pos+Vector3.UP*1.45,lethal)
-		if bystander:
-			if not state.alarm:
-				escalate(4)
-			notice(id,"Gast getroffen · Versorgung nötig · Das Honorar sinkt.")
-		return
-	if pos.y> -2 or delivery.in_p2(pos) or state.destroyed or state.carrier==id:
-		return
-	var delta := venue.bot-eye
-	var hit := delta.length()<14 and beam.dot(delta)>0 and delta.cross(beam).length()<0.52 and visible_between(eye,venue.bot)
-	if action=="fire":
-		escalate(4)
-		state.destroyed = hit
-		notice(id,"Wächter zerstört · Alarm" if hit else "Schuss gehört · Alarm")
-	elif hit and state.stun<=0:
-		state.stun = 16.0
-		notice(id,"Wächter für 16 Sekunden betäubt.")
-	elif not hit:
-		notice(id,"Impuls verfehlt.")
-
 func act(id: int, action: String, aim: Vector2):
 	if state.done or not state.people.has(id) or not aim.is_finite():
 		return
@@ -328,7 +292,8 @@ func act(id: int, action: String, aim: Vector2):
 			p.stop = stops[(stops.find(p.stop)+1)%stops.size()]
 		return
 	if action in ["pulse","fire"]:
-		weapon(id,action,aim)
+		# One pull of the trigger, straight ahead from where the runner stands.
+		combat.shoot(self,id,action=="fire",pos+Vector3.UP*(1.0 if game.runners[id].low else 1.65),Combat.direction(aim))
 		return
 	if action=="cancel":
 		p.choice = ""
@@ -484,8 +449,11 @@ func security(id: int, pos: Vector3, dt: float):
 		p.exposure = 0.0
 		return
 	if state.sensor_time<=0 and not state.tripped and not p.low:
+		# A sprint covers more than the width of a beam in a few ticks.
+		var before: Vector3 = game.runners[id].now
+		var from := before.x if before.distance_to(pos)<1 else pos.x
 		for x in scene.plan.run.beams:
-			if absf(pos.x-x)<0.19:
+			if minf(from,pos.x)-0.19<x and maxf(from,pos.x)+0.19>x:
 				state.tripped = true
 				escalate(4)
 				notice(id,"Lichtschranke ausgelöst. Alarm!")
@@ -497,7 +465,7 @@ func security(id: int, pos: Vector3, dt: float):
 	if p.exposure>=2.4:
 		p.exposure = 0.0
 		if state.alarm:
-			rescue.hit(self,id,"Wächter feuert")
+			rescue.hit(self,id,"Wächter feuert",venue.bot)
 		else:
 			p.shock = 1.2
 			notice(id,"Betäubungstreffer · 1,2 s bewegungsunfähig.")
@@ -514,6 +482,7 @@ func step(dt: float):
 	wardrobe.step(self,dt)
 	kade.step(self,dt)
 	rescue.step(self,dt)
+	combat.step(dt)
 	response.step(self,dt)
 	ops.step(state,dt)
 	state.blackout = maxf(0,state.blackout-dt)
@@ -754,7 +723,7 @@ func hud(ui, id: int, action: String, pos: Vector3):
 		if state.stun>0:
 			ui.readout.text += "     /     Wächter betäubt   %d s"%ceili(state.stun)
 		else:
-			ui.readout.text += "     /     Drohne anvisieren    LMT  Impuls    RMT  Schuss"
+			ui.readout.text += "     /     Drohne    LMT  Feuern    X  Impuls / scharf"
 			if p.exposure>0:
 				ui.readout.text += "     /     Beschuss in %.1f s"%(2.4-p.exposure)
 	if action in LABELS:

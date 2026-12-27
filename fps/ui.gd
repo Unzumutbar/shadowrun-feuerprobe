@@ -1,6 +1,9 @@
 extends CanvasLayer
 
 const ICE := Color("79f6dc")
+const Settings = preload("res://settings.gd")
+var reticle := preload("res://reticle.gd").new()
+var tuning := VBoxContainer.new()
 var loadout = preload("res://loadout.gd").new()
 var kit: Label
 var scan := preload("res://scan.gd").new()
@@ -13,7 +16,6 @@ var note: Label
 var heading: Label
 var status: Label
 var prompt: Label
-var dot: Label
 var task: Label
 var readout: Label
 var dialogue: Label
@@ -36,7 +38,7 @@ func box(tint: Color) -> StyleBoxFlat:
 	style.set_content_margin_all(10)
 	return style
 
-func button(caption: String, fn: Callable, accent := false) -> Button:
+func button(caption: String, fn: Callable, accent := false, parent: Control = column) -> Button:
 	var btn := Button.new()
 	btn.text = caption
 	btn.add_theme_stylebox_override("normal",box(ICE if accent else Color("203447")))
@@ -44,14 +46,40 @@ func button(caption: String, fn: Callable, accent := false) -> Button:
 	btn.add_theme_color_override("font_color",Color("061624") if accent else Color.WHITE)
 	btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	btn.pressed.connect(fn)
-	column.add_child(btn)
+	parent.add_child(btn)
 	return btn
+
+# Sliders for the pause menu. Every change can be felt at once.
+func tune(game):
+	tuning.add_theme_constant_override("separation",0)
+	column.add_child(tuning)
+	for key in Settings.FIELDS:
+		var field: Array = Settings.FIELDS[key]
+		var row := HBoxContainer.new()
+		tuning.add_child(row)
+		label(row,field[4],15).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var shown := label(row,game.settings.describe(key),15,ICE)
+		var slider := HSlider.new()
+		slider.min_value = field[0]
+		slider.max_value = field[1]
+		slider.step = field[2]
+		slider.value = game.settings.values[key]
+		slider.custom_minimum_size.y = 24
+		slider.focus_mode = Control.FOCUS_NONE
+		tuning.add_child(slider)
+		slider.value_changed.connect(func(value: float):
+			game.settings.values[key] = value
+			shown.text = game.settings.describe(key)
+			game.prefer())
+		slider.drag_ended.connect(func(_changed): game.settings.store())
 
 func build(game):
 	add_child(scan)
 	scan.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	scan.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	scan.hide()
+	reticle.game = game
+	add_child(reticle)
 	add_child(panel)
 	panel.set_anchors_preset(Control.PRESET_CENTER_LEFT)
 	panel.offset_left = 62
@@ -72,6 +100,7 @@ func build(game):
 	column.add_child(HSeparator.new())
 	resume = button("Fortsetzen",game.capture,true)
 	exit_session = button("Zurück zur Auswahl",game.lobby)
+	tune(game)
 	entry.add_item("Einstieg    /    Personalgang 111",Entry.SERVICE)
 	entry.add_item("Einstieg    /    Fallschirm",Entry.ROOF)
 	entry.add_item("Einstieg    /    Catering P2",Entry.CATERING)
@@ -91,7 +120,12 @@ func build(game):
 	options.append(address)
 	options.append(button("LAN beitreten",game.start.bind("join")))
 	options.append(button("Training   /   Die Keycard",game.start.bind("training")))
-	options.append(button("Sprungprobe   /   Ostdach",game.start.bind("drop")))
+	var trials := HBoxContainer.new()
+	trials.add_theme_constant_override("separation",7)
+	column.add_child(trials)
+	options.append(trials)
+	for trial in [["Schießprobe","range"],["Sprungprobe","drop"]]:
+		button(trial[0],game.start.bind(trial[1]),false,trials).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button("Beenden",get_tree().quit)
 	note = label(column,"",15,ICE)
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -105,13 +139,11 @@ func build(game):
 	status = label(self,"",17,ICE)
 	status.position = Vector2(24,18)
 	prompt = label(self,"",18)
-	dot = label(self,"+",22)
-	for item in [status,prompt,dot]:
+	for item in [status,prompt]:
 		item.add_theme_constant_override("outline_size",6)
-	for item in [prompt,dot]:
-		item.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		item.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-		item.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	prompt.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	prompt.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	prompt.position.y += 88
 	task = label(self,"",17)
 	task.position = Vector2(24,52)
@@ -138,11 +170,12 @@ func menu(in_game: bool, message: String):
 	panel.visible = true
 	resume.visible = in_game
 	exit_session.visible = in_game
+	tuning.visible = in_game
 	for item in options:
 		item.visible = not in_game
 	note.text = message
 	status.visible = false
-	dot.visible = false
+	reticle.visible = false
 	prompt.visible = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
@@ -150,7 +183,7 @@ func play():
 	panel.visible = false
 	loadout.panel.visible = false
 	status.visible = true
-	dot.visible = true
+	reticle.visible = true
 	prompt.visible = true
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 

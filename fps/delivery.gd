@@ -239,7 +239,8 @@ func step(world: Dictionary,dt: float):
 	world.freight_time = maxf(0,world.freight_time-dt)
 	if world.manifest and not world.delivered:
 		var end := garage.rail.get_baked_length()
-		world.cart_distance = move_toward(world.cart_distance,end,dt*1.85)
+		# Keeps pace with a runner who walks to the porter without a detour.
+		world.cart_distance = move_toward(world.cart_distance,end,dt*2.4)
 		world.delivered = world.cart_distance>=end
 
 func objective(world: Dictionary,pos: Vector3) -> String:
