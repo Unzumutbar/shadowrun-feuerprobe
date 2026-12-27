@@ -129,6 +129,25 @@ func check_state(alert: int,outage: bool):
 		expect(p.vehicle=="gondola","gondola boarding")
 		m.transit.advance(m,4)
 		expect(w.cars.gondola.stop==3-stop and p.vehicle=="","gondola arrival")
+	# Lobby shuttles don't end the mission. Both directions must also work
+	# under lockdown, while a blackout leaves the car at its current stop.
+	var glass = w.cars.glass
+	r.body.position = Vector3(-4.5,0,14.4)
+	choose("foyer",Vector2(PI,0),"bluff")
+	expect((p.vehicle=="glass")==not outage,"foyer to EG authorization")
+	m.transit.advance(m,9)
+	expect(not w.done and glass.stop==(1 if outage else 0) and p.vehicle=="","foyer to EG arrival")
+	if outage:
+		glass.stop = 0
+		glass.position = m.transit.scene.stations.glass[0]
+		r.body.position = m.transit.GROUND_LOBBY
+	choose("ground",Vector2.ZERO,"bluff")
+	expect((p.vehicle=="glass")==not outage,"EG to foyer authorization")
+	m.transit.advance(m,9)
+	expect(not w.done and glass.stop==(0 if outage else 1) and p.vehicle=="","EG to foyer arrival")
+	if outage:
+		glass.stop = 1
+		glass.position = m.transit.scene.stations.glass[1]
 	w.carrier = 1
 	r.body.position = Vector3(-4.5,0,14.4)
 	choose("exit",Vector2(PI,0),"bluff")
