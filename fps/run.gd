@@ -15,6 +15,8 @@ const Wardrobe = preload("res://wardrobe.gd")
 var wardrobe: Wardrobe
 const Kade = preload("res://kade.gd")
 var kade: Kade
+const Gear = preload("res://gear.gd")
+var gear: Gear
 var dispatch: Dispatch
 var special: Special
 var annex: Annex
@@ -49,6 +51,7 @@ func _init(session):
 	dispatch = Dispatch.new(scene,delivery.garage,state)
 	wardrobe = Wardrobe.new(scene,venue,delivery.Garage.Y,state)
 	kade = Kade.new(scene,venue,state)
+	gear = Gear.new(self)
 	maintenance = Maintenance.new(scene,venue)
 	state.merge({
 		blackout=0.0,vent_open=false,
@@ -67,9 +70,11 @@ func add(id: int):
 	transit.attach(state,id)
 	wardrobe.add(self,id)
 	kade.add(state.people[id])
+	gear.add(id,state.people[id],scene)
 	state.people[id].merge({choice="",route="",stop=0.0,transit=0.0,shock=0.0,exposure=0.0,confirm=0.0,injury=0.0,transponder=false})
 
 func remove(id: int, pos: Vector3):
+	gear.remove(id)
 	jump.air.erase(id)
 	if state.people.has(id):
 		pos = transit.safe_drop(state,id,pos)
@@ -90,7 +95,7 @@ func mobility(id: int) -> float:
 	if state.done or p.transit>0 or p.shock>0 or p.hold>0:
 		return 0
 	var foam := 0.62 if ops.foamed(state,game.runners[id].body.position) else 1.0
-	return foam*(0.8 if state.carrier==id else 1.0)*(0.58 if p.injury>0 else 1.0)
+	return gear.speed(p)*foam*(0.8 if state.carrier==id else 1.0)*(0.58 if p.injury>0 else 1.0)
 
 func draw():
 	super()
@@ -106,6 +111,7 @@ func draw():
 		dispatch.draw(scene,state)
 		wardrobe.draw(self)
 		kade.draw(state)
+		gear.draw(self)
 		for id in game.runners:
 			var body: CharacterBody3D = game.runners[id].body
 			var route: String = state.people.get(id,{}).get("route","")
@@ -124,6 +130,8 @@ func focus(id: int, aim: Vector2) -> String:
 		return "recover"
 	if p.phase!="":
 		return ""
+	if gear.busy(p):
+		return "device" if gear.scanning(p) else ""
 	var down := pos.y< -2
 	if state.carrier==0 and nearby(id,state.bag,2.1,aim):
 		return "case"
@@ -250,7 +258,9 @@ func act(id: int, action: String, aim: Vector2):
 	var pos: Vector3 = game.runners[id].body.position
 	if p.shock>0 or p.transit>0:
 		return
-	if jump.action(id,p,action):
+	if not gear.busy(p) and jump.action(id,p,action):
+		return
+	if gear.interact(self,id,action,aim):
 		return
 	var here := focus(id,aim)
 	if wardrobe.interact(self,id,action,here,aim):
@@ -423,7 +433,7 @@ func security(id: int, pos: Vector3, dt: float):
 				escalate(4)
 				notice(id,"Lichtschranke ausgelöst. Alarm!")
 	var reach := 2.8 if ops.foamed(state,pos) else 6.0
-	if state.destroyed or state.stun>0 or p.transponder or pos.distance_to(venue.bot)>reach or (not state.alarm and p.low):
+	if state.destroyed or state.stun>0 or p.transponder or pos.distance_to(venue.bot)>reach or (not state.alarm and p.low) or gear.protected_by_crew(self,pos):
 		p.exposure = 0.0
 		return
 	p.exposure += dt
@@ -441,6 +451,7 @@ func step(dt: float):
 	if state.done:
 		return
 	super(dt)
+	gear.step(self,dt)
 	delivery.step(state,dt)
 	dispatch.step(self,dt)
 	wardrobe.step(self,dt)

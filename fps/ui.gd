@@ -1,6 +1,9 @@
 extends CanvasLayer
 
 const ICE := Color("79f6dc")
+var loadout = preload("res://loadout.gd").new()
+var kit: Label
+var scan := preload("res://scan.gd").new()
 var panel := PanelContainer.new()
 var column := VBoxContainer.new()
 var address := LineEdit.new()
@@ -45,6 +48,10 @@ func button(caption: String, fn: Callable, accent := false) -> Button:
 	return btn
 
 func build(game):
+	add_child(scan)
+	scan.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	scan.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	scan.hide()
 	add_child(panel)
 	panel.set_anchors_preset(Control.PRESET_CENTER_LEFT)
 	panel.offset_left = 62
@@ -88,6 +95,13 @@ func build(game):
 	button("Beenden",get_tree().quit)
 	note = label(column,"",15,ICE)
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	loadout.build(self)
+	kit = label(self,"",15,ICE)
+	kit.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	kit.offset_left = 24
+	kit.offset_top = -76
+	kit.add_theme_stylebox_override("normal",box(Color("071523e6")))
+	kit.visible = false
 	status = label(self,"",17,ICE)
 	status.position = Vector2(24,18)
 	prompt = label(self,"",18)
@@ -116,6 +130,9 @@ func build(game):
 		item.visible = false
 
 func menu(in_game: bool, message: String):
+	scan.hide()
+	loadout.panel.visible = not in_game
+	kit.visible = false
 	for item in [task,readout,dialogue]:
 		item.visible = false
 	panel.visible = true
@@ -131,6 +148,7 @@ func menu(in_game: bool, message: String):
 
 func play():
 	panel.visible = false
+	loadout.panel.visible = false
 	status.visible = true
 	dot.visible = true
 	prompt.visible = true
@@ -195,3 +213,4 @@ func run_hud(mission, id: int, look: Vector2, runners: Dictionary):
 		dialogue.visible = false
 	if not mission.training:
 		mission.hud(self,id,action,pos)
+		mission.gear.hud(mission,self,id)

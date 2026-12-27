@@ -35,6 +35,8 @@ func add(m,id: int):
 	p.merge({outfit=outfit,changing=0.0,locker=-1,next_outfit=0})
 
 static func proof(w: Dictionary,p: Dictionary) -> bool:
+	if p.get("contact",0.0)>0:
+		return true
 	match p.outfit:
 		1: return p.badge or (w.catering and w.registered)
 		2: return p.transponder or w.work_order

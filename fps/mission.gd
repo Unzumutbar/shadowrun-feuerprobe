@@ -270,6 +270,8 @@ func step(dt: float):
 				rate = 36.0
 			elif cause=="Wache" and p.low:
 				rate = 22.0
+			if cause=="Wache" and p.get("mask",0.0)>0:
+				rate *= 0.3
 			p.suspicion = minf(100,p.suspicion+dt*rate)
 			if p.suspicion>=100:
 				state.alarm = true

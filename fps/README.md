@@ -1,10 +1,33 @@
 # Feuerprobe · M5 – Konsequenzen und Crew
 
-**M5 ist in Arbeit.** Der erste Abschnitt verbindet Verkleidungen, Kontrollen durch Kade und den Transport der Vault-Keycard. Die acht Runner-Vorlagen, weitere Geräte, Magie, Drohnensteuerung, Gruppenreaktionen der Gäste, Kampf und Versorgung sowie die Abnahme von drei Koop-Strategien stehen noch aus.
+**M5 ist in Arbeit.** Verkleidungen, Kontrollen durch Kade und die bewegliche Vault-Keycard sind spielbar. Hinzu kommen acht Runner-Vorlagen, frei kombinierbare Ausrüstung, Gerätezugriff, Drohnenflug, Astralsicht und erste Teamhilfe. Offen sind vor allem die Reaktionen der Gäste, der Ausbau von Kampf und Rettung sowie die Abnahme von drei vollständigen Koop-Strategien.
 
 **M4 ist als spielbarer Prototyp abgeschlossen.** Für jeden der vier Einstiege gibt es einen automatisierten Run bis zur Flucht. Die Übergangstests prüfen auch die regulären Fahrten zwischen Foyer und EG in beiden Richtungen unter Lockdown und bei Stromausfall. Getrennte Gruppen, Wiederabholung und Verbindungsabbrüche wurden mit lokalen Instanzen geprüft. Der Test auf vier physischen PCs steht für M6 an.
 
 Im Solo- und LAN-Modus holt die Crew einen schwarzen Aktenkoffer aus der Sammlung auf 110. Johnson verlangt den versiegelten Koffer und untersagt Zusatzbeute. Im Menü wählen Solo-Spieler oder Host den gemeinsamen Einstieg über Glasaufzug, Wartungsgondel, Fallschirm oder Catering P2. Der Personalgang auf 111 bleibt als Schnellstart verfügbar. Die Crew kann mit dem Glasaufzug, der Gondel, dem Catering-Van, dem Skycab oder per Fallschirm fliehen. Für das separate Keycard-Training bleibt der türkis markierte Treffpunkt im Westen das Ziel.
+
+## Vor dem Run
+
+Wählt im Startmenü einen Runner oder belegt **Q** und **C** selbst. Die Wahl gilt pro Person bis zum Ende der Runde. **Freie Wahl** leert beide Plätze. Alle Ziele bleiben auch ohne Ausrüstung erreichbar. Bei schwerer Ausrüstung sinkt das Lauftempo um 8 %. Das Menü zeigt die Auswirkung vor dem Start an. Die Trainings bleiben ohne Ausrüstung.
+
+| Runner | Q | C |
+| --- | --- | --- |
+| Velvet | Kontakt | Tarnmaske |
+| Chamäleon | Tarnmaske | Locksender |
+| Kessel | Cyberdeck | Gefahrensinn |
+| Zephyr | Mikrodrohne | Cyberdeck |
+| Bastion | Schutzfeld | Medkit |
+| Fizz | Locksender | Kontakt |
+| Stille | Gefahrensinn | Medkit |
+| Ravn | Astralsicht | Gefahrensinn |
+
+Drückt **Q** oder **C** zum Aktivieren. Unten links stehen Wirkzeit und anschließend die restliche Wartezeit. Sonderansichten enden mit derselben Taste oder **3**. Für Cyberdeck, Drohne und Medkit müsst ihr den Koffer zuerst mit **G** ablegen.
+
+- **Kontakt, Tarnmaske und Locksender** helfen bei Kontrollen. Der Kontakt bürgt 35 Sekunden bei Kade. Die Maske erschwert 12 Sekunden lang die Erkennung durch Menschen. Kameras und bereits gemeldete Merkmale bleiben relevant. Der Sender lenkt Kade und die Bürowache bei freier Verbindung auf kurze Distanz 10 Sekunden ab.
+- **Cyberdeck** zeigt Geräte in Sichtweite bis 8 m. Mit **E** verbinden und das Ziel bis zum Abschluss im Blick halten. Blickverlust oder Stromausfall bricht die Verbindung ab. Im Büro auf 111 lassen sich die Tür öffnen und die Kamera 15 Sekunden überbrücken. Der Frachtsonderhalt in P2 und die 20 Sekunden Laserpause auf 110 kosten je einen Alert. Den Sonderhalt verhindert ein Lockdown.
+- **Mikrodrohne** erkundet 20 Sekunden mit **WASD** und Blickrichtung. Zum Steigen nach oben schauen und vorwärts fliegen. Der Körper bleibt stehen und ist verwundbar. Die Verbindung reicht 18 m. Türen und Wände blockieren die Drohne. Die Crew sieht sie im Raum. Der Pilot kann aus der Ferne weder schießen noch Gegenstände aufnehmen.
+- **Gefahrensinn** markiert sichtbare Bedrohungen 15 Sekunden lang. **Astralsicht** zeigt 15 Sekunden Auren im Umkreis von 14 m auch durch Wände. Ihr bewegt euch langsamer und seht die Barriere am Vault. Kommt euch der Watcher zu nahe, endet der Blick und der Alert steigt um eins.
+- **Schutzfeld** hält Treffer der Wächterdrohne 12 Sekunden lang für Teammitglieder in Sichtweite bis 5 m ab. Mit dem **Medkit** versorgt ihr einen verletzten Partner in Blickrichtung bis 2,7 m oder euch selbst.
 
 ## Verkleidung und Kontrolle
 
@@ -192,7 +215,9 @@ Der Host berechnet Bewegung, Abstand, Türzustand und Kollisionen. Clients sende
 
 ## Tests und Export
 
-Mit `./fps/test/run.ps1 -CrewOnly` lassen sich die M5-Tests separat starten. Sie prüfen beide Umkleiden, Nachweise, Kades Sichtkontakt und Erinnerung, die Besitzwechsel der Karte und einen vollständigen Gast-Run über Venn und Kade bis zur Flucht. Im Gast-Run wird die Wartezeit bis zur Abholung verkürzt. Im Duo lenkt der Host Kade ab. Der Client nimmt die Karte und trennt die Verbindung. Anschließend muss genau eine Karte am letzten Standort liegen.
+Mit `./fps/test/run.ps1 -KitOnly` prüft ihr die Ausrüstung. Die Tests setzen für einzelne Situationen Positionen und Zustände vor. Sie prüfen die Vorlagen, freie Kombinationen, Drohnenkollision, Abbrüche am Cyberdeck, vier Geräte, die Entdeckung durch den Watcher, Ablenkung, Schutz und Versorgung. Im Duo öffnet Kessel die Bürotür vom Client aus und Bastion aktiviert auf dem Host das Schutzfeld.
+
+Mit `./fps/test/run.ps1 -CrewOnly` lassen sich die Tests zu Kade separat starten. Sie prüfen beide Umkleiden, Nachweise, Kades Sichtkontakt und Erinnerung, die Besitzwechsel der Karte und einen vollständigen Gast-Run über Venn und Kade bis zur Flucht. Im Gast-Run wird die Wartezeit bis zur Abholung verkürzt. Im Duo lenkt der Host Kade ab. Der Client nimmt die Karte und trennt die Verbindung. Anschließend muss genau eine Karte am letzten Standort liegen.
 
 Vom Repository-Stamm in PowerShell mit Godot 4.8 und den zugehörigen Windows-Exportvorlagen ausführen.
 

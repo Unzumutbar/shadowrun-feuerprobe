@@ -101,6 +101,8 @@ func step(m,dt: float):
 		var pos: Vector3 = m.game.runners[id].body.position
 		var delta: Vector3 = pos-k.at
 		var seen: bool = k.distracted<=0 and p.phase=="" and p.vehicle=="" and p.transit<=0 and absf(pos.y)<0.2 and delta.length()<6.5 and forward.dot(delta.normalized())>0.48
+		if seen and p.mask>0 and delta.length()>1.75:
+			seen = false
 		if seen:
 			seen = m.visible_between(k.at+HEAD,pos+Vector3.UP*(1.0 if p.low else 1.55))
 		var suspect: bool = p.face or p.seen_coat==p.outfit or w.carrier==id or (p.outfit!=0 and not Wardrobe.proof(w,p))
@@ -124,7 +126,7 @@ func report(m,id: int,distance: float):
 	p.reported = true
 	p.question = 0.0
 	p.seen_coat = p.outfit
-	p.face = p.face or distance<2.4
+	p.face = p.face or (distance<2.4 and p.mask<=0)
 	m.escalate(1)
 	m.notice(id,"Kade funkt dein Gesicht durch · +1 Alert" if p.face else "Kade meldet deine Kleidung · +1 Alert")
 

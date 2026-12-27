@@ -1,4 +1,4 @@
-param([string]$Godot = "$PSScriptRoot\..\..\.godot-tools\Godot_v4.8-stable_win64_console.exe", [switch]$SquadOnly, [switch]$MatrixOnly, [switch]$CrewOnly)
+param([string]$Godot = "$PSScriptRoot\..\..\.godot-tools\Godot_v4.8-stable_win64_console.exe", [switch]$SquadOnly, [switch]$MatrixOnly, [switch]$CrewOnly, [switch]$KitOnly)
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path "$PSScriptRoot\..").Path
 $engine = (Get-Command $Godot).Source
@@ -9,7 +9,8 @@ function Start-RunnerCheck([string]$Role) {
     $argsForTest = $testArgs + $Role
     if ($Role -eq 'matrix') { $argsForTest = $argsForTest.Replace('res://test/check.gd', 'res://test/matrix.gd') }
     if ($Role -like 'crew*') { $argsForTest = $argsForTest.Replace('res://test/check.gd', 'res://test/crew.gd') }
-    if ($Role -eq 'crew') { $argsForTest = '--fixed-fps 60 ' + $argsForTest }
+    if ($Role -like 'kit*') { $argsForTest = $argsForTest.Replace('res://test/check.gd', 'res://test/kit.gd') }
+    if ($Role -in 'crew','kit') { $argsForTest = '--fixed-fps 60 ' + $argsForTest }
     if ($Role -in 'solo','cargo','upper','guest','rig','plant','ops','wing','annex','special') { $argsForTest = '--fixed-fps 60 ' + $argsForTest }
     Start-Process -FilePath $engine -ArgumentList $argsForTest -PassThru -WindowStyle Hidden -RedirectStandardOutput "$logs\$Role.log" -RedirectStandardError "$logs\$Role.err.log"
 }
@@ -51,8 +52,21 @@ function Test-RunnerCrew {
     Confirm-RunnerCheck $client crewjoin
 }
 
+function Test-RunnerKit {
+    Confirm-RunnerCheck (Start-RunnerCheck kit) kit
+    $server = Start-RunnerCheck kithost
+    Start-Sleep -Milliseconds 900
+    $client = Start-RunnerCheck kitjoin
+    Confirm-RunnerCheck $server kithost
+    Confirm-RunnerCheck $client kitjoin
+}
+
 node "$root\tools\level.cjs" --check
 if ($LASTEXITCODE -ne 0) { throw 'Layout mismatch' }
+if ($KitOnly) {
+    Test-RunnerKit
+    return
+}
 if ($CrewOnly) {
     Test-RunnerCrew
     return
@@ -108,5 +122,6 @@ Start-Sleep -Milliseconds 900
 $client = Start-RunnerCheck specialjoin
 Confirm-RunnerCheck $server specialhost
 Confirm-RunnerCheck $client specialjoin
+Test-RunnerKit
 Test-RunnerCrew
 Test-RunnerSquad

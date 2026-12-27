@@ -14,6 +14,16 @@ func run():
 	game = load("res://main.tscn").instantiate()
 	root.add_child(game)
 	await shot("lobby")
+	game.ui.loadout.choose(3)
+	await shot("loadout")
+	game.start("solo")
+	game.manual = true
+	game.look = Vector2(-2.01,-0.13)
+	game.send_action("kit_q")
+	await shot("cyberdeck")
+	game.send_action("cancel")
+	game.ui.loadout.choose(0)
+	game.lobby()
 	game.start("solo")
 	await shot("door")
 	game.use_door()
@@ -189,4 +199,21 @@ func run():
 	player.body.position = Vector3(29,-4,8.5)
 	game.look = Vector2(PI/2,-0.13)
 	await shot("foam")
+	for role in [4,7,8]:
+		game.lobby()
+		game.ui.loadout.choose(role)
+		game.start("solo")
+		player = game.runners[1]
+		if role==4:
+			player.body.position = Vector3(10,0,1.3)
+			game.look = Vector2(-1.13,0.1)
+		elif role==7:
+			player.body.position = Vector3(34,-4,8.5)
+			game.look = Vector2(PI/2,-0.06)
+		else:
+			player.body.position = Vector3(20.75,-4,4.35)
+			game.look = Vector2.ZERO
+		player.aim = game.look
+		game.send_action("kit_q")
+		await shot("view"+str(role))
 	quit()

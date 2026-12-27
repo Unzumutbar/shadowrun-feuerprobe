@@ -36,6 +36,7 @@ func _ready():
 	lobby()
 
 func clear():
+	cam.fov = 83
 	stage_changed = true
 	mission = null
 	mode = ""
@@ -92,7 +93,7 @@ func start(kind: String):
 	mode = kind
 	if kind!="solo":
 		var net := ENetMultiplayerPeer.new()
-		if kind=="host" and Array(OS.get_cmdline_user_args()).any(func(arg): return arg in ["host","skyhost","cargohost","upperhost","righost","planthost","specialhost","squadhost","crewhost"]):
+		if kind=="host" and Array(OS.get_cmdline_user_args()).any(func(arg): return arg in ["host","skyhost","cargohost","upperhost","righost","planthost","specialhost","squadhost","crewhost","kithost"]):
 			net.set_bind_ip("127.0.0.1")
 		var err := net.create_server(PORT,3) if kind=="host" else net.create_client(address,PORT)
 		if err!=OK:
@@ -103,6 +104,8 @@ func start(kind: String):
 		multiplayer.multiplayer_peer = net
 	if kind!="join":
 		add_runner(1,0)
+		if not mission.training and not mission.jump.practice:
+			mission.gear.assign(mission.state,1,ui.loadout.selection())
 		connected = true
 	capture()
 
@@ -170,7 +173,13 @@ func spawn(id: int, slot: int, pos: Vector3):
 	add_runner(id,slot,pos)
 	if id==multiplayer.get_unique_id():
 		connected = true
+		register_kit.rpc_id(1,ui.loadout.selection())
 		follow()
+
+@rpc("any_peer","reliable")
+func register_kit(selection: Vector3i):
+	if mode=="host":
+		mission.gear.assign(mission.state,multiplayer.get_remote_sender_id(),selection)
 
 func add_runner(id: int, slot: int, pos := Vector3(-1.6,0,-0.75)):
 	if mode!="join" and not mission.training and mission.state.catering:
@@ -212,6 +221,7 @@ func add_runner(id: int, slot: int, pos := Vector3(-1.6,0,-0.75)):
 	elif not mission.training:
 		# Initial world state can arrive on the mission channel before spawn.
 		mission.jump.add(id,mission.state.people[id])
+		mission.gear.build_drone(id,stage)
 
 func _unhandled_input(event: InputEvent):
 	if mode.is_empty():
@@ -233,6 +243,9 @@ func _unhandled_input(event: InputEvent):
 		if event.button_index in [MOUSE_BUTTON_LEFT,MOUSE_BUTTON_RIGHT]:
 			send_action("pulse" if event.button_index==MOUSE_BUTTON_LEFT else "fire")
 	if event is InputEventKey and event.pressed and not event.echo:
+		if connected and not mission.training and event.physical_keycode in [KEY_Q,KEY_C]:
+			send_action("kit_q" if event.physical_keycode==KEY_Q else "kit_c")
+			return
 		if connected and not mission.training and event.physical_keycode in [KEY_SPACE,KEY_R,KEY_H]:
 			match event.physical_keycode:
 				KEY_SPACE: send_action("jump")
@@ -274,6 +287,8 @@ func follow():
 		return
 	var body: CharacterBody3D = runners[multiplayer.get_unique_id()].body
 	cam.position = body.position+Vector3.UP*(1.0 if runners[multiplayer.get_unique_id()].low else EYE)
+	if not mission.training:
+		mission.gear.camera(mission,multiplayer.get_unique_id(),cam)
 	cam.rotation = Vector3(look.y,look.x,0)
 
 func can_use(pos: Vector3, aim: Vector2) -> bool:
@@ -299,8 +314,10 @@ func request_door(open: bool, aim: Vector2):
 func operate(id: int, open: bool, aim: Vector2):
 	if not runners.has(id) or open==target_open or not aim.is_finite():
 		return
-	if not mission.training and mission.state.people[id].transit>0:
-		return
+	if not mission.training:
+		var p = mission.state.people[id]
+		if p.transit>0 or p.changing>0 or mission.gear.busy(p):
+			return
 	if not can_use(runners[id].body.position,aim):
 		return
 	if not open and occupied():
@@ -315,6 +332,12 @@ func occupied() -> bool:
 		var p: Vector3 = r.body.position
 		if absf(p.x)<stage.half+RADIUS and absf(p.z)<RADIUS+0.13:
 			return true
+	if not mission.training:
+		for person in mission.state.people.values():
+			if person.view==Run.Gear.Item.SCOUT:
+				var drone: Vector3 = person.drone_at
+				if absf(drone.x)<stage.half+0.13 and absf(drone.z)<0.26 and drone.y>0 and drone.y<3:
+					return true
 	return false
 
 @rpc("authority","reliable")
