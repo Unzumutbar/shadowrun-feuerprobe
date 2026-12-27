@@ -29,7 +29,23 @@ function center(r) {
 }
 const lift=room(gala,'Sammler-|lift');
 assert.deepEqual(center(lift),center(room(vault,'Sammler-|lift')));
+const garage=floor('p8_garage','LGARAGE');
+assert.equal(garage.scale,gala.scale);
+const freight=room(garage,'Fracht-|aufzug');
+assert.deepEqual(local(freight),local(room(gala,'Fracht-|aufzug')));
+const desk=room(garage,'Pförtner');
+const port=garage.ops.find(o=>o.k==='window' && o.x>=desk.x);
+const cargo = garage.items.find(o=>o.lbl==='Catering-Van');
+const cart = garage.items.find(o=>o.lbl==='Rollwagen');
 const data = {
+  garage:{
+    plate:rect(gala,{x:garage.plate[0],y:garage.plate[1],w:garage.plate[2],h:garage.plate[3]},reader.x+reader.w/2,office.y),
+    booth:local(desk), counter:center(port),
+    freight:center(garage.ops.find(o=>o.k==='lift')), stairs:center(garage.ops.find(o=>o.k==='fire')),
+    hall:local(room(gala,'Kernflur')), van:local(cargo), cart:center(cart),
+    vehicles:garage.items.filter(o=>o.k==='car' && o!==cargo).map(local),
+    crates:garage.items.filter(o=>o.k==='crate').map(local)
+  },
   roof:{
     landing:local(roof.items.find(o=>o.cls==='lz')),
     mast:point(roof.items.find(o=>o.k==='mast')),

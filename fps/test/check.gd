@@ -26,10 +26,15 @@ func run():
 	game = load("res://main.tscn").instantiate()
 	root.add_child(game)
 	var sky := kind.begins_with("sky")
-	game.ui.rooftop.button_pressed = sky and kind=="skyhost"
-	game.start(kind.trim_prefix("sky"))
+	game.ui.entry.selected = game.UI.Entry.ROOF if kind=="skyhost" else game.UI.Entry.SERVICE
+	if kind in ["cargo","cargohost"]:
+		game.ui.entry.selected = game.UI.Entry.CATERING
+	game.start("solo" if kind=="cargo" else kind.trim_prefix("sky").trim_prefix("cargo"))
 	game.manual = true
-	if kind=="solo":
+	if kind=="cargo":
+		await full_runs(["cargo"])
+		await cargo_checks()
+	elif kind=="solo":
 		await solo()
 		await mission_solo()
 		await walk_runs()
@@ -38,7 +43,9 @@ func run():
 		var ready := await wait_for(func(): return game.connected and game.runners.size()==2,12)
 		verify(ready,"two runners on "+kind)
 		if ready:
-			if sky:
+			if kind.begins_with("cargo"):
+				await cargo_team(kind=="cargohost")
+			elif sky:
 				await roof_team(kind=="skyhost")
 			elif kind=="host":
 				await host()
@@ -354,17 +361,106 @@ func choose(action: String, aim: Vector2, response := ""):
 	if response!="":
 		game.mission.act(1,response,aim)
 
-func full_runs():
-	for entry in ["quiet","loud","roof"]:
+func cargo_team(is_host: bool):
+	var m = game.mission
+	var id = game.multiplayer.get_unique_id()
+	var y = m.delivery.Garage.Y
+	verify(await wait_for(func(): return m.state.catering and m.delivery.in_p2(game.runners[id].body.position)),"host selects P2 for crew")
+	if is_host:
+		var other = game.runners.keys().filter(func(k): return k!=1)[0]
+		game.runners[1].body.position = Vector3(0,y,7.15)
+		game.runners[other].body.position = Vector3(29.625,y,-4.85)
+		choose("cart",Vector2(PI/2,0))
+		verify(await wait_for(func(): return m.state.callback>0),"client diverts gatekeeper")
+		var scanned := await wait_for(func(): return m.state.delivered,20)
+		verify(scanned,"shared cart reaches scanner")
+		if not scanned:
+			return
+		game.runners[1].body.position = Vector3(-2.2,y,-9.75)
+		choose("freight",Vector2(PI/2,0),"divert")
+		verify(await wait_for(func(): return game.runners[1].body.position.y> -1),"solo freight ride during diversion")
+		verify(m.delivery.in_p2(game.runners[other].body.position),"second runner remains in P2")
+		choose("freight",Vector2(PI/2,0),"divert")
+		verify(await wait_for(func(): return m.delivery.in_p2(game.runners[1].body.position)),"return to teammate")
+		game.runners[other].body.position = Vector3(-2.2,y,-8.82)
+		choose("freight",Vector2(PI/2,0),"bluff")
+		verify(await wait_for(func(): return game.runners.size()==2 and game.runners.values().all(func(r): return r.body.position.y> -1)),"two crew members ride together")
+		verify(game.runners.has(other) and game.runners[1].body.position.distance_to(game.runners[other].body.position)>0.7,"distinct dismount positions")
+		await create_timer(0.7).timeout
+	else:
+		verify(await wait_for(func(): return m.state.manifest and m.focus(id,Vector2.ZERO)=="porter"),"client sees delivery and gatekeeper")
+		game.look = Vector2.ZERO
+		game.send_action("porter")
+		game.send_action("divert")
+		verify(await wait_for(func(): return m.state.callback>0),"client sees callback")
+		verify(await wait_for(func(): return game.runners.has(1) and game.runners[1].body.position.y> -1,20),"client sees teammate on 111")
+		verify(await wait_for(func(): return game.runners[id].body.position.y> -1,8),"client rides to 111")
+
+func cargo_checks():
+	game.lobby()
+	game.ui.entry.selected = game.UI.Entry.CATERING
+	game.start("solo")
+	var m = game.mission
+	var r = game.runners[1]
+	var y = m.delivery.Garage.Y
+	r.body.position = Vector3(-2.2,y,-9.75)
+	await physics_frame
+	choose("freight",Vector2(PI/2,0),"bluff")
+	verify(m.state.people[1].transit==0 and m.state.people[1].note.contains("Lieferfreigabe"),"no freight without clearance")
+	m.state.alert = 6
+	choose("freight",Vector2(PI/2,0),"bluff")
+	verify(m.state.people[1].transit==0 and m.state.people[1].note.contains("Lockdown"),"lockdown blocks cargo lift")
+	await walk_to(-2.2,-5.5)
+	for direction in [true,false]:
+		choose("stairs",Vector2(PI/2,0),"divert")
+		for i in 250:
+			await physics_frame
+		verify(absf(r.body.position.y-(0.0 if direction else y))<0.05,"stairs during lockdown, up=%s"%direction)
+
+func catering_entry():
+	var m = game.mission
+	var west := Vector2(PI/2,0)
+	verify(m.delivery.in_p2(game.runners[1].body.position),"spawn at catering van")
+	await route([[3.0,4.35],[2.65,7.15],[0,7.15]])
+	choose("cart",west)
+	verify(m.state.manifest,"dispatch cart and read order")
+	await route([[3.21,7.15],[3.21,-4.5],[29.625,-4.85]])
+	choose("porter",Vector2.ZERO,"bluff")
+	verify(m.state.registered and m.state.delivered,"delivery registered and scanned")
+	await route([[0.5,-4.45],[0.5,-9.75],[-2.2,-9.75]])
+	choose("freight",west,"bluff")
+	for i in 160:
+		await physics_frame
+	verify(absf(game.runners[1].body.position.y)<0.02,"P2 to 111 bypasses 110")
+	await route([[4.6,-9.75],[4.6,-0.75]])
+
+func van_exit():
+	await route([[33.5,5.25],[33.5,-0.75],[4.65,-0.75],[4.65,-9.75],[-2.15,-9.75]])
+	choose("freight",Vector2(PI/2,0),"divert")
+	for i in 160:
+		await physics_frame
+	verify(game.mission.delivery.in_p2(game.runners[1].body.position),"return to P2 with case")
+	await route([[1.1,-9.75],[1.1,-4.15],[7.25,-4.15],[7.25,3.8]])
+	choose("van",Vector2(PI,0),"bluff")
+	verify(game.mission.state.extraction=="P2","van extraction confirmed")
+
+func full_runs(entries := ["quiet","loud","roof"]):
+	for entry in entries:
 		var quiet: bool = entry!="loud"
 		game.lobby()
-		game.ui.rooftop.button_pressed = entry=="roof"
+		game.ui.entry.selected = game.UI.Entry.ROOF if entry=="roof" else game.UI.Entry.SERVICE
+		if entry=="cargo":
+			game.ui.entry.selected = game.UI.Entry.CATERING
 		game.start("solo")
 		var m = game.mission
 		var me = game.runners[1]
 		var east := Vector2(-PI/2,0)
 		var north := Vector2.ZERO
 		await physics_frame
+		if entry in ["quiet","loud"]:
+			verify(me.body.position.distance_to(Vector3(-1.6,0,-0.75))<0.05,"service spawn after scene change")
+		if entry=="cargo":
+			await catering_entry()
 		if quiet:
 			if entry=="roof":
 				await rappel_to_gallery()
@@ -432,6 +528,9 @@ func full_runs():
 		for i in 82:
 			await physics_frame
 		verify(me.body.position.y> -0.1,"lift return")
-		await route([[10.5,5.25],[10.5,10],[-4.5,10],[-4.5,14.4]])
-		choose("exit",Vector2(PI,0),"bluff")
+		if entry=="cargo":
+			await van_exit()
+		else:
+			await route([[10.5,5.25],[10.5,10],[-4.5,10],[-4.5,14.4]])
+			choose("exit",Vector2(PI,0),"bluff")
 		verify(m.state.done and m.state.alarm!=quiet and m.state.pay==(6 if quiet else 3),"full extraction %s, pay %d"%[m.state.verdict,m.state.pay])

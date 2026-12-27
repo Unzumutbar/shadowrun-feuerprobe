@@ -21,6 +21,7 @@ var blocked_time := 0.0
 var frame := 0
 var manual := false # Automated tests can supply the same movement input as a player.
 var last_world := {}
+var stage_changed := false
 
 func _ready():
 	add_child(cam)
@@ -35,6 +36,7 @@ func _ready():
 	lobby()
 
 func clear():
+	stage_changed = true
 	mission = null
 	mode = ""
 	connected = false
@@ -70,7 +72,8 @@ func start(kind: String):
 		return
 	if kind in ["drop","solo","host"]:
 		mission.jump.practice = kind=="drop"
-		mission.jump.enabled = kind=="drop" or ui.rooftop.button_pressed
+		mission.jump.enabled = kind=="drop" or ui.entry.selected==UI.Entry.ROOF
+		mission.state.catering = kind!="drop" and ui.entry.selected==UI.Entry.CATERING
 		if kind=="drop":
 			kind = "solo"
 	if kind=="training":
@@ -84,7 +87,7 @@ func start(kind: String):
 	mode = kind
 	if kind!="solo":
 		var net := ENetMultiplayerPeer.new()
-		if kind=="host" and (OS.get_cmdline_user_args().has("host") or OS.get_cmdline_user_args().has("skyhost")):
+		if kind=="host" and Array(OS.get_cmdline_user_args()).any(func(arg): return arg in ["host","skyhost","cargohost"]):
 			net.set_bind_ip("127.0.0.1")
 		var err := net.create_server(PORT,3) if kind=="host" else net.create_client(address,PORT)
 		if err!=OK:
@@ -158,6 +161,8 @@ func spawn(id: int, slot: int, pos: Vector3):
 		follow()
 
 func add_runner(id: int, slot: int, pos := Vector3(-1.6,0,-0.75)):
+	if mode!="join" and not mission.training and mission.state.catering:
+		pos = mission.delivery.spawn(slot)
 	var body := CharacterBody3D.new()
 	body.collision_layer = 2
 	body.collision_mask = 3
@@ -171,6 +176,8 @@ func add_runner(id: int, slot: int, pos := Vector3(-1.6,0,-0.75)):
 	collider.position.y = shape.height/2
 	body.add_child(collider)
 	var yaw := atan2(pos.x,pos.z)
+	if not mission.training and mission.delivery.in_p2(pos):
+		yaw = 1.94
 	if id==multiplayer.get_unique_id():
 		look = Vector2(yaw,0)
 	else:
@@ -383,6 +390,10 @@ func simulate(dt: float):
 
 func _physics_process(dt: float):
 	frame += 1
+	# Flush the old stage and register new static shapes before moving capsules.
+	if stage_changed:
+		stage_changed = false
+		return
 	if mode.is_empty() or (ui.panel.visible and mode=="solo"):
 		return
 	if not connected:

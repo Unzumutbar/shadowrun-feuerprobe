@@ -353,12 +353,12 @@ func update(world: Dictionary, camera: Camera3D, assist: bool):
 	rope.visible = world.lid>0.92
 	var t := Time.get_ticks_msec()*0.001
 	var pos := camera.position
-	var outside := pos.y>=H or (pos.z< -14 and pos.x<25.75)
+	var outside := pos.y>=H or (pos.y>0 and pos.z< -14 and pos.x<25.75)
 	var flash := smoothstep(0.24,0.0,absf(fmod(t,9.6)-4.5)) if outside else 0.0
 	arc.visible = flash>0.3
 	s.env.background_color = Color("233456").lerp(Color("aec9f0"),flash*0.65)
 	s.env.ambient_light_energy = 0.48+flash*0.95
-	s.env.fog_enabled = outside or pos.z< -10
+	s.env.fog_enabled = outside or (pos.y>0 and pos.z< -10)
 	beacon.visible = fmod(t,1.4)<0.82
 	guide.visible = assist and pos.y>H+4
 	if rain:

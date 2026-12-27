@@ -118,7 +118,13 @@ func office(full := false):
 		wall(right+width/2,north,width,0.14)
 	var p: Array = plan.passage
 	var win: Array = plan.window
-	for edge in [[north,p[1]],[p[1]+p[3],win[1]],[win[1]+win[3],south]]:
+	var west := [[p[1]+p[3],win[1]],[win[1]+win[3],south]]
+	if full:
+		var core: Array = plan.garage.hall
+		west.append_array([[north,core[1]],[core[1]+core[3],p[1]]])
+	else:
+		west.append([north,p[1]])
+	for edge in west:
 		wall(right,(edge[0]+edge[1])/2,0.12,edge[1]-edge[0])
 	var wz: float = win[1]+win[3]/2
 	solid(Vector3(right,0.55,wz),Vector3(0.13,1.1,win[3]),STEEL)

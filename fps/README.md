@@ -1,10 +1,20 @@
-# Feuerprobe · M3 – Der Sprung
+# Feuerprobe · M4 – Der ganze Turm · Erster Abschnitt
 
-Im Solo- und LAN-Modus holt die Crew einen schwarzen Aktenkoffer aus der Sammlung auf 110 und flieht durch das Foyer von 111. Johnson verlangt den versiegelten Koffer und untersagt Zusatzbeute. Der Run beginnt im Personalgang oder mit einem Fallschirmsprung über der Meridian Spire. Die frühere Keycard-Mission bleibt als eigenes Solo-Training verfügbar. Nur im Training endet der Auftrag am türkis markierten Treffpunkt im Westen.
+Im Solo- und LAN-Modus holt die Crew einen schwarzen Aktenkoffer aus der Sammlung auf 110. Johnson verlangt den versiegelten Koffer und untersagt Zusatzbeute. Im Menü wählen Solo-Spieler oder Host zwischen Personalgang 111, Fallschirm und Catering P2. Alle drei Wege erlauben die Flucht durch das Foyer auf 111 oder mit dem Catering-Van auf P2. Die frühere Keycard-Mission bleibt als eigenes Solo-Training verfügbar. Nur im Training endet der Auftrag am türkis markierten Treffpunkt im Westen.
+
+## Als Catering-Service über P2 einsteigen
+
+1. **Lieferauftrag** – „Einstieg / Catering P2“ wählen und Solo oder eine LAN-Runde starten. Am Van nach Westen durch das mittlere Ladetor gehen. Am türkis markierten Tablet auf dem Servierwagen mit E den Auftrag für Schicht 04 lesen. Der Wagen fährt selbstständig zum Scanner.
+2. **Pförtner** – Der Fahrgasse nach Osten folgen. Am Fenster mit E ansprechen. Mit 1 den Auftrag vorlegen und die Crew dauerhaft anmelden. Alternativ mit 2 eine Rückfrage bei der Küche auslösen. Dann bleiben 30 Sekunden, um den Frachtaufzug zu starten. Der Wagen muss in beiden Fällen gescannt sein. Im Koop kann jemand am Lift warten, während ein Partner die Küche anrufen lässt.
+3. **Frachtaufzug** – Am Westende der Fahrgasse nach Norden gehen. E am türkis beleuchteten Aufzug, dann 1 für alle im Umkreis von 2,5 m um die Tür oder 2 für eine Einzelfahrt. Der Lift fährt direkt auf 111. Dort nach Osten in den Personalflur, dann nach Süden zum Eventbüro. Der Lieferauftrag ersetzt keinen Dienstausweis.
+4. **Personaltreppe** – Die gelbe Tür südlich des Aufzugs erlaubt den Wechsel zwischen P2 und 111 auch bei Lockdown ab Alert 6. Wer beim Catering-Einstieg ohne bestätigte Anmeldung die Treppe nach oben nimmt, kostet die Crew zwei Alert-Punkte.
+5. **Rückfahrt** – Auf 111 den Personalflur nach Norden entlanggehen, dann nach Westen in den Kernflur. Mit Lift oder Treppe nach P2. Auf der Nordseite des Vans bestätigt der Kofferträger mit E und 1 die Flucht. Im Umkreis von drei Metern entkommt die Crew gemeinsam.
+
+Dieser erste Abschnitt von M4 beginnt am geparkten Van. Lift und Treppe verwenden zeitgesteuerte Übergänge. Auf P2 sind Anlieferung, Kontrolle und Zugang zur Fracht spielbar. Die übrigen Nebenräume, Sonderhalt 110, Stromausfall, Etage 112, Gästefahrt im Glasaufzug und Wartungsgondel stehen noch aus.
 
 ## Über das Dach einsteigen
 
-Vor **Solo / Der Koffer** oder **LAN-Runde hosten** den Schalter **Dacheinstieg** einschalten. Die Wahl des Hosts gilt für alle. Ohne Schalter startet die Crew wie bisher im Personalgang. Für erste Flugversuche gibt es **Sprungprobe / Ostdach** mit Neustart über **R** und ohne Alert für Fehlanflüge.
+Vor **Solo / Der Koffer** oder **LAN-Runde hosten** den Einstieg **Fallschirm** wählen. Die Wahl des Hosts gilt für alle. Für erste Flugversuche gibt es **Sprungprobe / Ostdach** mit Neustart über **R** und ohne Alert für Fehlanflüge.
 
 1. **Abspringen** – Jeder entscheidet selbst, wann er mit der Leertaste abspringt. Ein zweiter Druck öffnet den Schirm. Bei 33 m Resthöhe löst die Automatik aus. Mit der Maus die Flugrichtung bestimmen, mit WASD korrigieren, bei offenem Schirm mit Umschalt bremsen. H schaltet die türkise Zielhilfe um.
 2. **Landen** – Die türkisen Ecken markieren die 9 × 12 m große Landezone auf dem Ostdach. Für den ersten Versuch die anfängliche Blickrichtung halten und den Schirm automatisch öffnen lassen. Wind kann die Flugbahn versetzen. Eine harte Landung oder ein Fehlanflug erhöht den Alert um einen Punkt. Fängt die Sicherungsleine einen Runner ab, holt ihn E zurück auf das Dach.
@@ -51,6 +61,8 @@ Godot 4.8 stable Standard, GDScript, Forward+, Windows x86-64. Referenzgerät f�
 
 20 Planeinheiten entsprechen einem Meter. Die Büroschwelle ist der gemeinsame Ursprung. Die Tür ist 1,50 m breit, der engste Durchlass 1,10 m. Zwei Kapseln mit je 0,60 m Durchmesser passen dort nur nacheinander durch. Für M3 kommen Landezone, Ostdach, Mast, Leiter und Glasdächer aus dem Dachplan. `roof.gd` baut die Geometrie, `drop.gd` steuert Anflug, Landung und Abstieg.
 
+Für M4 übernimmt der Export Pförtnerfenster, Fahrzeuge, Ladung, Rollwagen und die Übergänge aus dem P2-Plan. `garage.gd` baut die Anlieferung und den Kernflur. `delivery.gd` verwaltet Lieferschein, Rückfrage, Gruppentransport und die Flucht im Van.
+
 Der Host berechnet Bewegung, Abstand, Türzustand und Kollisionen. Clients senden Richtung und Blickwinkel. Der Host überträgt Positionsstände mit 30 Hz. Türwechsel und Änderungen am Missionsstand werden zuverlässig übertragen, die Missionsdaten separat mit bis zu 10 Hz. Dies ist ein LAN-Prototyp ohne Vorhersage, Hostwechsel oder Internetvermittlung.
 
 ## Tests und Export
@@ -64,4 +76,6 @@ $godot = (Resolve-Path .godot-tools/Godot_v4.8-stable_win64_console.exe).Path
 & $godot --headless --path fps --export-release Windows
 ```
 
-Bei einer anderen Installation den Pfad zur Konsolen-EXE anpassen. Die automatisierten Tests prüfen den Planexport, Tür, Kollisionen, Sprungsteuerung, Fehlanflug, Rettung und beide Abstiege. Zwei Trainingswege und drei vollständige Runs einschließlich Dacheinstieg nutzen Bewegungseingaben und direkte Interaktionsaufrufe. Die Koop-Tests nutzen je zwei Prozesse auf Loopback und gezielt gesetzte Testpositionen für Ablenkung, Karte, getrennte Freigaben, Teamergebnis und beide Dachzugänge. Der zweite Test prüft auch zeitversetzte Absprünge, die gemeinsame Luke und das belegte Seil. Die Bildprüfung legt Ansichten in build ab. Tests auf mehreren PCs und zu viert stehen aus.
+Bei einer anderen Installation den Pfad zur Konsolen-EXE anpassen. Die automatisierten Tests prüfen den Planexport, Tür, Kollisionen, Sprungsteuerung, Fehlanflug, Rettung und beide Abstiege. Zwei Trainingswege und vier vollständige Runs einschließlich Dacheinstieg und Catering nutzen Bewegungseingaben und direkte Interaktionsaufrufe. Der P2-Test prüft auch die Liftsperre und beide Treppenrichtungen bei Lockdown.
+
+Die Koop-Tests nutzen je zwei Prozesse auf Loopback und gezielt gesetzte Testpositionen. Sie prüfen Ablenkung, Karte, getrennte Freigaben, Teamergebnis, zeitversetzte Absprünge, die gemeinsame Luke, gleichzeitige Abstiege, die Rückfrage beim Pförtner sowie Einzel- und Gruppenfahrten im Frachtaufzug. Die Bildprüfung legt Ansichten in build ab. Tests auf mehreren PCs und zu viert stehen aus.

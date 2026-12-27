@@ -251,7 +251,7 @@ func step(dt: float):
 		var p: Dictionary = state.people[id]
 		var pos: Vector3 = game.runners[id].body.position
 		var eye := pos+Vector3.UP*(1.0 if p.low else 1.55)
-		var inside: bool = pos.z>0.04 and pos.z<3.5 and pos.x>-2.75 and pos.x<scene.plan.hall[0]
+		var inside: bool = absf(pos.y)<0.2 and pos.z>0.04 and pos.z<3.5 and pos.x>-2.75 and pos.x<scene.plan.hall[0]
 		var cause := ""
 		if inside and camera_sees(eye):
 			cause = "Kamera"

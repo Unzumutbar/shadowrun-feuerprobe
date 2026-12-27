@@ -77,4 +77,19 @@ func run():
 		runner.body.position = spot[1]
 		game.look = Vector2(spot[2],spot[3])
 		await shot(spot[0])
+	game.lobby()
+	game.ui.entry.selected = game.UI.Entry.CATERING
+	game.start("solo")
+	var player = game.runners[1]
+	await shot("cargo")
+	for spot in [
+		["p2",Vector3(10,-480,-4.4),-1.68,-0.05],
+		["van",Vector3(7.5,-480,0.2),PI,-0.06],
+		["porter",Vector3(29.6,-480,-4.4),0,0.0],
+		["freight",Vector3(0,-480,-8.6),1.46,-0.04],
+		["core",Vector3(3.35,0,-9.6),1.55,-0.02]
+	]:
+		player.body.position = spot[1]
+		game.look = Vector2(spot[2],spot[3])
+		await shot(spot[0])
 	quit()
