@@ -17,6 +17,12 @@ Im Solo- und LAN-Modus holt die Crew einen schwarzen Aktenkoffer aus der Sammlun
 
 Die erste Fahrt startet für alle gemeinsam. Danach kann sich die Gruppe aufteilen. Während der Fahrt bleibt der Blick mit der Maus frei, die Standplätze sind fest. Die Straßenkulisse ist nicht begehbar. Die Gästekontrolle verwendet einen kurzen Dialog. Kleidung und Ausrüstung werden noch nicht ausgewertet.
 
+## Über die Bibliothek zum Privatlift
+
+Im Salon auf 111 liegt der Eingang zur Bibliothek südlich des Atriums. Das mechanische Schloss an der Ostwand mit E und 1 öffnen. Der direkte Weg aus der Galerie durch die Lesertür ins Arbeitszimmer kostet einen Alert-Punkt. Beide Türen lassen sich von innen öffnen.
+
+Im Arbeitszimmer führt die Holzverkleidung im Osten mit E und 1 zum Privatlift auf 110. Er hält südlich des Sammlerlifts. Bei Lockdown oder Notstrom sind neue Fahrten gesperrt. Die goldene Wendeltreppe verbindet das Arbeitszimmer mit dem Privatsalon auf 112 und bleibt in beiden Richtungen verfügbar. Von Norden an die Treppe herantreten und mit E und 1 den Übergang bestätigen. Eine Person nutzt die Treppe oder den Privatlift jeweils allein. Die Treppenbewegung folgt der Wendel, der Blick bleibt frei. Der Balkon ist begehbar.
+
 ## Über 112 zum Skycab
 
 1. **Freitreppe** – Im Salon auf 111 am östlichen Rand des Atriums auf die breite goldbeleuchtete Treppe zugehen. Nach Süden hinaufgehen. Beide neuen Treppen sind in beiden Richtungen mit WASD begehbar. Wer vom Dach kommt, findet die Treppe zur Lobby gleich östlich des Skycab-Landekreises und steigt nach Norden ab.

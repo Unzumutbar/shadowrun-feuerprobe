@@ -56,8 +56,16 @@ func floors():
 	tile(a.end.x,v[1],25.75,t[1],WINE)
 	tile(t[0]+t[2],t[1],25.75,7,WINE)
 	tile(t[0],t[1]+t[3],t[0]+t[2],7,WINE)
-	for r in [plan.suite,plan.terrace]:
-		tile(r[0],r[1],r[0]+r[2],r[1]+r[3],"39354a" if r==plan.suite else "435369")
+	var r: Array = plan.terrace
+	tile(r[0],r[1],r[0]+r[2],r[1]+r[3],"435369")
+	r = plan.suite
+	var stair: Array = s.plan.privateWing.spiral
+	var x: float = stair[0]
+	var z: float = stair[1]
+	tile(r[0],r[1],r[0]+r[2],z-1.25,"39354a")
+	tile(r[0],z-1.25,x-1.25,z+1.25,"39354a")
+	tile(x+1.25,z-1.25,r[0]+r[2],z+1.25,"39354a")
+	tile(r[0],z+1.25,r[0]+r[2],r[1]+r[3],"39354a")
 
 func stair(x: float,z: float,width: float,run: float,level: float):
 	# A smooth collision surface under the treads keeps the first-person view steady.

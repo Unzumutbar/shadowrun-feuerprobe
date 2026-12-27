@@ -7,6 +7,8 @@ const Penthouse = preload("res://penthouse.gd")
 const Transit = preload("res://transit.gd")
 const Maintenance = preload("res://maintenance.gd")
 const Operations = preload("res://operations.gd")
+const Wing = preload("res://private_wing.gd")
+var wing: Wing
 var ops: Operations
 var maintenance: Maintenance
 var transit: Transit
@@ -31,6 +33,7 @@ func _init(session):
 	upper = Penthouse.new(scene,jump.roof,venue)
 	transit = Transit.new(session,jump.roof,venue,state)
 	ops = Operations.new(scene,venue,state)
+	wing = Wing.new(scene,venue,jump.roof,state)
 	maintenance = Maintenance.new(scene,venue)
 	state.merge({
 		blackout=0.0,vent_open=false,
@@ -53,7 +56,7 @@ func remove(id: int, pos: Vector3):
 	jump.air.erase(id)
 	if state.people.has(id):
 		pos = transit.safe_drop(state,id,pos)
-		if state.people[id].route in ["shaft","duct"]:
+		if state.people[id].route in ["shaft","duct","spiral","private_lift"]:
 			pos = state.people[id].origin
 	if state.carrier==id and not state.done:
 		put_down(pos)
@@ -80,6 +83,7 @@ func draw():
 		transit.scene.update(state,game)
 		maintenance.scene.update(state)
 		ops.update(state,game.cam.position)
+		wing.update(state)
 		for id in game.runners:
 			var body: CharacterBody3D = game.runners[id].body
 			body.visible = not (state.people.get(id,{}).get("route","")=="duct" and body.position.y> -3.12)
@@ -108,6 +112,9 @@ func focus(id: int, aim: Vector2) -> String:
 	var utility := maintenance.focus(self,id,pos,aim)
 	if utility!="":
 		return utility
+	var private_action := wing.focus(self,id,pos,aim)
+	if private_action!="":
+		return private_action
 	var access := delivery.focus(self,id,pos,aim)
 	if access!="" or delivery.in_p2(pos):
 		return access if access!="" else super(id,aim)
@@ -246,6 +253,8 @@ func act(id: int, action: String, aim: Vector2):
 			maintenance.answer(self,id,here,first)
 		if here in Operations.PROMPTS:
 			ops.answer(self,id,here,first)
+		if here in Wing.PROMPTS:
+			wing.answer(self,id,here,first)
 		if here in Delivery.PROMPTS:
 			delivery.answer(self,id,here,first)
 		match here:
@@ -289,7 +298,7 @@ func act(id: int, action: String, aim: Vector2):
 					transit.begin(self,id,Transit.CAB,0)
 		p.choice = ""
 		return
-	if action==here and (here in Maintenance.PROMPTS or here in Operations.PROMPTS):
+	if action==here and (here in Maintenance.PROMPTS or here in Operations.PROMPTS or here in Wing.PROMPTS):
 		p.dialog = false
 		p.choice = here
 		return
@@ -423,6 +432,8 @@ func step(dt: float):
 			if p.transit<=0:
 				if p.route in ["shaft","duct"]:
 					maintenance.arrive(self,id,p)
+				elif p.route in ["spiral","private_lift"]:
+					wing.arrive(self,id,p)
 				elif p.route!="":
 					delivery.arrive(self,id,p)
 				else:
@@ -438,6 +449,8 @@ func objective(id: int, pos: Vector3) -> String:
 	if state.dropped and state.card.y>2:
 		return "KEYCARD    /    Auf %s bergen   ·   %.1f m"%["dem Dach" if state.card.y>7.9 else "112",pos.distance_to(state.card)]
 	if pos.y>2:
+		if pos.x>25.75 and pos.z>7:
+			return "PRIVATSALON    /    Wendeltreppe im Südwesten zum Arbeitszimmer"
 		if state.alert>=6:
 			return "LOCKDOWN    /    Skycab gesperrt. Über die Freitreppe im Südosten zurück auf 111."
 		if state.booked and state.carrier:
@@ -446,6 +459,12 @@ func objective(id: int, pos: Vector3) -> String:
 			return "SKYCAB 07    /    Reserviert. Über die Freitreppe im Südosten zur Gala auf 111."
 		return "112    /    Skycab-Empfang im Südwesten   %.1f m    ·    Freitreppe zur Gala im Südosten"%pos.distance_to(upper.desk)
 	var down := pos.y< -2
+	if pos.z>7 and pos.x>13.75 and not down:
+		if pos.x<25.75:
+			return "BIBLIOTHEK    /    Arbeitszimmer im Osten    ·    Salon im Norden"
+		return "ARBEITSZIMMER    /    Privatlift im Osten    ·    Wendeltreppe im Südwesten"
+	if down and pos.x>31.75 and pos.z>10:
+		return "PRIVATLIFT    /    Nach Norden zum Sensorgang    ·    Strg zum Schleichen"
 	match ops.zone(pos):
 		"SICHERHEITSSERVER": return "HOST 110    /    Terminal an der Ostwand    ·    Ausgang im Westen"
 		"SENSORZENTRALE": return "SENSORIK    /    Lichtschranken am westlichen Terminal steuern"
@@ -553,6 +572,8 @@ func hud(ui, id: int, action: String, pos: Vector3):
 		zone = "111    /    SERVICE"
 		if pos.z>7:
 			zone = "111    /    FOYER"
+			if pos.x>13.75:
+				zone = "111    /    BIBLIOTHEK" if pos.x<25.75 else "111    /    ARBEITSZIMMER"
 		elif pos.x>5.75:
 			zone = "111    /    GALA"
 	if pos.y>2:
@@ -621,3 +642,5 @@ func hud(ui, id: int, action: String, pos: Vector3):
 	elif not (p.dialog and action=="guard") and p.ttl<=0:
 		ui.dialogue.visible = false
 	delivery.hud(ui,state,p,action,pos)
+	if not state.done:
+		wing.hud(ui,p,action,pos)

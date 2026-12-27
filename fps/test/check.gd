@@ -31,9 +31,11 @@ func run():
 		game.ui.entry.selected = game.UI.Entry.CATERING
 	if kind=="righost":
 		game.ui.entry.selected = game.UI.Entry.GONDOLA
-	game.start("solo" if kind in ["cargo","upper","stairs","rig","guest","plant","ops"] else kind.trim_prefix("sky").trim_prefix("cargo").trim_prefix("upper").trim_prefix("rig").trim_prefix("plant"))
+	game.start("solo" if kind in ["cargo","upper","stairs","rig","guest","plant","ops","wing"] else kind.trim_prefix("sky").trim_prefix("cargo").trim_prefix("upper").trim_prefix("rig").trim_prefix("plant"))
 	game.manual = true
-	if kind=="ops":
+	if kind=="wing":
+		await private_checks()
+	elif kind=="ops":
 		await operations_checks()
 	elif kind=="plant":
 		await plant_run()
@@ -627,6 +629,51 @@ func plant_checks():
 	m.state.carrier = 1
 	choose("exit",Vector2(PI,0),"bluff")
 	verify(m.state.cars.glass.remaining==0,"glass lift disabled on backup")
+
+func private_checks():
+	var m = game.mission
+	var me = game.runners[1]
+	var east := Vector2(-PI/2,0)
+	var south := Vector2(PI,0)
+	await physics_frame
+	await route([[19.25,-0.75],[19.25,10.36],[24.5,10.36]])
+	choose("library",east,"bluff")
+	verify(m.state.library and not m.state.study and m.state.alert==0,"mechanical study entrance")
+	await route([[27.5,10.36],[27.5,10.71]])
+	choose("spiral",south,"bluff")
+	for i in 135:
+		await physics_frame
+	verify(me.body.position.y>1.8 and me.body.position.y<2.2 and me.body.position.z>13,"spiral midpoint")
+	for i in 150:
+		await physics_frame
+	verify(absf(me.body.position.y-4)<0.04 and not m.state.suite_open,"private stairs bypass suite reader")
+	m.escalate(6)
+	choose("spiral",south,"bluff")
+	for i in 280:
+		await physics_frame
+	verify(absf(me.body.position.y)<0.04,"spiral descent even during lockdown")
+	await route([[32.2,10.71],[32.2,15.2],[32.2,12],[34.32,12]])
+	choose("private_lift",east,"bluff")
+	verify(m.state.people[1].route=="","private lift lockdown")
+	m.state.alert = 0
+	m.state.alarm = false
+	m.state.blackout = 5.0
+	choose("private_lift",east,"bluff")
+	verify(m.state.people[1].route=="","private lift blackout")
+	m.state.blackout = 0.0
+	choose("private_lift",east,"bluff")
+	for i in 115:
+		await physics_frame
+	verify(absf(me.body.position.y+4)<0.04,"private lift to 110")
+	await route([[33.5,12],[33.5,8.5],[33.5,12],[34.32,12]])
+	choose("private_lift",east,"bluff")
+	for i in 115:
+		await physics_frame
+	verify(absf(me.body.position.y)<0.04,"private lift to 111")
+	await route([[34.32,10.49],[27.5,10.49],[27.5,8.46]])
+	choose("study",Vector2.ZERO,"bluff")
+	verify(m.state.study and m.state.alert==1,"gallery door logs separate alert")
+	await walk_to(27.5,4.7)
 
 func operations_checks():
 	var m = game.mission

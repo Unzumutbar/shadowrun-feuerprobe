@@ -54,6 +54,12 @@ assert.deepEqual(shaft,local(room(roof,'Schachtkopf')));
 const duct=vault.items.find(o=>o.k==='duct').pts.map(([x,y])=>point({x,y}));
 assert.equal(duct[0][1],duct[1][1]);
 const data = {
+  privateWing:{
+    library:local(room(gala,'Bibliothek & Rauchsalon')),study:local(room(gala,'Arbeitszimmer')),
+    balcony:local(room(gala,'Privatbalkon')),lift:local(room(gala,'Privat-|lift')),
+    spiral:point(gala.items.find(o=>o.k==='spiral')),
+    reader:center(gala.ops.find(o=>o.lbl==='Privat')),lock:center(gala.ops.find(o=>o.k==='mech'))
+  },
   plant:{
     shaft,duct,
     support:Object.fromEntries(Object.entries({server:'Sicherheits-|server',sensors:'Sensorzentrale',
@@ -115,6 +121,8 @@ const data = {
 };
 assert.deepEqual(data.garage.freight,center(vault.ops.find(o=>o.k==='hidden' && o.x===106 && o.y===215)));
 assert.deepEqual(data.garage.stairs,center(vault.ops.find(o=>o.k==='fire')));
+assert.deepEqual(data.privateWing.spiral,point(upper.items.find(o=>o.k==='spiral')));
+assert.deepEqual(data.privateWing.lift,local(room(vault,'Privat-|lift')));
 assert.deepEqual(local(room(garage,'Personal-|treppe')),local(room(upper,'Personal-|treppe')));
 assert.deepEqual(local(room(garage,'Personal-|treppe')),local(room(roof,'Dach-|ausstieg')));
 assert.equal(data.cross[1]+data.cross[3],0);
