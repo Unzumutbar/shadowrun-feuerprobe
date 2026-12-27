@@ -52,17 +52,20 @@ func line(x: float,z: float,x2: float,z2: float,y: float,colour: String):
 	s.solid(center,size,colour)
 	s.block(s,center-Vector3.UP*1.39,Vector3(size.x+0.02,0.035,size.z+0.02),GOLD if y==0 else TEAL,true)
 
-func figure(at: Vector3, coat: String, angle: float, curator := false):
-	var base := s.solid(at+Vector3.UP*0.9,Vector3(0.44,1.8,0.34),INK) as StaticBody3D
-	base.visible = false
-	base.collision_layer = 2
+func figure(at: Vector3, coat: String, angle: float, curator := false, stationary := true) -> Node3D:
+	if stationary:
+		var base := s.solid(at+Vector3.UP*0.9,Vector3(0.44,1.8,0.34),INK) as StaticBody3D
+		base.visible = false
+		base.collision_layer = 2
 	var f := Node3D.new()
 	s.add_child(f)
 	f.position = at
 	f.rotation.y = angle
 	for k in [-1,1]:
-		s.block(f,Vector3(k*0.12,0.42,0),Vector3(0.2,0.84,0.22),INK)
-		s.block(f,Vector3(k*0.275,1.13,0),Vector3(0.13,0.61,0.26),coat)
+		var leg = s.block(f,Vector3(k*0.12,0.42,0),Vector3(0.2,0.84,0.22),INK)
+		leg.name = "LeftLeg" if k<0 else "RightLeg"
+		var sleeve = s.block(f,Vector3(k*0.275,1.13,0),Vector3(0.13,0.61,0.26),coat)
+		sleeve.name = "LeftSleeve" if k<0 else "RightSleeve"
 	s.block(f,Vector3(0,1.1,0),Vector3(0.45,0.82,0.31),coat)
 	s.block(f,Vector3(0,1.22,-0.165),Vector3(0.052,0.55,0.025),GOLD)
 	s.block(f,Vector3(0,1.66,0),Vector3(0.30,0.32,0.28),"aa8672")
@@ -71,6 +74,7 @@ func figure(at: Vector3, coat: String, angle: float, curator := false):
 		s.block(f,Vector3(0.071,1.68,-0.15),Vector3(0.045,0.035,0.015),TEAL,true)
 		s.sign_at(f,"DR. AMARA VENN",Vector3(0,2.13,0),0,0.15,TEAL)
 		f.get_child(-1).billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	return f
 
 func pedestal(at: Vector3, width: float, colour: String):
 	s.solid(at+Vector3.DOWN*0.51,Vector3(width,0.95,width),INK)

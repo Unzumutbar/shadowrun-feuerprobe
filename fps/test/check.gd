@@ -1223,8 +1223,8 @@ func full_runs(entries := ["quiet","loud","roof"]):
 		game.ui.entry.selected = game.UI.Entry.ROOF if entry=="roof" else game.UI.Entry.SERVICE
 		if entry=="cargo":
 			game.ui.entry.selected = game.UI.Entry.CATERING
-		if entry in ["guest","rig"]:
-			game.ui.entry.selected = game.UI.Entry.GUEST if entry=="guest" else game.UI.Entry.GONDOLA
+		if entry in ["guest","cover","rig"]:
+			game.ui.entry.selected = game.UI.Entry.GUEST if entry!="rig" else game.UI.Entry.GONDOLA
 		game.start("solo")
 		var m = game.mission
 		var me = game.runners[1]
@@ -1235,8 +1235,8 @@ func full_runs(entries := ["quiet","loud","roof"]):
 			verify(me.body.position.distance_to(Vector3(-1.6,0,-0.75))<0.05,"service spawn after scene change")
 		if entry=="cargo":
 			await catering_entry()
-		if entry in ["guest","rig"]:
-			await facade_entry(entry=="guest")
+		if entry in ["guest","cover","rig"]:
+			await facade_entry(entry!="rig")
 		if quiet:
 			if entry=="roof":
 				await rappel_to_gallery()
@@ -1247,11 +1247,24 @@ func full_runs(entries := ["quiet","loud","roof"]):
 				choose("venn",north,"bluff")
 				await walk_to(31.85,-0.75)
 			verify(m.state.iris and not m.state.owner,"Venn before keycard")
-			await walk_to(-4.65,-0.75)
-			choose("badge",north)
-			await route([[4.55,-0.75],[4.55,0.2]])
-			choose("guard",Vector2(-2.78,0),"bluff")
-			await walk_to(4.55,-0.75)
+			if entry=="cover":
+				await walk_to(21.3,-0.75)
+				# Skip the wait for the next tour. Approach and handover use live ticks.
+				m.state.kade.clock = 179.99
+				var west := Vector2(PI/2,0)
+				me.aim = west
+				for tick in 1500:
+					if m.state.escorted and m.focus(1,west)=="kade":
+						break
+					await physics_frame
+				choose("kade",west,"bluff")
+				verify(m.state.owner==1 and m.state.method=="Kade" and not m.state.people[1].badge,"obtain card with Venn's recommendation")
+			else:
+				await walk_to(-4.65,-0.75)
+				choose("badge",north)
+				await route([[4.55,-0.75],[4.55,0.2]])
+				choose("guard",Vector2(-2.78,0),"bluff")
+				await walk_to(4.55,-0.75)
 		await route([[33.5,-0.75],[33.5,5.25],[36.3,5.25]])
 		choose("lift",east)
 		for i in 82:

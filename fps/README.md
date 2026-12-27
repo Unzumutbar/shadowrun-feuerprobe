@@ -1,8 +1,38 @@
-# Feuerprobe · M4 – Der ganze Turm
+# Feuerprobe · M5 – Konsequenzen und Crew
+
+**M5 ist in Arbeit.** Der erste Abschnitt verbindet Verkleidungen, Kontrollen durch Kade und den Transport der Vault-Keycard. Die acht Runner-Vorlagen, weitere Geräte, Magie, Drohnensteuerung, Gruppenreaktionen der Gäste, Kampf und Versorgung sowie die Abnahme von drei Koop-Strategien stehen noch aus.
 
 **M4 ist als spielbarer Prototyp abgeschlossen.** Für jeden der vier Einstiege gibt es einen automatisierten Run bis zur Flucht. Die Übergangstests prüfen auch die regulären Fahrten zwischen Foyer und EG in beiden Richtungen unter Lockdown und bei Stromausfall. Getrennte Gruppen, Wiederabholung und Verbindungsabbrüche wurden mit lokalen Instanzen geprüft. Der Test auf vier physischen PCs steht für M6 an.
 
 Im Solo- und LAN-Modus holt die Crew einen schwarzen Aktenkoffer aus der Sammlung auf 110. Johnson verlangt den versiegelten Koffer und untersagt Zusatzbeute. Im Menü wählen Solo-Spieler oder Host den gemeinsamen Einstieg über Glasaufzug, Wartungsgondel, Fallschirm oder Catering P2. Der Personalgang auf 111 bleibt als Schnellstart verfügbar. Die Crew kann mit dem Glasaufzug, der Gondel, dem Catering-Van, dem Skycab oder per Fallschirm fliehen. Für das separate Keycard-Training bleibt der türkis markierte Treffpunkt im Westen das Ziel.
+
+## Verkleidung und Kontrolle
+
+Beim Catering startet ihr in Servicekleidung, in der Gondel als Technikpersonal und im Glasaufzug als Gäste. Beim Fallschirmsprung und im Personalgang startet ihr in eurer eigenen Kleidung. Alle bisherigen Wege bleiben ohne Spezialrolle spielbar.
+
+Die **Garderobe** liegt auf P2 an der Nordwand der Umkleide und auf 111 am östlichen Ende der südlichen Spindreihe. Mit **E** öffnen. Das Personal wendet sich regelmäßig ab. Wenn die Anzeige „Unbeobachtet“ meldet, ein Outfit wählen und zwei Sekunden stehen bleiben. Bewegung oder **3** bricht den Wechsel ab. Wer währenddessen gesehen wird, behält die bisherige Kleidung und erhöht den Alert einmal um einen Punkt. Den Koffer vor dem Wechsel ablegen.
+
+| Taste | Kleidung | Passender Nachweis |
+|---|---|---|
+| 1 | Service | Eigener Schichtauftrag oder bestätigte Catering-Lieferung |
+| 2 | Technik | Wartungsauftrag der Crew oder eigener Transponder |
+| 4 | Gast | Venns Freigabe für die Crew |
+
+Ein Haken neben der Kleidung zeigt den passenden Nachweis an. Mitspieler sehen die neue Jacke. Die Farbmarkierung der Crew bleibt erhalten.
+
+**Kade** patrouilliert auf 111 zwischen Ausgabefenster, Foyer, Salon und Sammlerlift. Ab Alert 2 kontrolliert er auffällige Personen in seinem Sichtfeld. Dazu gehören Kofferträger, Personen ohne passenden Nachweis zur Verkleidung und bereits erkannte Verdächtige. Fünf Sekunden bleiben, um den Sichtkontakt zu lösen oder mit **E** und **1** eine Erklärung zu liefern. Eine Meldung kostet einen Alert-Punkt. Auf Distanz merkt Kade sich die Kleidung, aus weniger als 2,4 Metern auch das Gesicht.
+
+Mit passendem Nachweis erteilt Kade für 75 Sekunden eine persönliche Freigabe. Damit könnt ihr die Karte am Ausgabefenster anfordern. Bei Service und Technik toleriert die Bürowache währenddessen auch den Aufenthalt im Büro. Kamera und Entnahme aus der Kassette bleiben überwacht. Ein weiterer Kleiderwechsel beendet die Freigabe.
+
+### Wenn die Keycard unterwegs ist
+
+Kade holt die Karte auf jeder vierten Runde ab, sofern sie noch in der Kassette liegt. Die erste Abholung erfolgt nach drei Minuten Patrouillenzeit. 20 Sekunden davor kündigt ein Funkspruch den Transport an. Die Zeit läuft während Gesprächen und Ablenkungen langsamer, weil Kade stehen bleibt. Eine ungestörte Runde dauert eine Minute. Diese Zeiten sind für den Prototyp verkürzt.
+
+- **Mit Nachweis** – Venn im Nordosten der Galerie ansprechen. Als Gast mit ihrer Empfehlung könnt ihr Kade unterwegs mit E und 1 um die Karte bitten. Das funktioniert auch mit den anderen belegten Verkleidungen. Ab Alert 4 gibt Kade die Karte nicht mehr freiwillig heraus.
+- **Mit Ablenkung** – Kade mit E und 2 zu einer Funkprüfung veranlassen. Für zwölf Sekunden kann sich ein Runner von hinten nähern und mit E die Karte nehmen. Auch allein ist das möglich. Bis zum nächsten Ablenkungsversuch müssen 45 Sekunden vergehen.
+- **Abwarten** – Kade legt die Karte nach der Runde zurück. Bereits mitgenommene, abgelegte oder versandte Karten bleiben bei ihrer Crew oder an ihrem Ablageort.
+
+Kade folgt einer festen Route und blockiert die Laufwege nicht. Das Wiedererkennen gilt bislang nur für seine eigenen Beobachtungen. Die beiden Umkleiden haben je eine Person mit einem festen Blickrhythmus.
 
 ## Als Gäste im Glasaufzug
 
@@ -125,7 +155,7 @@ Der Prototyp verwendet vereinfachte Architektur, Platzhalterfiguren und feste Di
 
 Mit **E** am Ziel interagieren. **Strg** halten, um langsamer und geduckt zu schleichen. Die Wache dreht sich zu lauten Schritten um und blickt durch das Ausgabefenster. Der Verdacht sinkt, sobald sich ein Runner aus der Wahrnehmung löst. Bei 100 Prozent wird die ganze Crew gemeldet. Die Flucht bleibt möglich, aber die freiwillige Ausgabe ist dann gesperrt.
 
-1. **Dienstauftrag** – Am goldenen Terminal auf der Westseite Schicht 04 fälschen. Nach Osten zum Durchgang gehen und die Wache vor dem Ausgabefenster ansprechen. Mit 1 Kades Auftrag vorgeben, mit 2 eine fehlende Lieferung melden oder mit 3 abbrechen. Die Ausgabe verlangt einen eigenen Dienstausweis.
+1. **Dienstauftrag** – Am goldenen Terminal auf der Westseite Schicht 04 fälschen. Nach Osten zum Durchgang gehen und die Wache vor dem Ausgabefenster ansprechen. Mit 1 Kades Auftrag vorgeben, mit 2 eine fehlende Lieferung melden oder mit 3 abbrechen. Die Ausgabe akzeptiert den eigenen Dienstausweis oder Kades persönliche Freigabe.
 2. **Büro** – Gegenüber der Bürotür am Kameraterminal eine 20 Sekunden lange Schleife starten. Die Bürotür mit F öffnen und zur schwarzen Kassette am Ausgabefenster schleichen. Warten, bis die Wache wegsieht. Die Kamera und die Wache beobachten das Büro unabhängig voneinander.
 3. **Koop** – Während ein Runner an der Ausgabe mit 2 einen Anruf bei der Küche auslöst, hat die Crew 16 Sekunden Zeit, die Karte unbeobachtet von der Wache zu nehmen. Verlässt der Träger das Spiel, bleibt die Karte an seinem letzten Standort liegen. Zum Aufheben nach unten sehen.
 
@@ -162,6 +192,8 @@ Der Host berechnet Bewegung, Abstand, Türzustand und Kollisionen. Clients sende
 
 ## Tests und Export
 
+Mit `./fps/test/run.ps1 -CrewOnly` lassen sich die M5-Tests separat starten. Sie prüfen beide Umkleiden, Nachweise, Kades Sichtkontakt und Erinnerung, die Besitzwechsel der Karte und einen vollständigen Gast-Run über Venn und Kade bis zur Flucht. Im Gast-Run wird die Wartezeit bis zur Abholung verkürzt. Im Duo lenkt der Host Kade ab. Der Client nimmt die Karte und trennt die Verbindung. Anschließend muss genau eine Karte am letzten Standort liegen.
+
 Vom Repository-Stamm in PowerShell mit Godot 4.8 und den zugehörigen Windows-Exportvorlagen ausführen.
 
 ```powershell
@@ -171,7 +203,7 @@ $godot = (Resolve-Path .godot-tools/Godot_v4.8-stable_win64_console.exe).Path
 & $godot --headless --path fps --export-release Windows
 ```
 
-Bei einer anderen Installation den Pfad zur Konsolen-EXE anpassen. Die automatisierten Tests prüfen den Planexport, Tür, Kollisionen, Sprungsteuerung, Fehlanflug, Rettung und beide Abstiege. Zwei Trainingswege und acht vollständige Runs einschließlich aller vier Einstiege nutzen Bewegungseingaben und direkte Interaktionsaufrufe. Der Wartungstest führt vom Personalgang über die USV und den Klimakanal bis zur Gondelflucht. Weitere Tests prüfen beide Richtungen der Steigleiter unter Lockdown, blockierte Ausstiege, Stromausfall während einer Fahrt, Liftsperren und abgesagte Flüge.
+Bei einer anderen Installation den Pfad zur Konsolen-EXE anpassen. Die automatisierten Tests prüfen den Planexport, Tür, Kollisionen, Sprungsteuerung, Fehlanflug, Rettung und die Dachabstiege. Zwei Trainingswege und neun vollständige Runs einschließlich aller vier Einstiege nutzen Bewegungseingaben und direkte Interaktionsaufrufe. Der Wartungstest führt vom Personalgang über die USV und den Klimakanal bis zur Gondelflucht. Weitere Tests prüfen beide Richtungen der Steigleiter unter Lockdown, blockierte Ausstiege, Stromausfall während einer Fahrt, Liftsperren und abgesagte Flüge.
 
 Mit `./fps/test/run.ps1 -MatrixOnly` lassen sich die Übergangsregeln für Alert 0, 2, 4 und 6 mit und ohne Netzstrom prüfen. Die Matrix setzt die Figur an den jeweiligen Zugang, löst die normale Interaktion aus und verkürzt die verbleibende Fahrtzeit. Sie prüft Aufzüge, Treppen, Steigleiter, Lüftungskanal, Gondel, Seilzugänge, Deckenhohlraum, Kiste und Versandziele. Die längeren Lauftests prüfen Wege und Animationen separat.
 

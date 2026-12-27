@@ -9,7 +9,7 @@ const EXIT := Vector3(-6.34,0,-0.75)
 const LOOP_TIME := 20.0
 const TALK_TIME := 16.0
 var state := {
-	owner=0, dropped=false, shipping=false, card=Vector3.ZERO, method="", done=false, alarm=false,
+	owner=0, dropped=false, shipping=false, escorted=false, card=Vector3.ZERO, method="", done=false, alarm=false,
 	loop=0.0, cooldown=0.0, speaker=0, talk=0.0, attention=0.0, facing=PI/2,
 	last_sound=Vector3.ZERO, people={}
 }
@@ -144,7 +144,7 @@ func focus(id: int, aim: Vector2) -> String:
 		return "loop"
 	if pos.x>scene.plan.hall[0] and nearby(id,GUARD,2.25,aim):
 		return "guard"
-	if state.owner==0 and not state.shipping and (state.dropped or (pos.z>0 and pos.x<scene.plan.hall[0])) and nearby(id,state.card+Vector3.UP*0.07,2.0,aim):
+	if state.owner==0 and not state.shipping and not state.escorted and (state.dropped or (pos.z>0 and pos.x<scene.plan.hall[0])) and nearby(id,state.card+Vector3.UP*0.07,2.0,aim):
 		return "card"
 	return ""
 
@@ -154,8 +154,9 @@ func notice(id: int, line: String):
 	p.ttl = 3.2
 
 func take(id: int, method: String):
-	if state.owner!=0 or state.shipping or state.done:
+	if state.owner!=0 or state.shipping or state.done or state.escorted!=(method=="Kade"):
 		return
+	state.escorted = false
 	state.owner = id
 	state.dropped = false
 	state.method = method
@@ -178,12 +179,14 @@ func act(id: int, action: String, aim: Vector2):
 			return
 		p.dialog = false
 		if action=="bluff":
-			if not p.badge:
+			if state.escorted:
+				notice(id,"„Kade hat die Karte. Er ist auf dem Weg zum Sammlerlift.“")
+			elif not p.badge and p.get("clearance",0.0)<=0:
 				notice(id,"„Ohne Dienstauftrag keine Ausgabe.“")
 			elif state.alarm or state.owner!=0 or state.dropped or state.shipping:
 				notice(id,"„Die Ausgabe ist gesperrt.“")
 			else:
-				take(id,"Dienstauftrag")
+				take(id,"Freigabe" if p.get("clearance",0.0)>0 else "Dienstauftrag")
 		else:
 			state.talk = TALK_TIME
 			state.speaker = id
@@ -253,11 +256,12 @@ func step(dt: float):
 		var eye := pos+Vector3.UP*(1.0 if p.low else 1.55)
 		var inside: bool = absf(pos.y)<0.2 and pos.z>0.04 and pos.z<3.5 and pos.x>-2.75 and pos.x<scene.plan.hall[0]
 		var cause := ""
+		var authorized: bool = not training and p.clearance>0 and p.outfit in [1,2]
 		if inside and camera_sees(eye):
 			cause = "Kamera"
-		elif inside and state.talk<=0 and guard_sees(eye):
+		elif inside and not authorized and state.talk<=0 and guard_sees(eye):
 			cause = "Wache"
-		elif inside and not p.low and state.talk<=0 and state.attention>0 and pos.distance_to(state.last_sound)<0.6:
+		elif inside and not authorized and not p.low and state.talk<=0 and state.attention>0 and pos.distance_to(state.last_sound)<0.6:
 			cause = "Schritte"
 		if not cause.is_empty():
 			p.cause = cause

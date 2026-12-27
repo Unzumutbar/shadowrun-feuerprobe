@@ -155,11 +155,26 @@ func run():
 		["port",Vector3(-5.15,0,-12.38),PI/2,-0.23],
 		["pantry",Vector3(3.55,4,-10.65),0.29,-0.16],
 		["vip",Vector3(32.75,-480,12),-PI/2,-0.06],
-		["ground",Vector3(-3.9,-444,24.8),0.52,-0.04]
+		["ground",Vector3(-3.9,-444,24.8),0.52,-0.04],
+		["wardrobe",Vector3(-3.37,0,4.28),PI,-0.11],
+		["kade",Vector3(20,0,-0.75),PI/2,-0.12]
 	]:
 		player.body.position = spot[1]
 		game.look = Vector2(spot[2],spot[3])
 		player.aim = game.look
+		if spot[0]=="wardrobe":
+			game.mission.state.blackout = 0.0
+			game.mission.state.vent_open = false
+			game.mission.state.shift = 6.0
+			game.send_action("wardrobe")
+		if spot[0]=="kade":
+			var w = game.mission.state
+			w.kade.at = Vector3(17.6,0,-0.75)
+			w.kade.yaw = -PI/2
+			w.kade.hold = 6
+			w.escorted = true
+			w.card = w.kade.at+Vector3(-0.2,0.97,0.21)
+			game.send_action("kade")
 		if spot[0]=="power":
 			game.send_action("power")
 			game.send_action("bluff")

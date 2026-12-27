@@ -11,6 +11,10 @@ const Wing = preload("res://private_wing.gd")
 const Annex = preload("res://annex.gd")
 const Special = preload("res://special.gd")
 const Dispatch = preload("res://dispatch.gd")
+const Wardrobe = preload("res://wardrobe.gd")
+var wardrobe: Wardrobe
+const Kade = preload("res://kade.gd")
+var kade: Kade
 var dispatch: Dispatch
 var special: Special
 var annex: Annex
@@ -43,6 +47,8 @@ func _init(session):
 	annex = Annex.new(scene,venue,delivery.garage)
 	special = Special.new(scene,jump.roof,transit,state)
 	dispatch = Dispatch.new(scene,delivery.garage,state)
+	wardrobe = Wardrobe.new(scene,venue,delivery.Garage.Y,state)
+	kade = Kade.new(scene,venue,state)
 	maintenance = Maintenance.new(scene,venue)
 	state.merge({
 		blackout=0.0,vent_open=false,
@@ -59,6 +65,8 @@ func add(id: int):
 	super(id)
 	jump.add(id,state.people[id])
 	transit.attach(state,id)
+	wardrobe.add(self,id)
+	kade.add(state.people[id])
 	state.people[id].merge({choice="",route="",stop=0.0,transit=0.0,shock=0.0,exposure=0.0,confirm=0.0,injury=0.0,transponder=false})
 
 func remove(id: int, pos: Vector3):
@@ -96,6 +104,8 @@ func draw():
 		ops.update(state,game.cam.position)
 		wing.update(state)
 		dispatch.draw(scene,state)
+		wardrobe.draw(self)
+		kade.draw(state)
 		for id in game.runners:
 			var body: CharacterBody3D = game.runners[id].body
 			var route: String = state.people.get(id,{}).get("route","")
@@ -105,7 +115,7 @@ func focus(id: int, aim: Vector2) -> String:
 	if state.done or not state.people.has(id):
 		return ""
 	var p: Dictionary = state.people[id]
-	if p.transit>0 or p.shock>0:
+	if p.transit>0 or p.shock>0 or p.changing>0:
 		return ""
 	var pos: Vector3 = game.runners[id].body.position
 	if p.vehicle!="":
@@ -119,6 +129,8 @@ func focus(id: int, aim: Vector2) -> String:
 		return "case"
 	if state.dropped and nearby(id,state.card+Vector3.UP*0.07,2.0,aim):
 		return "card"
+	if wardrobe.find_locker(self,id,aim)>=0:
+		return "wardrobe"
 	var access_point := special.focus(self,id,pos,aim)
 	if access_point!="":
 		return access_point
@@ -167,7 +179,10 @@ func focus(id: int, aim: Vector2) -> String:
 			return "exit" if state.carrier==id else "foyer"
 	if nearby(id,venue.lift+Vector3.RIGHT*1.23+(LOWER if down else Vector3.ZERO),2.65,aim):
 		return "lift"
-	return super(id,aim)
+	var office := super(id,aim)
+	if office!="" and p.choice!="kade":
+		return office
+	return kade.focus(self,id,aim)
 
 func escalate(amount: int):
 	state.alert = mini(6,state.alert+amount)
@@ -238,6 +253,10 @@ func act(id: int, action: String, aim: Vector2):
 	if jump.action(id,p,action):
 		return
 	var here := focus(id,aim)
+	if wardrobe.interact(self,id,action,here,aim):
+		return
+	if kade.interact(self,id,action,here):
+		return
 	if special.interact(self,id,action,here):
 		return
 	if dispatch.interact(self,id,action,here):
@@ -424,6 +443,8 @@ func step(dt: float):
 	super(dt)
 	delivery.step(state,dt)
 	dispatch.step(self,dt)
+	wardrobe.step(self,dt)
+	kade.step(self,dt)
 	ops.step(state,dt)
 	state.blackout = maxf(0,state.blackout-dt)
 	if state.alert>=6:
@@ -473,6 +494,8 @@ func step(dt: float):
 		security(id,game.runners[id].body.position,dt)
 
 func objective(id: int, pos: Vector3) -> String:
+	if state.escorted and not state.carrier and not state.unlocked and not state.vent_open:
+		return kade.hint(state,pos)
 	if (state.dropped and absf(state.card.y-Delivery.EG)<2) or (not state.carrier and absf(state.bag.y-Delivery.EG)<2):
 		return "EG    /    %s in der Lobby bergen. Zugang über das Foyer oder P2."%("Keycard" if state.dropped and absf(state.card.y-Delivery.EG)<2 else "Koffer")
 	if absf(pos.y-Delivery.EG)<0.2:
@@ -638,6 +661,8 @@ func hud(ui, id: int, action: String, pos: Vector3):
 	ui.status.text = "%s     •     %s     •     Alert %d/6     •     %s  × %d     ·     Esc     /     Blick %s"%[zone,team,state.alert,game.mode.to_upper(),game.runners.size(),compass]
 	ui.task.text = objective(id,pos)
 	ui.task.reset_size()
+	if not state.done:
+		ui.readout.text += "    /    "+Wardrobe.NAMES[p.outfit]+(" ✓" if Wardrobe.proof(state,p) else "")
 	if state.blackout>0:
 		ui.readout.text += "    /    NOTSTROM   %d s"%ceili(state.blackout)
 	if absf(pos.y+4)<0.2:
@@ -698,3 +723,5 @@ func hud(ui, id: int, action: String, pos: Vector3):
 	delivery.hud(ui,state,p,action,pos)
 	if not state.done:
 		wing.hud(ui,p,action,pos)
+		wardrobe.hud(self,ui,id,action)
+		kade.hud(ui,state,p,action)

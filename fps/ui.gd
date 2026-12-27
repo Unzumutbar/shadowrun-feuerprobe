@@ -61,7 +61,7 @@ func build(game):
 	column.add_theme_constant_override("separation",7)
 	label(column,"M  /  MERIDIAN SPIRE     •     SEATTLE  2080",14,ICE)
 	label(column,"FEUERPROBE",43)
-	heading = label(column,"M4    /    DER GANZE TURM     •     FASSADE",14,Color("f4c27c"))
+	heading = label(column,"M5    /    KONSEQUENZEN UND CREW",14,Color("f4c27c"))
 	column.add_child(HSeparator.new())
 	resume = button("Fortsetzen",game.capture,true)
 	exit_session = button("Zurück zur Auswahl",game.lobby)
@@ -187,6 +187,8 @@ func run_hud(mission, id: int, look: Vector2, runners: Dictionary):
 	elif p.dialog and action=="guard":
 		prompt.text = ""
 		dialogue.text = "SECURITY    /    „In wessen Auftrag sind Sie hier?“\n1    „Kade schickt mich.“     ·     2    „Die Küche vermisst eine Lieferung.“\n3    Gespräch beenden"
+		if p.get("clearance",0.0)>0:
+			dialogue.text = "SECURITY    /    1   Kades Freigabe vorlegen   ·   2   Lieferung melden   ·   3   Zurück"
 	elif p.ttl>0:
 		dialogue.text = p.note
 	else:

@@ -92,7 +92,7 @@ func start(kind: String):
 	mode = kind
 	if kind!="solo":
 		var net := ENetMultiplayerPeer.new()
-		if kind=="host" and Array(OS.get_cmdline_user_args()).any(func(arg): return arg in ["host","skyhost","cargohost","upperhost","righost","planthost","specialhost","squadhost"]):
+		if kind=="host" and Array(OS.get_cmdline_user_args()).any(func(arg): return arg in ["host","skyhost","cargohost","upperhost","righost","planthost","specialhost","squadhost","crewhost"]):
 			net.set_bind_ip("127.0.0.1")
 		var err := net.create_server(PORT,3) if kind=="host" else net.create_client(address,PORT)
 		if err!=OK:
@@ -200,8 +200,8 @@ func add_runner(id: int, slot: int, pos := Vector3(-1.6,0,-0.75)):
 		var tint: String = [Stage.ICE,Stage.GOLD,"ed89ac","8fafff"][slot]
 		for side in [-1,1]:
 			stage.block(body,Vector3(0.13*side,0.44,0),Vector3(0.19,0.83,0.22),Stage.INK)
-			stage.block(body,Vector3(0.256*side,1.15,0),Vector3(0.12,0.57,0.19),Stage.STEEL)
-		stage.block(body,Vector3(0,1.14,0),Vector3(0.45,0.73,0.29),Stage.INK)
+			stage.block(body,Vector3(0.256*side,1.15,0),Vector3(0.12,0.57,0.19),Stage.STEEL).set_meta("jacket",true)
+		stage.block(body,Vector3(0,1.14,0),Vector3(0.45,0.73,0.29),Stage.INK).set_meta("jacket",true)
 		stage.block(body,Vector3(0,1.66,0),Vector3(0.28,0.31,0.28),Stage.STEEL)
 		stage.block(body,Vector3(0,1.66,-0.14),Vector3(0.27,0.069,0.03),tint,true)
 		stage.block(body,Vector3(0,1.35,0),Vector3(0.46,0.05,0.30),tint,true)
