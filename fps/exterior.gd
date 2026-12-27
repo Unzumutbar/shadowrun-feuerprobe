@@ -135,7 +135,8 @@ func corridor(venue,a: Dictionary):
 	var end: float = a.airlock[0]
 	venue.slab(west,north,east,7,-4,STEEL)
 	venue.slab(east,north,end,south,-4,STEEL)
-	for r in [[east,north,end,north],[end,north,end,south],[east,south,end,south],[east,south,east,3.5],[west,-2.5,west,7]]:
+	for r in [[east,north,end,north],[end,north,end,south],[east,south,end,south],
+			[east,south,east,-1.5],[east,0.25,east,3.5],[west,-2.5,west,3.75],[west,5.5,west,7]]:
 		venue.line(r[0],r[1],r[2],r[3],-4,DARK)
 	for z in [-5.5,-1,3.5]:
 		s.light(Vector3(30.25,-1.55,z),GOLD,1.5,5)

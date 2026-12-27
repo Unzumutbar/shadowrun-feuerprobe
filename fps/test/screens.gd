@@ -130,6 +130,9 @@ func run():
 	player = game.runners[1]
 	for spot in [
 		["maintenance",Vector3(0.7,-4,-0.32),1.12,-0.06],
+		["server",Vector3(8.7,-4,3.75),-1.42,-0.12],
+		["sensorroom",Vector3(27.5,-4,6.2),1.12,-0.11],
+		["workshop",Vector3(32.4,-4,-1.55),-1.99,-0.15],
 		["ladder",Vector3(-2.01,0,-2.62),PI/2,0.07],
 		["ups",Vector3(0.8,-4,3.8),PI,-0.09],
 		["power",Vector3(0.8,-4,6.6),PI,-0.09],
@@ -151,4 +154,8 @@ func run():
 		if spot[0] in ["ring","inside"]:
 			game.mission.state.people[1].ttl = 0.0
 		await shot(spot[0])
+	game.mission.escalate(4)
+	player.body.position = Vector3(29,-4,8.5)
+	game.look = Vector2(PI/2,-0.13)
+	await shot("foam")
 	quit()

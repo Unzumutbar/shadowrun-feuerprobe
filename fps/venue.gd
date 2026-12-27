@@ -174,7 +174,7 @@ func lower(data: Dictionary):
 	for r in [[x,z,right,z],[x,z,x,front],[x,front,gate_x-0.75,front],
 			[gate_x+0.75,front,right,front],[14.75,front,14.75,10],[14.75,10,24.5,10],[26,10,38.75,10],
 			[38.75,10,38.75,3.5],[31.75,3.5,38.75,3.5],[31.75,3.5,31.75,7],
-			[17.75,7,28.75,7],[17.75,2,17.75,7],[17.75,2,23.75,2],[23.75,2,23.75,front]]:
+			[17.75,7,28.75,7],[17.75,2,17.75,7],[17.75,2,28.75,2],[23.75,2,23.75,0.75],[23.75,-1,23.75,front]]:
 		line(r[0],r[1],r[2],r[3],-4,"1d283a")
 	for pos in [Vector3(34,-1.45,8.5),Vector3(28,-1.45,8.5),Vector3(22,-1.45,8.5),Vector3(16,-1.45,8.5),
 			Vector3(16,-1.45,4),Vector3(16,-1.45,0),Vector3(21,-1.45,0)]:
@@ -231,4 +231,5 @@ func update(world: Dictionary):
 	drone.visible = not world.destroyed
 	drone.position = bot-Vector3.UP*(1.34 if world.stun>0 else 0.0)
 	for beam in sensors:
+		beam.visible = world.sensor_time<=0
 		beam.material_override = s.paint(RED if not world.tripped else GOLD,true)

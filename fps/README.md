@@ -51,7 +51,15 @@ An Frachtaufzug und Personaltreppe öffnet **E** die Auswahl. **4** wechselt das
 
 **Bei Stromausfall** wechselt die Innenbeleuchtung auf warmes Notlicht. Glasaufzug, Frachtaufzug und Sammlerlift beenden laufende Fahrten. Neue Fahrten warten auf die Rückkehr des Netzes. Alarm und Lockdown bleiben bestehen. Die gepufferten Leser, Lichtschranken und Wächter laufen weiter. Treppen, Steigleiter und Gondel bleiben verfügbar. Der Lockdown sperrt weiterhin den Frachtaufzug und das Skycab.
 
-Die Bewegung in Schacht und Kanal folgt einer festen Bahn mit freiem Blick. Bei Verbindungsabbruch liegen mitgeführte Karte und Koffer am Ausgangspunkt des Übergangs. Der Kanal ist für die Ego-Perspektive vergrößert. Die Reaktion der Manabarriere, der Schaum und die Steuerung der Drohnen sind noch offen.
+Die Bewegung in Schacht und Kanal folgt einer festen Bahn mit freiem Blick. Bei Verbindungsabbruch liegen mitgeführte Karte und Koffer am Ausgangspunkt des Übergangs. Der Kanal ist für die Ego-Perspektive vergrößert. Die Manabarriere und die Fernsteuerung von Drohnen sind noch offen.
+
+## Räume und Sicherheit auf 110
+
+- **Sicherheitsserver** – Vom westlichen Technikring gegenüber der USV in den Serverraum gehen. E und 1 am Host öffnen die Sensorzentrale und die Wartungstür zum Korridor für alle. Der Zugriff wird im Missionszustand vermerkt. Er erhöht den Alert nicht und gibt weder Tresor noch Eventbüro frei.
+- **Sensorzentrale** – Im östlichen Technikflur kurz vor der Wartungstür nach Westen schauen. Der Leser akzeptiert Dienstausweis oder Wartungsauftrag. Mit 2 lässt sich der Zutritt für einen Alert-Punkt erzwingen. Am Terminal im Raum schaltet 1 die drei Lichtschranken für fünf Minuten ab. Mit 2 werden sie sofort wieder aktiv.
+- **Drohnenwerkstatt** – Südlich der Gondelschleuse am östlichen Terminal mit E und 1 den Transponder anlegen. Die Wächterdrohne ignoriert nur diese Figur. Mit E und 2 den Transponder ablegen.
+- **Löschzentrale** – Bei Alarm füllt sich der Sensorgang einmal für 18 Sekunden mit Schaum. Er verlangsamt die Crew und verkürzt die Sichtweite der Drohne. An der Westwand südlich der Steigleiter mit E und 1 sperren oder mit E und 2 gezielt auslösen.
+- **Rückzugsräume** – Das Atelier liegt östlich der Tresorkonsole. An den Enden des westlichen Technikrings sind Lüftung und Kühlwasser erreichbar.
 
 ## Über das Dach einsteigen
 

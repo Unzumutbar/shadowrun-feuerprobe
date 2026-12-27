@@ -56,6 +56,9 @@ assert.equal(duct[0][1],duct[1][1]);
 const data = {
   plant:{
     shaft,duct,
+    support:Object.fromEntries(Object.entries({server:'Sicherheits-|server',sensors:'Sensorzentrale',
+      shop:'Drohnenwerkstatt',prep:'Kuratoren-|vorbereitung',fans:'Lüftungszentrale 110',water:'Kühlwassertanks'})
+      .map(([key,label])=>[key,local(room(vault,label))])),
     rooms:['Löschzentrale','USV / Notstrom','Technikflur West','Technikflur Nord · Rohrleitungen',
       'Klimatechnik Vault','Technikflur Süd','Drohnen-|knoten'].map(label=>local(room(vault,label)))
   },

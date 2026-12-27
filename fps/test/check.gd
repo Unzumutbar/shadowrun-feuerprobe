@@ -31,9 +31,11 @@ func run():
 		game.ui.entry.selected = game.UI.Entry.CATERING
 	if kind=="righost":
 		game.ui.entry.selected = game.UI.Entry.GONDOLA
-	game.start("solo" if kind in ["cargo","upper","stairs","rig","guest","plant"] else kind.trim_prefix("sky").trim_prefix("cargo").trim_prefix("upper").trim_prefix("rig").trim_prefix("plant"))
+	game.start("solo" if kind in ["cargo","upper","stairs","rig","guest","plant","ops"] else kind.trim_prefix("sky").trim_prefix("cargo").trim_prefix("upper").trim_prefix("rig").trim_prefix("plant"))
 	game.manual = true
-	if kind=="plant":
+	if kind=="ops":
+		await operations_checks()
+	elif kind=="plant":
 		await plant_run()
 		await plant_checks()
 	elif kind in ["rig","guest"]:
@@ -626,12 +628,65 @@ func plant_checks():
 	choose("exit",Vector2(PI,0),"bluff")
 	verify(m.state.cars.glass.remaining==0,"glass lift disabled on backup")
 
+func operations_checks():
+	var m = game.mission
+	var me = game.runners[1]
+	var west := Vector2(PI/2,0)
+	var east := Vector2(-PI/2,0)
+	await physics_frame
+	me.body.position = Vector3(30.25,-4,4.62)
+	choose("access110",west,"bluff")
+	verify(not m.state.sensor_open,"sensor reader requires authorization")
+	me.body.position = Vector3(-2,-4,0.62)
+	choose("foam",west,"bluff")
+	verify(m.state.foam_safe,"inhibit foam")
+	await route([[-1,-0.5],[6.75,-0.5],[6.75,3.37],[13.2,3.37]])
+	choose("host110",east,"bluff")
+	verify(m.state.sensor_open and m.state.service_open and m.state.host_logged and not m.state.unlocked,"server opens technical doors only")
+	await route([[6.75,3.37],[6.75,5.4],[2,5.4],[6.75,5.4],[6.75,12.37],[0,12.37],[6.75,12.37],
+		[6.75,-17.1],[0,-17.1],[30.25,-17.1],[30.25,-0.6],[37,-0.6]])
+	choose("tag",east,"bluff")
+	verify(m.state.people[1].transponder,"personal transponder")
+	await route([[30.25,-0.6],[30.25,4.62],[19.4,4.62]])
+	choose("beams",west,"bluff")
+	verify(m.state.sensor_time==300.0,"five-minute laser maintenance")
+	m.state.blackout = 60.0
+	await route([[30.25,4.62],[30.25,8.5],[22.8,8.5]])
+	verify(not m.state.tripped and m.state.alert==0 and m.state.people[1].exposure==0,"maintenance affects beams, transponder affects drone")
+	game.add_runner(7,1,Vector3(24,-4,8.5))
+	for i in 45:
+		await physics_frame
+	verify(m.state.people[7].exposure>0.5 and m.state.people[1].exposure==0,"companion still detected")
+	game.peer_left(7)
+	m.state.sensor_time = 0.02
+	await walk_to(26.4,8.5)
+	verify(m.state.tripped and m.state.alarm and m.state.foam_time==0 and m.venue.sensors[0].visible,"lasers restore during outage, foam inhibited")
+	await route([[16.25,8.5],[16.25,0],[26.5,0]])
+	verify(m.ops.zone(me.body.position)=="KURATOREN","curator alcove accessible")
+	me.body.position = Vector3(-2,-4,0.62)
+	choose("foam",west,"divert")
+	verify(m.state.foam_time==18.0 and m.state.foam_used,"manual foam discharge")
+	me.body.position = Vector3(28,-4,8.5)
+	await physics_frame
+	verify(m.mobility(1)<0.7 and game.stage.env.fog_density>0.1,"foam obscures sensor corridor")
+	me.body.position = Vector3(30.25,-4,-1)
+	await physics_frame
+	verify(m.mobility(1)==1 and game.stage.env.fog_density<0.01,"outside foam volume")
+	m.state.foam_time = 0.02
+	for tick in 5:
+		await physics_frame
+	verify(m.state.foam_time==0 and not m.ops.spray.visible,"foam runs out and cannot auto-refill")
+
 func plant_team(is_host: bool):
 	var m = game.mission
 	var id = game.multiplayer.get_unique_id()
 	var west := Vector2(PI/2,0)
 	if is_host:
 		var peer = game.runners.keys().filter(func(k): return k!=1)[0]
+		game.runners[peer].body.position = Vector3(13.2,-4,3.37)
+		verify(await wait_for(func(): return m.state.sensor_open and m.state.service_open),"remote server authorization")
+		game.runners[1].body.position = Vector3(19.4,-4,4.62)
+		choose("beams",west,"bluff")
 		game.runners[peer].body.position = Vector3(-2.9,0,-2.5)
 		game.runners[1].body.position = Vector3(0.8,-4,6.85)
 		m.escalate(6)
@@ -646,6 +701,11 @@ func plant_team(is_host: bool):
 		choose("shaft",west,"divert")
 		verify(m.state.people[1].route=="shaft","shaft free after disconnect")
 	else:
+		game.look = Vector2(-PI/2,0)
+		verify(await wait_for(func(): return m.focus(id,game.look)=="host110"),"client reaches local host")
+		game.send_action("host110")
+		game.send_action("bluff")
+		verify(await wait_for(func(): return m.state.sensor_time>0 and not m.venue.sensors[0].visible),"shared sensor maintenance")
 		game.look = west
 		verify(await wait_for(func(): return m.state.blackout>0 and m.state.alert==6 and m.focus(id,west)=="shaft"),"power and lockdown replicated")
 		game.send_action("shaft")

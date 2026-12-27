@@ -6,6 +6,8 @@ const Delivery = preload("res://delivery.gd")
 const Penthouse = preload("res://penthouse.gd")
 const Transit = preload("res://transit.gd")
 const Maintenance = preload("res://maintenance.gd")
+const Operations = preload("res://operations.gd")
+var ops: Operations
 var maintenance: Maintenance
 var transit: Transit
 var upper: Penthouse
@@ -28,6 +30,7 @@ func _init(session):
 	delivery = Delivery.new(session,venue,state)
 	upper = Penthouse.new(scene,jump.roof,venue)
 	transit = Transit.new(session,jump.roof,venue,state)
+	ops = Operations.new(scene,venue,state)
 	maintenance = Maintenance.new(scene,venue)
 	state.merge({
 		blackout=0.0,vent_open=false,
@@ -44,7 +47,7 @@ func add(id: int):
 	super(id)
 	jump.add(id,state.people[id])
 	transit.attach(state,id)
-	state.people[id].merge({choice="",route="",stop=0.0,transit=0.0,shock=0.0,exposure=0.0,confirm=0.0,injury=0.0})
+	state.people[id].merge({choice="",route="",stop=0.0,transit=0.0,shock=0.0,exposure=0.0,confirm=0.0,injury=0.0,transponder=false})
 
 func remove(id: int, pos: Vector3):
 	jump.air.erase(id)
@@ -64,7 +67,8 @@ func mobility(id: int) -> float:
 	var p: Dictionary = state.people[id]
 	if state.done or p.transit>0 or p.shock>0 or p.hold>0:
 		return 0
-	return (0.8 if state.carrier==id else 1.0)*(0.58 if p.injury>0 else 1.0)
+	var foam := 0.62 if ops.foamed(state,game.runners[id].body.position) else 1.0
+	return foam*(0.8 if state.carrier==id else 1.0)*(0.58 if p.injury>0 else 1.0)
 
 func draw():
 	super()
@@ -75,6 +79,7 @@ func draw():
 		upper.update(state)
 		transit.scene.update(state,game)
 		maintenance.scene.update(state)
+		ops.update(state,game.cam.position)
 		for id in game.runners:
 			var body: CharacterBody3D = game.runners[id].body
 			body.visible = not (state.people.get(id,{}).get("route","")=="duct" and body.position.y> -3.12)
@@ -118,6 +123,9 @@ func focus(id: int, aim: Vector2) -> String:
 			return "book"
 		return super(id,aim)
 	if down:
+		var control := ops.focus(self,id,aim)
+		if control!="":
+			return control
 		if not state.loot and nearby(id,venue.loot+Vector3.UP*0.12,1.9,aim):
 			return "loot"
 		if not state.unlocked and nearby(id,venue.reader,2.25,aim):
@@ -236,6 +244,8 @@ func act(id: int, action: String, aim: Vector2):
 		var first := action=="bluff"
 		if here in Maintenance.PROMPTS:
 			maintenance.answer(self,id,here,first)
+		if here in Operations.PROMPTS:
+			ops.answer(self,id,here,first)
 		if here in Delivery.PROMPTS:
 			delivery.answer(self,id,here,first)
 		match here:
@@ -279,7 +289,7 @@ func act(id: int, action: String, aim: Vector2):
 					transit.begin(self,id,Transit.CAB,0)
 		p.choice = ""
 		return
-	if action==here and here in Maintenance.PROMPTS:
+	if action==here and (here in Maintenance.PROMPTS or here in Operations.PROMPTS):
 		p.dialog = false
 		p.choice = here
 		return
@@ -353,13 +363,14 @@ func security(id: int, pos: Vector3, dt: float):
 	if pos.y> -2 or delivery.in_p2(pos) or pos.z<7 or pos.z>10 or pos.x<14.75:
 		p.exposure = 0.0
 		return
-	if not state.tripped and not p.low:
+	if state.sensor_time<=0 and not state.tripped and not p.low:
 		for x in scene.plan.run.beams:
 			if absf(pos.x-x)<0.19:
 				state.tripped = true
 				escalate(4)
 				notice(id,"Lichtschranke ausgelöst. Alarm!")
-	if state.destroyed or state.stun>0 or pos.distance_to(venue.bot)>6 or (not state.alarm and p.low):
+	var reach := 2.8 if ops.foamed(state,pos) else 6.0
+	if state.destroyed or state.stun>0 or p.transponder or pos.distance_to(venue.bot)>reach or (not state.alarm and p.low):
 		p.exposure = 0.0
 		return
 	p.exposure += dt
@@ -378,6 +389,7 @@ func step(dt: float):
 		return
 	super(dt)
 	delivery.step(state,dt)
+	ops.step(state,dt)
 	state.blackout = maxf(0,state.blackout-dt)
 	if state.alert>=6:
 		state.booked = false
@@ -434,6 +446,12 @@ func objective(id: int, pos: Vector3) -> String:
 			return "SKYCAB 07    /    Reserviert. Über die Freitreppe im Südosten zur Gala auf 111."
 		return "112    /    Skycab-Empfang im Südwesten   %.1f m    ·    Freitreppe zur Gala im Südosten"%pos.distance_to(upper.desk)
 	var down := pos.y< -2
+	match ops.zone(pos):
+		"SICHERHEITSSERVER": return "HOST 110    /    Terminal an der Ostwand    ·    Ausgang im Westen"
+		"SENSORZENTRALE": return "SENSORIK    /    Lichtschranken am westlichen Terminal steuern"
+		"DROHNENWERKSTATT": return "WERKSTATT    /    Transponder im Osten    ·    Ausgang im Westen"
+		"KURATOREN": return "ATELIER    /    Nach Westen zurück zur Tresorkonsole"
+		"LÜFTUNG","KÜHLWASSER": return "TECHNIK    /    Durchgang zum Ring an der Ostwand"
 	var hint := maintenance.objective(state,pos)
 	if hint!="":
 		return hint
@@ -527,7 +545,8 @@ func hud(ui, id: int, action: String, pos: Vector3):
 			ui.task.reset_size()
 			delivery.hud(ui,state,p,action,pos)
 		return
-	var zone := "110    /    "+maintenance.zone(pos)
+	var utility := ops.zone(pos)
+	var zone := "110    /    "+(maintenance.zone(pos) if utility=="" else utility)
 	if delivery.in_p2(pos):
 		zone = "P2    /    ANLIEFERUNG"
 	if pos.y> -2:
@@ -550,11 +569,18 @@ func hud(ui, id: int, action: String, pos: Vector3):
 	ui.task.reset_size()
 	if state.blackout>0:
 		ui.readout.text += "    /    NOTSTROM   %d s"%ceili(state.blackout)
+	if absf(pos.y+4)<0.2:
+		if state.sensor_time>0:
+			ui.readout.text += "    /    Laser aus   %d s"%ceili(state.sensor_time)
+		if p.transponder:
+			ui.readout.text += "    /    ID 04"
+		if state.foam_time>0:
+			ui.readout.text += "    /    Schaum   %d s"%ceili(state.foam_time)
 	if state.factor!="":
 		ui.readout.text += "     /     %s fehlt   %d s"%["IRIS" if state.factor=="card" else "KARTE",ceili(state.seconds)]
 	if state.carrier==id:
 		ui.readout.text += "     /     Koffer    G  Ablegen    O  Öffnen"
-	elif not delivery.in_p2(pos) and pos.y< -2 and pos.x>=14.75 and pos.z>6.9 and pos.z<=10 and not state.destroyed:
+	elif not delivery.in_p2(pos) and pos.y< -2 and pos.x>=14.75 and pos.z>6.9 and pos.z<=10 and not state.destroyed and not p.transponder:
 		if state.stun>0:
 			ui.readout.text += "     /     Wächter betäubt   %d s"%ceili(state.stun)
 		else:
@@ -563,6 +589,8 @@ func hud(ui, id: int, action: String, pos: Vector3):
 				ui.readout.text += "     /     Beschuss in %.1f s"%(2.4-p.exposure)
 	if action in LABELS:
 		ui.prompt.text = "E    "+LABELS[action]
+	elif action in Operations.PROMPTS:
+		ui.prompt.text = "E    "+Operations.PROMPTS[action]
 	ui.dialogue.visible = true
 	if state.done:
 		ui.status.text += "    /    "+state.extraction
@@ -575,6 +603,8 @@ func hud(ui, id: int, action: String, pos: Vector3):
 		ui.dialogue.text = "Koffer wirklich öffnen? Der Auftrag verlangt ein intaktes Siegel.\nO   Öffnen     ·     3   Abbrechen"
 	elif p.choice!="" and action==p.choice:
 		ui.prompt.text = ""
+		if action in Operations.PROMPTS:
+			ui.dialogue.text = ops.dialogue(state,action)
 		match action:
 			"book":
 				ui.dialogue.text = "SKYCAB    /    Auf welchen Namen buchen Sie?\n1   Venns Freigabe     ·     2   Ersatzbuchung (+1 Alert)     ·     3   Zurück"
