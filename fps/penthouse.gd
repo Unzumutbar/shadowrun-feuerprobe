@@ -16,8 +16,9 @@ var pad: Vector3
 var reader: Vector3
 var door: StaticBody3D
 var cab := Node3D.new()
-var pool: MeshInstance3D
-var ripples := []
+const BASIN := 0.50
+const ENTRY := 1.0
+var pool: Rect2
 var sign_panel: Label3D
 
 func _init(stage,top,gala):
@@ -57,7 +58,11 @@ func floors():
 	tile(t[0]+t[2],t[1],25.75,7,WINE)
 	tile(t[0],t[1]+t[3],t[0]+t[2],7,WINE)
 	var r: Array = plan.terrace
-	tile(r[0],r[1],r[0]+r[2],r[1]+r[3],"435369")
+	var p: Array = plan.pool
+	pool = Rect2(p[0],p[1],p[2],r[1]+r[3]-p[1])
+	tile(r[0],r[1],r[0]+r[2],pool.position.y,"435369")
+	tile(r[0],pool.position.y,pool.position.x,pool.end.y,"435369")
+	tile(pool.end.x,pool.position.y,r[0]+r[2],pool.end.y,"435369")
 	r = plan.suite
 	var stair: Array = s.plan.privateWing.spiral
 	var x: float = stair[0]
@@ -208,28 +213,50 @@ func suite():
 	s.light(Vector3(32,6.55,11.3),GOLD,1.7,7)
 	s.light(Vector3(28,6.55,4),ICE,1.2,5)
 
+func bank(edge: Vector3,inward: Vector3,width: float):
+	# Rotate around the top lip. Collision and the visible slope share one surface.
+	var axis := inward.cross(Vector3.DOWN)
+	var angle := atan2(BASIN,ENTRY)
+	var offset := (inward*ENTRY+Vector3.DOWN*BASIN)*0.5
+	var size := Vector3(width,0.08,Vector2(ENTRY,BASIN).length())
+	if inward.x!=0:
+		size = Vector3(size.z,size.y,size.x)
+	var bank_body = s.solid(edge+offset+Vector3.DOWN.rotated(axis,angle)*0.04,size,"298998")
+	bank_body.rotate(axis,angle)
+	s.block(s,edge-inward*0.05+Vector3.UP*0.003,axis.abs()*width+inward.abs()*0.06+Vector3.UP*0.006,ICE,true)
+
 func terrace():
-	var r: Array = plan.pool
-	var x: float = r[0]+r[2]/2
-	var depth: float = 14.5-r[1]
-	var at := Vector3(x,4,r[1]+depth/2)
-	roof.rail(Vector3(5.75,4,14.5),Vector3(r[0],4,14.5))
-	roof.rail(Vector3(r[0]+r[2],4,14.5),Vector3(25.75,4,14.5))
-	# Glass overflow edge and illuminated water extend to the outer parapet.
-	roof.pane(Vector3(x,4.33,14.49),Vector3(r[2],0.66,0.045))
-	s.solid(at+Vector3.UP*0.25,Vector3(r[2],0.5,depth-0.09),"19425a")
-	pool = s.block(s,at+Vector3.UP*0.52,Vector3(r[2],0.045,depth),"188cad",true)
-	pool.material_override = s.paint("188cad",true).duplicate()
-	pool.material_override.roughness = 0.12
-	for i in 28:
-		var p := at+Vector3(sin(1.6*i)*3.88,0.55,-depth/2+0.12+i*0.137)
-		ripples.append(s.block(s,p,Vector3(0.5+0.32*(i%4),0.008,0.022),"74ced3",true))
+	var x := pool.get_center().x
+	var depth := pool.size.y
+	var width := pool.size.x
+	var end := pool.end.y
+	var at := Vector3(x,H,pool.get_center().y)
+	var deck: Array = plan.terrace
+	roof.rail(Vector3(deck[0],H,end),Vector3(pool.position.x,H,end))
+	roof.rail(Vector3(pool.end.x,H,end),Vector3(deck[0]+deck[2],H,end))
+	# Keep the underside above the foyer and library ceilings on 111.
+	s.solid(at-Vector3.UP*(BASIN+0.06),Vector3(width,0.12,depth),"115065")
+	roof.pane(Vector3(x,H+0.14,end),Vector3(width,1.32,0.045))
+	bank(at-Vector3.BACK*depth/2,Vector3.BACK,width)
+	for i in range(1,20):
+		s.block(s,at+Vector3((i/20.0-0.5)*width,-BASIN+0.002,0),Vector3(0.012,0.003,depth),"348396")
+	for i in range(1,8):
+		s.block(s,at+Vector3(0,-BASIN+0.002,(i/8.0-0.5)*depth),Vector3(width,0.003,0.012),"348396")
+	var water := MeshInstance3D.new()
+	var surface := PlaneMesh.new()
+	surface.size = pool.size
+	water.mesh = surface
+	var waves := ShaderMaterial.new()
+	waves.shader = preload("res://water.gdshader")
+	water.material_override = waves
+	s.add_child(water)
+	water.position = at-Vector3.UP*0.028
+	s.block(s,Vector3(x,H-0.038,end-0.028),Vector3(width,0.022,0.035),ICE,true)
 	for side in [-1,1]:
-		var edge: Vector3 = at+Vector3.RIGHT*side*r[2]/2
-		s.block(s,edge+Vector3.UP*0.53,Vector3(0.11,0.12,depth),ICE,true)
-		s.light(edge+Vector3.UP*1.0,ICE,1.35,4)
+		var edge: Vector3 = at+Vector3.RIGHT*side*width/2
+		bank(edge,Vector3.LEFT*side,depth)
+		s.light(edge+Vector3.UP*0.42,ICE,1.35,4)
 		sofa(Vector3(x+side*6.58,4,13.4),"738793")
-	s.block(s,Vector3(x,4.52,r[1]),Vector3(r[2],0.08,0.1),ICE,true)
 	s.sign_at(s,"SKYCAB    /    ←    EMPFANG",Vector3(5.85,5.6,9.7),PI/2,0.17,ICE)
 
 func skycab():
@@ -286,6 +313,8 @@ func skycab():
 	cab.visible = false
 
 func zone(pos: Vector3) -> String:
+	if pool.has_point(Vector2(pos.x,pos.z)):
+		return "INFINITY-POOL"
 	if pos.x<5.75:
 		return "SKYCAB" if pos.z>3.5 else "SERVICE"
 	if pos.x>25.75:
@@ -294,8 +323,6 @@ func zone(pos: Vector3) -> String:
 
 func update(world: Dictionary):
 	var t := Time.get_ticks_msec()*0.001
-	for i in ripples.size():
-		ripples[i].scale.x = 0.72+0.28*sin(t*1.46+i*3.86)
 	if door.visible==world.suite_open:
 		door.visible = not world.suite_open
 		door.collision_layer = 0 if world.suite_open else 1

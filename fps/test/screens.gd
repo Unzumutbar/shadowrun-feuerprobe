@@ -50,6 +50,8 @@ func run():
 	game.mission.state.people[1].ttl = 0
 	for spot in [
 		["gala",Vector3(7,0,-0.75),-1.55,0],
+		["pool",Vector3(12.05,4,8.35),-2.45,-0.39],
+		["waterline",Vector3(15.75,3.5,12.25),PI,-0.28],
 		["venn",Vector3(31.85,0,-3.6),0,0],
 		["sensors",Vector3(31.1,-4,8.5),PI/2,-0.12],
 		["gate",Vector3(20.75,-4,1.4),0,0],

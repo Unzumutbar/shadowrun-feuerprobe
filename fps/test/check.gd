@@ -1105,6 +1105,7 @@ func upper_checks():
 	verify(not m.state.booked and not m.upper.cab.visible,"lockdown cancels skycab")
 	await route([[1.6,8.5],[1.6,13.67],[4.5,13.67],[4.5,7.68]])
 	verify(absf(game.runners[1].body.position.y-4)<0.05,"return to lobby during lockdown")
+	await pool_walk()
 	await route([[23.5,7.68],[23.5,-0.75]])
 	verify(absf(game.runners[1].body.position.y)<0.05,"return to gala during lockdown")
 	await route([[23.5,7.68],[19,7.68],[19,3.38],[7.3,3.38],[7.3,-10.65],[23.5,-10.65],[23.5,-5.5],[24.36,-5.5]])
@@ -1114,6 +1115,28 @@ func upper_checks():
 	await route([[23.5,-5.5],[23.5,-10.65],[7.3,-10.65],[7.3,3.38],[19,3.38],[19,7.68],[4.5,7.68]])
 	game.runners[1].low = true
 	await to_pad()
+
+func pool_walk():
+	var r = game.runners[1]
+	var center: Vector2 = game.mission.upper.pool.get_center()
+	await route([[center.x,7.68],[center.x,center.y]])
+	verify(absf(r.body.position.y-3.5)<0.04 and game.mission.upper.zone(r.body.position)=="INFINITY-POOL","walk down into recessed basin")
+	r.aim = Vector2(PI,0)
+	r.axis = Vector2.UP
+	for tick in 60:
+		await physics_frame
+	r.axis = Vector2.ZERO
+	verify(r.body.position.z>14 and r.body.position.z<14.5 and r.body.is_on_floor(),"glass retains runner at infinity edge")
+	await walk_to(center.x,center.y)
+	for x in [9.5,22]:
+		await walk_to(x,center.y)
+		verify(absf(r.body.position.y-4)<0.04,"side exit onto terrace %s"%x)
+		r.low = true
+		await walk_to(center.x,center.y)
+		verify(absf(r.body.position.y-3.5)<0.04,"crouched side entry %s"%x)
+		r.low = false
+	await walk_to(center.x,7.68)
+	verify(absf(r.body.position.y-4)<0.04,"front exit to lounge")
 
 func van_exit():
 	await route([[33.5,5.25],[33.5,-0.75],[4.65,-0.75],[4.65,-9.75],[-2.15,-9.75]])

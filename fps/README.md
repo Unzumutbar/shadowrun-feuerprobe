@@ -80,6 +80,8 @@ Im Arbeitszimmer führt die Holzverkleidung im Osten mit E und 1 zum Privatlift 
 
 ## Über 112 zum Skycab
 
+Auf der Sky-Terrasse liegt der Infinity-Pool bündig im Deck. Über die flachen Einstiege im Norden, Westen und Osten könnt ihr bis zur Glaskante waten. Der Boden liegt einen halben Meter unter der Terrasse. Eine Schwimmtaste ist nicht nötig.
+
 1. **Freitreppe** – Im Salon auf 111 am östlichen Rand des Atriums auf die breite goldbeleuchtete Treppe zugehen. Nach Süden hinaufgehen. Beide neuen Treppen sind in beiden Richtungen mit WASD begehbar. Wer vom Dach kommt, findet die Treppe zur Lobby gleich östlich des Skycab-Landekreises und steigt nach Norden ab.
 2. **VIP-Lounge** – Der Umgang führt um den offenen Luftraum des Salons. Im Norden liegt die Bar, im Westen die Wartungsgalerie und im Osten die Suite. Die überwachte Tür der Suite lässt sich mit E und 1 öffnen. Das kostet einen Alert-Punkt. Die Terrasse mit dem Infinity-Pool liegt im Süden.
 3. **Buchen** – Vom oberen Ende der Freitreppe über die Terrasse nach Westen zur Skycab-Lobby gehen. Das Terminal an der Nordseite des Empfangs mit E bedienen. Mit 1 Venns Freigabe nutzen oder mit 2 eine Ersatzbuchung für einen Alert-Punkt auslösen. Die Buchung gilt für alle. Ein Teammitglied kann bereits buchen, während die übrige Crew noch in der Sammlung ist.
