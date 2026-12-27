@@ -80,6 +80,9 @@ func focus(world: Dictionary,id: int,pos: Vector3) -> String:
 func begin(m,id: int,name: String,target: int,empty := false):
 	var w: Dictionary = m.state
 	var car: Dictionary = w.cars[name]
+	if name==CAB and w.blackout>0:
+		m.notice(id,"Notstrom. Glasaufzug in %d s wieder verfügbar."%ceili(w.blackout))
+		return
 	if car.remaining>0 or car.stop==target:
 		return
 	var origin := station(name,car.stop)

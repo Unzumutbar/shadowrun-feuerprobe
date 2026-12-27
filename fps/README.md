@@ -1,4 +1,4 @@
-# Feuerprobe · M4 – Der ganze Turm · Glasaufzug und Wartungsgondel
+# Feuerprobe · M4 – Der ganze Turm · Wartungswege und Notstrom
 
 Im Solo- und LAN-Modus holt die Crew einen schwarzen Aktenkoffer aus der Sammlung auf 110. Johnson verlangt den versiegelten Koffer und untersagt Zusatzbeute. Im Menü wählen Solo-Spieler oder Host den gemeinsamen Einstieg über Glasaufzug, Wartungsgondel, Fallschirm oder Catering P2. Der Personalgang auf 111 bleibt als Schnellstart verfügbar. Die Crew kann mit dem Glasaufzug, der Gondel, dem Catering-Van oder dem Skycab fliehen. Für das separate Keycard-Training bleibt der türkis markierte Treffpunkt im Westen das Ziel.
 
@@ -32,7 +32,20 @@ Die erste Fahrt startet für alle gemeinsam. Danach kann sich die Gruppe aufteil
 4. **Personaltreppe** – Die gelbe Tür südlich des Aufzugs erlaubt den Wechsel zwischen P2 und 111 auch bei Lockdown ab Alert 6. Wer beim Catering-Einstieg ohne bestätigte Anmeldung die Treppe nach oben nimmt, kostet die Crew zwei Alert-Punkte.
 5. **Rückfahrt** – Auf 111 den Personalflur nach Norden entlanggehen, dann nach Westen in den Kernflur. Mit Lift oder Treppe nach P2. Auf der Nordseite des Vans bestätigt der Kofferträger mit E und 1 die Flucht. Im Umkreis von drei Metern entkommt die Crew gemeinsam.
 
-Der Catering-Einstieg beginnt am geparkten Van. Zwischen P2 und 111 verwenden Lift und Personaltreppe zeitgesteuerte Übergänge. Auf P2 sind Anlieferung, Kontrolle und Zugang zur Fracht spielbar. Weitere Nebenräume, Sonderhalt 110, Stromausfall und Schachtwege stehen noch aus.
+Der Catering-Einstieg beginnt am geparkten Van. Zwischen P2 und 111 verwenden Lift und Personaltreppe zeitgesteuerte Übergänge. Auf P2 sind Anlieferung, Kontrolle und Zugang zur Fracht spielbar. Weitere Nebenräume und der Sonderhalt auf 110 stehen noch aus.
+
+## Durch den Wartungsschacht zur Sammlung
+
+1. **Depot auf 111** – Vom Personalgang am Eventbüro nach Osten in den Personalflur gehen. Nach Norden, dann vor der Terrasse links in den Kernflur abbiegen. Kurz vor dem Frachtaufzug nach Süden an der Personaltreppe vorbei zum Depot. Die goldene Leiter steht an der Westwand.
+2. **Steigleiter** – Mit E die Auswahl öffnen. Mit 1 eine Etage höher oder mit 2 eine Etage tiefer klettern. Mit 3 zurück. Die Leiter verbindet die Löschzentrale auf 110, das Depot auf 111, die Wartungsgalerie auf 112 und das Dach. Eine Person klettert jeweils 3,2 Sekunden pro Etage. Bei belegtem Ausstieg wartet die Figur im Schacht.
+3. **USV auf 110** – Von der Löschzentrale nach Süden zwischen die Batterieschränke gehen. Am Netztrenner mit E und 1 für 90 Sekunden auf Notstrom umschalten. Erneut E und 1 schaltet das Netz sofort wieder ein. Im Koop kann jemand am Schalter bleiben, während eine zweite Person zur Klimatechnik geht.
+4. **Technikring** – Durch die Löschzentrale nach Osten gehen. Im schmalen Gang nach Norden und an den Rohrleitungen entlang nach Osten bis zur Klimatechnik. Von der Gondelschleuse aus geht es nach Westen und dann nach Norden zur selben Anlage. Der südliche Ring verbindet die Löschzentrale über den Drohnenknoten mit dem Sensorgang.
+5. **Kanal M 07** – Von Osten auf das Gitter an der Steigleiter schauen. E und 1 löst es bei Notstrom für einen Alert-Punkt. E und 2 bricht es auch bei laufendem Lüfter auf und erhöht den Alert um vier Punkte. Der Durchstieg dauert fünf Sekunden. Der schwarze Koffer steht direkt am Ausstieg. Die Tresortür bleibt geschlossen.
+6. **Zurück zur Gondel** – In der Sammlung an der Ostwand E und 1 drücken. Ein geöffnetes Gitter bleibt auch nach der Netzrückkehr für beide Richtungen frei. Im Technikflur nach Süden und in die Schleuse im Osten gehen. Falls nötig die Gondel mit E rufen, dann mit E und 2 fliehen.
+
+**Bei Stromausfall** wechselt die Innenbeleuchtung auf warmes Notlicht. Glasaufzug, Frachtaufzug und Sammlerlift beenden laufende Fahrten. Neue Fahrten warten auf die Rückkehr des Netzes. Alarm und Lockdown bleiben bestehen. Die gepufferten Leser, Lichtschranken und Wächter laufen weiter. Treppen, Steigleiter und Gondel bleiben verfügbar. Der Lockdown sperrt weiterhin den Frachtaufzug und das Skycab.
+
+Die Bewegung in Schacht und Kanal folgt einer festen Bahn mit freiem Blick. Bei Verbindungsabbruch liegen mitgeführte Karte und Koffer am Ausgangspunkt des Übergangs. Der Kanal ist für die Ego-Perspektive vergrößert. Die Reaktion der Manabarriere, der Schaum und die Steuerung der Drohnen sind noch offen.
 
 ## Über das Dach einsteigen
 
@@ -54,7 +67,7 @@ Dach, VIP-Ebene, Wintergarten und Gala liegen in derselben Szene. Während des A
 5. **Sammlung** – Koffer hinten rechts am türkis beleuchteten Sockel mit E nehmen. G legt ihn am Boden ab, ein Mitspieler kann ihn mit E aufnehmen. Zum Öffnen zweimal O drücken. Der Träger hat keine Hand für die Waffe frei. Bei Verbindungsverlust fällt der Koffer zu Boden.
 6. **Flucht** – Durch den Sensorgang zurück zum Sammlerlift. Auf 111 dem Salon nach Westen folgen, im Südwesten durch die goldene Türöffnung ins Foyer. Der Glasaufzug liegt an der Südwand ganz im Westen. Der Träger bestätigt mit E und 1. Mitspieler im Umkreis von 3 m um den Lift entkommen mit ihm. Der Abschluss bewertet Alert, Koffersiegel, Zusatzbeute und die Zahl der Entkommenen. Esc und „Zurück zur Auswahl“ starten eine neue Runde.
 
-Das ist ein spielbarer Prototyp mit vereinfachter Architektur, Platzhalterfiguren, festem Dialog und einem direkten Etagenwechsel. Venn vergibt eine digitale Freigabe. Der alternative Zugang ist eine Notöffnung. Bewegliche Kabine, Klimakanal, Verfolgung, vollständiges Kampfsystem, Speicherstände und weitere Etagen sind noch offen.
+Der Prototyp verwendet vereinfachte Architektur, Platzhalterfiguren und feste Dialoge. Venn vergibt eine digitale Freigabe. Alternativ führen die Notöffnung und der Klimakanal zur Sammlung. Der Sammlerlift wechselt die Etage nach einer kurzen Wartezeit. Verfolgung, ein vollständiges Kampfsystem und Speicherstände sind noch offen.
 
 ## Die Karte beschaffen
 
@@ -89,6 +102,8 @@ Für M4 übernimmt der Export Pförtnerfenster, Fahrzeuge, Ladung, Rollwagen und
 
 `exterior.gd` baut die Fahrzeuge, die Straßenkulisse und die Schleuse. `transit.gd` verwaltet Ziele, Fahrtzeiten, Standplätze und die Rückkehr bei einem Verbindungsabbruch. Die Fahrt zwischen Straße und Turm dauert im Prototyp acht Sekunden. Die Gondel braucht 3,4 Sekunden zwischen Schleuse und Dach.
 
+`plant.gd` baut Schacht, Technikring, Löschzentrale, USV, Drohnenknoten und Klimakanal. `maintenance.gd` prüft die Belegung, bewegt die Figuren und verarbeitet die Schaltbefehle auf dem Host. Der Planexport prüft die gemeinsame Schachtposition auf 111, 112 und Dach.
+
 Der Host berechnet Bewegung, Abstand, Türzustand und Kollisionen. Clients senden Richtung und Blickwinkel. Der Host überträgt Positionsstände mit 30 Hz. Türwechsel und Änderungen am Missionsstand werden zuverlässig übertragen, die Missionsdaten separat mit bis zu 10 Hz. Dies ist ein LAN-Prototyp ohne Vorhersage, Hostwechsel oder Internetvermittlung.
 
 ## Tests und Export
@@ -102,6 +117,6 @@ $godot = (Resolve-Path .godot-tools/Godot_v4.8-stable_win64_console.exe).Path
 & $godot --headless --path fps --export-release Windows
 ```
 
-Bei einer anderen Installation den Pfad zur Konsolen-EXE anpassen. Die automatisierten Tests prüfen den Planexport, Tür, Kollisionen, Sprungsteuerung, Fehlanflug, Rettung und beide Abstiege. Zwei Trainingswege und sieben vollständige Runs einschließlich aller vier Einstiege nutzen Bewegungseingaben und direkte Interaktionsaufrufe. Die Tests prüfen auch die Liftsperre, abgesagte Flüge, Rückwege bei Lockdown und einen simulierten Verbindungsabbruch während der Gondelflucht.
+Bei einer anderen Installation den Pfad zur Konsolen-EXE anpassen. Die automatisierten Tests prüfen den Planexport, Tür, Kollisionen, Sprungsteuerung, Fehlanflug, Rettung und beide Abstiege. Zwei Trainingswege und acht vollständige Runs einschließlich aller vier Einstiege nutzen Bewegungseingaben und direkte Interaktionsaufrufe. Der Wartungstest führt vom Personalgang über die USV und den Klimakanal bis zur Gondelflucht. Weitere Tests prüfen beide Richtungen der Steigleiter unter Lockdown, blockierte Ausstiege, Stromausfall während einer Fahrt, Liftsperren und abgesagte Flüge.
 
-Die Koop-Tests nutzen je zwei Prozesse auf Loopback und gezielt gesetzte Testpositionen. Sie prüfen Ablenkung, Karte, getrennte Freigaben, Teamergebnis, zeitversetzte Absprünge, die gemeinsame Luke, gleichzeitige Abstiege, die Rückfrage beim Pförtner sowie Einzel- und Gruppenfahrten im Frachtaufzug. Beim Skycab bucht der Client auf 112, während der Host auf dem Dach wartet. Bei der Gondel wählt der Client das Ziel, bleibt auf dem Dach zurück und ruft die Gondel im Lockdown erneut. Die Bildprüfung legt Ansichten in build ab. Tests auf mehreren PCs und zu viert stehen aus.
+Die Koop-Tests nutzen je zwei Prozesse auf Loopback und gezielt gesetzte Testpositionen. Sie prüfen Ablenkung, Karte, getrennte Freigaben, Teamergebnis, zeitversetzte Absprünge, die gemeinsame Luke, gleichzeitige Abstiege, die Rückfrage beim Pförtner sowie Einzel- und Gruppenfahrten im Frachtaufzug. Beim Skycab bucht der Client auf 112, während der Host auf dem Dach wartet. Bei der Gondel wählt der Client das Ziel, bleibt auf dem Dach zurück und ruft die Gondel im Lockdown erneut. Der Schachttest prüft den gemeinsamen Notstromzustand, die Belegung und die Kofferablage bei Verbindungsabbruch. Die Bildprüfung legt Ansichten in build ab. Tests auf mehreren PCs und zu viert stehen aus.

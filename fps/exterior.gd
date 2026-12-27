@@ -135,7 +135,7 @@ func corridor(venue,a: Dictionary):
 	var end: float = a.airlock[0]
 	venue.slab(west,north,east,7,-4,STEEL)
 	venue.slab(east,north,end,south,-4,STEEL)
-	for r in [[west,north,end,north],[end,north,end,south],[east,south,end,south],[east,south,east,3.5],[west,north,west,7]]:
+	for r in [[east,north,end,north],[end,north,end,south],[east,south,end,south],[east,south,east,3.5],[west,-2.5,west,7]]:
 		venue.line(r[0],r[1],r[2],r[3],-4,DARK)
 	for z in [-5.5,-1,3.5]:
 		s.light(Vector3(30.25,-1.55,z),GOLD,1.5,5)
@@ -147,7 +147,9 @@ func corridor(venue,a: Dictionary):
 	s.block(s,Vector3(38.64,-2.7,-5.5),Vector3(0.07,2.6,2.4),STEEL)
 	s.sign_at(s,"GONDEL    /    03",Vector3(38.58,-2.21,-5.5),-PI/2,0.22,GOLD)
 	s.sign_at(s,"←    SCHLEUSE    /    110",Vector3(28.83,-2.26,-5.5),PI/2,0.22,TEAL)
-	s.sign_at(s,"GONDEL    →",Vector3(30.25,-2,-7.41),0,0.24,GOLD)
+	s.solid(Vector3(30.25,-1.23,-7.5),Vector3(3,0.72,0.15),DARK)
+	s.sign_at(s,"GONDEL    →",Vector3(30.25,-1.24,-7.41),0,0.22,GOLD)
+	s.sign_at(s,"←    GONDEL",Vector3(30.25,-1.24,-7.59),PI,0.22,GOLD)
 	s.sign_at(s,"GONDEL",Vector3(30.25,-1.17,7.1),0,0.16,GOLD)
 	lock = s.solid(Vector3(a.service[0],-2.4,a.service[1]),Vector3(2.94,3.2,0.11),STEEL)
 	for k in [-1,1]:

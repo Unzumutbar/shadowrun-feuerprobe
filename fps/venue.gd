@@ -170,8 +170,9 @@ func lower(data: Dictionary):
 	slab(14.75,2,17.75,7,-4,"293c49")
 	slab(14.75,7,31.75,10,-4,"293c49")
 	slab(31.75,3.5,38.75,10,-4,"293c49")
-	for r in [[x,z,right,z],[x,z,x,front],[right,z,right,front],[x,front,gate_x-0.75,front],
-			[gate_x+0.75,front,right,front],[14.75,front,14.75,10],[14.75,10,38.75,10],
+	# The high duct into the collection is framed by the maintenance scene.
+	for r in [[x,z,right,z],[x,z,x,front],[x,front,gate_x-0.75,front],
+			[gate_x+0.75,front,right,front],[14.75,front,14.75,10],[14.75,10,24.5,10],[26,10,38.75,10],
 			[38.75,10,38.75,3.5],[31.75,3.5,38.75,3.5],[31.75,3.5,31.75,7],
 			[17.75,7,28.75,7],[17.75,2,17.75,7],[17.75,2,23.75,2],[23.75,2,23.75,front]]:
 		line(r[0],r[1],r[2],r[3],-4,"1d283a")

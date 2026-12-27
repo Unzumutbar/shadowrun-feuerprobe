@@ -5,6 +5,8 @@ const Drop = preload("res://drop.gd")
 const Delivery = preload("res://delivery.gd")
 const Penthouse = preload("res://penthouse.gd")
 const Transit = preload("res://transit.gd")
+const Maintenance = preload("res://maintenance.gd")
+var maintenance: Maintenance
 var transit: Transit
 var upper: Penthouse
 var delivery: Delivery
@@ -26,7 +28,9 @@ func _init(session):
 	delivery = Delivery.new(session,venue,state)
 	upper = Penthouse.new(scene,jump.roof,venue)
 	transit = Transit.new(session,jump.roof,venue,state)
+	maintenance = Maintenance.new(scene,venue)
 	state.merge({
+		blackout=0.0,vent_open=false,
 		booked=false,arrival=0.0,suite_open=false,
 		lid=0.0, releasing=false,
 		iris=false, factor="", seconds=0.0, expired=0, unlocked=false, opening=0.0,
@@ -46,6 +50,8 @@ func remove(id: int, pos: Vector3):
 	jump.air.erase(id)
 	if state.people.has(id):
 		pos = transit.safe_drop(state,id,pos)
+		if state.people[id].route in ["shaft","duct"]:
+			pos = state.people[id].origin
 	if state.carrier==id and not state.done:
 		put_down(pos)
 	super(id,pos)
@@ -68,6 +74,10 @@ func draw():
 		delivery.garage.update(state)
 		upper.update(state)
 		transit.scene.update(state,game)
+		maintenance.scene.update(state)
+		for id in game.runners:
+			var body: CharacterBody3D = game.runners[id].body
+			body.visible = not (state.people.get(id,{}).get("route","")=="duct" and body.position.y> -3.12)
 
 func focus(id: int, aim: Vector2) -> String:
 	if state.done or not state.people.has(id):
@@ -90,6 +100,9 @@ func focus(id: int, aim: Vector2) -> String:
 	var ride_action := transit.focus(state,id,pos)
 	if ride_action!="":
 		return ride_action
+	var utility := maintenance.focus(self,id,pos,aim)
+	if utility!="":
+		return utility
 	if pos.y>7.9:
 		if state.carrier==id and pos.distance_to(upper.pad)<2.6:
 			return "skyexit"
@@ -216,6 +229,8 @@ func act(id: int, action: String, aim: Vector2):
 			p.choice = ""
 			return
 		var first := action=="bluff"
+		if here in Maintenance.PROMPTS:
+			maintenance.answer(self,id,here,first)
 		if here in Delivery.PROMPTS:
 			delivery.answer(self,id,here,first)
 		match here:
@@ -259,6 +274,10 @@ func act(id: int, action: String, aim: Vector2):
 					transit.begin(self,id,Transit.CAB,0)
 		p.choice = ""
 		return
+	if action==here and here in Maintenance.PROMPTS:
+		p.dialog = false
+		p.choice = here
+		return
 	if action==here and here in Delivery.PROMPTS:
 		if here=="cart":
 			state.manifest = true
@@ -285,10 +304,13 @@ func act(id: int, action: String, aim: Vector2):
 			"venn","reader","service","exit":
 				p.choice = here
 			"lift":
+				if state.blackout>0:
+					notice(id,"Notstrom. Lift in %d s wieder verfügbar."%ceili(state.blackout))
+					return
 				p.transit = 1.25
 				p.choice = ""
 			"case":
-				if state.unlocked:
+				if state.unlocked or state.vent_open:
 					state.carrier = id
 					notice(id,"Koffer gesichert. Flucht per Gondel, Glasaufzug, Van oder Skycab.")
 			"loot":
@@ -321,7 +343,7 @@ func finish(via := "Glasaufzug",aboard := []):
 
 func security(id: int, pos: Vector3, dt: float):
 	var p: Dictionary = state.people[id]
-	if pos.y> -2 or delivery.in_p2(pos) or pos.z<7 or pos.z>10:
+	if pos.y> -2 or delivery.in_p2(pos) or pos.z<7 or pos.z>10 or pos.x<14.75:
 		p.exposure = 0.0
 		return
 	if not state.tripped and not p.low:
@@ -349,6 +371,7 @@ func step(dt: float):
 		return
 	super(dt)
 	delivery.step(state,dt)
+	state.blackout = maxf(0,state.blackout-dt)
 	if state.alert>=6:
 		state.booked = false
 		state.arrival = 0.0
@@ -379,7 +402,9 @@ func step(dt: float):
 		if p.transit>0:
 			p.transit = maxf(0,p.transit-dt)
 			if p.transit<=0:
-				if p.route!="":
+				if p.route in ["shaft","duct"]:
+					maintenance.arrive(self,id,p)
+				elif p.route!="":
 					delivery.arrive(self,id,p)
 				else:
 					ride(id)
@@ -388,7 +413,8 @@ func step(dt: float):
 func objective(id: int, pos: Vector3) -> String:
 	if delivery.in_p2(pos):
 		return delivery.objective(state,pos)
-	if not state.carrier and state.unlocked and state.bag.y>2:
+	var accessible: bool = state.unlocked or state.vent_open
+	if not state.carrier and accessible and state.bag.y>2:
 		return "KOFFER    /    Auf %s bergen   ·   %.1f m"%["dem Dach" if state.bag.y>7.9 else "112",pos.distance_to(state.bag)]
 	if state.dropped and state.card.y>2:
 		return "KEYCARD    /    Auf %s bergen   ·   %.1f m"%["dem Dach" if state.card.y>7.9 else "112",pos.distance_to(state.card)]
@@ -401,19 +427,22 @@ func objective(id: int, pos: Vector3) -> String:
 			return "SKYCAB 07    /    Reserviert. Über die Freitreppe im Südosten zur Gala auf 111."
 		return "112    /    Skycab-Empfang im Südwesten   %.1f m    ·    Freitreppe zur Gala im Südosten"%pos.distance_to(upper.desk)
 	var down := pos.y< -2
+	var hint := maintenance.objective(state,pos)
+	if hint!="":
+		return hint
 	if down and pos.x>=28.7 and pos.z<3.45:
-		return "110    /    Schleuse im Osten zur Gondel    ·    Technikflur nach Süden zur Wartungstür"
+		return "110    /    Norden zur Klima    ·    Osten zur Gondel    ·    Süden zur Wartungstür"
 	if down and pos.x>=28.7 and pos.x<31.75 and pos.z<7:
 		return "110    /    Strg halten. Im Sensorgang nach Osten zum Sammlerlift, nach Westen zum Tresor."
 	if not down and pos.x<3.75 and pos.z< -3:
-		return "KERNFLUR    /    Fracht und Treppe im Westen   ·   Personalflur im Osten"
+		return "KERNFLUR    /    Fracht im Westen   ·   Schacht im Süden   ·   Personalflur im Osten"
 	if not down and pos.z< -10 and pos.x>25.75:
 		return "WINTERGARTEN    /    Durch die Tür nach Süden zur Galerie"
 	if not down and pos.z< -14:
 		return "TERRASSE    /    Nach Süden durch den Personalflur zum Eventbüro"
-	if state.unlocked and state.carrier==0 and state.bag.y> -2:
+	if accessible and state.carrier==0 and state.bag.y> -2:
 		return "Koffer auf 111 bergen   ·   %.1f m"%pos.distance_to(state.bag)
-	if state.unlocked and state.carrier==0 and delivery.in_p2(state.bag):
+	if accessible and state.carrier==0 and delivery.in_p2(state.bag):
 		return "Koffer auf P2 bergen   ·   Über den Kernflur auf 111 zum Frachtaufzug"
 	if state.carrier!=0:
 		if down:
@@ -431,6 +460,8 @@ func objective(id: int, pos: Vector3) -> String:
 		if pos.z<7:
 			return "FLUCHT    /    Foyer im Südwesten oder über die Freitreppe zum Skycab auf 112"
 		return "GLASAUFZUG    /    Mit dem Koffer am Westende des Foyers fliehen"
+	if state.vent_open and not state.unlocked:
+		return "M 07    /    Durch die Klimatechnik zur Sammlung   ·   Koffer %.1f m"%pos.distance_to(state.bag)
 	if state.unlocked:
 		if not down:
 			return "SAMMLERLIFT    /    Im Südosten der Galerie hinunter auf 110"
@@ -463,6 +494,8 @@ func objective(id: int, pos: Vector3) -> String:
 
 func hud(ui, id: int, action: String, pos: Vector3):
 	var p: Dictionary = state.people[id]
+	if maintenance.hud(ui,state,p,pos,action):
+		return
 	if transit.hud(ui,state,p,pos,action):
 		return
 	if not state.done and jump.hud(ui,id,p,pos):
@@ -486,7 +519,7 @@ func hud(ui, id: int, action: String, pos: Vector3):
 				ui.dialogue.text = "Siegel brechen?    O   Öffnen     ·     3   Abbrechen"
 			ui.task.reset_size()
 		return
-	var zone := "110    /    SAMMLUNG" if pos.z< -2.5 else "110    /    SICHERHEIT"
+	var zone := "110    /    "+maintenance.zone(pos)
 	if delivery.in_p2(pos):
 		zone = "P2    /    ANLIEFERUNG"
 	if pos.y> -2:
@@ -507,11 +540,13 @@ func hud(ui, id: int, action: String, pos: Vector3):
 	ui.status.text = "%s     •     %s     •     Alert %d/6     •     %s  × %d     ·     Esc     /     Blick %s"%[zone,team,state.alert,game.mode.to_upper(),game.runners.size(),compass]
 	ui.task.text = objective(id,pos)
 	ui.task.reset_size()
+	if state.blackout>0:
+		ui.readout.text += "    /    NOTSTROM   %d s"%ceili(state.blackout)
 	if state.factor!="":
 		ui.readout.text += "     /     %s fehlt   %d s"%["IRIS" if state.factor=="card" else "KARTE",ceili(state.seconds)]
 	if state.carrier==id:
 		ui.readout.text += "     /     Koffer    G  Ablegen    O  Öffnen"
-	elif not delivery.in_p2(pos) and pos.y< -2 and pos.z>6.9 and not state.destroyed:
+	elif not delivery.in_p2(pos) and pos.y< -2 and pos.x>=14.75 and pos.z>6.9 and pos.z<=10 and not state.destroyed:
 		if state.stun>0:
 			ui.readout.text += "     /     Wächter betäubt   %d s"%ceili(state.stun)
 		else:
@@ -525,7 +560,7 @@ func hud(ui, id: int, action: String, pos: Vector3):
 		ui.status.text += "    /    "+state.extraction
 		ui.dialogue.text = "%s\n%d / %d entkommen    ·    Alert %d    ·    %d Nuyen\nKoffer %s   ·   %s   ·   %s\nEsc   Zur Auswahl und neu starten"%[
 			state.verdict,state.escaped,state.total,state.alert,state.pay,"geöffnet" if state.opened else "versiegelt",
-			"Zusatzbeute" if state.loot else "Keine Zusatzbeute","Notöffnung" if state.bypass else "Zwei Faktoren"]
+			"Zusatzbeute" if state.loot else "Keine Zusatzbeute","Klimakanal" if not state.unlocked else ("Notöffnung" if state.bypass else "Zwei Faktoren")]
 	elif p.transit>0:
 		ui.dialogue.text = "SAMMLERLIFT    /    "+("↑    111" if pos.y< -2 else "↓    110")
 	elif p.confirm>0:

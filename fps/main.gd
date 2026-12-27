@@ -92,7 +92,7 @@ func start(kind: String):
 	mode = kind
 	if kind!="solo":
 		var net := ENetMultiplayerPeer.new()
-		if kind=="host" and Array(OS.get_cmdline_user_args()).any(func(arg): return arg in ["host","skyhost","cargohost","upperhost","righost"]):
+		if kind=="host" and Array(OS.get_cmdline_user_args()).any(func(arg): return arg in ["host","skyhost","cargohost","upperhost","righost","planthost"]):
 			net.set_bind_ip("127.0.0.1")
 		var err := net.create_server(PORT,3) if kind=="host" else net.create_client(address,PORT)
 		if err!=OK:
@@ -362,7 +362,7 @@ func simulate(dt: float):
 			r.low = false
 			states[id] = body.transform
 			continue
-		if not mission.training and mission.jump.simulate(id,r,dt):
+		if not mission.training and (mission.maintenance.simulate(mission,id,r) or mission.jump.simulate(id,r,dt)):
 			states[id] = body.transform
 			continue
 		var v := Vector3(r.axis.x,0,r.axis.y).rotated(Vector3.UP,r.aim.x)*(1.45 if r.low else 3.25)
@@ -371,7 +371,7 @@ func simulate(dt: float):
 		# Two move_and_slide calls can see the same old physics snapshot.
 		# Use the latest transforms and preserve motion along the tangent.
 		for other in runners:
-			if other==id:
+			if other==id or runners[other].body.collision_layer==0:
 				continue
 			var delta: Vector3 = body.position-runners[other].body.position
 			if absf(delta.y)>1.83:
@@ -388,7 +388,7 @@ func simulate(dt: float):
 		body.move_and_slide()
 		# A wall can redirect a slide towards another runner in a corner.
 		for other in runners:
-			if other!=id and body.position.distance_to(runners[other].body.position)<2*RADIUS-0.00001:
+			if other!=id and runners[other].body.collision_layer!=0 and body.position.distance_to(runners[other].body.position)<2*RADIUS-0.00001:
 				body.position = before
 				break
 		states[id] = body.transform
@@ -422,7 +422,7 @@ func _physics_process(dt: float):
 		me.brake = Input.is_physical_key_pressed(KEY_SHIFT)
 	if mode=="join":
 		var person: Dictionary = mission.state.people.get(multiplayer.get_unique_id(),{})
-		if person.get("phase","")!="" or person.get("vehicle","")!="":
+		if person.get("phase","")!="" or person.get("vehicle","")!="" or person.get("route","") in ["shaft","duct"]:
 			me.low = false
 		if frame%2==0:
 			motion.rpc_id(1,me.axis,me.aim,me.low,me.brake)

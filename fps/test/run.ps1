@@ -7,7 +7,7 @@ $testArgs = '--path "' + $root + '" --headless --script res://test/check.gd -- '
 
 function Start-RunnerCheck([string]$Role) {
     $argsForTest = $testArgs + $Role
-    if ($Role -in 'solo','cargo','upper','guest','rig') { $argsForTest = '--fixed-fps 60 ' + $argsForTest }
+    if ($Role -in 'solo','cargo','upper','guest','rig','plant') { $argsForTest = '--fixed-fps 60 ' + $argsForTest }
     Start-Process -FilePath $engine -ArgumentList $argsForTest -PassThru -WindowStyle Hidden -RedirectStandardOutput "$logs\$Role.log" -RedirectStandardError "$logs\$Role.err.log"
 }
 
@@ -32,6 +32,7 @@ Confirm-RunnerCheck (Start-RunnerCheck cargo) cargo
 Confirm-RunnerCheck (Start-RunnerCheck upper) upper
 Confirm-RunnerCheck (Start-RunnerCheck guest) guest
 Confirm-RunnerCheck (Start-RunnerCheck rig) rig
+Confirm-RunnerCheck (Start-RunnerCheck plant) plant
 $server = Start-RunnerCheck host
 Start-Sleep -Milliseconds 900
 $client = Start-RunnerCheck join
@@ -57,3 +58,8 @@ Start-Sleep -Milliseconds 900
 $client = Start-RunnerCheck rigjoin
 Confirm-RunnerCheck $server righost
 Confirm-RunnerCheck $client rigjoin
+$server = Start-RunnerCheck planthost
+Start-Sleep -Milliseconds 900
+$client = Start-RunnerCheck plantjoin
+Confirm-RunnerCheck $server planthost
+Confirm-RunnerCheck $client plantjoin

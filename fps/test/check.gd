@@ -31,9 +31,12 @@ func run():
 		game.ui.entry.selected = game.UI.Entry.CATERING
 	if kind=="righost":
 		game.ui.entry.selected = game.UI.Entry.GONDOLA
-	game.start("solo" if kind in ["cargo","upper","stairs","rig","guest"] else kind.trim_prefix("sky").trim_prefix("cargo").trim_prefix("upper").trim_prefix("rig"))
+	game.start("solo" if kind in ["cargo","upper","stairs","rig","guest","plant"] else kind.trim_prefix("sky").trim_prefix("cargo").trim_prefix("upper").trim_prefix("rig").trim_prefix("plant"))
 	game.manual = true
-	if kind in ["rig","guest"]:
+	if kind=="plant":
+		await plant_run()
+		await plant_checks()
+	elif kind in ["rig","guest"]:
 		await full_runs([kind])
 		if kind=="rig":
 			await facade_recovery()
@@ -53,7 +56,9 @@ func run():
 		var ready := await wait_for(func(): return game.connected and game.runners.size()==2,12)
 		verify(ready,"two runners on "+kind)
 		if ready:
-			if kind.begins_with("rig"):
+			if kind.begins_with("plant"):
+				await plant_team(kind=="planthost")
+			elif kind.begins_with("rig"):
 				await facade_team(kind=="righost")
 			elif kind.begins_with("upper"):
 				await upper_team(kind=="upperhost")
@@ -447,6 +452,137 @@ func catering_entry():
 		await physics_frame
 	verify(absf(game.runners[1].body.position.y)<0.02,"P2 to 111 bypasses 110")
 	await route([[4.6,-9.75],[4.6,-0.75]])
+
+func climb(up: bool,y: float):
+	choose("shaft",Vector2(PI/2,0),"bluff" if up else "divert")
+	for i in 200:
+		await physics_frame
+	verify(absf(game.runners[1].body.position.y-y)<0.05,"shaft landing %s"%y)
+
+func plant_run():
+	var m = game.mission
+	var r = game.runners[1]
+	var west := Vector2(PI/2,0)
+	var east := Vector2(-PI/2,0)
+	await physics_frame
+	await route([[4.6,-0.75],[4.6,-9.75],[-2.2,-9.75],[-2.2,-2.5],[-2.8,-2.5]])
+	await climb(true,4)
+	await climb(true,8)
+	await climb(false,4)
+	await climb(false,0)
+	await climb(false,-4)
+	await route([[0.8,-0.5],[0.8,6.85]])
+	choose("power",Vector2(PI,0),"bluff")
+	verify(m.state.blackout>89,"power isolated")
+	await route([[0.8,-0.5],[6.75,-0.5],[6.75,-17.2],[35.8,-17.2],[35.8,-11.25]])
+	choose("duct",west,"bluff")
+	for i in 310:
+		await physics_frame
+	verify(m.state.vent_open and not m.state.unlocked and m.state.opening==0 and r.body.position.x<28,"enter through duct with vault closed")
+	choose("case",Vector2(PI/2,-0.38))
+	verify(m.state.carrier==1,"case via climate route")
+	choose("duct",east,"bluff")
+	for i in 310:
+		await physics_frame
+	verify(r.body.position.x>35 and m.state.alert==1,"return with case and no second penalty")
+	await route([[35.4,-13.6],[30.25,-13.6],[30.25,-5.5],[37.25,-5.5]])
+	choose("dock",Vector2.ZERO)
+	for i in 500:
+		await physics_frame
+	choose("dock",Vector2.ZERO,"divert")
+	for i in 500:
+		await physics_frame
+	verify(m.state.done and m.state.extraction=="Gondel" and m.state.pay==6 and m.state.blackout>0,"full extraction on battery")
+
+func plant_checks():
+	game.lobby()
+	game.ui.entry.selected = game.UI.Entry.SERVICE
+	game.start("solo")
+	var m = game.mission
+	var r = game.runners[1]
+	var west := Vector2(PI/2,0)
+	await physics_frame
+	r.body.position = Vector3(35.85,-4,-11.25)
+	choose("duct",west,"bluff")
+	verify(not m.state.vent_open and m.state.alert==0,"live fan blocks quiet access")
+	choose("duct",west,"divert")
+	verify(m.state.vent_open and m.state.alert==4 and m.state.alarm,"forcing grille raises alarm")
+	for i in 310:
+		await physics_frame
+	m.escalate(2)
+	r.body.position = Vector3(0.8,-4,6.85)
+	choose("power",Vector2(PI,0),"bluff")
+	verify(m.state.alert==6 and m.state.blackout>0 and m.state.alarm,"lockdown persists")
+	choose("power",Vector2(PI,0),"bluff")
+	verify(m.state.blackout==0 and m.state.alert==6,"manual restart retains lockdown")
+	choose("power",Vector2(PI,0),"bluff")
+	await route([[0.8,-0.5],[6.75,-0.5],[6.75,12.5],[25.25,12.5],[25.25,8.5],[34,8.5],[34,5.25],[36.3,5.25]])
+	verify(m.state.tripped,"beams still live")
+	choose("lift",Vector2(-PI/2,0))
+	verify(m.state.people[1].transit==0,"collector lift offline")
+	m.state.blackout = 0.02
+	for i in 3:
+		await physics_frame
+	choose("lift",Vector2(-PI/2,0))
+	verify(m.state.people[1].transit>0 and m.state.alert==6,"power restored independently")
+	m.state.blackout = 45.0
+	for i in 85:
+		await physics_frame
+	verify(absf(r.body.position.y)<0.05,"ride finishes on backup")
+	r.body.position = Vector3(-2.87,0,-2.5)
+	await climb(false,-4)
+	await climb(true,0)
+	game.add_runner(7,1,Vector3(-2.87,4,-2.5))
+	choose("shaft",west,"bluff")
+	verify(m.state.people[1].route=="","occupied landing blocks boarding")
+	game.runners[7].body.position = Vector3(0,4,-2.5)
+	choose("shaft",west,"bluff")
+	for i in 100:
+		await physics_frame
+	game.runners[7].body.position = Vector3(-2.87,4,-2.5)
+	for i in 110:
+		await physics_frame
+	verify(m.state.people[1].route=="shaft" and r.body.position.x< -4,"wait inside when landing becomes occupied")
+	game.peer_left(7)
+	for i in 49:
+		await physics_frame
+	verify(m.state.people[1].route=="" and absf(r.body.position.y-4)<0.05,"climb resumes once clear")
+	await climb(true,8)
+	await climb(false,4)
+	await climb(false,0)
+	m.state.blackout = 45.0
+	m.delivery.transfer(m,1,"freight",false)
+	verify(m.state.people[1].transit==0,"freight disabled on backup")
+	r.body.position = m.venue.exit-Vector3.UP*1.4
+	m.state.carrier = 1
+	choose("exit",Vector2(PI,0),"bluff")
+	verify(m.state.cars.glass.remaining==0,"glass lift disabled on backup")
+
+func plant_team(is_host: bool):
+	var m = game.mission
+	var id = game.multiplayer.get_unique_id()
+	var west := Vector2(PI/2,0)
+	if is_host:
+		var peer = game.runners.keys().filter(func(k): return k!=1)[0]
+		game.runners[peer].body.position = Vector3(-2.9,0,-2.5)
+		game.runners[1].body.position = Vector3(0.8,-4,6.85)
+		m.escalate(6)
+		m.state.carrier = peer
+		choose("power",Vector2(PI,0),"bluff")
+		verify(await wait_for(func(): return m.state.people[peer].route=="shaft"),"client climbing")
+		game.runners[1].body.position = Vector3(-2.9,8,-2.5)
+		choose("shaft",west,"divert")
+		verify(m.state.people[1].route=="","only one climber at a time")
+		verify(await wait_for(func(): return game.runners.size()==1,8),"disconnect during climb")
+		verify(m.state.carrier==0 and absf(m.state.bag.y-0.23)<0.04,"case left at accessible entrance")
+		choose("shaft",west,"divert")
+		verify(m.state.people[1].route=="shaft","shaft free after disconnect")
+	else:
+		game.look = west
+		verify(await wait_for(func(): return m.state.blackout>0 and m.state.alert==6 and m.focus(id,west)=="shaft"),"power and lockdown replicated")
+		game.send_action("shaft")
+		game.send_action("divert")
+		verify(await wait_for(func(): return game.runners[id].body.position.y< -1.0),"climb visible on client")
 
 func to_lobby():
 	await route([[23.5,-0.75],[23.5,7.68]])

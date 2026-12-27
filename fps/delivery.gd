@@ -73,6 +73,9 @@ func transfer(m,id: int,key: String,group: bool):
 	var start: Vector3 = game.runners[id].body.position
 	var up := in_p2(start)
 	var lift := key=="freight"
+	if lift and world.blackout>0:
+		m.notice(id,"Notstrom. Die Personaltreppe bleibt offen.")
+		return
 	if lift and world.alert>=6:
 		m.notice(id,"Lockdown. Die Personaltreppe bleibt offen.")
 		return

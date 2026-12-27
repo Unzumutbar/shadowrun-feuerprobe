@@ -48,7 +48,17 @@ const pad=roof.items.find(o=>o.k==='pad');
 const dock=room(vault,'Technische Schleuse');
 const passage=room(vault,'Technikflur Ost');
 assert.equal(passage.x+passage.w,dock.x);
+const shaft=local(room(gala,'Technik-|schacht'));
+assert.deepEqual(shaft,local(room(upper,'Technikschacht')));
+assert.deepEqual(shaft,local(room(roof,'Schachtkopf')));
+const duct=vault.items.find(o=>o.k==='duct').pts.map(([x,y])=>point({x,y}));
+assert.equal(duct[0][1],duct[1][1]);
 const data = {
+  plant:{
+    shaft,duct,
+    rooms:['Löschzentrale','USV / Notstrom','Technikflur West','Technikflur Nord · Rohrleitungen',
+      'Klimatechnik Vault','Technikflur Süd','Drohnen-|knoten'].map(label=>local(room(vault,label)))
+  },
   facade:{
     glass:local(room(gala,'Glasaufzug')), dock:local(dock), passage:local(passage),
     airlock:center(vault.ops.find(o=>o.k==='gate' && o.x===956)),

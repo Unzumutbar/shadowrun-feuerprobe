@@ -120,4 +120,32 @@ func run():
 		await create_timer(0.1).timeout
 		game.look = Vector2(0,0) if kind==game.UI.Entry.GUEST else Vector2(PI/2,0)
 		await shot(name+"_arrival")
+	game.lobby()
+	game.ui.entry.selected = game.UI.Entry.SERVICE
+	game.start("solo")
+	game.manual = true
+	player = game.runners[1]
+	for spot in [
+		["maintenance",Vector3(0.7,-4,-0.32),1.12,-0.06],
+		["ladder",Vector3(-2.01,0,-2.62),PI/2,0.07],
+		["ups",Vector3(0.8,-4,3.8),PI,-0.09],
+		["power",Vector3(0.8,-4,6.6),PI,-0.09],
+		["ring",Vector3(7.5,-4,-16.3),-1.42,-0.1],
+		["duct",Vector3(36.76,-4,-13.21),2.27,-0.07],
+		["grille",Vector3(35.85,-4,-11.25),PI/2,0.19],
+		["inside",Vector3(27.5,-4,-11.25),PI/2,-0.3]
+	]:
+		player.body.position = spot[1]
+		game.look = Vector2(spot[2],spot[3])
+		player.aim = game.look
+		if spot[0]=="power":
+			game.send_action("power")
+			game.send_action("bluff")
+		if spot[0]=="grille":
+			game.send_action("duct")
+		if spot[0]=="inside":
+			game.mission.state.vent_open = true
+		if spot[0] in ["ring","inside"]:
+			game.mission.state.people[1].ttl = 0.0
+		await shot(spot[0])
 	quit()

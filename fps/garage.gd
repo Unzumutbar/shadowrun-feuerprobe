@@ -55,7 +55,7 @@ func core():
 		var mid := Vector3((area[0]+area[2])/2,-0.1,(area[1]+area[3])/2)
 		s.solid(mid,span,"293746")
 		s.solid(mid+Vector3.UP*3.4,span,INK)
-	for edge in [[x,z,end,z],[x,z,x,-4],[x,-4,-0.5,-4],[-0.5,-4,-0.5,south],[-0.5,south,end,south]]:
+	for edge in [[x,z,end,z],[x,z,x,-3.5],[x,-4,-3.25,-4],[-1,-4,-0.5,-4],[-0.5,-4,-0.5,south],[-0.5,south,end,south]]:
 		wall(edge[0],edge[1],edge[2],edge[3],0)
 	for a in [-2,1.6]:
 		s.block(s,Vector3(a,3.18,-9.75),Vector3(2.4,0.05,0.13),ICE,true)

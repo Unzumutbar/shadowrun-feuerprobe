@@ -76,7 +76,9 @@ func deck():
 	var r := atrium.end.x
 	var back := atrium.end.y
 	var sx: float = s.plan.upper.skyStair[0]
-	for a in [[-7.25,-14,x,7],[r,-14,25.75,7],[25.75,-10,38.75,14.5],[x,-14,r,z],[x,back,r,7],
+	var h: Array = s.plan.plant.shaft
+	for a in [[-7.25,-14,x,h[1]],[h[0]+h[2],h[1],x,h[1]+h[3]],[-7.25,h[1]+h[3],x,7],
+			[r,-14,25.75,7],[25.75,-10,38.75,14.5],[x,-14,r,z],[x,back,r,7],
 			[-7.25,7,sx,14.5],[sx,7,5.75,8.5],[sx,13,5.75,14.5]]:
 		var span := Vector3(a[2]-a[0],0.24,a[3]-a[1])
 		var pos := Vector3((a[0]+a[2])/2,H-0.12,(a[1]+a[3])/2)

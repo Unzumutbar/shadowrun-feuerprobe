@@ -45,7 +45,10 @@ func floors():
 	var t: Array = plan.stair
 	var v: Array = plan.lounge
 	var west: Array = plan.lobby
-	tile(west[0],v[1],v[0],west[1],BLUE)
+	var h: Array = s.plan.plant.shaft
+	tile(west[0],v[1],v[0],h[1],BLUE)
+	tile(h[0]+h[2],h[1],v[0],h[1]+h[3],BLUE)
+	tile(west[0],h[1]+h[3],v[0],west[1],BLUE)
 	tile(west[0],west[1],v[0],west[1]+west[3],"334352")
 	tile(v[0],v[1],a.position.x,7,WINE)
 	tile(a.position.x,v[1],a.end.x,a.position.y,WINE)
@@ -128,7 +131,7 @@ func interior():
 	# Pantry, service passage and maintenance gallery.
 	for edge in [[2,-14,2,-6.5],[2,-4.5,2,3.5],[2,-9.5,2.7,-9.5],[4.5,-9.5,5.75,-9.5]]:
 		partition(edge[0],edge[1],edge[2],edge[3])
-	for z in [-11,-7,-3,1]:
+	for z in [-11,-7,1]:
 		s.solid(Vector3(-5.8,5.45,z),Vector3(2.4,2.9,2.7),BLACK)
 		for j in 8:
 			s.block(s,Vector3(-4.57,4.55+j*0.28,z),Vector3(0.06,0.07,2.4),BLUE)
