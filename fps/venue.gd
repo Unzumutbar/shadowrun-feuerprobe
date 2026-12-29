@@ -100,6 +100,10 @@ func gala():
 			[35.75,3.5,38.75,3.5]]:
 		line(r[0],r[1],r[2],r[3],0,WINE)
 	window()
+	# The winter garden next door is open up to the roof. Close the wall above the
+	# height at which other rooms have their ceiling.
+	s.solid(Vector3(32.25,3.29,-10),Vector3(13.1,0.2,0.1),INK)
+	s.solid(Vector3(38.75,3.29,-9.7),Vector3(0.1,0.2,0.7),INK)
 	# Landing doors of the glass lift and the collector's lift.
 	line(-6.25,16.5,-2.75,16.5,0,WINE,[[exit.x-0.8,exit.x+0.8,2.1]])
 	line(35.75,3.5,35.75,7,0,WINE,[[lift.z-0.75,lift.z+0.75,2.1]])
@@ -212,8 +216,8 @@ func podium():
 func lobby():
 	s.things.stand("porter_desk",Vector3(-2,0,12.41),Vector3(1.44,1.14,0.5),180)
 	s.things.stand("coat_rack",Vector3(-6.85,0,9.7),Vector3(0.6,1.6,2.44),90)
-	s.things.stand("palm",Vector3(13.1,0,13.9),Vector3(0.96,0.66,0.96))
-	s.things.stand("monstera",Vector3(-2.1,0,14.0),Vector3(0.9,0.6,0.8),0,s.Furniture.PLAIN,Vector3.ONE*0.94)
+	s.things.stand("palm",Vector3(12.74,0,13.7),Vector3(0.78,0.54,0.78),240,s.Furniture.PLAIN,Vector3.ONE*0.8)
+	s.things.stand("monstera",Vector3(-2.1,0,13.9),Vector3(0.9,0.6,0.8),0,s.Furniture.PLAIN,Vector3.ONE*0.9)
 	s.things.stand("bench",Vector3(5.2,0,14.12),Vector3(2.4,0.48,0.5))
 
 func lower(data: Dictionary):
@@ -248,7 +252,7 @@ func lower(data: Dictionary):
 			s.block(s,eye-Vector3(0,0.03,k*0.035),Vector3(0.12,0.26,0.07),INK)
 			s.block(s,eye-Vector3(0,0.12,k*0.04),Vector3(0.06,0.012,0.07),TEAL,true)
 			sensors.append(s.block(s,eye-Vector3(0,0,k*0.045),Vector3(0.07,0.07,0.06),RED,true))
-	s.sign_at(s,"110    /    SENSORIK",Vector3(34.85,-2,9.92),PI,0.24)
+	s.sign_at(s,"110    /    SENSORIK",Vector3(36.45,-2,9.92),PI,0.24)
 	s.sign_at(s,"VAULT   →",Vector3(14.84,-2.1,8.5),PI/2,0.24,TEAL)
 	s.sign_at(s,"←   LIFT",Vector3(14.84,-2.1,0),PI/2,0.22,TEAL)
 	gate = s.solid(Vector3(gate_x,-2.4,front),Vector3(1.50,3.2,0.21),"6b4250")

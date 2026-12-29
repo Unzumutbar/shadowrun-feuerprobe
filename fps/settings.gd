@@ -14,14 +14,15 @@ const FIELDS := {
 	around=[0.0,1.0,0.05,1.0,"Umgebung","%"],
 	camera=[0.0,2.0,1.0,0.0,"Ansicht","",["Ego","Schulter links","Schulter rechts"]],
 	quality=[0.0,2.0,1.0,1.0,"Grafik","",["Sparsam","Mittel","Hoch"]],
-	rate=[0.0,1.0,1.0,0.0,"Bildrate zeigen","",["Aus","An"]],
+	rate=[0.0,1.0,1.0,0.0,"Bildrate","",["Aus","An"]],
+	flicker=[0.0,1.0,1.0,1.0,"Flackern","",["Aus","An"]], # Of the lens, see lens.gd.
 	# The shoulder to come back to. Has no caption and no place in the menu.
 	shoulder=[0.0,1.0,1.0,1.0,"",""],
 	# Ways out on which Veyrath has been seen, one bit each. From then on the
 	# scene can be skipped, see veyrath.gd.
 	veyrath=[0.0,31.0,1.0,0.0,"",""]
 }
-const HALVES := ["music","around"] # Share a line in the menu.
+const HALVES := {music=0,around=0,rate=1,flicker=1} # Two of them share a line in the menu.
 var values := {}
 # Until a level of detail is picked, the game measures the graphics chip.
 var picked := false

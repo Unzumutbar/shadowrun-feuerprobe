@@ -771,9 +771,10 @@ func ride_shots():
 		face(cab.doorway(spot[1])+Vector3.UP*1.35)
 		await wait_for(func(): return me.car==spot[0])
 		await shot(spot[0]+"_inside")
-		if spot[0]=="freight":
-			game.send_action("next_stop")
 		game.send_action("ride")
+		if spot[0]=="freight":
+			await shot("freight_goals")
+			game.send_action("bluff")
 		await wait_for(func(): return cab.left>0)
 		await wait_for(func(): return cab.left<cab.span/2)
 		await shot(spot[0]+"_ride")

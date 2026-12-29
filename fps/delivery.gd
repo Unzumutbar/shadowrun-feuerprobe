@@ -93,7 +93,7 @@ func answer(m,id: int,key: String,first: bool):
 			if first and not world.special_stop:
 				world.special_stop = true
 				for peer in world.people:
-					m.notice(peer,"Frachtaufzug umprogrammiert. Mit 4 den Sonderhalt 110 wählen.")
+					m.notice(peer,"Frachtaufzug umprogrammiert. Er hält jetzt auch auf 110.")
 		"porter":
 			if world.registered:
 				m.notice(id,"„Schicht 04 ist eingetragen. Zur Fracht nach Westen.“")

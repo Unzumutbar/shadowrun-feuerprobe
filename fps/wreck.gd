@@ -10,13 +10,15 @@ const QUEUE := 4 # So many things break in one picture, the rest in the next.
 const PATIENCE := 1.2 # Seconds until the host has to confirm what we have seen.
 const FALL := 9.8
 # These vanish in a heap of shards, with their number and size.
-const FRAIL := {bottle=[8,0.03],glass_wine=[6,0.02],cocktail=[6,0.02],vase=[12,0.045],case_glass=[34,0.08],v_heart_glass=[16,0.05],
-	shower_glass=[60,0.10]}
+const FRAIL := {bottle=[8,0.03],glass_wine=[6,0.02],cocktail=[6,0.02],flute=[5,0.018],coupe_tower=[44,0.02],vase=[12,0.045],case_glass=[34,0.08],v_heart_glass=[16,0.05],
+	shower_glass=[60,0.10],extinguisher=[12,0.035]}
+const BOTTLE := "extinguisher" # Under pressure. It fills the place with smoke.
 # Glass that carries people or keeps them from falling only gets cracks.
 const TOUGH := ["skycab","pool_bar"]
 # A light close to these goes out together with them.
 const LAMPS := {table_lamp=1.3,bankers_lamp=1.3,floor_lamp=1.3,sconce=1.0,sconce_bar=1.0}
 const CLEAR := "bfeef2"
+const RED := "cf2f2c"
 static var moulds := {}
 var game
 var s
@@ -32,6 +34,7 @@ var settled := false # The first word from the host describes the past.
 var shards := MultiMesh.new()
 var turn := 0
 var flights := []
+var drops := [] # Bottles on their way to the floor.
 var litter := {} # Shards on the floor, by squares of half a metre.
 var ragged := ShaderMaterial.new()
 
@@ -253,7 +256,7 @@ func touch(index: int,eye: Vector3,beam: Vector3,reach: float) -> Array:
 # ---- Rules
 
 # The host decides. The side tells where the shards of a pane fall.
-func smash(m,index: int,beam: Vector3,at := Vector3.INF):
+func smash(m,index: int,beam: Vector3,at := Vector3.INF,by := 0):
 	if index<0 or index>=parts.size() or known[index>>3]&(1<<(index&7))!=0:
 		return
 	var bits: PackedByteArray = m.state.broken.duplicate()
@@ -265,6 +268,8 @@ func smash(m,index: int,beam: Vector3,at := Vector3.INF):
 		m.state.sides = bits
 	if parts[index].has("door"):
 		m.state[parts[index].door] = true
+	if parts[index].form=="piece" and parts[index].piece.kind==BOTTLE:
+		m.smoke.burst(m,below(parts[index].piece,0.7),by)
 	if not guess.has(index):
 		waiting.append([index,at])
 		guess[index] = PATIENCE
@@ -281,7 +286,16 @@ func side_of(index: int,beam: Vector3) -> int:
 	return 1 if parts[index].form!="pane" or beam.dot(facing(parts[index]))>0 else -1
 
 static func facing(pane: Dictionary) -> Vector3:
+	if pane.size.y<minf(pane.size.x,pane.size.z):
+		return Vector3.UP
 	return Vector3.RIGHT if pane.size.x<pane.size.z else Vector3.BACK
+
+# On the floor in front of something that hangs on a wall.
+func below(piece: Dictionary,gap: float) -> Vector3:
+	var from: Vector3 = piece.place*Vector3(0,0.35,gap)
+	var query := PhysicsRayQueryParameters3D.create(from,from+Vector3.DOWN*4,1)
+	var hit: Dictionary = s.get_world_3d().direct_space_state.intersect_ray(query)
+	return from+Vector3.DOWN*0.8 if hit.is_empty() else hit.position+Vector3.UP*0.01
 
 # Everything within reach that a blast can see.
 func blast(m,at: Vector3,reach: float):
@@ -385,11 +399,14 @@ func collapse(index: int,at: Vector3,quiet: bool):
 			for child in part.body.get_children():
 				if child.has_meta("scar"):
 					child.queue_free()
-			var wide := facing(part).cross(Vector3.UP).abs()
-			var area: float = part.size.dot(wide)*part.size.y
+			# Out of a pane that lies flat they come straight down.
+			var way := facing(part)
+			var wide := Vector3.BACK if way.x!=0 else Vector3.RIGHT
+			var high := Vector3.BACK if way.y!=0 else Vector3.UP
+			var area: float = part.size.dot(wide)*part.size.dot(high)
 			for i in clampi(roundi(area*24),16,110):
-				var spot: Vector3 = part.body.position+wide*part.size.dot(wide)*dice.randf_range(-0.48,0.48)+Vector3.UP*part.size.y*dice.randf_range(-0.48,0.48)
-				toss(dice,spot,facing(part)*part.side,1.5,dice.randf_range(0.05,0.17),CLEAR,quiet)
+				var spot: Vector3 = part.body.position+wide*part.size.dot(wide)*dice.randf_range(-0.48,0.48)+high*part.size.dot(high)*dice.randf_range(-0.48,0.48)
+				toss(dice,spot,Vector3.ZERO if way.y!=0 else way*part.side,1.5,dice.randf_range(0.05,0.17),CLEAR,quiet)
 			if not quiet:
 				crash("glass_big",part.body.position,-5)
 		"strip":
@@ -412,11 +429,13 @@ func collapse(index: int,at: Vector3,quiet: bool):
 				piece.node.multimesh.set_instance_transform(piece.number,Transform3D(Basis.from_scale(Vector3.ZERO),piece.place.origin))
 				for body in piece.get("hulls",[]):
 					body.collision_layer = 0
-				var tint: String = piece.dye.to_html(false) if piece.kind in ["bottle","vase"] else CLEAR
+				var tint: String = piece.dye.to_html(false) if piece.kind in ["bottle","vase"] else (RED if piece.kind==BOTTLE else CLEAR)
 				for i in FRAIL[piece.kind][0]:
 					var spot: Vector3 = piece.place*(box.position+box.size*Vector3(dice.randf(),dice.randf(),dice.randf()))
 					toss(dice,spot,Vector3.FORWARD.rotated(Vector3.UP,dice.randf()*TAU),0.7,FRAIL[piece.kind][1]*dice.randf_range(0.6,1.7),tint,quiet)
-				if not quiet:
+				if piece.kind==BOTTLE:
+					part.rest = spent(piece,dice,quiet)
+				elif not quiet:
 					crash("glass_big" if FRAIL[piece.kind][0]>30 else "glass_small",piece.place*box.get_center(),-6 if FRAIL[piece.kind][0]>30 else -4)
 				return
 			piece.node.multimesh.set_instance_custom_data(piece.number,Color(dye.r,dye.g,dye.b,2))
@@ -429,6 +448,36 @@ func collapse(index: int,at: Vector3,quiet: bool):
 				var spot: Vector3 = at if at.is_finite() else face
 				game.effects.short(spot,front)
 				crash("glass_small",spot,-6)
+
+# What is left of a fire extinguisher: its plate on the wall and the empty
+# bottle that falls to the floor.
+func spent(piece: Dictionary,dice: RandomNumberGenerator,quiet: bool) -> Array:
+	var plate: MeshInstance3D = things.single(self,"extinguisher_plate")
+	plate.transform = piece.place
+	var bottle: MeshInstance3D = things.single(self,"extinguisher_dead")
+	var wall: Basis = piece.place.basis.orthonormalized()
+	var lying := wall*Basis(Vector3.UP,dice.randf_range(-0.6,0.6)+(PI if dice.randf()<0.5 else 0.0))
+	var from: Vector3 = piece.place*Vector3(0,0.31,0.12)
+	drops.append({node=bottle,from=from,to=below(piece,0.42),turn=(wall*Basis(Vector3.BACK,-PI/2)).get_rotation_quaternion(),rest=lying.get_rotation_quaternion(),age=9.0 if quiet else 0.0,grow=piece.place.basis.get_scale()})
+	if quiet:
+		tumble(0.0)
+	else:
+		game.effects.short(from,wall.z)
+		crash("hit_metal",from,-2)
+	return [plate,bottle]
+
+func tumble(dt: float):
+	for d in drops:
+		if not is_instance_valid(d.node):
+			continue
+		d.age += dt
+		var share := minf(1,d.age/sqrt(maxf(0.02,2*(d.from.y-d.to.y)/FALL)))
+		var at: Vector3 = d.from.lerp(d.to,share)
+		at.y = lerpf(d.from.y,d.to.y,share*share)
+		d.node.transform = Transform3D(Basis(d.turn.slerp(d.rest,share)).scaled_local(d.grow),at)
+		if share>=1 and d.age<5:
+			crash("clank",d.to,0)
+	drops = drops.filter(func(d): return is_instance_valid(d.node) and d.node.position.distance_to(d.to)>0.001)
 
 # Glasses that fall from a tray were never a part of the building.
 func strew(from: Vector3,number: int,quiet: bool):
@@ -474,6 +523,9 @@ func mend(index: int):
 			piece.node.multimesh.set_instance_custom_data(piece.number,dye)
 			for body in piece.get("hulls",[]):
 				body.collision_layer = 1
+			for node in part.get("rest",[]):
+				node.queue_free()
+			part.erase("rest")
 			if not FRAIL.has(piece.kind):
 				fade(part,1)
 
@@ -507,6 +559,8 @@ func toss(dice: RandomNumberGenerator,from: Vector3,way: Vector3,far: float,size
 	flights.append([turn,from,rest,0.0,sqrt(maxf(0.02,2*(from.y-to.y)/FALL)),spin])
 
 func _process(dt: float):
+	if not drops.is_empty():
+		tumble(dt)
 	if flights.is_empty():
 		return
 	var rest := []

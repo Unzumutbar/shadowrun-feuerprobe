@@ -193,7 +193,7 @@ func range_of(m,game) -> int:
 		who = m.state.drones[drone[0]]
 		far = drone[1]
 	elif guard[0]>=0:
-		who = m.state.team.crew[guard[0]]
+		who = m.response.member(m.state,guard[0])
 	if who.is_empty() or who.stun>0 or not m.visible_between(eye,eye+beam*maxf(0.1,far-0.4)):
 		return 0
 	return 1 if far<=Balance.pulse_range else -1

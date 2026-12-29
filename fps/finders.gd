@@ -42,6 +42,8 @@ func bodies(m) -> Array:
 		for guard in w.team.crew:
 			if guard.stun>0 and not guard.out:
 				list.append(["Sicherheitskraft",guard,guard.at+Size.UP*0.35])
+	if w.kade.stun>0 and not w.kade.out:
+		list.append(["Kade",w.kade,w.kade.at+Size.UP*0.6])
 	for id in w.drones:
 		var d: Dictionary = w.drones[id]
 		if id<Drones.STAFF and d.stun>0 and not d.out:
@@ -60,7 +62,7 @@ func eyes(m) -> Array:
 		var d: Dictionary = w.drones[id]
 		if id<Drones.STAFF and Drones.awake(d):
 			list.append(d.at+Size.UP*(0.85 if d.kind>=Drones.WALKER else 0.0))
-	if w.kade.distracted<=0:
+	if w.kade.distracted<=0 and m.response.able(w,m.response.CHIEF):
 		list.append(w.kade.at+m.kade.HEAD)
 	if w.talk<=0:
 		list.append(m.watchman.eyes(w))

@@ -4,6 +4,7 @@ extends "res://test/check.gd"
 # shoots while a note is being written.
 const Marker = preload("res://marker.gd")
 const FOLDER := "res://build/checks/markierungen"
+const DONE := FOLDER+"-erledigt"
 var m
 var pen
 
@@ -29,9 +30,10 @@ func run():
 	quit(1 if failures else 0)
 
 func sweep():
-	DirAccess.make_dir_recursive_absolute(FOLDER)
-	for file in DirAccess.get_files_at(FOLDER):
-		DirAccess.remove_absolute(FOLDER.path_join(file))
+	for folder in [FOLDER,DONE]:
+		DirAccess.make_dir_recursive_absolute(folder)
+		for file in DirAccess.get_files_at(folder):
+			DirAccess.remove_absolute(folder.path_join(file))
 
 func ticks(n: int):
 	for i in n:
@@ -123,7 +125,13 @@ func files():
 	verify(mark().is_empty() and pen.marks.size()==3 and pen.marks[0].nr==2,"a second tap deletes it")
 	await stand(Vector3(12,0,0),Vector2(1.3,-0.4))
 	verify(mark().nr==5,"no number is used twice")
+	# Once all of them are finished and moved away, the list is empty.
+	while pen.marks:
+		pen.forget(0)
+	FileAccess.open(DONE.path_join("markierungen.json"),FileAccess.WRITE).store_string('[{"nr":43},{"nr":41}]')
+	pen.recall()
+	verify(pen.marks.is_empty() and mark().nr==44,"numbers of finished marks stay taken")
 	game.lobby()
 	await ticks(2)
 	pen.press()
-	verify(not pen.typing() and pen.marks.size()==4,"nothing happens in the menu")
+	verify(not pen.typing() and pen.marks.size()==1,"nothing happens in the menu")

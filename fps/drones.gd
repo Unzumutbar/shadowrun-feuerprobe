@@ -950,7 +950,7 @@ func deed(m,by: int):
 	var hit: Dictionary = m.combat.trace(m,eye,beam,false,false,w.people[by].drone)
 	if hit.distance>(Balance.deck_shot if d.kind==GUARDIAN else 2.4*Size.K):
 		hit.kind = ""
-	if hit.kind=="guard" and w.team.crew[hit.index].stun<=0:
+	if hit.kind=="guard" and m.response.member(w,hit.index).stun<=0:
 		m.response.strike(m,by,hit.index,false)
 	elif hit.kind=="drone":
 		jolt(m,by,hit.index,armour(w,hit.index,eye,hit.point)[0])

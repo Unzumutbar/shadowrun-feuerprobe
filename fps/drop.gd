@@ -239,22 +239,22 @@ func hud(ui, id: int, p: Dictionary, pos: Vector3) -> bool:
 	if p.phase=="" and pos.y<H-0.1:
 		return false
 	var world: Dictionary = game.mission.state
-	ui.fact(("Wind aus WSW · %.1f m/s"%world.get("wind_speed",wind.length())).replace(".",","))
+	ui.gauge(("Wind aus WSW · %.1f m/s"%world.get("wind_speed",wind.length())).replace(".",","))
 	ui.more("H Zielhilfe"+(" · R Neustart" if practice else ""))
 	ui.order(["DACH","Einstieg über den Wintergarten im Norden",roof.hatch,"Oder über die Leiter im Nordwesten."])
 	match p.phase:
 		"ready":
-			ui.order(["ANFLUG","Auf die türkise Fläche der Ostterrasse zielen",roof.target,"Jeder springt selbst."])
+			ui.order(["ANFLUG","Auf die türkise Fläche der Ostterrasse zielen",roof.target,"Jeder springt selbst."],true)
 			ui.hint("Abspringen","Leertaste")
 		"free","glide":
-			ui.order(["ANFLUG","Mit WASD zur türkisen Fläche steuern",roof.target])
-			ui.fact("Höhe über dem Dach %d m"%Size.felt(maxf(0,pos.y-H)))
+			ui.order(["ANFLUG","Mit WASD zur türkisen Fläche steuern",roof.target],true)
+			ui.gauge("Höhe über dem Dach %d m"%Size.felt(maxf(0,pos.y-H)))
 			if p.phase=="free":
 				ui.hint("Schirm öffnen","Leertaste","Automatik bei 41 m")
 			else:
 				ui.hint("Bremsen","Umschalt","Schirm offen")
 		"edge":
-			ui.order(["FEHLANFLUG","Die Sicherungsleine hält"])
+			ui.order(["FEHLANFLUG","Die Sicherungsleine hält"],true)
 			ui.hint("Auf das Dach ziehen")
 		"winch": ui.progress("Rettungswinde")
 		"rope": ui.progress("Abseilen in den Wintergarten")

@@ -262,6 +262,23 @@ func sign_at(parent: Node3D, caption: String, pos: Vector3, angle: float, scale_
 	label.double_sided = false # Never mirrored from behind.
 	return label
 
+# A board with lines of lettering, [text, height, colour] from top to bottom. It
+# sits on a wall or hangs below the ceiling, and its back may tell something else.
+func placard(at: Vector3, yaw: float, size: Vector2, front: Array, back := [], rods := 0.0):
+	var turn := Basis(Vector3.UP,yaw)
+	block(self,at,Vector3(size.x,size.y,0.04),INK).basis = turn
+	for side in [[front,0.0],[back,PI]]:
+		var y := 0.0
+		for line in side[0]:
+			y += line[1]*0.675
+		for line in side[0]:
+			y -= line[1]*0.675
+			sign_at(self,line[0],at+Basis(Vector3.UP,yaw+side[1])*Vector3(0,y,0.024),yaw+side[1],line[1],line[2])
+			y -= line[1]*0.675
+	if rods>0:
+		for k in [-1,1]:
+			block(self,at+turn*Vector3(k*size.x*0.34,(size.y+rods)/2,0),Vector3(0.025,rods,0.025),STEEL)
+
 # A plain lamp keeps its colour and leaves the turn of the others alone.
 func light(pos: Vector3, tint: String, power: float, reach: float, plain := false) -> OmniLight3D:
 	var bulb := OmniLight3D.new()
@@ -566,7 +583,8 @@ func office(full := false):
 	var west := [[p[1]+p[3],win[1]],[win[1]+win[3],4.5 if full else south]]
 	if full:
 		var core: Array = plan.garage.hall
-		west.append_array([[north,-13.5],[-11.75,core[1]],[core[1]+core[3],-6.5],[-4.5,p[1]],[6,south]])
+		var lift: float = core[1]+core[3]/2 # The way to the goods lift, as wide as the doors beside it.
+		west.append_array([[north,-13.5],[-11.75,lift-1.025],[lift+1.025,-6.5],[-4.5,p[1]],[6,south]])
 	else:
 		west.append([north,p[1]])
 	for edge in west:
@@ -603,10 +621,14 @@ func office(full := false):
 		light(Vector3(right+width/2,2.65,z),ICE,0.65,4)
 	for x in [-6,-3,0,3]:
 		var middle := back/2 if x>left else narrow/2
-		block(self,Vector3(x,3.15,middle),Vector3(2.6,0.045,0.11),PAPER,true)
+		# Both strips beside the duct end in front of it, see dispatch.gd.
+		var ends := Vector2(x-1.3,x+1.3)
+		if full and x>=0:
+			ends = Vector2(-1.3,0.8) if x==0 else Vector2(2.2,right-0.1)
+		block(self,Vector3((ends.x+ends.y)/2,3.15,middle),Vector3(ends.y-ends.x,0.045,0.11),PAPER,true)
 		light(Vector3(x,2.55,middle),"c3ebff",1.3,4)
-	for x in [-1,1]:
-		block(self,Vector3(x,3.12,1.8),Vector3(1.6,0.06,0.18),GOLD,true)
+	for x in [-1.0,2.88 if full else 1.0]:
+		block(self,Vector3(x,3.12,1.8),Vector3(1.4 if x>2 else 1.6,0.06,0.18),GOLD,true)
 	light(Vector3(0,2.5,2),"ffcb8c",2.4,5)
 	sign_at(self,"111    /    SERVICE     →",Vector3(1.55,1.55,back+0.08),0,0.19)
 	sign_at(self,"111",Vector3(2.05,1.6,-0.085),PI,0.6,"e9b46b")

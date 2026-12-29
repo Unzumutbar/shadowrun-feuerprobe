@@ -15,6 +15,7 @@ const CREW := {social=[1,2],outage=[3,4],assault=[5,7]}
 var id := 1
 var mate := 0
 var aborted := false
+var hurry := false
 var passive := false
 
 func run():
@@ -77,6 +78,14 @@ func until(check: Callable,message: String,timeout := 40.0):
 	else:
 		print("PASS ",message)
 
+# Wait as well, but not without a fight.
+func hold_out(check: Callable,message: String,timeout := 40.0):
+	var start := Time.get_ticks_msec()
+	while not (aborted or lost() or check.call()) and Time.get_ticks_msec()-start<timeout*1000:
+		await react()
+		await physics_frame
+	await until(check,message,0.1)
+
 func halt():
 	if game.runners.has(id):
 		game.runners[id].axis = Vector2.ZERO
@@ -125,32 +134,43 @@ func go(points: Array,stop := Callable()):
 				break
 			face(Vector2(atan2(-delta.x,-delta.z),0))
 			game.runners[id].axis = Vector2.UP*clampf(delta.length()/0.5,0.2,1)
+			game.runners[id].shift = hurry and delta.length()>1.5
 			await physics_frame
 			tick += 1
 			stalled = stalled+1 if here.distance_to(at(id))<0.002 else 0
 			if stalled>400 or tick>4800:
-				fail("path blocked towards %s %s"%[point,game.mission.state.drones.values().filter(func(d): return d.at.distance_to(here)<3)])
+				fail("path blocked towards %s %s %s"%[point,touched(game.runners[id].body),(game.mission.state.drones.values()+game.mission.state.team.crew+[game.mission.state.kade]).filter(func(d): return d.at.distance_to(here)<3)])
 				return
 	halt()
 
+# Who hardly feels a pulse any more only gets one when he is about to shoot.
 func guard_in_view() -> int:
 	var m = game.mission
 	var w := world()
-	if not m.response.on_site(w) or me().get("down",0.0)>0 or absf(at(id).y)>0.3:
-		return -1
+	var best := -1
+	if me().get("down",0.0)>0:
+		return best
 	var eye: Vector3 = at(id)+Vector3.UP*game.EYE
-	for i in 2:
+	for i in m.response.hunters(w):
 		var chest: Vector3 = m.response.position(w,i)+Size.UP*1.35
-		if m.response.able(w,i) and eye.distance_to(chest)<Balance.pulse_range-0.3 and m.visible_between(eye,chest):
-			return i
-	return -1
+		if eye.distance_to(chest)>=Balance.pulse_range-0.3 or not m.visible_between(eye,chest):
+			continue
+		var chief: bool = i==m.response.CHIEF
+		var trigger: Dictionary = w.kade if chief else w.team
+		var worn: int = m.response.member(w,i).worn
+		if worn>1 and trigger.aim<0.4*(m.kade if chief else m.response).patience(m):
+			continue
+		if best<0 or worn<m.response.member(w,best).worn:
+			best = i
+	return best
 
 # Stun guards on sight. A carrier leaves that to the escort until targeted.
 func react():
-	if passive or aborted or lost() or guard_in_view()<0:
+	# With an empty weapon only running helps.
+	if passive or aborted or lost() or guard_in_view()<0 or me().cells<1:
 		return
 	var carrying: bool = world().carrier==id
-	if carrying and world().team.target!=id:
+	if carrying and id not in [world().team.target,world().kade.target]:
 		return
 	halt()
 	if carrying:
@@ -381,8 +401,8 @@ func assault_host():
 	await use("case",Vector2(0,-0.4))
 	await until(func(): return world().carrier==id,"case taken under alarm")
 	await go([[26.4,-6],[20.75,-6],[20.75,0],[16.25,0],[16.25,8.5],[34,8.5],[34,5.25]])
-	await until(func(): return other().down>0,"partner hit by the response team",90)
 	await ride_up()
+	await hold_out(func(): return other().down>0,"partner hit by the response team",90)
 	await go([[33.5,5.25],[33.5,-0.75]])
 	await go([[at(mate).x+1.25,at(mate).z]])
 	verify(aborted or other().down>0,"rescuer arrives in time")
@@ -391,7 +411,9 @@ func assault_host():
 	await until(func(): return me().aid==mate or other().down<=0,"first aid under the shield")
 	await until(func(): return other().down<=0 and me().down<=0,"partner back up")
 	await until(func(): return at(mate).x<at(id).x-3 or at(mate).z>5,"escort takes the lead")
+	hurry = true
 	await go([[10.5,-0.75],[10.5,5.25],[10.5,10],[-4.5,10],[-4.5,14.4]])
+	hurry = false
 	await until(func(): return game.runners[mate].car=="glass","escort in the lift")
 	await get_in("glass",Vector3(0.9,0,-0.2))
 	await create_timer(0.6).timeout
@@ -415,9 +437,10 @@ func assault_join():
 	await go([[23.05,0],[16.25,0],[16.25,8.5],[34,8.5],[34,5.25]])
 	await ride_up()
 	passive = true
-	await until(func(): return game.mission.response.on_site(world()),"response team on 111",60)
-	await go([[33.5,5.25],[33.5,-0.75],[12,-0.75]],func(): return world().team.target==id)
-	if world().team.target!=id:
+	await until(func(): return game.mission.response.on_site(world()) or me().down>0,"response team on 111",60)
+	var noticed := func(): return id in [world().team.target,world().kade.target] or me().down>0
+	await go([[33.5,5.25],[33.5,-0.75],[12,-0.75]],noticed)
+	if not noticed.call():
 		# The team may already be on its way down to the vault. A shot into the
 		# ceiling calls it back.
 		await use("fire",Vector2(0,1.2))
@@ -427,7 +450,10 @@ func assault_join():
 	await until(func(): return me().down<=0,"client is treated")
 	verify(aborted or me().injury>0,"client still limps")
 	passive = false
+	# Three people are after the crew by now. Whoever stays gets hit.
+	hurry = true
 	await go([[10.5,-0.75],[10.5,5.25],[10.5,10],[-4.5,10],[-4.5,14.4]])
+	hurry = false
 	await get_in("glass",Vector3(-0.9,0,-0.2))
 	await until(func(): return world().done,"client escapes",90)
 	verify(world().extraction=="Glasaufzug" and world().escaped==2,"client sees the result")

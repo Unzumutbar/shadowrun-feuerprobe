@@ -73,7 +73,7 @@ func core():
 	s.light(Vector3(-2,2.6,-5.5),AMBER,1.5,4)
 	s.sign_at(s,"111\nPERSONALFLUR  →",Vector3(1.6,1.65,z+0.81),0,0.115,ICE)
 	s.sign_at(s,"P2    /    FRACHT    →",Vector3(1.47,1.65,south-0.065),PI,0.18,ICE)
-	s.sign_at(s,"↓    EVENTBÜRO",Vector3(6.255,1.6,-9.75),-PI/2,0.17,AMBER)
+	s.placard(Vector3(6.215,1.6,-9.75),-PI/2,Vector2(1.6,0.36),[["EVENTBÜRO   →",0.17,AMBER]])
 
 func service(venue):
 	var r: Array = data.core
@@ -157,8 +157,10 @@ func garage(venue):
 			s.sign_at(s,"P2",foot+Vector3(0,1.72,0.35),0,0.29)
 	for z in [-5.47,-2.53]:
 		s.block(s,Vector3(17.6,Y+0.01,z),Vector3(41,0.014,0.05),ICE,true)
-	for x in [6.5,16.75,23]:
+	for x in [6.5,16.75]:
 		s.sign_at(s,"←   FRACHT     /     PFÖRTNER   →",Vector3(x,Y+(2.42 if x==16.75 else 1.74),-6.42),0,0.18,ICE)
+	# The last piece of wall is too short for a single line.
+	s.sign_at(s,"←   FRACHT\nPFÖRTNER   →",Vector3(22.08,Y+1.74,-6.42),0,0.17,ICE)
 	s.sign_at(s,"P2    /    ANLIEFERUNG",Vector3(-3.67,Y+1.8,6.36),PI/2,0.25,AMBER)
 	s.sign_at(s,"←   FRACHT   /   111",Vector3(1.86,Y+1.7,-11.43),0,0.2,ICE)
 	s.things.word("tower",Vector3(31,Y+1.75,14.45),180,3.0)

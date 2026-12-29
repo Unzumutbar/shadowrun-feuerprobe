@@ -37,6 +37,8 @@ static func met(body: Object,normal: Vector3) -> int:
 	var stuff: int = body.get_meta("stuff",STONE) if body else STONE
 	if stuff in [PLASTER,STONE] and absf(normal.y)>0.7:
 		return STONE if normal.y>0 else PLASTER
-	if stuff==GLASS and absf(normal.y)>0.7:
+	# A railing ends in a bar of metal and a cabin has a floor. Only a pane that
+	# lies flat is glass from above and from below.
+	if stuff==GLASS and absf(normal.y)>0.7 and not body.has_meta("flat"):
 		return METAL
 	return stuff

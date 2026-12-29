@@ -16,6 +16,7 @@ uniform vec3 right;
 uniform vec2 wide; // and how much it holds at a distance of one.
 uniform vec2 size;
 uniform float cut = 0.0; // Slanted corners.
+uniform vec4 fog; // Its colour and, last, how dense it is per metre.
 varying vec3 world;
 
 void vertex() {
@@ -28,15 +29,19 @@ void fragment() {
 		discard;
 	}
 	float open = light_at(world + ahead * 0.4).x;
+	float gap = distance(world, CAMERA_POSITION_WORLD);
+	vec3 mist = pow(fog.rgb, vec3(2.2));
 	vec3 c = vec3(0.0);
 	if (live < 1.0) {
 		vec3 way = reflect(normalize(world - CAMERA_POSITION_WORLD), ahead);
 		vec3 t = max((low - world) / way, (high - world) / way);
-		vec3 hit = world + way * min(t.x, min(t.y, t.z)) - spot;
+		float deep = min(t.x, min(t.y, t.z));
+		vec3 hit = world + way * deep - spot;
 		float far = max(dot(hit, ahead), 0.05);
 		vec2 place = vec2(dot(hit, right), -hit.y) / far / wide * 0.5 + 0.5;
 		vec3 room = texture(calm, place).rgb * mix(0.16, 1.0, open);
 		c = mix(vec3(0.035, 0.05, 0.10) * mix(0.3, 1.0, open), room, ready);
+		c = mix(mist, c, exp(-fog.a * (gap + deep)));
 	}
 	if (live > 0.0) {
 		c = mix(c, texture(seen, vec2(1.0 - UV.x, UV.y)).rgb, live);
@@ -47,6 +52,6 @@ void fragment() {
 	float streak = smoothstep(0.050, 0.045, abs(slope - 0.30)) * 0.8 + smoothstep(0.016, 0.012, abs(slope - 0.39)) * 0.6;
 	vec2 rim = size * 0.5 - abs(at);
 	streak += smoothstep(0.022, 0.012, min(rim.x, rim.y)) * 1.4;
-	ALBEDO = c + vec3(0.30, 0.62, 0.80) * streak * 0.075 * mix(0.15, 1.0, open);
+	ALBEDO = c + vec3(0.30, 0.62, 0.80) * streak * 0.075 * mix(0.15, 1.0, open) * exp(-fog.a * gap);
 	ALPHA = 1.0;
 }

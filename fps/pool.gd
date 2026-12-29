@@ -73,10 +73,15 @@ func rim(top):
 		var over := along.cross(Vector3.UP)
 		for k in [-1,1]:
 			s.block(s,at+over*k*(EDGE/2+0.006)+Vector3.UP*(RIM/2-0.05),along*(size.dot(along)-0.02)+over.abs()*0.012+Vector3.UP*0.018,ICE,true)
-	# Glass holds back the water and whoever stands at the edge.
-	top.pane(Vector3(mid.x,DECK+0.17,end),Vector3(area.size.x+EDGE*2,1.74,0.045))
-	s.block(s,Vector3(mid.x,DECK+LEVEL+0.01,end-0.028),Vector3(area.size.x,0.022,0.035),ICE,true)
-	s.block(s,Vector3(mid.x,DECK+1.05,end),Vector3(area.size.x+EDGE*2,0.035,0.06),"a17b54")
+	# The glass that holds back the water ends right below its surface. Whoever
+	# swims there sees nothing but the city. A gutter catches what runs over.
+	var low := -0.7
+	top.pane(Vector3(mid.x,DECK+(low+LEVEL-0.015)/2,end),Vector3(area.size.x+EDGE*2,LEVEL-0.015-low,0.045))
+	s.block(s,Vector3(mid.x,DECK+BOTTOM+0.03,end-0.04),Vector3(area.size.x-0.1,0.02,0.02),ICE,true)
+	s.block(s,Vector3(mid.x,DECK+low-0.03,end+0.17),Vector3(area.size.x+EDGE*2,0.06,0.34),STONE)
+	s.block(s,Vector3(mid.x,DECK+low+0.05,end+0.33),Vector3(area.size.x+EDGE*2,0.16,0.03),STONE)
+	s.block(s,Vector3(mid.x,DECK+low+0.09,end+0.349),Vector3(area.size.x+EDGE*2,0.018,0.008),ICE,true)
+	spill(end,low)
 
 # One flight over the rim, out of two slopes. The steps are only drawn.
 func steps(k: int):
@@ -168,6 +173,33 @@ func flood():
 	water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	s.add_child(water)
 	water.position.y = DECK+LEVEL
+
+# What runs over the far edge falls down the outside of the glass.
+func spill(end: float,low: float):
+	var sheet := ImmediateMesh.new()
+	var paint := ShaderMaterial.new()
+	paint.shader = preload("res://brook.gdshader")
+	s.enlist("spill",paint)
+	var line := [[0.0,LEVEL,0.0],[0.03,LEVEL-0.004,0.0],[0.055,LEVEL-0.03,0.6],[0.07,LEVEL-0.16,1.0],[0.09,low,1.0]]
+	sheet.surface_begin(Mesh.PRIMITIVE_TRIANGLES,paint)
+	var way := 0.0
+	for i in line.size()-1:
+		var a: Array = line[i]
+		var b: Array = line[i+1]
+		var step := Vector2(b[0]-a[0],b[1]-a[1]).length()
+		var out := Vector3(0,b[0]-a[0],a[1]-b[1]).normalized()
+		for corner in [[a,0,way],[a,1,way],[b,1,way+step],[a,0,way],[b,1,way+step],[b,0,way+step]]:
+			sheet.surface_set_normal(out)
+			sheet.surface_set_uv(Vector2(corner[2],corner[1]*area.size.x))
+			sheet.surface_set_color(Color(0,corner[0][2],0.5 if corner[0][1]==low else 0.1))
+			sheet.surface_add_vertex(Vector3(area.position.x+corner[1]*area.size.x,DECK+corner[0][1],end+corner[0][0]))
+		way += step
+	sheet.surface_end()
+	var node := MeshInstance3D.new()
+	node.name = "Spill"
+	node.mesh = sheet
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	s.add_child(node)
 
 # The water west of the bar, in front of it and east of it.
 func parts() -> Array:

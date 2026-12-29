@@ -38,7 +38,7 @@ func _init(stage,venue,garage):
 				s.block(s,mid+Vector3(k*3.5,3.09,0.4),Vector3(1.87,0.06,0.12),"efede4",true)
 	venue.slab(-0.5,-8,3.75,-2.1,0,"293746")
 	venue.slab(6.35,-14,25.75,-10,0,"67404b")
-	for e in [[-7.25,-19.5,3.75,-19.5],[-7.25,-19.5,-7.25,-11.5],[-7.25,-11.5,-3.75,-11.5],
+	for e in [[3.75,-14,6.35,-14],[-7.25,-19.5,3.75,-19.5],[-7.25,-19.5,-7.25,-11.5],[-7.25,-11.5,-3.75,-11.5],
 			[-7.25,0,-7.25,7],[-2.75,4,-2.75,7],[10.25,-14,10.25,-12.88],[10.25,-11.2,10.25,-10]]:
 		venue.line(e[0],e[1],e[2],e[3],0,BLUE)
 	for e in [[21.75,9.5,26.75,9.5],[21.75,9.5,21.75,14.5],[26.75,9.5,26.75,11],[26.75,13,26.75,14.5]]:
@@ -51,7 +51,7 @@ func _init(stage,venue,garage):
 			s.things.word("salon",at+Vector3.BACK*0.07,0,1.4)
 		else:
 			s.sign_at(s,a[3],at+Vector3.BACK*0.08,0,0.15,AMBER)
-	for a in [[3.75,0,-12.63,"KÜCHE"],[3.75,0,-5.5,"DEPOT"],[3.75,0,5.25,"SEC"],
+	for a in [[3.75,0,-12.63,"KÜCHE"],[3.75,0,-9.75,"FRACHT"],[3.75,0,-5.5,"DEPOT"],[3.75,0,5.25,"SEC"],
 			[-3.75,garage.Y,2.5,"LAGER"],[-3.75,garage.Y,10.5,"ABFALL"],[26.75,garage.Y,12,"LOUNGE"]]:
 		var at := Vector3(a[0],a[1]+2.79,a[2])
 		s.solid(at,Vector3(0.14,0.82,2.05),DARK)
@@ -59,6 +59,8 @@ func _init(stage,venue,garage):
 			s.things.word("lounge",at+Vector3.RIGHT*0.07,90,1.3)
 		else:
 			s.sign_at(s,a[3],at+Vector3.RIGHT*0.08,PI/2,0.14,AMBER)
+		if a[3]=="FRACHT":
+			s.sign_at(s,"PERSONALFLUR",at+Vector3.LEFT*0.08,-PI/2,0.14,AMBER)
 	staff_floor()
 	basement(garage.Y)
 

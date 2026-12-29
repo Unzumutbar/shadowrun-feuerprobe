@@ -53,20 +53,22 @@ func button(caption: String, fn: Callable, accent := false, parent: Control = co
 func tune(game):
 	tuning.add_theme_constant_override("separation",0)
 	column.add_child(tuning)
-	var pair := HBoxContainer.new()
-	pair.add_theme_constant_override("separation",22)
+	var pairs := {}
 	for key in Settings.FIELDS:
 		var field: Array = Settings.FIELDS[key]
 		if field[4]=="":
 			continue
 		var place: Control = tuning
 		if key in Settings.HALVES:
-			if not pair.get_parent():
-				tuning.add_child(pair)
+			var line: int = Settings.HALVES[key]
+			if not pairs.has(line):
+				pairs[line] = HBoxContainer.new()
+				pairs[line].add_theme_constant_override("separation",22)
+				tuning.add_child(pairs[line])
 			place = VBoxContainer.new()
 			place.add_theme_constant_override("separation",0)
 			place.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			pair.add_child(place)
+			pairs[line].add_child(place)
 		var row := HBoxContainer.new()
 		place.add_child(row)
 		label(row,field[4],15).size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -125,9 +127,7 @@ func count():
 
 func build(game):
 	add_child(scan)
-	scan.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	scan.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	scan.hide()
+	scan.build(hud)
 	for layer in [hud,reticle]:
 		layer.game = game
 		add_child(layer)
@@ -222,6 +222,8 @@ func menu(in_game: bool, message: String):
 	rounds.panel.visible = in_game and hud.game.steam.link!=null
 	rounds.refresh()
 	hud.visible = false
+	hud.picker.reset()
+	hud.answers.reset()
 	reticle.visible = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 

@@ -7,7 +7,7 @@ const Size = preload("res://size.gd")
 const Combat = preload("res://combat.gd")
 const GRIP := 1.8 # From the eyes to the wall.
 const DOORWAY := 1.7 # Doors closer than this are torn open.
-const TITLES := {vault="Tresortür",office="Bürotür",study="Arbeitszimmer",library="Bibliothek",suite="Suite",sensors="Sensorzentrale",gate="Wartungstür"}
+const TITLES := {vault="Tresortür",office="Bürotür",study="Arbeitszimmer",library="Bibliothek",suite="Suite",sensors="Sensorzentrale",gate="Wartungstür",lounge="Glastür",deck="Glastür",climate="Klimazentrale"}
 var game
 var s
 var packs := {} # Charges on the wall by number.
@@ -91,11 +91,11 @@ func hurt(m,id: int,at: Vector3):
 				m.rescue.fall(m,peer)
 			else:
 				m.rescue.hit(m,peer,"Druckwelle")
-	for i in 2:
-		if m.response.on_site(w) and not w.team.crew[i].out:
+	for i in 3:
+		if m.response.exposed(w,i,true):
 			var pos: Vector3 = m.response.position(w,i)+Size.UP
 			if pos.distance_to(at)<Balance.charge_harm and m.visible_between(at,pos):
-				m.response.wound(m,id,i,200.0 if pos.distance_to(at)<Balance.charge_deadly else 60.0)
+				m.response.wound(m,id,i,300.0 if pos.distance_to(at)<Balance.charge_deadly else 60.0)
 	for which in w.drones.keys():
 		if not w.drones[which].out:
 			var pos: Vector3 = m.drones.middle(w,which)

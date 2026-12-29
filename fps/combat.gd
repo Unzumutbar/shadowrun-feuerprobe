@@ -8,7 +8,7 @@ const Rescue = preload("res://rescue.gd")
 const Drones = preload("res://drones.gd")
 const BURST := 6.0 # Rounds the host accepts at once after a network delay.
 const SPARE := 0.1 # Share of a charge that a client may be ahead of the host.
-const NECK := 1.48*Size.K
+const GUARD := [0.3,1.86,0.7,1.48]
 # A target may have moved this far on the way from the client to the host.
 const SLACK := 0.8
 const KINDS := ["","wall","guard","guest","drone"]
@@ -29,21 +29,22 @@ func ready(m,id: int) -> bool:
 		and p.changing<=0 and p.phase=="" and p.vehicle=="" and not m.rescue.occupied(p) and not m.gear.busy(p))
 
 # First guard within the given distance as index, distance and headshot.
-func guard(m,eye: Vector3,beam: Vector3,reach: float,on_screen: bool,slack := 0.0) -> Array:
+func guard(m,eye: Vector3,beam: Vector3,reach: float,on_screen: bool,slack := 0.0,lethal := false) -> Array:
 	var w: Dictionary = m.state
 	var best := [-1,reach,false]
-	if not m.response.on_site(w):
-		return best
-	for i in 2:
-		if w.team.crew[i].out:
+	for i in 3:
+		if not m.response.exposed(w,i,lethal):
 			continue
+		var stunned: bool = m.response.member(w,i).stun>0
+		# Radius, height, height on the ground and neck. A troll is larger.
+		var body: Array = GUARD if i<2 else m.kade.BODY[w.kade.kind]
 		var at: Vector3 = m.response.shown(w,i) if on_screen else m.response.position(w,i)
-		var distance := Rescue.aimed(eye,beam,at,(0.7 if w.team.crew[i].stun>0 else 1.86)*Size.K+slack*0.5,reach,0.3*Size.K+slack)
+		var distance := Rescue.aimed(eye,beam,at,body[2 if stunned else 1]*Size.K+slack*0.5,reach,body[0]*Size.K+slack)
 		if distance<0 or distance>=best[1]:
 			continue
 		var point := eye+beam*distance
 		var side := Vector2(point.x-at.x,point.z-at.z).length()
-		best = [i,distance,point.y-at.y>NECK and side<0.2*Size.K and w.team.crew[i].stun<=0]
+		best = [i,distance,point.y-at.y>body[3]*Size.K and side<0.2*Size.K and not stunned]
 	return best
 
 # The same for some of the drones, with a weak spot instead of a head.
@@ -66,7 +67,7 @@ func trace(m,eye: Vector3,beam: Vector3,lethal: bool,on_screen := false,shooter 
 	var reach := Balance.gun_range if lethal else Balance.pulse_range
 	var hit := {kind="",index=-1,head=false,distance=reach,normal=-beam,body=null,stuff=0}
 	hit.merge(m.wreck.probe(eye,beam,reach,lethal),true)
-	var target := guard(m,eye,beam,hit.distance,on_screen)
+	var target := guard(m,eye,beam,hit.distance,on_screen,0.0,lethal)
 	if target[0]>=0:
 		hit.merge({kind="guard",index=target[0],distance=target[1],head=target[2],normal=-beam,body=null},true)
 	target = drone(m,w.drones.keys().filter(func(id): return id!=shooter),eye,beam,hit.distance,on_screen)
@@ -93,7 +94,7 @@ static func claim(hit: Dictionary) -> int:
 	return hit.index*2+int(hit.head)+(FLIER if hit.kind=="drone" else 0) if hit.kind in ["guard","drone"] else -1
 
 # Favour the shooter if the target really was close to the line of fire.
-func concede(m,hit: Dictionary,eye: Vector3,beam: Vector3,reach: float,claimed: int):
+func concede(m,hit: Dictionary,eye: Vector3,beam: Vector3,reach: float,claimed: int,lethal: bool):
 	var w: Dictionary = m.state
 	var kind := "drone" if claimed>=FLIER else "guard"
 	if hit.kind==kind or claimed<0:
@@ -102,8 +103,8 @@ func concede(m,hit: Dictionary,eye: Vector3,beam: Vector3,reach: float,claimed: 
 	var close: Array
 	var at: Vector3
 	if kind=="guard":
-		close = guard(m,eye,beam,reach,false,SLACK)
-		at = m.response.position(w,i)+Size.UP*1.2 if i<2 else Vector3.INF
+		close = guard(m,eye,beam,reach,false,SLACK,lethal)
+		at = m.response.position(w,i)+Size.UP*1.2 if i<3 else Vector3.INF
 	else:
 		close = drone(m,[i] if w.drones.has(i) else [],eye,beam,reach,false,SLACK)
 		at = m.drones.middle(w,i) if w.drones.has(i) else Vector3.INF
@@ -128,7 +129,7 @@ func shoot(m,id: int,lethal: bool,eye: Vector3,beam: Vector3,claimed := -1) -> D
 		p.cells = maxf(0,p.cells-1)
 	p.flash = 0.4 if lethal else 0.2
 	var hit := trace(m,eye,beam,lethal)
-	concede(m,hit,eye,beam,Balance.gun_range if lethal else Balance.pulse_range,claimed)
+	concede(m,hit,eye,beam,Balance.gun_range if lethal else Balance.pulse_range,claimed,lethal)
 	if hit.kind in ["guard","drone"] and claimed>=0:
 		hit.head = claimed%2==1
 	hit.out = false
@@ -139,7 +140,7 @@ func shoot(m,id: int,lethal: bool,eye: Vector3,beam: Vector3,claimed := -1) -> D
 			# From now on the drones use live rounds as well.
 			w.gunfire = true
 	# On the way out nobody in the building hears it any more.
-	if hit.kind!="guard" and not m.veyrath.aboard(id):
+	if (hit.kind!="guard" or lethal) and not m.veyrath.aboard(id):
 		heard(m,id,pos,lethal)
 	match hit.kind:
 		"guard":
@@ -164,7 +165,7 @@ func shoot(m,id: int,lethal: bool,eye: Vector3,beam: Vector3,claimed := -1) -> D
 			else:
 				m.drones.jolt(m,id,hit.index,share)
 	for entry in hit.broken:
-		m.wreck.smash(m,entry[0],beam,eye+beam*entry[1])
+		m.wreck.smash(m,entry[0],beam,eye+beam*entry[1],id)
 	m.game.report_shot(id,lethal,hit)
 	return hit
 

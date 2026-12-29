@@ -5,6 +5,7 @@ shader_type spatial;
 // brings its colour along in sRGB, its alpha says what it is made of.
 uniform sampler2D pictures : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform float power = 2.6;
+uniform vec4 bower = vec4(0.0); // Corners of the winter garden, x and z.
 instance uniform vec4 paint : source_color = vec4(0.0); // Dye of whatever is not drawn in a batch.
 const float CLOTH = 1.0, DYE = 2.0, WOOD = 3.0, METAL = 4.0, CHROME = 5.0, GLOSS = 6.0, LAMP = 7.0, SIGNAL = 8.0, MARBLE = 9.0, PICTURE = 10.0, SCREEN = 11.0, WATER = 12.0, FLAME = 13.0, LEAF = 14.0, GOLD = 15.0, WAVE = 16.0, STONE = 17.0, PAINT = 18.0, NEON = 20.0;
 varying flat float kind;
@@ -31,6 +32,16 @@ void vertex() {
 		// Nothing that grows stands quite still, its tips the least.
 		float reach = 0.003 + 0.007 * abs(VERTEX.y);
 		VERTEX.xz += reach * vec2(sin(TIME * 1.1 + phase * 41.0 + VERTEX.x * 1.7 + VERTEX.y), cos(TIME * 0.9 + phase * 23.0 + VERTEX.z * 1.9 + VERTEX.y * 0.7));
+		vec2 root = MODEL_MATRIX[3].xz;
+		if (all(greaterThan(root, bower.xy)) && all(lessThan(root, bower.zw))) {
+			// Whatever would grow through a wall or a pane bends back from it.
+			vec3 at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+			vec2 over = max(at.xz - bower.zw + 0.055, 0.0) - max(bower.xy + 0.055 - at.xz, 0.0);
+			if (any(notEqual(over, vec2(0.0)))) {
+				at.xz -= over * 1.06;
+				VERTEX = (inverse(MODEL_MATRIX) * vec4(at, 1.0)).xyz;
+			}
+		}
 	}
 	world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }

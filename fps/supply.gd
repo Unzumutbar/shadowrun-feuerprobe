@@ -59,12 +59,13 @@ func dress(s,mid: float):
 	for piece in [[-2.0,1.35,0.9,1.2,"52677a"],[3.6,1.25,0.7,0.9,"52677a"],[9.8,1.35,1.3,1.1,"385169"],[15.6,1.2,0.6,0.7,"8c2f3a"]]:
 		s.block(s,Vector3(WEST+0.05,Y+piece[1],piece[0]),Vector3(0.10,piece[3],piece[2]),piece[4])
 		s.block(s,Vector3(WEST+0.105,Y+piece[1]+piece[3]*0.3,piece[0]),Vector3(0.012,0.05,piece[2]*0.6),ICE if piece[4]!="8c2f3a" else AMBER,true)
-	for z in [0.8,6.4,12.6]:
+	# Each of them in the middle between two posts.
+	for z in [2.12,8.06,14.0]:
 		s.block(s,Vector3(EAST-0.008,Y+1.55,z),Vector3(0.016,0.62,1.5),INK)
 		s.sign_at(s,"NUR PERSONAL",Vector3(EAST-0.02,Y+1.66,z),-PI/2,0.13,AMBER)
 		s.sign_at(s,"GÄSTE WARTEN BITTE IN DER LOBBY",Vector3(EAST-0.02,Y+1.47,z),-PI/2,0.055,ICE)
-	s.sign_at(s,"TREPPENHAUS   ↑",Vector3(mid,Y+2.72,TURN+4.4),0,0.16,AMBER)
-	s.sign_at(s,"LOBBY   ↑",Vector3(mid,Y+2.72,END-4.4),PI,0.16,ICE)
+	for z in [TURN+4.4,END-4.4]:
+		s.placard(Vector3(mid,Y+2.7,z),0,Vector2(1.5,0.3),[["TREPPENHAUS   ↑",0.16,AMBER]],[["LOBBY   ↑",0.16,ICE]],HIGH-2.85)
 	# The first thing somebody sees who leaves the stairs.
 	s.block(s,Vector3(EAST-0.008,Y+1.62,-7.32),Vector3(0.016,0.74,1.7),INK)
 	s.sign_at(s,"LOBBY   →",Vector3(EAST-0.02,Y+1.72,-7.32),-PI/2,0.24,ICE)

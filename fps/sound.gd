@@ -240,6 +240,8 @@ func update(game):
 		play("plunge",-11 if under else -17)
 	for id in game.runners:
 		var r: Dictionary = game.runners[id]
+		if creep(m,id,r,id==me):
+			continue
 		leap(m,id,r,id==me)
 		if id==me:
 			if view.steps!=steps:
@@ -266,6 +268,16 @@ func update(game):
 				at("crunch",r.now,-5,0.1,STEPS)
 	if not m.state.done:
 		march(m,game.cam.position)
+
+# Hands and knees on the sheet metal of a ceiling duct.
+func creep(m,id: int,r: Dictionary,own: bool) -> bool:
+	if m.training or m.state.people.get(id,{}).get("route","") not in m.dispatch.CRAWL:
+		return false
+	walked[id] = walked.get(id,0.0)+Motion.flat(r.now-r.was).length()
+	if walked[id]>0.52:
+		walked[id] = 0.0
+		tell("step_metal",r.now,-20 if own else -15,own)
+	return true
 
 # Off the floor, over something, and back on both feet. Everybody knows who is
 # in the air, and the height of the fall is there to be seen.

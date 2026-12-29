@@ -4,6 +4,7 @@ extends RefCounted
 # state that all computers share, so teammates see it without a message.
 const Size = preload("res://size.gd")
 const Motion = preload("res://motion.gd")
+const Dispatch = preload("res://dispatch.gd")
 const CLIFF := 14.7 # Seconds left when the crew leaves the southern edge.
 const OPEN := 8.8 # And when the canopies open.
 
@@ -131,6 +132,16 @@ static func climb(m,p: Dictionary,f,pos: Vector3,yaw: float) -> float:
 		f.stance = "rope"
 		f.reach = f.ROPE
 		return -PI/2
+	if p.route in Dispatch.CRAWL:
+		# Along the duct, not on the way up into it and down again.
+		var start: Vector3 = Dispatch.SLOTS[p.route]
+		var gone := Vector2(pos.x-start.x,pos.z-start.z).length()
+		if pos.y<0.6 or gone<0.25 or pos.distance_to(Vector3(Dispatch.OFFICE.x,pos.y,Dispatch.OFFICE.z))<0.15:
+			return yaw
+		f.stance = "crawl"
+		f.climb = gone/Size.K
+		f.reach = (Dispatch.RIM-pos.y)/Size.K+0.03
+		return atan2(start.x-Dispatch.OFFICE.x,start.z-Dispatch.OFFICE.z)
 	if ladder:
 		at = roof.ladder+Vector3(0,0,0.38)
 	elif p.route=="shaft":

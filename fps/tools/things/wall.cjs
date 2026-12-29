@@ -39,6 +39,7 @@ module.exports={things:{
 	sign_ladies:plate("ladies",0.36,0.36,{tint:"17233a",edge:0.015}),
 	plaque_gents:plate("gents_gold",0.34,0.34,{tint:"c79a55",edge:0.018}),
 	plaque_ladies:plate("ladies_gold",0.34,0.34,{tint:"c79a55",edge:0.018}),
+	plaque_private:plate("private_gold",0.3,0.11,{tint:"c79a55",edge:0.012}),
 	// The courses of the evening.
 	plaque_menu:t=>{t.floor=false;t.at(0,0,0.02,{},q=>q.as("gold",BRASS).prism(cut(0.8,1.14,0.05,[1,1,1,1]),0.04,{r:0.008}));t.pic("courses",0,0,0.0405,0.74,1.088,{code:"screen",glow:"e6e6e6"})},
 	sign_exit:t=>{t.floor=false;t.as("plain","f2f4ee").box(0,0,0.03,0.62,0.32,0.06,{r:0.008});t.pic("exit",0,0,0.0605,0.6,0.3,{code:"screen",glow:"e8e8e8"})},

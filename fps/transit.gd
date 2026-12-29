@@ -23,6 +23,7 @@ const HINTS := {
 	CAB:["EG   /   Im Nordosten zur Treppe, im Osten zum Lobbyaufzug.","111   /   Willkommen zur Gala. Nach Osten zum Salon."],
 	RIG:["","110   /   Schleuse. Nach Westen, dann nach Süden zur Wartungstür.","Dach   /   Abstieg über Wintergarten, Leiter oder Skycab-Lobby."]
 }
+const HALTS := ["P2 · Tiefgarage","110 · Technikring","111 · Personalflur"] # Of the goods lift, for its buttons.
 var game
 var scene: Exterior
 var cabs := {}
@@ -56,8 +57,8 @@ func layout(top) -> Dictionary:
 		FREIGHT:{title="Frachtaufzug",names=["P2","110","111"],size=Vector2(3.27,3.34),width=1.6,
 			stops=[-480.0,-4.0,0.0].map(func(y): return Vector3(dock[0]-1.765,y,dock[1])),fronts=[goods,goods,goods],
 			look={wall="42576b",floor="1b2735",trim="ffb954",leaf="5c7383",lamp="55f4db",light="d7ecff",named=true}},
-		"lift":{title="Sammlerlift",names=["110","111"],size=Vector2(2.72,3.26),width=1.5,
-			stops=[-4.0,0.0].map(func(y): return Vector3(east,y,lift[1])),fronts=[west,west],
+		"lift":{title="Kabinettlift",names=["110","111"],size=Vector2(2.72,3.26),width=1.5,
+			stops=[-4.0,0.0].map(func(y): return Vector3(east,y,lift[1])),fronts=[west,west.merged({word="cabinet"})],
 			look={wall="543044",floor="291c29",trim="d59c5b",leaf="6d5164",lamp="64eddb",light="ffe2b0"}},
 		"private_lift":{title="Privatlift",names=["110","111"],size=Vector2(2.72,2.76),width=1.3,
 			stops=[-4.0,0.0].map(func(y): return Vector3(east,y,wing[1]+wing[3]/2)),fronts=[west,west],
@@ -81,6 +82,8 @@ func park(world: Dictionary,name: String,stop: int):
 	car.target = stop
 	car.next = follower(name,stop)
 	cabs[name].advance(car,0.0,true)
+	if name==RIG:
+		scene.hang(cabs[RIG])
 
 func start(world: Dictionary,name: String):
 	entry = name
@@ -95,6 +98,10 @@ func follower(name: String,stop: int) -> int:
 		FREIGHT: return 0 if stop==2 else 2
 		RIG: return 1 if stop!=1 else 2
 	return 1-stop
+
+# Where the goods lift can go from here, from top to bottom.
+static func goals(stop: int) -> Array:
+	return [2,1,0].filter(func(to): return to!=stop)
 
 func moving(world: Dictionary,name: String) -> bool:
 	return world.cars[name].remaining>0
@@ -284,15 +291,9 @@ func operate(m,id: int,key: String,here: String,name: String) -> bool:
 			car.target = car.stop
 			car.escape = false
 		return true
-	if key=="next_stop":
-		if name==FREIGHT:
-			car.next = (car.next+1)%3
-			if car.next==car.stop:
-				car.next = (car.next+1)%3
-		return true
 	if here!="ride":
 		return false
-	var asks: bool = name==RIG or (name==CAB and (car.stop==0 or w.carrier==id))
+	var asks: bool = name in [FREIGHT,RIG] or (name==CAB and (car.stop==0 or w.carrier==id))
 	if key==here:
 		if asks:
 			p.choice = here
@@ -304,7 +305,9 @@ func operate(m,id: int,key: String,here: String,name: String) -> bool:
 		return false
 	p.choice = ""
 	var first := key=="bluff"
-	if name==CAB:
+	if name==FREIGHT:
+		go(m,id,FREIGHT,goals(car.stop)[0 if first else 1])
+	elif name==CAB:
 		if car.stop==1:
 			go(m,id,CAB,0,first)
 		elif first or w.refused:
@@ -425,6 +428,8 @@ func carry(world: Dictionary,dt: float,exact := false):
 	for name in ORDER:
 		var cab: Cabin = cabs[name]
 		cab.advance(world.cars[name],dt,exact)
+		if name==RIG:
+			scene.hang(cab)
 		var riding: bool = cab.left>0
 		for id in game.runners:
 			var r: Dictionary = game.runners[id]
@@ -531,11 +536,12 @@ func cabin_hud(ui,w: Dictionary,id: int,name: String,pos: Vector3):
 	var halt: String = "HALT "+names[car.stop].to_upper()
 	ui.place(title)
 	ui.order([halt,"Ziel wählen oder aussteigen"])
-	ui.fact("In der Kabine %d von %d"%[aboard(name).size(),game.runners.size()])
+	if game.runners.size()>1:
+		ui.gauge("In der Kabine %d von %d"%[aboard(name).size(),game.runners.size()])
 	if car.remaining>0:
 		ui.order(["FAHRT",("Flucht nach " if car.escape else "Fährt nach ")+names[car.target]])
 		ui.fact("Ankunft "+names[car.target],ui.CALM,car.remaining)
-		ui.fact("Höhe %d m"%roundi(pos.y-Exterior.GROUND))
+		ui.gauge("Höhe %d m"%roundi(pos.y-Exterior.GROUND))
 		return
 	if car.target!=car.stop:
 		ui.order([halt,"Gleich nach "+names[car.target]])
@@ -554,22 +560,23 @@ func cabin_hud(ui,w: Dictionary,id: int,name: String,pos: Vector3):
 		ui.more("Der mechanische Antrieb läuft auch bei Lockdown.")
 	if p.choice!="ride":
 		var line: String = "Nach %s fahren"%names[car.next]
-		var below := ""
-		var tone: int = ui.CALM
 		if name==FREIGHT:
-			below = "4 Ziel wechseln"
-			if car.stop!=1 and cargo_rule(w,car.stop,car.next)!="":
-				below += " · "+("GLT auf P2 nötig" if car.next==1 and not w.special_stop else "Lieferfreigabe offen")
-				tone = ui.WATCH
+			line = "Ziel wählen"
 		elif name==CAB and car.stop==0:
 			line = "Anmelden"
 		elif name==CAB and w.carrier==id:
 			line = "Mit dem Koffer nach unten"
 		elif name==RIG:
 			line = "Gondel steuern"
-		ui.hint(line,"E",below,Vector3.INF,tone)
+		ui.hint(line)
 		return
-	if name==CAB and car.stop==1:
+	if name==FREIGHT:
+		var answers := []
+		for to in goals(car.stop):
+			var snag := "" if car.stop==1 or cargo_rule(w,car.stop,to)=="" else (" · GLT auf P2 nötig" if to==1 and not w.special_stop else " · Lieferfreigabe offen")
+			answers.append([str(answers.size()+1),HALTS[to]+snag])
+		ui.ask(title,"",answers+[["3","Zurück"]],Vector3.INF,maxi(0,goals(car.stop).find(car.next)))
+	elif name==CAB and car.stop==1:
 		ui.ask(title,"Wer nicht in der Kabine steht, bleibt zurück.",[["1","Mit dem Koffer fliehen"],["2","Nur in die Lobby"],["3","Zurück"]])
 	elif name==CAB:
 		ui.ask("GALA","„Wer hat Sie eingeladen?“",[["1","Einladung vorzeigen"],["2","Kontakt anrufen (+1 Alert)" if w.refused else "Nur Namen nennen"],["3","Zurück"]])

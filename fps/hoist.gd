@@ -18,8 +18,11 @@ const HOOK := 0.95 # Seconds over the railing and into the rope,
 const LEAVE := 0.95 # and back again.
 # Top speed, push and brake.
 const CRAWL := 4.0 # With S held.
+const NOWHERE := 1 # No storey has this height.
 const GRIP := 1.62 # The clamp above the hands.
 const LABEL := "Seilwinde"
+const PLACES := {8:["Dach","Landezone"],4:["112","Lounge und Suite"],0:["111","Gala"],-4:["110","Hochsicherheit"],
+	-444:["EG","Lobby"],-480:["P2","Tiefgarage"]}
 enum { IN, RIDE, OUT, WAIT }
 var s
 var game
@@ -94,14 +97,14 @@ func focus(m,id: int,pos: Vector3,aim: Vector2) -> String:
 	var share := beam.dot((rail-eye).normalized())
 	return "hoist" if share>0.72 and share>beam.dot((Vector3(-3.97,level+1.25,Stairs.DOOR)-eye).normalized()) else ""
 
-# Where would somebody want to go from here?
-func wish(m,id: int,level: int) -> int:
-	var goal: int = Stairs.BOTTOM if m.state.carrier==id else Stairs.landing(m.target(id))
-	return goal if goal!=level else (-444 if level> -300 else 0)
+# Where does the job lead?
+static func goal(m,id: int) -> int:
+	return Stairs.BOTTOM if m.state.carrier==id else Stairs.landing(m.target(id))
 
-static func after(goal: int,level: int) -> int:
-	var stops := Stairs.WAYS.filter(func(stop): return stop!=level)
-	return stops[(stops.find(goal)+1)%stops.size()]
+# Where would somebody want to go from here?
+static func wish(m,id: int,level: int) -> int:
+	var to := goal(m,id)
+	return to if to!=level else (-444 if level> -300 else 0)
 
 func interact(m,id: int,key: String,here: String) -> bool:
 	if here!="hoist":
@@ -110,16 +113,17 @@ func interact(m,id: int,key: String,here: String) -> bool:
 	var level := Stairs.storey(game.runners[id].body.position.y)
 	if key==here:
 		p.choice = here
-		p.stop = wish(m,id,level)
 		return true
-	if p.choice!=here or key not in ["next_stop","bluff"]:
+	var to := ordered(key)
+	if p.choice!=here or to==level or to not in Stairs.WAYS:
 		return false
-	if key=="next_stop":
-		p.stop = after(p.stop,level)
-		return true
 	p.choice = ""
-	hook(m,id,level,p.stop)
+	hook(m,id,level,to)
 	return true
+
+# Somebody has picked a stop, "stop_-444" is the lobby.
+static func ordered(action: String) -> int:
+	return int(action.trim_prefix("stop_")) if action.begins_with("stop_") else NOWHERE
 
 func hook(m,id: int,level: int,goal: int):
 	var w: Dictionary = m.state
@@ -136,24 +140,19 @@ func hook(m,id: int,level: int,goal: int):
 	p.origin = body.position
 	p.transit = left(w.hoist[id])
 
-# Keys during a ride: get off at the next storey, or ride on to another one.
+# Orders during a ride: get off at the next storey, or ride on to another stop.
 func steer(m,id: int,action: String):
 	var ride: Dictionary = m.state.hoist.get(id,{})
 	if ride.is_empty() or ride.phase==OUT:
 		return
 	if action=="brake":
 		ride.to = reach(ride)
-	elif action=="next_stop":
-		var way: int = ride.way
-		var next := reach(ride)
-		var ahead := Stairs.WAYS.filter(func(stop): return (stop-next)*way>=0)
-		if way<0:
-			ahead.sort_custom(func(a,b): return a>b)
-		else:
-			ahead.sort()
-		if not ahead.is_empty():
-			var beyond := ahead.filter(func(stop): return (stop-ride.to)*way>0)
-			ride.to = beyond[0] if not beyond.is_empty() else ahead[0]
+	elif ahead(ride,ordered(action)):
+		ride.to = ordered(action)
+
+# Does the ride still come past this stop?
+static func ahead(ride: Dictionary,stop: int) -> bool:
+	return stop in Stairs.WAYS and (stop-reach(ride))*ride.way>=(0 if ride.phase==RIDE else 1)
 
 static func gears(ride: Dictionary) -> Array:
 	return Balance.winch_down if ride.way<0 else Balance.winch_up
@@ -379,23 +378,28 @@ func hud(m,ui,id: int,pos: Vector3,action: String) -> bool:
 		ui.order(["SEILWINDE",("Hinunter " if ride.way<0 else "Hinauf ")+Stairs.towards(ride.to),Vector3.INF,
 			"Halt auf jeder Etage. Die Winde hat eigene Akkus und läuft auch bei Notstrom und Lockdown."])
 		ui.progress("Am Seil",left(ride),-1,"%d km/h"%roundi(ride.v/Size.K*3.6) if ride.phase==RIDE and ride.v>0.5 else "")
-		var next := reach(ride)
-		if ride.phase!=OUT and next!=ride.to:
-			ui.hint("Halt auf "+Tenants.title(next) if ride.phase==RIDE else "Zurück auf die Treppe","E","S bremst   ·   4 weiter "+Stairs.towards(ride.to))
-		elif ride.phase==RIDE and not Stairs.WAYS.has(ride.to):
-			ui.hint("Weiterfahren","4","Hält auf "+Tenants.title(ride.to))
+		if ride.phase!=OUT:
+			var next := reach(ride)
+			ui.pick({asks=false,level=ride.y-HANG,start=Stairs.WAYS.find(ride.to),rows=stops(m,id,func(stop): return ahead(ride,stop)),
+				brake="" if next==ride.to else ("Halt auf "+Tenants.title(next) if ride.phase==RIDE else "Zurück auf die Treppe")})
 		return true
 	if action!="hoist":
 		return false
 	var level := Stairs.storey(pos.y)
-	var goal: int = p.stop if p.choice==action else wish(m,id,level)
-	var time := ceili(left({phase=IN,t=0.0,y=level+HANG,v=0.0,to=goal,way=signi(goal-level),slow=false}))
 	m.stairs.hud(ui,w,id,pos,"")
 	if p.choice==action:
-		ui.ask("SEILWINDE","%s in %d s. Halt unterwegs mit E."%[upper(Stairs.towards(goal)),time],[["1","Einhängen"],["4","Anderes Ziel"],["3","Zurück"]])
+		ui.pick({asks=true,title="SEILWINDE",line="Unterwegs hält E auf jeder Etage.",level=level,start=Stairs.WAYS.find(wish(m,id,level)),
+			rows=stops(m,id,func(stop): return stop!=level,level)})
 	else:
-		ui.hint(LABEL,"E","%s in %d s"%[upper(Stairs.towards(goal)),time],Vector3(pos.x,level+0.98,RAIL))
+		ui.hint(LABEL,"E","Etage wählen",Vector3(pos.x,level+0.98,RAIL))
 	return true
 
-static func upper(line: String) -> String:
-	return line.left(1).to_upper()+line.substr(1)
+# Every stop from the roof down. With a landing to start from also the seconds
+# until somebody stands on the other one.
+static func stops(m,id: int,ready: Callable,from := NOWHERE) -> Array:
+	var to := goal(m,id)
+	return Stairs.WAYS.map(func(stop):
+		var time := 0
+		if from!=NOWHERE and stop!=from:
+			time = ceili(left({phase=IN,t=0.0,y=from+HANG,v=0.0,to=stop,way=signi(stop-from),slow=false}))
+		return {level=stop,name=PLACES[stop][0],place=PLACES[stop][1],ready=ready.call(stop),goal=stop==to and stop!=from,time=time})

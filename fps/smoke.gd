@@ -60,9 +60,20 @@ func throw(m,id: int,aim: Vector2):
 			path.append(at)
 	w.thrown += 1
 	w.smoke.append({num=w.thrown,at=at,age=-path.size()*2*STEP,by=id})
-	if w.smoke.size()>Balance.smoke_most:
-		w.smoke.pop_front()
+	thin_out(w)
 	game.report_throw(w.thrown,path)
+
+# The same without a grenade, for a fire extinguisher that has been shot.
+func burst(m,at: Vector3,by: int):
+	var w: Dictionary = m.state
+	w.thrown += 1
+	w.smoke.append({num=w.thrown,at=at,age=-STEP,by=by})
+	thin_out(w)
+
+# If there are too many of them, the oldest ones clear early.
+func thin_out(w: Dictionary):
+	for i in w.smoke.size()-Balance.smoke_most:
+		w.smoke[i].age = maxf(w.smoke[i].age,Balance.gear_lasts[Item.SMOKE])
 
 func step(m,dt: float):
 	var w: Dictionary = m.state
@@ -78,7 +89,9 @@ func step(m,dt: float):
 # Does anybody see where the smoke comes from?
 func witnessed(m,at: Vector3) -> bool:
 	var w: Dictionary = m.state
-	var eyes := [m.watchman.eyes(w),w.kade.at+m.kade.HEAD]
+	var eyes := [m.watchman.eyes(w)]
+	if m.response.able(w,m.response.CHIEF):
+		eyes.append(w.kade.at+m.kade.HEAD)
 	if w.loop<=0:
 		eyes.append(m.sensor)
 	for i in 2:
@@ -88,7 +101,7 @@ func witnessed(m,at: Vector3) -> bool:
 		if d.kind!=m.Drones.STEWARD and not m.Drones.down(d) and d.boot>=1 and d.pilot==0:
 			eyes.append(d.at)
 	var guests: int = m.gala.watch(m,at,8.0) if absf(at.y-1)<1.5 else 0
-	return guests>0 or eyes.any(func(eye): return eye.distance_to(at)<Balance.smoke_seen and m.visible_between(eye,at))
+	return guests>0 or eyes.any(func(eye): return eye.distance_to(at)<Balance.smoke_seen and m.seen_between(eye,at))
 
 # Length of a line that runs through smoke. Balls that overlap count once.
 func thick(a: Vector3,b: Vector3) -> float:

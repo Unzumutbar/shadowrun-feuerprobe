@@ -18,6 +18,7 @@ var s
 var mirrors := []
 var panes := [] # Of the lift.
 var cab
+var mist := {} # Fog that is not around the eye, see climate.gd.
 var chosen = null
 var level := 2
 var wait := 0.0
@@ -94,7 +95,7 @@ func hang(title: String,at: Vector3,way: Vector3,size: Vector2,room: AABB,dye :=
 	var matt := sheet(parent,place,size,s.paint("33415e"),s.MATT)
 	if dye!="":
 		s.things.put("mirror_frame",at,rad_to_deg(atan2(way.x,way.z)),Color(dye),Vector3(size.x/s.things.Size.K,size.y/s.things.Size.K,1))
-	mirrors.append({title=title,at=middle,home=middle,way=way,size=size,room=room,node=node,matt=matt,paint=paint,leaf=leaf,reach=REACH,live=0.0,ready=false})
+	mirrors.append({title=title,at=middle,home=middle,way=way,size=size,room=room,node=node,matt=matt,paint=paint,leaf=leaf,reach=REACH,live=0.0,ready=false,fog=Color(0,0,0,-1)})
 	return mirrors[-1]
 
 # One-way glass: a mirror for everybody in front of it. Whoever stands behind it
@@ -116,8 +117,8 @@ func spy(title: String,at: Vector3,way: Vector3,size: Vector2,room: AABB,out: Ve
 		side.sorting_offset = -0.3
 	return m
 
-# Everything that hangs in the building. The leaf is the door of the study.
-func dress(leaf: StaticBody3D):
+# Everything that hangs in the building, and the doors of study and suite.
+func dress(study: StaticBody3D,suite: StaticBody3D):
 	var up := Vector3(0,3.2,0)
 	hang("wc",Vector3(8.97,1.46,-13.95),Vector3.BACK,Vector2(2.0,0.94),AABB(Vector3(6.4,0,-13.95),Vector3(3.8,0,3.9)+up),"ffc978")
 	hang("staff",Vector3(-2.8,1.42,1.72),Vector3.LEFT,Vector2(0.72,0.96),AABB(Vector3(-7.2,0,0.05),Vector3(4.4,0,6.9)+up),"ffb84a")
@@ -131,10 +132,12 @@ func dress(leaf: StaticBody3D):
 	spy("spy",at,Vector3.BACK,size,AABB(Vector3(-7.2,0,7.05),Vector3(20.9,0,7.4)+up),Vector2(0.062,0.03))
 	for side in [[Vector3.BACK,0,"ffb84a"],[Vector3.FORWARD,180,"54f8eb"]]:
 		s.things.put("mirror_frame",at+side[0]*0.05,side[1],Color(side[2]),Vector3(size.x/s.things.Size.K,size.y/s.things.Size.K,1))
-	# The door from the gala to the study. Its frame, its handle and its sign
-	# stand out in front of the glass.
-	leaf.get_child(1).hide()
-	spy("study",leaf.position,Vector3.FORWARD,Vector2(1.4,3.08),AABB(Vector3(6.4,0,-9.95),Vector3(32.3,0,16.9)+up),Vector2(0.034,0.034),leaf).reach = 8.0
+	# The doors from the gala to the study and from the lounge to the suite. Their
+	# frame and their handle stand out in front of the glass.
+	for leaf in [study,suite]:
+		leaf.get_child(1).hide()
+	spy("study",study.position,Vector3.FORWARD,Vector2(1.4,2.32),AABB(Vector3(6.4,0,-9.95),Vector3(32.3,0,16.9)+up),Vector2(0.034,0.034),study).reach = 8.0
+	spy("suite_open",suite.position,Vector3.LEFT,Vector2(1.9,2.32),AABB(Vector3(5.8,4,-13.95),Vector3(19.9,3.76,20.9)),Vector2(0.023,0.023),suite).reach = 8.0
 
 # Cabin and passengers in the panes of a lift. A lamp in the ceiling lights
 # them, only then the panes have something to show.
@@ -179,6 +182,7 @@ func update(cam: Camera3D,detail: int,dt: float):
 			m.at = m.node.get_global_transform_interpolated().origin
 		m.live = move_toward(m.live,1.0,dt*5) if m==chosen else 0.0
 		m.paint.set_shader_parameter("live",m.live)
+		blur(m)
 	lift(cam)
 	if not drawing:
 		return
@@ -189,6 +193,20 @@ func update(cam: Camera3D,detail: int,dt: float):
 	for field in ["ambient_light_color","ambient_light_energy","background_color","fog_enabled","fog_density","fog_light_color"]:
 		air.set(field,s.env.get(field))
 	view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+
+# Fog lies between the glass and the eye as well. If that is not the fog of the
+# environment, the climate centre says so.
+func blur(m: Dictionary):
+	var e: Environment = s.env
+	var dense := e.fog_density if e.fog_enabled else 0.0
+	var colour := e.fog_light_color*e.fog_light_energy
+	if not mist.is_empty() and mist.dense>dense and mist.boxes.any(func(box): return box.grow(0.3).has_point(m.home)):
+		dense = mist.dense
+		colour = mist.colour
+	var fog := Color(colour,dense)
+	if fog!=m.fog:
+		m.fog = fog
+		m.paint.set_shader_parameter("fog",Vector4(fog.r,fog.g,fog.b,fog.a))
 
 # The nearest mirror in sight comes to life. The one that already does keeps it
 # a little longer.

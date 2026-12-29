@@ -6,11 +6,18 @@ const GOLD := "ffbf63"
 const TEAL := "54f8eb"
 const STEEL := "384d64"
 const GROUND := -444.0
+# Runway of the gondola above the edge of the roof: its lower side, how far the
+# drums hang below it, and where the ropes hold the car.
+const BEAM := 13.0
+const DRUM := 0.42
+const HOOK := 4.16
 var s
 var roof
 var stations := {}
 var lock: StaticBody3D
 var road_lights := []
+var trolley: Node3D
+var ropes: Node3D
 
 func _init(stage,top,venue):
 	s = stage
@@ -34,7 +41,7 @@ func dress(cabs: Dictionary):
 	var post: Vector3 = Vector3(38.58,8,cab.stops[2].z+1.13)
 	s.solid(post+Vector3.UP*0.72,Vector3(0.22,1.44,0.62),STEEL)
 	s.block(s,post+Vector3(-0.12,1.1,0),Vector3(0.03,0.5,0.5),DARK)
-	s.sign_at(s,"GONDEL    /    03",post+Vector3(-0.14,1.25,0),-PI/2,0.1,GOLD)
+	s.sign_at(s,"GONDEL   03",post+Vector3(-0.14,1.25,0),-PI/2,0.072,GOLD)
 	gate.label = s.sign_at(s,"",post+Vector3(-0.14,1.05,0),-PI/2,0.13,TEAL)
 	gate.button = s.block(s,post+Vector3(-0.14,0.92,0),Vector3(0.03,0.06,0.3),TEAL,true)
 	gate.strips = [s.block(s,post+Vector3(0,1.47,0),Vector3(0.24,0.05,0.64),TEAL,true)]
@@ -45,6 +52,56 @@ func dress(cabs: Dictionary):
 			s.solid(Vector3(39.01,at.y+0.5,at.z+k*0.74),Vector3(0.34,1.2,0.06),STEEL)
 			s.fence(Vector3(39.01,at.y+2.8,at.z+k*0.74),Vector3(0.5,3.4,0.06))
 			s.block(s,Vector3(39.01,at.y+1.12,at.z+k*0.74),Vector3(0.34,0.05,0.08),GOLD,true)
+	crane(cab)
+
+# The gondola hangs from a trolley. Four masts on the roof carry the runway for
+# it, out beyond the edge, from the dock on the roof to the one on 110.
+func crane(cab):
+	var x: float = cab.stops[2].x
+	var from := -8.2
+	var to := 12.0
+	var mid := (from+to)/2
+	for part in [[0.025,0.36,0.05,BRASS],[0.16,0.09,0.22,STEEL],[0.295,0.36,0.05,BRASS]]:
+		s.block(s,Vector3(x,BEAM+part[0],mid),Vector3(part[1],part[2],to-from),part[3])
+	for k in [-1,1]:
+		s.block(s,Vector3(x+k*0.185,BEAM+0.295,mid),Vector3(0.012,0.028,to-from),GOLD,true)
+		s.sign_at(s,"MERIDIAN   ·   FASSADENLIFT   03",Vector3(x+k*0.05,BEAM+0.16,2),k*PI/2,0.13,GOLD)
+	for z in [from,to]:
+		s.block(s,Vector3(x,BEAM+0.16,z),Vector3(0.40,0.42,0.12),DARK)
+		s.block(s,Vector3(x,BEAM+0.45,z),Vector3(0.14,0.14,0.14),"ff4d63",true)
+	for z in [-7.6,-1.2,5.4,11.4]:
+		s.solid(Vector3(38.36,8.12,z),Vector3(0.62,0.24,0.62),DARK)
+		s.solid(Vector3(38.4,(8+BEAM)/2+0.27,z),Vector3(0.24,BEAM-7.46,0.24),STEEL)
+		s.block(s,Vector3(38.4,9.4,z),Vector3(0.26,0.09,0.26),GOLD,true)
+		s.block(s,Vector3(39.6,BEAM+0.43,z),Vector3(2.72,0.22,0.24),STEEL)
+		roof.rod(s,Vector3(38.45,BEAM-1.75,z),Vector3(40.2,BEAM+0.36,z),0.13,BRASS)
+	trolley = Node3D.new()
+	s.add_child(trolley)
+	s.block(trolley,Vector3(0,-0.13,0),Vector3(0.44,0.2,4.0),DARK)
+	for k in [-1,1]:
+		s.block(trolley,Vector3(k*0.225,-0.13,0),Vector3(0.012,0.035,3.2),GOLD,true)
+		s.block(trolley,Vector3(0,-0.22,k*1.65),Vector3(0.6,0.4,0.62),STEEL)
+		s.block(trolley,Vector3(0,-0.2,k*1.65),Vector3(0.64,0.24,0.24),BRASS)
+		for j in [-1,1]:
+			s.block(trolley,Vector3(j*0.13,0.11,k*1.4),Vector3(0.12,0.13,0.3),DARK)
+	# Bars of one metre, stretched down to wherever the car is.
+	var bars := []
+	for k in [-1,1]:
+		for j in [-1,1]:
+			bars.append([Vector3(j*0.07,-0.5,k*1.65),Vector3(0.026,1,0.026)])
+	ropes = s.batch(trolley,bars,"8b9bb0")
+	ropes.position.y = -DRUM
+	hang(cab)
+
+# In every tick, after the car has moved.
+func hang(cab):
+	if trolley==null:
+		return
+	var at: Vector3 = cab.body.position
+	trolley.position = Vector3(at.x,BEAM,at.z)
+	ropes.scale.y = maxf(0.05,BEAM-DRUM-at.y-HOOK)
+	if cab.step.length()>8:
+		trolley.reset_physics_interpolation()
 
 func build_car(cab,enclosed: bool):
 	var car := Node3D.new()
@@ -78,9 +135,12 @@ func build_car(cab,enclosed: bool):
 			s.block(car,Vector3(x,0.37,0),Vector3(0.19,0.72,1.38),STEEL)
 			s.block(car,Vector3(x,0.78,0),Vector3(0.21,0.13,1.34),GOLD,true)
 			s.block(car,Vector3(x,2.94,0),Vector3(0.13,0.15,2.79),DARK)
-			s.block(car,Vector3(x,3.54,0),Vector3(0.13,1.2,0.18),BRASS)
-			roof.rod(car,Vector3(x,4,0),Vector3(x,3,z),0.065,STEEL)
-			s.block(car,Vector3(x,4.14,-0.77),Vector3(0.25,0.26,1.88),STEEL)
+			# Both ends of the cage taper to a block that the ropes hold.
+			s.block(car,Vector3(x,3.5,0),Vector3(0.1,1.1,0.12),STEEL)
+			for side in [-1,1]:
+				roof.rod(car,Vector3(x,3.98,side*0.06),Vector3(x,2.98,side*1.27),0.085,BRASS)
+			s.block(car,Vector3(x,4.03,0),Vector3(0.26,0.24,0.3),BRASS)
+			s.block(car,Vector3(x,4.12,0),Vector3(0.3,0.09,0.18),DARK)
 	if enclosed:
 		s.block(car,Vector3(0,3.09,0),Vector3(3.52,0.14,2.75),DARK)
 		s.block(car,Vector3(0,2.932,0),Vector3(2.94,0.04,2.28),STEEL)
@@ -97,7 +157,7 @@ func shaft(venue):
 	s.plate(Rect2(-325,-325,650,650),GROUND-0.18,0.25,"111727",false,sky,s.RAIN)
 	for side in [-1,1]:
 		s.block(sky,Vector3(venue.exit.x+side*1.79,-220,16.56),Vector3(0.16,448,0.21),STEEL)
-		s.block(sky,Vector3(39.1,-217,side*12.7),Vector3(0.32,457,0.4),BRASS)
+		s.block(sky,Vector3(39.1,-218.4,side*12.7),Vector3(0.32,454.2,0.4),BRASS)
 		s.block(sky,Vector3(100,GROUND+0.01,34+side*4),Vector3(450,0.05,0.16),GOLD,true)
 		s.block(sky,Vector3(49+side*4,GROUND+0.01,0),Vector3(0.16,0.05,360),TEAL,true)
 	for lit in [true,false]:

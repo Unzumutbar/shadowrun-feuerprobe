@@ -3,7 +3,8 @@ extends RefCounted
 # Two guards answer an alarm. They walk their beat on 111 until somebody has
 # noticed the crew. Then they follow it through the whole building, on the same
 # ways as the drones. They share one target and one trigger, so breaking sight
-# always interrupts the whole team.
+# always interrupts the whole team. Kade sees, walks and gets hurt by the same
+# rules, but he has a target and a trigger of his own: see kade.gd.
 const Balance = preload("res://balance.gd")
 const Combat = preload("res://combat.gd")
 const Size = preload("res://size.gd")
@@ -20,6 +21,8 @@ const RANGE := Vector3(13.2,0,-0.75)
 # Keeps both guards visible on the straight legs of the beat in either axis.
 const ABREAST := Vector3(0.38,0,0.38)
 const EYE := Size.UP*1.55
+const CHIEF := 2 # Number of Kade next to the two guards.
+var chief # kade.gd
 var beat := Curve3D.new()
 var practice := false
 var noticed := 0
@@ -68,7 +71,10 @@ func place(w: Dictionary,at: Vector3,yaw := 0.0):
 func settle(w: Dictionary):
 	w.team.hunt = false
 	plan.clear()
-	minds = [{trip={},goal=Vector3.INF,fresh=0.0,stall=0.0},{trip={},goal=Vector3.INF,fresh=0.0,stall=0.0}]
+	minds = [blank(),blank(),minds[CHIEF] if minds.size()>CHIEF else blank()]
+
+static func blank() -> Dictionary:
+	return {trip={},goal=Vector3.INF,fresh=0.0,stall=0.0}
 
 # Shooting practice in the gallery without guests, alert or injuries.
 func rehearse(m,id: int):
@@ -100,15 +106,30 @@ func on_site(w: Dictionary) -> bool:
 func post(t: Dictionary,i: int) -> Vector3:
 	return beat.sample_baked(clampf(t.at-i*SPACING,0,beat.get_baked_length()))+ABREAST*(1 if i==0 else -1)
 
+static func member(w: Dictionary,i: int) -> Dictionary:
+	return w.kade if i==CHIEF else w.team.crew[i]
+
 func position(w: Dictionary,i: int) -> Vector3:
-	return w.team.crew[i].at
+	return member(w,i).at
 
 # Where the guard stands on this screen. Shots count for what is visible.
 func shown(w: Dictionary,i: int) -> Vector3:
+	if i==CHIEF:
+		return chief.actor.position
 	return figures[i].position if figures[i].visible else position(w,i)
 
 func able(w: Dictionary,i: int) -> bool:
-	return w.team.crew[i].stun<=0 and not w.team.crew[i].out
+	return member(w,i).stun<=0 and not member(w,i).out
+
+# Before an alarm Kade is one of the hosts, and only live rounds stop at him.
+func exposed(w: Dictionary,i: int,lethal: bool) -> bool:
+	if practice and i==CHIEF:
+		return false
+	return not member(w,i).out and ((w.alarm or lethal or chief.hunting(w)) if i==CHIEF else on_site(w))
+
+# Everybody who is after the crew right now and could shoot.
+func hunters(w: Dictionary) -> Array:
+	return [0,1,CHIEF].filter(func(i): return able(w,i) and (chief.hunting(w) if i==CHIEF else on_site(w)))
 
 # Places for which doors open.
 func movers(w: Dictionary) -> Array:
@@ -135,9 +156,9 @@ func sees(m,i: int,id: int) -> bool:
 	var pos: Vector3 = m.game.runners[id].body.position
 	var delta := pos-at
 	var distance := delta.length()
-	if distance>Senses.reach(Balance.sight_team,Senses.visibility(m,id))*(Balance.team_far if w.team.edge>0 else 1.0):
+	if distance>Senses.reach(Balance.sight_team,Senses.visibility(m,id))*(Balance.team_far if w.team.edge>0 and i<CHIEF else 1.0):
 		return false
-	var ahead: bool = Vector3.FORWARD.rotated(Vector3.UP,w.team.crew[i].yaw).dot(delta.normalized())>0.35
+	var ahead: bool = Vector3.FORWARD.rotated(Vector3.UP,member(w,i).yaw).dot(delta.normalized())>0.35
 	if not ahead and (p.low or distance>2.5):
 		return false
 	return m.seen_between(at+EYE,pos+Size.UP*(1.0 if p.low else 1.4))
@@ -310,7 +331,7 @@ func patrol(m,dt: float):
 
 # One step towards a goal anywhere in the building. False if there is no way.
 func advance(m,i: int,goal: Vector3,pace: float,dt: float,aiming := false,alone := false) -> bool:
-	var guard: Dictionary = m.state.team.crew[i]
+	var guard: Dictionary = member(m.state,i)
 	var mind: Dictionary = minds[i]
 	mind.fresh = maxf(0,mind.fresh-dt)
 	if mind.trip.is_empty() or (mind.goal.distance_to(goal)>0.8 and mind.fresh<=0):
@@ -342,6 +363,9 @@ func hindered(m,i: int,next: Vector3,alone: bool) -> bool:
 	for id in m.game.runners:
 		if w.people[id].down<=0 and ahead(at,next,m.game.runners[id].body.position,0.8):
 			return true
+	if i==CHIEF:
+		# He goes around his people, but he does not wait for them forever.
+		return minds[i].stall<1.2 and on_site(w) and [0,1].any(func(k): return able(w,k) and ahead(at,next,position(w,k),SPACING*0.6))
 	return not alone and able(w,1-i) and ahead(at,next,position(w,1-i),SPACING*0.8)
 
 static func ahead(at: Vector3,next: Vector3,other: Vector3,gap: float) -> bool:
@@ -374,10 +398,10 @@ func hear(m,pos: Vector3):
 
 # A bullet spoils the aim. Suppressing fire buys time for the crew.
 func wound(m,id: int,i: int,damage: float) -> bool:
-	var t: Dictionary = m.state.team
-	var guard: Dictionary = t.crew[i]
+	var guard: Dictionary = member(m.state,i)
+	var trigger: Dictionary = guard if i==CHIEF else m.state.team
 	guard.health = maxf(0,guard.health-damage)
-	t.aim = maxf(0,t.aim-damage*Balance.gun_spoil)
+	trigger.aim = maxf(0,trigger.aim-damage*Balance.gun_spoil)
 	if guard.health>0:
 		return false
 	strike(m,id,i,true)
@@ -385,7 +409,8 @@ func wound(m,id: int,i: int,damage: float) -> bool:
 
 func strike(m,id: int,i: int,lethal: bool):
 	var w: Dictionary = m.state
-	var guard: Dictionary = w.team.crew[i]
+	var guard: Dictionary = member(w,i)
+	var name := "Kade" if i==CHIEF else "Sicherheitskraft"
 	if practice:
 		guard.out = lethal
 		guard.stun = REVIVE
@@ -393,9 +418,11 @@ func strike(m,id: int,i: int,lethal: bool):
 		guard.out = true
 		w.hurt[Rescue.GUARDS+i] = [position(w,i),false]
 		m.escalate(2,position(w,i))
-		m.notice(id,"Sicherheitskraft schwer verletzt · +2 Alert · Versorgung nötig")
+		if i==CHIEF:
+			chief.collapse(m)
+		m.notice(id,name+" schwer verletzt · +2 Alert · Versorgung nötig")
 	else:
-		m.notice(id,Combat.daze("Sicherheitskraft",guard,Balance.pulse_guard))
+		m.notice(id,Combat.daze(name,guard,Balance.pulse_kade if i==CHIEF else Balance.pulse_guard))
 
 # ---- Display
 
@@ -439,17 +466,19 @@ func draw(m):
 			m.game.sound.play("lock",-9,0)
 	sight.visible = here and t.target!=0 and m.game.runners.has(t.target)
 	if sight.visible:
-		var from: Vector3 = figures[0 if able(w,0) else 1].muzzle()
-		var to: Vector3 = m.game.runners[t.target].body.position+Size.UP*(0.75 if w.people[t.target].low else 1.1)
-		if t.target==m.game.multiplayer.get_unique_id() and not m.game.view.outside:
-			# Up close the beam would cover half of the screen.
-			to = to.move_toward(from,1.6)
-		var length := from.distance_to(to)
-		sight.visible = length>0.2
-		if sight.visible:
-			sight.look_at_from_position(from.lerp(to,0.5),to)
-			var width: float = 1+3*t.aim/patience(m)
-			sight.scale = Vector3(width,width,length)
+		point(m,sight,figures[0 if able(w,0) else 1].muzzle(),t.target,t.aim/patience(m))
+
+# The red beam grows until the shot.
+static func point(m,beam: MeshInstance3D,from: Vector3,id: int,share: float):
+	var to: Vector3 = m.game.runners[id].body.position+Size.UP*(0.75 if m.state.people[id].low else 1.1)
+	if id==m.game.multiplayer.get_unique_id() and not m.game.view.outside:
+		# Up close it would cover half of the screen.
+		to = to.move_toward(from,1.6)
+	var length := from.distance_to(to)
+	beam.visible = length>0.2
+	if beam.visible:
+		beam.look_at_from_position(from.lerp(to,0.5),to)
+		beam.scale = Vector3(1+3*share,1+3*share,length)
 
 func hud(m,ui,id: int):
 	var w: Dictionary = m.state
@@ -458,16 +487,16 @@ func hud(m,ui,id: int):
 	if w.done or t.eta<0 or w.people[id].vehicle!="":
 		return
 	if practice:
-		ui.order(["SCHIESSPROBE","Zwei Sicherheitskräfte, die wieder aufstehen",Vector3.INF,"LMT feuern · RMT zielen · X Impuls oder scharf · R nachladen. Treffer gegen dich zählen nicht."])
+		ui.order(["SCHIESSPROBE","Zwei Sicherheitskräfte, die wieder aufstehen",Vector3.INF,"LMT feuern · RMT zielen · X Impuls oder scharf · R nachladen. Treffer gegen dich zählen nicht."],true)
 		return
 	if t.eta>0:
 		ui.fact("Eingreifteam kommt",ui.DANGER,t.eta)
+	if t.target==id or w.kade.target==id:
+		ui.fact("Schutzfeld hält" if m.gear.protected_by_crew(m,pos) else ("Im Visier" if t.target==id else "Kade zielt auf dich"),ui.CALM if m.gear.protected_by_crew(m,pos) else ui.DANGER)
 		return
-	if t.target==id:
-		ui.fact("Schutzfeld hält" if m.gear.protected_by_crew(m,pos) else "Im Visier",ui.CALM if m.gear.protected_by_crew(m,pos) else ui.DANGER)
-		return
-	var ready := [0,1].filter(func(i): return able(w,i))
-	if ready.is_empty():
+	# One line for whoever is closest.
+	var ready := hunters(w)
+	if ready.is_empty() and on_site(w):
 		var wake := INF
 		for guard in t.crew:
 			if not guard.out:
@@ -477,14 +506,12 @@ func hud(m,ui,id: int):
 		else:
 			ui.fact("Eingreifteam ausgeschaltet")
 		return
-	var gap := INF
-	var at := pos
-	for i in ready:
-		var there: Vector3 = position(w,i)
-		if there.distance_to(pos)<gap:
-			gap = there.distance_to(pos)
-			at = there
-	if absf(at.y-pos.y)<2.5:
-		ui.fact("Eingreifteam · %d m"%Size.felt(gap),ui.WATCH)
+	if ready.is_empty():
+		return
+	ready.sort_custom(func(a,b): return position(w,a).distance_to(pos)<position(w,b).distance_to(pos))
+	var first: int = ready[0]
+	var name := "Kade" if first==CHIEF else "Eingreifteam"
+	if absf(position(w,first).y-pos.y)<2.5:
+		ui.fact("%s · %d m"%[name,Size.felt(position(w,first).distance_to(pos))],ui.WATCH)
 	else:
-		ui.fact("Eingreifteam %s"%("sucht euch" if t.hunt else "auf Streife"),ui.WATCH)
+		ui.fact("%s %s"%[name,"sucht euch" if (w.kade.hunt if first==CHIEF else t.hunt) else "auf Streife"],ui.WATCH)

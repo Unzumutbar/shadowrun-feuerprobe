@@ -411,6 +411,22 @@ func hacks():
 		await physics_frame
 	verify(p.hack==0 and p.device=="" and p.note.contains("abgebrochen"),"looking away breaks the connection")
 	m.gear.stop(p)
+	# As long as the menu waits for an answer the view follows by itself.
+	arm()
+	p.mass = 2
+	choose("device",aim_at(bot.at))
+	game.look = aim_at(bot.at)
+	var from: Vector3 = bot.at
+	var gap := 0.0
+	for i in 150:
+		bot.at = from+Vector3(0,0,sin(i*0.04))
+		await physics_frame
+		r.aim = game.gaze
+		gap = maxf(gap,absf(angle_difference(r.aim.x,aim_at(bot.at).x)))
+	verify(p.device!="" and game.ui.hud.answers.open and p.hack==0 and gap<0.09,"the menu stays with a drone that moves, %.2f rad behind"%gap)
+	p.mass = 0
+	bot.at = from
+	m.gear.stop(p)
 	verify(await hack(there,"next_stop",3.0) and bot.pilot==1 and p.drone==0 and p.remaining>29,"taken over within three seconds")
 	verify(m.mobility(1)==0,"the runner stands still meanwhile")
 	r.aim = Vector2(-PI/2,0)

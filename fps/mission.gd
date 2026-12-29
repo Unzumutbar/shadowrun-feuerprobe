@@ -27,7 +27,6 @@ var blocker: StaticBody3D
 var watchman: Watchman
 var lights: Lights
 var card: Node3D
-var title: Label3D
 var lamp: MeshInstance3D
 var console_lamp: MeshInstance3D
 var display: Label3D
@@ -99,11 +98,11 @@ func build():
 	scene.block(scene,card_home-Vector3.UP*0.045,Vector3(0.72,0.024,0.82),gold)
 	scene.block(scene,card_home,Vector3(0.54,0.09,0.42),ink)
 	scene.sign_at(scene,"VAULT",card_home+Vector3(-0.38,-0.2,0),-PI/2,0.12,gold)
+	scene.sign_at(scene,"KEYCARD",card_home+Vector3(-0.274,0,0),-PI/2,0.052,gold)
 	card = Node3D.new()
 	scene.add_child(card)
 	scene.block(card,Vector3.ZERO,Vector3(0.19,0.021,0.32),gold,true)
 	scene.block(card,Vector3(0.044,0.013,0),Vector3(0.032,0.007,0.3),ink)
-	title = scene.sign_at(card,"KEYCARD",Vector3(0,0.25,0),-PI/2,0.085,gold)
 	scene.crew(card)
 	blocker = scene.solid(Watchman.POST+Size.UP*0.89,Vector3(0.45,1.78,0.38)*Size.K,ink)
 	blocker.visible = false
@@ -127,7 +126,6 @@ func glance(_eye: Vector3,_gaze: Vector3,_dt: float):
 func draw():
 	card.visible = state.owner==0 and not state.shipping and not state.done
 	card.transform = Transform3D(Basis.from_scale(Vector3.ONE*Size.K),state.card+Vector3.UP*0.07)
-	title.visible = not state.escorted
 	guard.chase(watchman.at(state),state.facing,game.get_physics_process_delta_time(),game.mode!="join")
 	guard.watch(self,3.2 if state.talk<=0 else 6.0)
 	if not watchman.home(state) and state.guard.wait>0:
@@ -181,6 +179,24 @@ func brief(id: int) -> Array:
 
 func target(id: int) -> Vector3:
 	return brief(id)[2]
+
+# How far the crew has come. After every step the orders are news again.
+func steps() -> Array:
+	return [state.owner!=0,state.dropped,state.alarm]
+
+# What stands beside a goal, if the title of the order does not name it.
+func caption(_at: Vector3) -> String:
+	return ""
+
+# Name and place of what comes next for the whole crew, whatever the order of
+# this room says.
+func errand(id: int) -> Array:
+	var at := target(id)
+	return [caption(at),at]
+
+# From here on every way out counts.
+func fleeing() -> bool:
+	return state.owner!=0
 
 func exits() -> Array:
 	return [["Treffpunkt",EXIT+Vector3.UP]]
@@ -258,7 +274,7 @@ func act(id: int, action: String, aim: Vector2):
 		p.dialog = false
 		if action=="bluff":
 			if state.escorted:
-				notice(id,"„Kade hat die Karte. Er ist auf dem Weg zum Sammlerlift.“")
+				notice(id,"„Kade hat die Karte. Er ist auf dem Weg zum Kabinettlift.“")
 			elif not p.badge and p.get("clearance",0.0)<=0:
 				notice(id,"„Ohne Dienstauftrag keine Ausgabe.“")
 			elif state.alarm or state.owner!=0 or state.dropped or state.shipping:

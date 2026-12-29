@@ -26,10 +26,14 @@ float teeth(float along, float seed) {
 
 void fragment() {
 	open = light_at(world).x;
-	float along = extent.x < extent.z ? spot.z : spot.x;
-	float wide = max(extent.x, extent.z);
-	vec4 gap = vec4(along + wide * 0.5, wide * 0.5 - along, spot.y + extent.y * 0.5, extent.y * 0.5 - spot.y);
-	vec4 tall = vec4(teeth(spot.y, phase), teeth(spot.y, phase + 0.31), teeth(along, phase + 0.57), teeth(along, phase + 0.83));
+	// Some panes lie flat.
+	bool lies = extent.y < min(extent.x, extent.z);
+	float along = extent.x < extent.z && !lies ? spot.z : spot.x;
+	float wide = lies ? extent.x : max(extent.x, extent.z);
+	float up = lies ? spot.z : spot.y;
+	float high = lies ? extent.z : extent.y;
+	vec4 gap = vec4(along + wide * 0.5, wide * 0.5 - along, up + high * 0.5, high * 0.5 - up);
+	vec4 tall = vec4(teeth(up, phase), teeth(up, phase + 0.31), teeth(along, phase + 0.57), teeth(along, phase + 0.83));
 	vec4 inside = tall - gap;
 	float depth = max(max(inside.x, inside.y), max(inside.z, inside.w));
 	if (depth < 0.0) {

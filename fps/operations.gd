@@ -45,7 +45,11 @@ func _init(stage,venue,world: Dictionary):
 		var lintel := Vector3(entry[0],-1.22,entry[1])
 		s.solid(lintel,Vector3(0.16,0.84,1.8),DARK)
 		for side in [-1,1]:
-			s.sign_at(s,entry[2],lintel+Vector3.RIGHT*0.09*side,side*PI/2,0.14,GOLD)
+			# In the technical corridor a pipe hides the upper half of the lintel.
+			# Beside the sensors a console tells the same.
+			var low := 0.3 if absf(entry[0]+side-30.25)<1 else 0.0
+			if low==0 or entry[2]!="SENSORIK":
+				s.sign_at(s,entry[2],lintel+Vector3(0.09*side,-low,0),side*PI/2,0.14,GOLD)
 	door = s.solid(Vector3(28.75,-2.82,4.625),Vector3(0.13,2.36,1.74),STEEL)
 	panel("access110",Vector3(28.94,-2.55,4.625),1,"SENSORIK")
 	panel("beams",Vector3(18.14,-2.55,4.55),1,"LASER")

@@ -1,14 +1,28 @@
 extends Control
 
-# A local overlay. Only the host decides what a runner can actually use.
+# What the gear shows: a wash of colour over the view and names on the lens. Only
+# the host decides what a runner can actually use.
 const Balance = preload("res://balance.gd")
 const Size = preload("res://size.gd")
 const Item = preload("res://loadout.gd").Item
-const ICE := Color("71ffea")
-const AMBER := Color("ffc06e")
+const Lens = preload("res://lens.gd")
+const ICE := Color("8ff5e2")
+const AMBER := Color("ffb35c")
 const VIOLET := Color("e1abff")
 var tags := []
 var mode := 0
+var names := Control.new() # Part of the lens.
+var face: Font
+
+func build(hud):
+	face = hud.face
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.wear(names)
+	names.draw.connect(label)
+	visibility_changed.connect(func(): names.visible = visible)
+	hide()
+	names.hide()
 
 func mark(m,where: Vector3,title: String,color: Color,limit: float,clear := true):
 	var cam: Camera3D = m.game.cam
@@ -21,7 +35,7 @@ func mark(m,where: Vector3,title: String,color: Color,limit: float,clear := true
 		return
 	var screen := cam.unproject_position(where)
 	if get_viewport_rect().has_point(screen):
-		tags.append([screen,title+("   %.1f m"%(distance/Size.K)).replace(".",","),color])
+		tags.append([Lens.behind(screen,size),title+("   %.1f m"%(distance/Size.K)).replace(".",","),color])
 
 func display(m,id: int):
 	var w: Dictionary = m.state
@@ -65,7 +79,7 @@ func display(m,id: int):
 		Item.ASTRAL:
 			mark(m,m.watchman.eyes(w),"Wache · "+("abgelenkt" if w.talk>0 else "wach"),VIOLET,14,false)
 			mark(m,m.gala.venn_at(w),"Venn",VIOLET,14,false)
-			mark(m,w.kade.at+Size.UP*1.56,"Kade · "+("abgelenkt" if w.kade.distracted>0 else "wach"),VIOLET,14,false)
+			mark(m,w.kade.at+Size.UP*1.56,"Kade · "+("verletzt" if w.kade.out else ("betäubt" if w.kade.stun>0 else ("abgelenkt" if w.kade.distracted>0 else "wach"))),VIOLET,14,false)
 			for i in m.wardrobe.attendants.size():
 				mark(m,m.wardrobe.attendants[i].position+Size.UP*1.5,"Personal",VIOLET,14,false)
 			for peer in m.game.runners:
@@ -79,36 +93,40 @@ func display(m,id: int):
 			if not w.unlocked:
 				mark(m,m.venue.gate.position,"Manabarriere",VIOLET,14,false)
 	queue_redraw()
+	names.queue_redraw()
 
 func _draw():
 	if mode==Item.ASTRAL:
 		draw_rect(Rect2(Vector2.ZERO,size),Color("481f724f"))
 	elif mode in [Item.SCOUT,Item.DECK]:
 		draw_rect(Rect2(Vector2.ZERO,size),Color("056c871f"))
+
+func label():
+	if mode in [Item.SCOUT,Item.DECK]:
 		# Between the parts of the display along the edges.
 		for x in [382,size.x-382]:
 			for y in [100,size.y-124]:
 				var pos := Vector2(x,y)
-				draw_line(pos,pos+Vector2.RIGHT*signf(size.x/2-x)*46,ICE,2)
-				draw_line(pos,pos+Vector2.DOWN*signf(size.y/2-y)*46,ICE,2)
-	var font := ThemeDB.fallback_font
+				names.draw_line(pos,pos+Vector2.RIGHT*signf(size.x/2-x)*46,ICE,1.6,true)
+				names.draw_line(pos,pos+Vector2.DOWN*signf(size.y/2-y)*46,ICE,1.6,true)
 	var used := []
 	for tag in tags:
 		var point: Vector2 = tag[0]
 		var tint: Color = tag[2]
-		draw_arc(point,13,0,TAU,32,tint,2,true)
+		names.draw_arc(point,10,0,TAU,40,tint,1.5,true)
 		if mode==Item.ASTRAL:
 			for j in 4:
-				draw_circle(point,24+j*9,Color(tint,0.08))
-		var width := font.get_string_size(tag[1],HORIZONTAL_ALIGNMENT_LEFT,-1,15).x+20
-		var pos := Vector2(clampf(point.x+22,8,size.x-width-8),clampf(point.y-51,84,size.y-150))
-		var rect := Rect2(pos,Vector2(width,30))
+				names.draw_arc(point,18+j*8,0,TAU,40,Color(tint,0.36-0.08*j),1.2,true)
+		var width := face.get_string_size(tag[1],HORIZONTAL_ALIGNMENT_LEFT,-1,16).x
+		var pos := Vector2(clampf(point.x+22,30,size.x-width-30),clampf(point.y-44,96,size.y-150))
+		var rect := Rect2(pos,Vector2(width,24))
 		for other in used:
 			if rect.intersects(other):
-				rect.position.y = other.end.y+4
+				rect.position.y = other.end.y+2
 		if rect.end.y>size.y-110:
 			continue
 		used.append(rect)
-		draw_line(point,rect.get_center(),Color(tint,0.67),1.5)
-		draw_rect(rect,Color("071523ee"))
-		draw_string(font,rect.position+Vector2(10,20),tag[1],HORIZONTAL_ALIGNMENT_LEFT,-1,15,tint)
+		var foot := Vector2(clampf(point.x,rect.position.x,rect.end.x),rect.end.y)
+		if foot.distance_to(point)>12:
+			names.draw_line(point+(foot-point).normalized()*10,foot,Color(tint,0.7),1.2,true)
+		names.draw_string(face,rect.position+Vector2(0,18),tag[1],HORIZONTAL_ALIGNMENT_LEFT,-1,16,tint)

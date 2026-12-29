@@ -61,7 +61,7 @@ func trip(name: String,from: int,to: int,allowed: bool,keys := ["ride"]):
 	m.transit.board(1,r)
 	expect(m.focus(1,r.aim)=="ride",title+" focus")
 	if name=="freight":
-		w.cars[name].next = to
+		keys = presses(name,from,to)
 	for key in keys:
 		choose(key,r.aim)
 	expect((w.cars[name].target==to)==allowed,title+" authorization")

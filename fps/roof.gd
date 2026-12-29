@@ -86,6 +86,8 @@ static func indoors(at: Vector3) -> bool:
 func pane(pos: Vector3, size: Vector3, frail := false):
 	var body = s.solid(pos,size,DARK)
 	body.set_meta("stuff",s.Matter.GLASS)
+	if size.y<minf(size.x,size.z):
+		body.set_meta("flat",true)
 	body.get_child(1).material_override = glass if indoors(pos) else outer
 	if frail:
 		s.panes.append({body=body,size=size})
@@ -213,21 +215,15 @@ func deck():
 	roof_markings()
 	# The northern terrace. The ladder stands in its corner between the wall of
 	# the kitchen and the end of the staff corridor and leads through the gap in
-	# the parapet. A doorway next to it opens the corridor.
+	# the parapet. The staff comes here through the kitchen.
 	s.lay(s.solid(Vector3(14.75,-0.1,-16.75),Vector3(22,0.2,5.5),RIB),RIB,s.RAIN)
 	s.barrier(Vector3(3.75,0,-14.05),Vector3(3.75,0,-19.55),3.2,0.1,"42556a",[[-18,-16,2.4]])
-	s.barrier(Vector3(3.7,0,-14),Vector3(6.35,0,-14),3.2,0.1,DARK,[[5.1,6.28,2.3]])
-	for post in [5.1,6.28]:
-		rod(s,Vector3(post,0,-14),Vector3(post,2.3,-14),0.065,GOLD,true)
-	s.solid(Vector3(5.69,2.51,-14),Vector3(1.32,0.42,0.14),DARK)
-	s.sign_at(s,"TERRASSE   /   ↑ DACH",Vector3(5.69,2.51,-13.92),0,0.105,CYAN)
-	s.things.word("staff",Vector3(5.69,2.51,-14.07),180,0.9)
 	for gate in [3.75,25.75]:
 		for edge_z in [-16,-18]:
 			rod(s,Vector3(gate,0,edge_z),Vector3(gate,2.4,edge_z),0.065,GOLD,true)
 		s.solid(Vector3(gate,2.61,-17),Vector3(0.14,0.42,2),DARK)
 	# The side of the kitchen belongs to the staff, the others to the guests.
-	s.sign_at(s,"TERRASSE",Vector3(3.67,2.61,-17),-PI/2,0.13,CYAN)
+	s.sign_at(s,"TERRASSE   /   ↑ DACH",Vector3(3.67,2.61,-17),-PI/2,0.105,CYAN)
 	s.things.word("kitchen",Vector3(3.82,2.6,-17),90,1.1)
 	s.things.word("garden",Vector3(25.68,2.61,-17),-90,1.0)
 	s.things.word("terrace",Vector3(25.82,2.61,-17),90,1.1)
@@ -258,7 +254,9 @@ func terrace_front():
 	s.things.word("terrace",Vector3(17,2.61,-13.93),0,1.4)
 	s.things.word("salon",Vector3(17,2.61,-14.07),180,1.4)
 	var c := CANOPY.get_center()
-	pane(c,Vector3(CANOPY.size.x,0.05,CANOPY.size.z))
+	# One pane between two beams. A shot breaks it, then it rains glass.
+	for i in 5:
+		pane(Vector3(CANOPY.position.x+CANOPY.size.x*(i+0.5)/5,c.y,c.z),Vector3(CANOPY.size.x/5,CANOPY.size.y,CANOPY.size.z),true)
 	for i in 6:
 		var beam := CANOPY.position.x+CANOPY.size.x*i/5
 		s.block(s,Vector3(beam,c.y-0.07,c.z),Vector3(0.06,0.1,CANOPY.size.z),RIB)

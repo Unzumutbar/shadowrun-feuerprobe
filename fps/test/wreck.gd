@@ -19,6 +19,7 @@ func run():
 		await fresh()
 		materials()
 		await panes()
+		await canopy()
 		await tough()
 		await lamps()
 		await door()
@@ -72,7 +73,7 @@ func materials():
 	var spots := [["Putz",Vector3(9.5,0,-7.9),Vector2(0,0)],["Stein",Vector3(9.5,0,-7.2),Vector2(0.25,-0.9)],
 		["Metall",Vector3(-4.6,0,4.4),Vector2(3.0,-0.18)],["Stein",Vector3(-1.6,-480,-3),Vector2(1.5,0)],
 		["Glas",Vector3(15,4,-12.2),Vector2(0,0)],["Holz",Vector3(15.2,0,12.4),Vector2(PI+0.09,0.0)],
-		["Stoff",Vector3(9.4,4,4),Vector2(PI-0.08,-0.44)]]
+		["Stoff",Vector3(23.5,4,4.1),Vector2(PI-0.08,-0.44)]]
 	for spot in spots:
 		stand(spot[1],spot[2])
 		var hit: Dictionary = m.combat.trace(m,m.gear.eyes(m,1),Combat.direction(spot[2]),true)
@@ -128,6 +129,22 @@ func panes():
 	verify(doors>12 and through>=16,"runners walk through empty frames, %d of %d ways"%[through,2*doors])
 	verify(bad.is_empty(),"nobody falls where a pane may break: %s"%[bad])
 	verify(loud>1.5,"steps on shards are loud: %.1f"%loud)
+
+# The glass roof above the doors of the salon. Whoever shoots at it from below
+# finds the shards on the floor of the terrace.
+func canopy():
+	var before := count("pane")
+	var over := Vector3(17,2.98,-15.6)
+	stand(Vector3(17.3,0,-17.4),Vector2.ZERO)
+	await ticks(2)
+	var look := toward(m.gear.eyes(m,1),over)
+	stand(Vector3(17.3,0,-17.4),look)
+	var hit := fire(look,false)
+	verify(hit.kind=="wall" and hit.stuff==Matter.GLASS and count("pane")==before,"the canopy is glass and holds a pulse")
+	hit = fire(look)
+	await ticks(110)
+	var shards: Array = m.wreck.litter.keys().filter(func(at): return at.y==0 and at.x>=28 and at.x<40 and at.z>=-35 and at.z<-27)
+	verify(count("pane")==before+1 and hit.broken.size()==1 and shards.size()>5,"a round breaks one pane of it, shards on %d squares below"%shards.size())
 
 func tough():
 	stand(Vector3(15,4,-12.2),Vector2.ZERO)
@@ -219,8 +236,10 @@ func smoke():
 	w.alarm = false
 	stand(at+Vector3(0.2,0.1,0),Vector2.ZERO)
 	await ticks(4)
+	game.runners[1].low = true
 	game.ui.run_hud(m,1,game.look,game.runners)
 	verify(game.ui.hud.sheet.sneak.get("smoke",false),"the eye says so")
+	game.runners[1].low = false
 	for i in 200:
 		m.smoke.step(m,0.1)
 	await ticks(3)

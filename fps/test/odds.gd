@@ -110,10 +110,8 @@ func threats(id: int,far: float) -> Array:
 	var m = game.mission
 	var w: Dictionary = m.state
 	var list := []
-	if m.response.on_site(w):
-		for i in 2:
-			if m.response.able(w,i):
-				list.append(["guard",i,m.response.position(w,i)+Size.UP*1.2])
+	for i in m.response.hunters(w):
+		list.append(["guard",i,m.response.position(w,i)+Size.UP*1.2])
 	for which in w.drones:
 		var d: Dictionary = w.drones[which]
 		if which<Drones.STAFF and Drones.awake(d) and (which!=0 or d.target!=0 or d.at.distance_to(eye(id))<9):
@@ -219,6 +217,8 @@ func escape(count: int,how: String,chance: int,slow: float,fast: float) -> Array
 		w.opening = 1.0
 		m.escalate(6)
 	m.unlock(true)
+	# How much of it is Kade?
+	w.kade.out = "alone" in OS.get_cmdline_user_args()
 	if "careful" in OS.get_cmdline_user_args():
 		# As if they crouched below the light barriers.
 		w.sensor_time = 999.0
@@ -262,7 +262,7 @@ func escape(count: int,how: String,chance: int,slow: float,fast: float) -> Array
 					m.put_down(game.runners[id].body.position)
 			if w.carrier!=id:
 				busy = fight(id,lethal)
-			elif not threats(id,reach(lethal)).is_empty() and ids.size()>1 and w.team.target==id and charged(id):
+			elif not threats(id,reach(lethal)).is_empty() and ids.size()>1 and id in [w.team.target,w.kade.target] and charged(id):
 				m.put_down(game.runners[id].body.position)
 			if p.shock>0:
 				continue
@@ -304,5 +304,5 @@ func escape(count: int,how: String,chance: int,slow: float,fast: float) -> Array
 			ride = LIFT
 			for id in ids:
 				w.people[id].grace = LIFT+1
-	var out: int = w.team.crew.filter(func(g): return g.out).size()
+	var out: int = (w.team.crew+[w.kade]).filter(func(g): return g.out).size()-int("alone" in OS.get_cmdline_user_args())
 	return [clock,tally.downs,tally.hits,tally.shocks,w.alert,out,tally.pulses,tally.shots,clock>=240,m.response.on_site(w)]

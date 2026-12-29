@@ -9,14 +9,14 @@ const GLASS = preload("res://glass.gdshader")
 const PLAIN := Color("b7ada0")
 # Too flat or too small for a shadow of its own. So is whatever begins like this.
 const FLAT := ["rug_","bathmat","notebook","glass_wine","rune_circle","tag_","ad_","neon_","sign_","escape","poster_","roster",
-	"pinboard","stripes","strip","clock","tv","sconce","pic_","relief_","deco_","plaque_","cocktail",
+	"pinboard","stripes","strip","clock","tv","sconce","pic_","relief_","deco_","plaque_","cocktail","flute",
 	"g_cover","g_clover","g_moss","g_grass","g_pebbles","g_orchid","g_shroom","g_lily","g_ivy","g_vine","g_bridge","g_sun",
 	"g_fern","g_reed","g_wall","g_rock_","g_lamp","word_","aro_"]
 # Nobody sees these from the other end of the building.
 const SMALL := {bottle=22.0,glass_wine=16.0,notebook=18.0,fruit=26.0,vase=34.0,flowers=34.0,towel_dispenser=30.0,
 	sign_volt=30.0,sign_laser=30.0,sign_cold=30.0,sign_gas=30.0,sign_helmet=30.0,sign_stop=30.0,sign_fire=30.0,
-	escape110=30.0,escape111=30.0,escapeP2=30.0,clock=34.0,bathmat=26.0,extinguisher=30.0,coffee_machine=30.0,beer_tap=26.0,
-	cocktail=20.0,shaker=20.0,g_cover=24.0,g_clover=24.0,g_moss=22.0,g_grass=22.0,g_pebbles=18.0,g_shroom=22.0,g_orchid=24.0}
+	escape110=30.0,escape111=30.0,escapeP2=30.0,clock=34.0,bathmat=26.0,extinguisher=30.0,extinguisher_plate=30.0,stash_box=24.0,coffee_machine=30.0,beer_tap=26.0,
+	cocktail=20.0,shaker=20.0,flute=16.0,g_cover=24.0,g_clover=24.0,g_moss=22.0,g_grass=22.0,g_pebbles=18.0,g_shroom=22.0,g_orchid=24.0}
 static var shapes := {}
 var stage
 var wares := ShaderMaterial.new()
@@ -41,6 +41,9 @@ func setup(s):
 	panes.shader = GLASS
 	for paint in [wares,panes]:
 		paint.set_shader_parameter("pictures",load("res://model/pictures.svg"))
+	if s.plan.has("roof"):
+		var bower: Array = s.plan.roof.garden
+		wares.set_shader_parameter("bower",Vector4(bower[0],bower[1],bower[0]+bower[2],bower[1]+bower[3]))
 	s.enlist("wares",wares)
 	s.enlist("panes",panes)
 

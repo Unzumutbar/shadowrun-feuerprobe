@@ -1,7 +1,13 @@
 extends RefCounted
 
-# One out-and-back patrol takes a minute. Every fourth trip is a transport.
+# One out-and-back patrol takes a minute. Every fourth trip is a transport. As
+# soon as the guests leave he runs to Dr. Venn and brings her to the winter
+# garden. After an alarm he then hunts the crew. He sees, walks and gets hurt by
+# the rules of the response team, but he has a target and a trigger of his own.
 const Balance = preload("res://balance.gd")
+const Combat = preload("res://combat.gd")
+const Paths = preload("res://paths.gd")
+const Response = preload("res://response.gd")
 const Size = preload("res://size.gd")
 const Wardrobe = preload("res://wardrobe.gd")
 const Senses = preload("res://senses.gd")
@@ -10,6 +16,9 @@ const TRIP := 60.0
 const PERIOD := 240.0
 const WARNING := 20.0
 const HEAD := Size.UP*1.52
+enum Duty {ROUND, RESCUE, ESCORT, HUNT}
+const CLOSE := 1.35 # So near Dr. Venn goes with him,
+const BEHIND := 1.1 # and so far he stays behind her.
 # Two people could be the head of security, every run has one of them. They look,
 # walk and talk in their own way and follow the same rules.
 enum {MAN, TROLL}
@@ -22,10 +31,13 @@ const ROUNDS := [
 const CARD := [Vector3(0.235,0.915,0.115),Vector3(0.395,1.11,0.17)]
 const FACE := [Size.UP*1.75,Size.UP*2.33]
 const NAME := [2.16,2.9]
+const BODY := [[0.34,1.93,1.15,1.6],[0.5,2.64,1.6,2.1]] # Radius, height, on one knee, neck.
+const HOLD := [1.0,1.4] # The same pistol is made in two sizes.
 const ASK := ["„Sie stehen nicht auf meiner Liste. Helfen Sie mir, das zu klären.“","„Ich hätte gern Ihren Namen. Und dann den richtigen.“"]
 const GREET := ["„Ich habe niemanden mit Ihrer Beschreibung auf der Liste. Das muss nichts heißen.“","„Bitte, bleiben Sie. Ich setze mich nicht dazu, die Stühle hier sind nicht für mich gebaut.“"]
 const CLEARED := ["„Danke. Damit ist das geklärt.“","„Sehr freundlich. Ich wünsche Ihnen einen angenehmen Abend.“"]
 const KNOWN := ["„Den Kanal habe ich gerade erst geprüft.“","„Zweimal an einem Abend? Ich bitte Sie.“"]
+const AFTER := ["„Dr. Venn ist in Sicherheit. Nun zu Ihnen, meine Herrschaften.“","„Dr. Venn ist in Sicherheit. Es tut mir leid, aber jetzt komme ich zu Ihnen.“"]
 static var choice := -1 # The host draws lots. Tests say who comes.
 var patrol: Curve3D
 var actor: Person
@@ -35,13 +47,34 @@ var venue
 var kind := -1
 var moment := 0.0 # Until the next twitch, sip or hand at the ear.
 var busy := 0.0
+# Memory of the host: what he wants to look at, and whether he has left his round.
+var places := []
+var wait := 0.0
+var wide := false
+var count := -1
+var stamp := Vector3.INF
+var astray := false
+var full: float = Balance.kade_health[0]
+# Only on this screen.
+var gun: MeshInstance3D
+var beam: MeshInstance3D
+var noticed := 0
+var kick := 0.0
+var trigger := 0.0
+var stride := 0
+var slope := 0.0
+var low := false
+var fresh := true
 
 func _init(s,place,w: Dictionary):
 	stage = s
 	venue = place
 	become(cast())
-	w.kade = {kind=kind,at=patrol.get_point_position(0),yaw=PI,clock=0.0,hold=0.0,distracted=0.0,cooldown=0.0}
+	w.kade = {kind=kind,at=patrol.get_point_position(0),yaw=PI,clock=0.0,hold=0.0,distracted=0.0,cooldown=0.0,
+		duty=Duty.ROUND,target=0,aim=0.0,hunt=false,stun=0.0,worn=0,mend=0.0,found=0.0,out=false,health=full}
 	actor.position = w.kade.at
+	beam = s.block(s,Vector3.ZERO,Vector3(0.012,0.012,1),"ff4b3a",true)
+	beam.visible = false
 
 # Both have the same chance. Feuerprobe.exe -- kade=troll or kade=mensch asks for one.
 static func cast() -> int:
@@ -63,6 +96,9 @@ func become(who: int):
 		actor.transform = before.transform
 		before.free()
 	actor.grip = [0.2,0.2]
+	actor.thick = [0.16,0.17][kind]
+	gun = stage.things.single(actor,"pistol")
+	gun.hide()
 	caption = venue.caption(actor,"KADE",NAME[kind],0.14,stage.GOLD)
 	moment = 4.0
 	busy = 0.0
@@ -77,34 +113,56 @@ func announce(m,line: String):
 	for id in m.state.people:
 		m.notice(id,line)
 
+# Where the clock wants him to be, and which way he looks there.
+func along(k: Dictionary) -> Array:
+	var fraction := fmod(k.clock,TRIP)/TRIP
+	var distance := patrol.get_baked_length()*(1-absf(2*fraction-1))
+	var delta := patrol.sample_baked(distance+0.12)-patrol.sample_baked(distance-0.12)
+	return [patrol.sample_baked(distance),atan2(-delta.x,-delta.z)+(PI if fraction>=0.5 else 0.0)]
+
+# From wherever he is he joins his round at the closest place.
+func rejoin(k: Dictionary):
+	astray = true
+	var share := patrol.get_closest_offset(k.at*Vector3(1,0,1))/patrol.get_baked_length()/2
+	k.clock = (floorf(k.clock/TRIP)+(share if fmod(k.clock,TRIP)<TRIP/2 else 1-maxf(share,0.0001)))*TRIP
+
+# One tick on the round, or on the way back to it.
+func tread(m,dt: float) -> bool:
+	var k: Dictionary = m.state.kade
+	if astray:
+		var spot: Vector3 = along(k)[0]
+		if k.at.distance_to(spot)>0.6:
+			m.response.advance(m,Response.CHIEF,spot,Balance.team_back,dt)
+			return false
+		k.at = k.at.move_toward(spot,dt*Balance.team_back)
+		astray = k.at.distance_to(spot)>0.02
+		return false
+	k.clock = fmod(k.clock+dt,PERIOD)
+	var spot := along(k)
+	k.at = spot[0]
+	k.yaw = spot[1]
+	return true
+
 func move(m,dt: float):
 	var w: Dictionary = m.state
 	var k: Dictionary = w.kade
-	k.cooldown = maxf(0,k.cooldown-dt)
 	k.hold = maxf(0,k.hold-dt)
 	k.distracted = maxf(0,k.distracted-dt)
 	if k.hold>0 or k.distracted>0:
 		return
 	var before: float = k.clock
-	k.clock = fmod(before+dt,PERIOD)
+	if not tread(m,dt):
+		return
 	var depart := PERIOD-TRIP
 	if before<depart-WARNING and k.clock>=depart-WARNING and available(w):
 		announce(m,"Funk · Kade holt gleich die Keycard an der Ausgabe ab.")
 	if before<depart and k.clock>=depart and available(w):
 		w.escorted = true
-		announce(m,"Funk · Kade trägt die Keycard durch Foyer und Salon zum Sammlerlift.")
+		announce(m,"Funk · Kade trägt die Keycard durch Foyer und Salon zum Kabinettlift.")
 	elif k.clock<before and w.escorted:
 		w.escorted = false
 		w.card = m.card_home
 		announce(m,"Funk · Keycard zurück im Eventbüro.")
-	var fraction := fmod(k.clock,TRIP)/TRIP
-	var progress := 1-absf(2*fraction-1)
-	var distance := patrol.get_baked_length()*progress
-	k.at = patrol.sample_baked(distance)
-	var delta := patrol.sample_baked(distance+0.12)-patrol.sample_baked(distance-0.12)
-	k.yaw = atan2(-delta.x,-delta.z)+(PI if fraction>=0.5 else 0.0)
-	if w.escorted:
-		w.card = k.at+CARD[k.kind].rotated(Vector3.UP,k.yaw)*Size.K
 	if m.lights.tend(m,k.at)!="":
 		k.hold = maxf(k.hold,1.4)
 		for id in w.people:
@@ -112,13 +170,45 @@ func move(m,dt: float):
 				m.notice(id,"Kade schaltet das Licht wieder ein.")
 
 func step(m,dt: float):
-	move(m,dt)
+	var w: Dictionary = m.state
+	var k: Dictionary = w.kade
+	k.cooldown = maxf(0,k.cooldown-dt)
+	for id in m.game.runners:
+		w.people[id].clearance = maxf(0,w.people[id].clearance-dt)
+	grow(m,k)
+	Combat.mend(k,dt)
+	decide(m)
+	if k.out or k.stun>0:
+		k.target = 0
+		k.aim = 0.0
+	else:
+		match k.duty:
+			Duty.ROUND: move(m,dt)
+			Duty.RESCUE: fetch(m,dt)
+			Duty.ESCORT: escort(m,dt)
+			Duty.HUNT: hunt(m,dt)
+	if w.escorted:
+		w.card = k.at+CARD[k.kind].rotated(Vector3.UP,k.yaw)*Size.K
+	question(m,dt)
+
+# A larger crew meets a tougher man, also when somebody joins later.
+func grow(m,k: Dictionary):
+	var most: float = Balance.crew(Balance.kade_health,m.game.runners.size())
+	if not k.out and most!=full:
+		k.health = maxf(1,k.health+most-full)
+		full = most
+
+# Asks people on the gala whom he does not trust. Afterwards nobody has time for it.
+func question(m,dt: float):
 	var w: Dictionary = m.state
 	var k: Dictionary = w.kade
 	var forward := Vector3.FORWARD.rotated(Vector3.UP,k.yaw)
 	for id in m.game.runners:
 		var p: Dictionary = w.people[id]
-		p.clearance = maxf(0,p.clearance-dt)
+		if k.duty!=Duty.ROUND or k.stun>0 or k.out:
+			p.question = 0.0
+			p.reported = false
+			continue
 		var pos: Vector3 = m.game.runners[id].body.position
 		var delta: Vector3 = pos-k.at
 		var seen: bool = k.distracted<=0 and p.down<=0 and p.phase=="" and p.vehicle=="" and p.transit<=0 and Size.on(0,pos) and forward.dot(delta.normalized())>0.48 and delta.length()<Senses.reach(Balance.sight_kade,Senses.visibility(m,id))
@@ -149,18 +239,189 @@ func report(m,id: int,distance: float):
 	m.escalate(1,m.game.runners[id].body.position)
 	m.notice(id,"Kade funkt dein Gesicht durch · +1 Alert" if p.face else "Kade meldet deine Kleidung · +1 Alert")
 
+# ---- After the guests have left
+
+func hunting(w: Dictionary) -> bool:
+	return w.kade.duty==Duty.HUNT and not w.kade.out
+
+func patience(m) -> float:
+	return Balance.crew(Balance.kade_aim,m.game.runners.size())
+
+# Doors open for him as soon as he leaves his round.
+func movers(w: Dictionary) -> Array:
+	return [w.kade.at] if w.kade.duty!=Duty.ROUND and w.kade.stun<=0 and not w.kade.out else []
+
+func decide(m):
+	var w: Dictionary = m.state
+	var duty: int = w.kade.duty
+	if w.gala.evac<0 or w.kade.out or duty==Duty.HUNT or m.response.practice or m.jump.practice:
+		return
+	if m.gala.moving(w):
+		if duty==Duty.ROUND:
+			turn_to(m,Duty.RESCUE)
+	elif w.alarm:
+		turn_to(m,Duty.HUNT)
+		announce(m,"Funk · Kade · "+AFTER[w.kade.kind])
+	elif duty!=Duty.ROUND:
+		turn_to(m,Duty.ROUND)
+
+func turn_to(m,duty: int):
+	var k: Dictionary = m.state.kade
+	k.merge({duty=duty,hold=0.0,distracted=0.0},true)
+	m.response.minds[Response.CHIEF] = Response.blank()
+	rejoin(k)
+
+# As fast as he can to Dr. Venn. She stays down until he is there.
+func fetch(m,dt: float):
+	var w: Dictionary = m.state
+	var goal: Vector3 = m.gala.venn_at(w)-m.gala.EYES
+	if w.kade.at.distance_to(goal)>CLOSE:
+		m.response.advance(m,Response.CHIEF,goal,Balance.kade_rush,dt)
+		return
+	if w.gala.lead<0:
+		w.gala.lead = w.gala.clock
+	turn_to(m,Duty.ESCORT)
+
+# Right behind her, between her and the hall.
+func escort(m,dt: float):
+	var w: Dictionary = m.state
+	var k: Dictionary = w.kade
+	var goal: Vector3 = m.gala.trail(w,BEHIND)
+	if k.at.distance_to(goal)>CLOSE*1.5:
+		m.response.advance(m,Response.CHIEF,goal,Balance.kade_rush,dt)
+		return
+	k.at = k.at.move_toward(goal,Balance.kade_rush*dt)
+	Response.face(k,m.gala.venn_at(w)-m.gala.EYES-k.at,dt,7)
+
+func hunt(m,dt: float):
+	var k: Dictionary = m.state.kade
+	var seen := prey(m)
+	if seen!=k.target:
+		k.target = seen
+		k.aim = 0.0
+	if seen!=0:
+		engage(m,seen,dt)
+		return
+	learn(m)
+	if places.is_empty():
+		tread(m,dt)
+	else:
+		search(m,dt)
+	m.lights.tend(m,k.at)
+
+# The closest runner in sight. He stays with one as long as he can.
+func prey(m) -> int:
+	var k: Dictionary = m.state.kade
+	var best := 0
+	var nearest := INF
+	for id in m.game.runners:
+		var gap: float = 0.0 if id==k.target else k.at.distance_to(m.game.runners[id].body.position)
+		if gap<nearest and m.response.sees(m,Response.CHIEF,id):
+			nearest = gap
+			best = id
+	return best
+
+func engage(m,id: int,dt: float):
+	var k: Dictionary = m.state.kade
+	var pos: Vector3 = m.game.runners[id].body.position
+	m.tip(pos)
+	astray = true
+	Response.face(k,pos-k.at,dt,6)
+	if k.at.distance_to(pos)>Balance.team_keep:
+		m.response.advance(m,Response.CHIEF,pos,Balance.kade_close,dt,true)
+	if m.gear.protected_by_crew(m,pos):
+		k.aim = 0.0
+		return
+	k.aim += dt
+	if k.aim<patience(m):
+		return
+	k.aim = 0.0
+	m.rescue.hit(m,id,"Kade trifft",k.at+Size.UP*(1.4 if k.kind==MAN else 1.9)+Vector3.FORWARD.rotated(Vector3.UP,k.yaw)*0.6)
+	if m.state.people[id].down>0:
+		# Threat stopped. He looks for the others.
+		k.target = 0
+		give_up(m)
+
+func give_up(m):
+	places.clear()
+	m.state.kade.hunt = false
+	count = m.state.clue.count
+	stamp = m.state.clue.at
+	rejoin(m.state.kade)
+
+# Somebody has noticed the crew. The guards look at the place itself, he takes
+# what lies next to it.
+func learn(m):
+	var w: Dictionary = m.state
+	var clue: Dictionary = w.clue
+	if clue.age>Balance.team_memory or Paths.area(clue.at)!=Paths.TOWER or (clue.count==count and clue.at.distance_to(stamp)<=2.5):
+		return
+	var team: bool = m.response.on_site(w) and (m.response.able(w,0) or m.response.able(w,1))
+	var beside: Array = m.paths.around(clue.at,1) if team else []
+	look_at(w,[clue.at] if beside.is_empty() else beside,Balance.team_search,true)
+
+func look_at(w: Dictionary,list: Array,time: float,around: bool):
+	places = list
+	wait = time
+	wide = around
+	count = w.clue.count
+	stamp = w.clue.at
+	w.kade.hunt = true
+	astray = true
+
+# Go there, look around, then check the corners next to it.
+func search(m,dt: float):
+	var k: Dictionary = m.state.kade
+	var found: bool = m.response.advance(m,Response.CHIEF,places[0],Balance.kade_chase,dt)
+	if found and not Paths.over(m.response.minds[Response.CHIEF].trip):
+		return
+	k.yaw += dt*1.2
+	wait -= dt
+	if found and wait>0:
+		return
+	wait = Balance.team_search*0.4
+	places = places.slice(1)
+	if places.is_empty() and wide and found:
+		wide = false
+		places = m.paths.around(k.at,2)
+	if places.is_empty():
+		k.hunt = false
+		rejoin(k)
+
+# A strange noise is worth a look, unless somebody is in sight.
+func lure(m,pos: Vector3) -> bool:
+	var w: Dictionary = m.state
+	if not hunting(w) or w.kade.stun>0 or w.kade.target!=0 or w.kade.at.distance_to(pos)>=22:
+		return false
+	look_at(w,[pos],10.0,false)
+	return true
+
+# Shot down. What he had on his belt lies next to him.
+func collapse(m):
+	var w: Dictionary = m.state
+	var k: Dictionary = w.kade
+	k.merge({stun=0.0,hold=0.0,distracted=0.0,target=0,aim=0.0,hunt=false},true)
+	if not w.escorted:
+		return
+	var side: Vector3 = k.at+Vector3(0.75,0.3,0).rotated(Vector3.UP,k.yaw)
+	w.escorted = false
+	w.dropped = true
+	w.card = m.landing(side if m.visible_between(k.at+Vector3.UP*0.3,side) else k.at)+Vector3.UP*0.12
+
+# ---- Runners
+
 func focus(m,id: int,aim: Vector2) -> String:
 	var w: Dictionary = m.state
 	var k: Dictionary = w.kade
-	# Whoever talks to the troll looks up.
-	if not m.nearby(id,k.at+HEAD,2.8,aim) and not m.nearby(id,k.at+FACE[k.kind],2.8,aim):
+	# Whoever talks to the troll looks up, and down to whoever kneels.
+	if k.out or not [HEAD,FACE[k.kind],Size.UP*0.9].slice(0,3 if k.stun>0 else 2).any(func(at): return m.nearby(id,k.at+at,2.8,aim)):
 		return ""
-	if k.distracted>0:
-		var delta: Vector3 = m.game.runners[id].body.position-k.at
-		if w.escorted and delta.length()<1.65 and Vector3.BACK.rotated(Vector3.UP,k.yaw).dot(delta.normalized())>0.5:
-			return "pickpocket"
-		return ""
-	return "kade"
+	if k.duty==Duty.ROUND and k.distracted<=0 and k.stun<=0:
+		return "kade"
+	# While he looks for somebody else he does not feel a hand at his belt.
+	var delta: Vector3 = m.game.runners[id].body.position-k.at
+	var behind: bool = Vector3.BACK.rotated(Vector3.UP,k.yaw).dot(delta.normalized())>0.5
+	return "pickpocket" if w.escorted and delta.length()<1.65 and (k.stun>0 or behind and k.target!=id) else ""
 
 func interact(m,id: int,key: String,here: String) -> bool:
 	var w: Dictionary = m.state
@@ -204,14 +465,105 @@ func draw(m):
 	if k.kind!=kind:
 		become(k.kind)
 	var dt: float = m.game.get_physics_process_delta_time()
+	var before := actor.position
 	actor.chase(k.at,k.yaw,dt,m.game.mode!="join")
-	actor.watch(m,4.5)
-	gestures(k,dt,k.hold>0 or k.distracted>0 or w.done)
+	var way := actor.position-before
+	var flat := Vector2(way.x,way.z).length()
+	slope = lerpf(slope,clampf(way.y/flat,-1,1) if flat>dt and flat<1 else 0.0,1-exp(-10*dt))
+	actor.slope = slope
+	stand(m,k,dt)
+	if k.duty==Duty.ROUND and not low:
+		actor.watch(m,4.5)
+		gestures(k,dt,k.hold>0 or k.distracted>0 or w.done)
+	else:
+		fight(m,k,dt)
 	if w.escorted:
 		# It hangs upright from the belt, below the jacket.
 		var belt: Transform3D = actor.now[actor.bone.card]
 		m.card.global_transform = actor.global_transform*belt*Transform3D(Basis(Vector3.BACK,Vector3.RIGHT,Vector3.UP)*0.6,Vector3(0.012,-0.08,0))
 	caption.text = "KADE" + ("   /   KEYCARD" if w.escorted else "") + ("   ·   FUNK" if k.distracted>0 else "")
+	caption.modulate = Color("ff8f7a" if k.duty==Duty.HUNT and not k.out else stage.GOLD)
+	fresh = false
+
+# On his feet, on one knee or on the floor, and what is heard of it.
+func stand(m,k: Dictionary,dt: float):
+	var down: bool = k.stun>0 or k.out
+	if down and not low and not fresh:
+		m.game.sound.at("fall",k.at,-2 if kind==TROLL else -5)
+	low = down
+	actor.kneel = float(down) if fresh else move_toward(actor.kneel,float(down),dt*(3.4 if down else 1.6))
+	actor.fell = float(k.out) if fresh else move_toward(actor.fell,float(k.out),dt*2.2)
+	if actor.parts.has("glass"):
+		# Nobody runs with a glass of champagne.
+		var held: bool = k.duty==Duty.ROUND and not down
+		if actor.parts.glass.visible and not held and not fresh:
+			m.game.sound.at("glass_small",k.at,-4)
+		actor.parts.glass.visible = held
+	var now := floori(actor.phase/PI)
+	if now!=stride and k.duty!=Duty.ROUND and actor.pace>1 and not down:
+		m.game.sound.at(m.floor_at(k.at),k.at,(-3 if kind==TROLL else -8)+minf(3,actor.pace-1.5))
+	stride = now
+
+# With the pistol in his hand. The man takes both hands to aim, the troll one.
+func fight(m,k: Dictionary,dt: float):
+	var w: Dictionary = m.state
+	var s: float = actor.size
+	var arm: float = actor.span("_r",0)+actor.span("_r",1)
+	var root: Vector3 = actor.rest.arm_r
+	var left: Vector3 = actor.rest.arm_l
+	actor.lift = 0.0
+	actor.gaze = Vector3.INF
+	kick = maxf(0,kick-dt*6)
+	if k.target!=noticed:
+		noticed = k.target
+		if noticed==m.game.multiplayer.get_unique_id():
+			m.game.sound.play("lock",-9,0)
+	elif k.target!=0 and k.aim<trigger-1:
+		kick = 1.0
+	trigger = k.aim
+	gun.visible = k.duty in [Duty.ESCORT,Duty.HUNT]
+	beam.visible = false
+	if low:
+		moment -= dt
+		if moment<0 and not k.out:
+			moment = randf_range(0.5,1.4)
+			actor.jerk = 1.0
+		# A fist on the floor, the other arm on the knee.
+		if not k.out:
+			actor.press(1,Vector3(root.x*0.95,0.11*s,-0.36*s),Vector3(-0.15,-0.6,-0.8),Vector3(-0.9,0,0.3),0.9,Vector3(1,0.2,0.5))
+			actor.press(0,Vector3(-0.12*s,0.60*s,-0.42*s),Vector3(0.75,-0.1,-0.6),Vector3(0,-1,0.1),0.3,Vector3(-1,0.1,0.2))
+	elif k.target!=0 and m.game.runners.has(k.target):
+		var pos: Vector3 = m.game.runners[k.target].body.position
+		var tall: bool = not w.people[k.target].low
+		actor.gaze = pos+Size.UP*(1.62 if tall else 1.0)
+		var line := (actor.to_local(pos+Size.UP*(1.15 if tall else 0.8))-root*Vector3(0.5,1,1)).normalized()
+		line = line.rotated(Vector3.RIGHT,0.16*kick)
+		var at := root*Vector3(0.45 if kind==MAN else 0.8,1,1)+line*arm*(0.80-0.10*kick)
+		actor.press(1,at,line,Vector3(-1,0,0),0.95,Vector3(0.9,-0.8,0.2))
+		if kind==MAN:
+			actor.press(0,at+Vector3(-0.075,-0.045,-0.005),Vector3(0.55,0.05,-0.83),Vector3(0.80,0.10,0.55),0.9,Vector3(-0.9,-0.8,0.2))
+	elif k.duty==Duty.ESCORT:
+		# One hand at her back.
+		actor.gaze = m.gala.curator.position+Size.UP*1.6
+		actor.press(0,left+Vector3(0.25,-0.14,-0.78)*arm,Vector3(0.2,0.25,-0.95),Vector3(0.1,-0.35,-0.9),0.1,Vector3(-0.8,-0.7,0.2))
+		actor.press(1,root+Vector3(-0.05,-0.72,-0.34)*arm,Vector3(-0.1,-0.75,-0.65),Vector3(-1,0,0.1),0.95,Vector3(0.8,-0.2,0.7))
+	elif k.duty==Duty.HUNT:
+		var fast := smoothstep(2.4,3.4,actor.pace)
+		var beat := 0.10*arm*sin(actor.phase)*fast
+		actor.press(1,root+Vector3(-0.26,-0.50,-0.52).lerp(Vector3(-0.08,-0.52,-0.50),fast)*arm+Vector3(0,absf(beat)*0.3,beat),Vector3(-0.12,-0.42,-0.9).lerp(Vector3(-0.1,0.1,-1),fast),Vector3(-1,0,0),0.95,Vector3(0.8,-0.6,0.5))
+		if kind==MAN and fast<0.5:
+			actor.press(0,root+Vector3(-0.42,-0.56,-0.50)*arm,Vector3(0.60,-0.30,-0.74),Vector3(0.75,0.15,0.6),0.9,Vector3(-0.9,-0.7,0.3))
+	var size: Vector3 = Vector3.ONE*HOLD[kind]
+	if k.out:
+		# It lies beside him.
+		gun.transform = gun.transform.interpolate_with(Transform3D(Basis.from_euler(Vector3(0,0.9,PI/2)).scaled_local(size),Vector3(root.x+0.42*s,0.03,0.25*s)),1-exp(-9*dt))
+	else:
+		gun.transform = actor.fist(1)*Transform3D(Basis.from_scale(size),Vector3(-0.012,0.012,-0.085)*HOLD[kind])
+	if k.target!=0 and m.game.runners.has(k.target) and not low:
+		Response.point(m,beam,muzzle(),k.target,k.aim/patience(m))
+
+func muzzle() -> Vector3:
+	return gun.global_transform*Vector3(0,0.055,-0.22)
 
 # Old implants: hands and shoulders jerk now and then. The man has a wire in his
 # ear, the troll a glass of champagne. Both listen to the radio when it calls.
@@ -248,10 +600,27 @@ func gestures(k: Dictionary,dt: float,standing: bool):
 
 func hint(w: Dictionary) -> Array:
 	var k: Dictionary = w.kade
-	var zone := "im Foyer" if k.at.z>7 else ("an der Ausgabe" if k.at.x<6 else ("im Salon" if k.at.x<25 else "in der Galerie"))
-	return ["KEYCARD","Kade trägt sie bei sich, gerade "+zone,k.at+HEAD,"Mit einem Beleg anfordern oder ihn ablenken und von hinten nehmen."]
+	var help := "Mit einem Beleg anfordern oder ihn ablenken und von hinten nehmen."
+	if k.duty!=Duty.ROUND:
+		help = "Betäubt ihn, dann ist sie frei. Oder nehmt sie unbemerkt von hinten."
+	return ["KEYCARD","Kade trägt sie bei sich, gerade "+whereabouts(k.at),k.at+HEAD,help]
 
-func hud(ui,w: Dictionary,p: Dictionary,action: String):
+static func whereabouts(at: Vector3) -> String:
+	if at.y>6:
+		return "auf dem Dach"
+	if at.y>2:
+		return "auf 112"
+	if at.y< -2:
+		return "auf 110" if at.y> -6 else "im Treppenhaus"
+	if at.z< -10.5 and at.x>25.75:
+		return "im Wintergarten"
+	return "im Foyer" if at.z>7 else ("an der Ausgabe" if at.x<6 else ("im Salon" if at.x<25 else "in der Galerie"))
+
+func hud(m,ui,id: int,action: String):
+	var w: Dictionary = m.state
+	var p: Dictionary = w.people[id]
+	if w.kade.stun>0 and not w.done and w.kade.at.distance_to(m.game.runners[id].body.position)<12:
+		ui.fact("Kade betäubt",ui.CALM,w.kade.stun)
 	if p.question>0:
 		ui.more("Kade fragt nach. Nachweis zeigen oder aus seinem Blick gehen.")
 	elif p.clearance>0:
@@ -265,6 +634,6 @@ func hud(ui,w: Dictionary,p: Dictionary,action: String):
 		var proven := Wardrobe.proof(w,p)
 		var answer := "Keycard anfordern" if w.escorted and w.alert<4 else "Freigabe erbitten"
 		ui.ask("KADE",GREET[w.kade.kind]+"\n"+("Beleg vorhanden." if proven else "Es fehlt: "+Wardrobe.missing(p)),
-			[["1",answer if proven else "Ohne Beleg bluffen (+1 Alert)"],["2","Funk ablenken"],["3","Zurück"]])
+			[["1",answer if proven else "Ohne Beleg bluffen (+1 Alert)"],["2","Funk ablenken"],["3","Zurück"]],w.kade.at+Size.UP*1.25)
 	elif action=="pickpocket":
-		ui.hint("Keycard unbemerkt nehmen")
+		ui.hint("Keycard nehmen" if w.kade.stun>0 else "Keycard unbemerkt nehmen")

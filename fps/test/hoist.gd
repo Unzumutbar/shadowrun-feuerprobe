@@ -17,6 +17,7 @@ func run():
 	physics_frame.connect(measure)
 	match kind:
 		"rope":
+			await listed()
 			await rides()
 			await halts()
 			await crew()
@@ -102,6 +103,79 @@ func rides():
 		verify(pos().distance_to(berth(way[1]))<0.02 and w.alert==0,"stands on the landing")
 		smooth("Rope")
 
+func key(code: Key):
+	var event := InputEventKey.new()
+	event.physical_keycode = code
+	event.pressed = true
+	game._unhandled_input(event)
+
+# Where a row appears behind the bent lens.
+func row(i: int) -> Vector2:
+	var hud = game.ui.hud
+	return hud.Lens.before(hud.picker.places()[i].get_center(),hud.size)
+
+func point(at: Vector2,button := MOUSE_BUTTON_NONE):
+	var event: InputEventMouse = InputEventMouseMotion.new() if button==MOUSE_BUTTON_NONE else InputEventMouseButton.new()
+	event.position = at
+	if button!=MOUSE_BUTTON_NONE:
+		event.button_index = button
+		event.pressed = true
+	game._unhandled_input(event)
+
+# The list of stops takes a click, a number, the arrows and the wheel.
+func listed():
+	await restart()
+	var m = game.mission
+	var picker = game.ui.hud.picker
+	put(Vector3(-5.24,0,-7.25))
+	await physics_frame
+	turn_to(Vector3(-5.4,0.95,-6.665))
+	key(KEY_E)
+	await physics_frame
+	await physics_frame
+	var rows: Array = game.ui.hud.sheet.pick.rows
+	var look: Vector2 = game.look
+	verify(picker.open and rows.size()==6 and rows.filter(func(r): return r.ready).size()==5 and not rows[2].ready,"E lists every stop at once, all but the one somebody stands on")
+	point(row(4))
+	var seen: int = picker.at
+	point(row(2))
+	verify(seen==4 and picker.at==4 and game.look==look and game.axis()==Vector2.ZERO,"the pointer lights a row up, runner and view stand still")
+	key(KEY_UP)
+	key(KEY_UP)
+	verify(picker.at==1,"the arrows skip the own storey")
+	key(KEY_ESCAPE)
+	await physics_frame
+	verify(not picker.open and m.state.people[1].choice=="" and not game.ui.panel.visible,"Esc only closes the list")
+	for way in [["a click",4,-444],["a number",5,-480],["the arrows",3,-4]]:
+		put(Vector3(-5.24,0,-7.25))
+		await physics_frame
+		turn_to(Vector3(-5.4,0.95,-6.665))
+		key(KEY_E)
+		await physics_frame
+		await physics_frame
+		match way[1]:
+			4: point(row(4),MOUSE_BUTTON_LEFT)
+			5: key(KEY_6)
+			3:
+				while picker.at<3:
+					key(KEY_DOWN)
+				while picker.at>3:
+					key(KEY_UP)
+				key(KEY_ENTER)
+		await physics_frame
+		verify(m.hoist.rides.has(1) and m.hoist.rides[1].to==way[2] and not picker.open,"%s leads to %s"%[way[0],m.stairs.name_at(way[2])])
+		if way[1]==4:
+			await within(2.5,func(): return false)
+			point(Vector2.ZERO,MOUSE_BUTTON_WHEEL_DOWN)
+			verify(m.hoist.rides[1].to==-480,"on the rope the wheel leads on to P2")
+			key(KEY_5)
+			verify(m.hoist.rides[1].to==-444,"and a number back to the lobby")
+			key(KEY_1)
+			verify(m.hoist.rides[1].to==-444,"what has gone past stays where it is")
+		await restart()
+		picker = game.ui.hud.picker
+		m = game.mission
+
 # Any storey can be reached, on the way down and on the way up.
 func halts():
 	await restart()
@@ -136,10 +210,13 @@ func halts():
 	r.axis = Vector2.ZERO
 	await within(1,func(): return false)
 	verify(ride.v>8,"and lets go again")
-	game.send_action("next_stop")
-	verify(ride.to==-480,"4 leads on to P2")
-	game.send_action("next_stop")
-	verify(ride.to==-444,"and back to the ground floor")
+	game.send_action("stop_-480")
+	verify(ride.to==-480,"on the way another stop can be chosen")
+	game.send_action("stop_-444")
+	verify(ride.to==-444,"and the first one again")
+	game.send_action("stop_0")
+	game.send_action("stop_-60")
+	verify(ride.to==-444,"but none that has gone past, and none that is no stop")
 	game.send_action("brake")
 	verify(await within(8,arrived) and pos().y<level-8,"off at "+m.stairs.name_at(pos().y))
 	smooth("Slow ride")
@@ -193,7 +270,7 @@ func outage():
 	w.people[1].drag = 7
 	turn_to(Vector3(-5.4,-39.05,-6.665))
 	game.send_action("hoist")
-	game.send_action("bluff")
+	game.send_action("stop_-444")
 	verify(w.hoist.is_empty(),"nobody takes an injured partner along the rope")
 	game.peer_left(7)
 
@@ -368,12 +445,7 @@ func team(hosting: bool):
 	await create_timer(0.4).timeout
 	game.send_action("hoist")
 	await wait_for(func(): return m.state.people[own].choice=="hoist",3)
-	while m.state.people[own].stop!=-444 and failures<9:
-		var before: int = m.state.people[own].stop
-		game.send_action("next_stop")
-		if not await wait_for(func(): return m.state.people[own].stop!=before,2):
-			failures += 1
-	game.send_action("bluff")
+	game.send_action("stop_-444")
 	verify(await wait_for(func(): return m.hoist.rides.size()==4,6),"four on the ropes at the same time")
 	if slot==1:
 		# One of them gets off on the way and tries a door.

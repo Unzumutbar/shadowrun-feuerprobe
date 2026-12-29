@@ -124,8 +124,9 @@ func warm_up():
 	weapon.hands.show()
 	for i in 4:
 		await get_tree().process_frame
-	mission.veyrath.warm(Vector3.INF)
+	# Whoever was that quick already plays another mission.
 	if mode.is_empty():
+		mission.veyrath.warm(Vector3.INF)
 		weapon.hands.hide()
 		effects.reset()
 		# Guards and drones have to know the ways. Later missions take this over.
@@ -155,6 +156,8 @@ func prefer():
 	sound.volume(settings.values.volume)
 	air.mix(settings.values.music,settings.values.around)
 	style.choose(roundi(settings.values.quality))
+	ui.hud.glass.steady = settings.values.flicker<1
+	ui.hud.glass.simplify(settings.values.quality<1)
 	ui.refresh(self)
 	# Time stands still in the pause menu, the picture still shows the change.
 	if mode=="solo" and ui.panel.visible:
@@ -491,6 +494,8 @@ func add_runner(id: int, slot: int, pos := Vector3(-1.6,0,-1.05)):
 func _unhandled_input(event: InputEvent):
 	if mode.is_empty() or marker.typing():
 		return
+	if not ui.panel.visible and (ui.hud.picker.takes(event) or ui.hud.answers.takes(event)):
+		return
 	if event.is_action_pressed("ui_cancel"):
 		if ui.panel.visible:
 			capture()
@@ -498,6 +503,10 @@ func _unhandled_input(event: InputEvent):
 			pause_menu()
 		return
 	if ui.panel.visible:
+		return
+	# The last shots of a run do not close its result.
+	if ui.hud.over>1 and event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
+		pause_menu()
 		return
 	if event is InputEventMouseMotion:
 		# Counted in screen pixels, so the window size does not change the speed.
@@ -524,9 +533,13 @@ func _unhandled_input(event: InputEvent):
 		else:
 			marker.press()
 		return
+	if event is InputEventKey and event.physical_keycode==KEY_TAB:
+		if connected and not event.echo:
+			ui.hud.reveal(event.pressed)
+		return
 	if event is InputEventKey and event.pressed and not event.echo:
-		if connected and not mission.training and event.physical_keycode in [KEY_Q,KEY_C]:
-			send_action("kit_q" if event.physical_keycode==KEY_Q else "kit_c")
+		if connected and not mission.training and event.physical_keycode in [KEY_Q,KEY_C,KEY_T]:
+			send_action({KEY_Q:"kit_q",KEY_C:"kit_c",KEY_T:"kit_t"}[event.physical_keycode])
 			return
 		if connected and not mission.training and event.physical_keycode in [KEY_SPACE,KEY_R,KEY_H,KEY_X]:
 			match event.physical_keycode:
@@ -558,19 +571,19 @@ func _unhandled_input(event: InputEvent):
 			prefer()
 		elif connected and event.physical_keycode==KEY_F:
 			use_door()
-		elif connected and event.physical_keycode==KEY_TAB:
-			ui.hud.open = not ui.hud.open
 		elif connected and event.physical_keycode in [KEY_E,KEY_1,KEY_2,KEY_3,KEY_4,KEY_G,KEY_O]:
-			var id := multiplayer.get_unique_id()
-			var action := mission.focus(id,gaze)
-			match event.physical_keycode:
-				KEY_1: action = "bluff"
-				KEY_2: action = "divert"
-				KEY_3: action = "cancel"
-				KEY_4: action = "next_stop"
-				KEY_G: action = "drop_case"
-				KEY_O: action = "open_case"
-			send_action(action)
+			var key: int = event.physical_keycode
+			if key==KEY_G:
+				send_action("drop_case")
+			else:
+				send_action(ui.hud.Answers.KEYS.get(key,mission.focus(multiplayer.get_unique_id(),gaze)))
+
+# Somebody who moves stays in view while the mouse has something else to do.
+func face(at: Vector3,dt: float):
+	var way: Vector3 = at-mission.gear.eyes(mission,multiplayer.get_unique_id())
+	var gap := Vector2(angle_difference(gaze.x,atan2(-way.x,-way.z)),asin(way.normalized().y)-gaze.y)
+	look += gap*(1-exp(-9*dt))
+	look.y = clampf(look.y,-1.52,1.45)
 
 func send_action(action: String):
 	if mode=="join":
@@ -620,7 +633,10 @@ func shot_seen(id: int, lethal: bool, point: Vector3, normal: Vector3, target: V
 	var kind: String = Combat.KINDS[target.x]
 	var out := target.z&2!=0
 	if kind=="guard":
-		mission.response.figures[target.y].hit()
+		if target.y==mission.response.CHIEF:
+			mission.kade.actor.jerk = 1.0
+		else:
+			mission.response.figures[target.y].hit()
 	if kind=="drone" and lethal and out:
 		effects.blast(mission.drones.shown(mission.state,target.y))
 	if id==multiplayer.get_unique_id():
@@ -751,7 +767,7 @@ func marked(id: int):
 		sound.play("lock",-9,0)
 
 func axis() -> Vector2:
-	if ui.panel.visible or marker.typing():
+	if ui.panel.visible or marker.typing() or ui.hud.picker.open:
 		return Vector2.ZERO
 	return Vector2(int(Input.is_physical_key_pressed(KEY_D))-int(Input.is_physical_key_pressed(KEY_A)),
 		int(Input.is_physical_key_pressed(KEY_S))-int(Input.is_physical_key_pressed(KEY_W))).limit_length()
@@ -1192,7 +1208,7 @@ func _physics_process(dt: float):
 		me.axis = axis().rotated(view.swerve.x)
 		me.aim = gaze
 		var space := Input.is_physical_key_pressed(KEY_SPACE)
-		spent = space and (spent or ui.panel.visible or marker.typing())
+		spent = space and (spent or ui.panel.visible or marker.typing() or ui.hud.picker.open)
 		me.hop = (space or leap) and not spent
 		leap = false
 		me.low = Input.is_physical_key_pressed(KEY_CTRL) and not marker.typing()

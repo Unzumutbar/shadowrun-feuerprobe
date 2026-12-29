@@ -89,8 +89,7 @@ func shuttles():
 			var from: int = trip[1+i]
 			var to: int = trip[2-i]
 			await enter_lift(name)
-			await select_stop(name,to)
-			game.send_action("ride")
+			drive(name,to)
 			if name=="gondola" or (name=="glass" and from==0):
 				game.send_action("bluff")
 			await within(4,func(): return cab.left>0)
@@ -186,8 +185,7 @@ func luggage():
 	game.send_action("drop_case")
 	var case_at: Vector3 = w.bag-cab.stops[2]
 	m.rescue.fall(m,7)
-	await select_stop("freight",0)
-	game.send_action("ride")
+	drive("freight",0)
 	await within(2,func(): return car("freight").remaining>0)
 	await within(2.2,func(): return false)
 	verify(m.transit.shown(w,w.bag).distance_to(cab.body.position+case_at)<0.001 and cab.body.position.y< -60,"case lies in the moving cabin")
@@ -438,8 +436,7 @@ func pair(hosting: bool):
 	verify(await wait_for(func(): return game.runners[mate].car=="freight",9),"both on board")
 	await create_timer(0.5).timeout
 	if not hosting:
-		await select_stop("freight",0)
-		game.send_action("ride")
+		drive("freight",0)
 	verify(await wait_for(func(): return cab.left>0,6),"cabin leaves for both")
 	var outside := 0.0
 	var start := Time.get_ticks_msec()

@@ -13,6 +13,14 @@ const TITLES := {
 }
 const OFFICE := Vector3(1.5,0,2.8)
 const CLIMB := 4.0
+# The ducts start here and hang below the ceiling. Every wall on the way has a
+# gap for them: how far it is from the start, and half its thickness.
+const SLOTS := {staff_void=Vector3(-4.06,0,2.8),store_void=Vector3(1.5,0,-4.22)}
+const WALLS := {staff_void=[[1.31,0.06]],store_void=[[2.12,0.07],[4.22,0.07]]}
+const TOP := Vector3(0,3.2,0)
+const RIM := 2.38 # Lower edge of a duct.
+const BOX := 0.55 # Half the length of the box at each end.
+const LIFT := 2.86 # The eyes of whoever crawls.
 var cargo: Cargo
 var panels := {}
 var exits := {}
@@ -20,6 +28,8 @@ var trays := {}
 var slots := {}
 var lights := {}
 var tags := {}
+var flap: MeshInstance3D # Above the office. It opens from the inside.
+var gap := 0.0
 
 func _init(s,garage,w: Dictionary,boxes: Cargo):
 	cargo = boxes
@@ -64,25 +74,38 @@ func terminal(s,key: String,at: Vector3,yaw: float,label: String):
 	trays[key] = panel+front*(0.07 if hatch else 0.23)-Vector3.UP*0.37
 	exits[key] = at+front*(1.39 if not hatch else 1.2)
 
+# Closed ducts of sheet metal, see tools/things/crawl.cjs. Each begins in a box
+# with an open hatch, both end in the same one above the office.
 func ceiling(s):
-	slots = {staff_void=Vector3(-4.06,0,2.8),store_void=Vector3(1.5,0,-4.22)}
+	slots = SLOTS
+	var things = s.things
+	things.put("crawl_corner",OFFICE+TOP)
+	flap = things.single(s,"crawl_flap",OFFICE+Vector3(0,RIM,0.404))
 	for key in CRAWL:
 		var start: Vector3 = slots[key]
 		var axis := start.direction_to(OFFICE)
-		var across := axis.cross(Vector3.UP)
-		var mid := (start+OFFICE)/2
+		var turn := atan2(axis.x,axis.z)
+		var basis := Basis(Vector3.UP,turn)
+		var yaw := rad_to_deg(turn)
 		var length := start.distance_to(OFFICE)
 		panels[key] = start+Vector3.UP*2.35
 		exits[key] = OFFICE
-		s.block(s,mid+Vector3.UP*2.38,axis*(length-1)+across.abs()+Vector3.UP*0.08,s.INK)
-		for k in [-1,1]:
-			var side: Vector3 = mid+across*k*0.5
-			s.block(s,side+Vector3.UP*2.81,axis*length+across.abs()*0.06+Vector3.UP*0.82,s.STEEL)
-			s.block(s,side+Vector3.UP*2.55,axis*length+across.abs()*0.08+Vector3.UP*0.03,s.ICE,true)
-			s.block(s,panels[key]+across*k*0.5,axis+across.abs()*0.065+Vector3.UP*0.09,s.GOLD,true)
-		var angle := -PI/2 if key=="staff_void" else 0.0
-		s.sign_at(s,"↑    EVENT   /   111",panels[key]+axis*0.51-Vector3.UP*0.12,angle,0.105,s.ICE)
-		s.light(mid+Vector3.UP*2.78,s.ICE,0.52,3.8)
+		things.put("crawl_box",start+TOP,yaw)
+		# The door of the hatch hangs behind it, steps of webbing beside it.
+		things.add("crawl_flap",Transform3D((basis*Basis(Vector3.RIGHT,-1.47)).scaled_local(Vector3.ONE*s.Furniture.Size.K),start+basis*Vector3(0,RIM,0.404)))
+		things.put("crawl_strap",start+basis*Vector3(0.375,RIM,0),yaw+90)
+		# Every stretch ends at a wall or at a box.
+		var from := BOX
+		for wall in WALLS[key]+[[length-BOX,0.0]]:
+			var count := maxi(1,roundi((wall[0]-from)/1.05))
+			var piece: float = (wall[0]-from)/count
+			for i in count:
+				things.put("crawl_run",start+TOP+axis*(from+(i+0.5)*piece),yaw,things.PLAIN,Vector3(1,1,piece))
+			for k in ([-1,1] if wall[1]>0 else []):
+				things.put("crawl_collar",start+TOP+axis*(wall[0]+k*wall[1]),yaw+(0 if k>0 else 180))
+			from = wall[0]
+		things.veil(start+axis*(length-BOX)/2+Vector3.UP*(RIM+TOP.y)/2,(axis*(length+BOX)+basis.x.abs()+Vector3.UP*(TOP.y-RIM)).abs())
+		s.light((start+OFFICE)/2+Vector3.UP*2.78,s.ICE,0.52,3.8)
 		s.light(start+Vector3.UP*2.08,s.GOLD,0.64,2.8)
 
 func focus(m,id: int,aim: Vector2) -> String:
@@ -191,12 +214,15 @@ func simulate(m,id: int,r: Dictionary) -> bool:
 	if p.transit<0.7 and not m.maintenance.landing_free(m,id,p.target):
 		p.transit = 0.7
 		m.notice(id,"Ausstieg belegt.")
-	var t: float = 1-p.transit/CLIMB
-	var up: Vector3 = Vector3.UP*(2.82-m.game.EYE)
-	var pos: Vector3 = p.origin.lerp(slots[p.route]+up,smoothstep(0,0.18,t))
-	pos = pos.lerp(OFFICE+up,smoothstep(0.18,0.82,t))
-	r.body.position = pos.lerp(OFFICE,smoothstep(0.83,1,t))
+	r.body.position = way(p,1-p.transit/CLIMB,LIFT-m.game.EYE)
 	return true
+
+# Below the hatch, straight up through it, along the duct and down to the floor.
+static func way(p: Dictionary,t: float,high: float) -> Vector3:
+	var on := clampf((t-0.25)/0.56,0,1)
+	var pos: Vector3 = p.origin.lerp(SLOTS[p.route],smoothstep(0,0.12,t)).lerp(OFFICE,(on+smoothstep(0,1,on))/2)
+	pos.y = lerpf(p.origin.y,high,smoothstep(0.08,0.26,t))*(1-smoothstep(0.83,1,t))
+	return pos
 
 func arrive(m,id: int,p: Dictionary):
 	var body: CharacterBody3D = m.game.runners[id].body
@@ -222,8 +248,16 @@ func step(m,dt: float):
 			w.waiting_tags[w.parcel.to] = true
 		w.parcel = {}
 
-func draw(s,w: Dictionary):
+func draw(m):
+	var s = m.scene
+	var w: Dictionary = m.state
 	cargo.follow(w,1.0/60)
+	# Somebody pushes the flap open before they climb down.
+	var pushed: bool = w.people.values().any(func(peer): return peer.route in CRAWL and 1-peer.transit/CLIMB>0.66)
+	if pushed and gap==0:
+		m.game.sound.at("clank",OFFICE+Vector3.UP*RIM,-13)
+	gap = move_toward(gap,float(pushed),m.game.get_physics_process_delta_time()*(3.2 if pushed else 1.7))
+	flap.rotation.x = -1.5*(gap*gap if not pushed else smoothstep(0,1,gap))
 	for key in lights:
 		var busy: bool = not w.parcel.is_empty() and w.parcel.to==key
 		tags[key].visible = key in w.waiting_tags
@@ -240,7 +274,7 @@ func hud(ui,w: Dictionary,p: Dictionary,action: String) -> bool:
 	var room := "Platz für eine Person" if key in RIDES and not meal else ("60 × 60 cm" if meal else "40 × 40 cm · nur Gegenstände")
 	ui.order([title,TITLES[key],Vector3.INF,room])
 	if moving and key=="crate":
-		ui.fact(cargo.stage_text(w))
+		ui.gauge(cargo.stage_text(w))
 		if w.crate.climb>=1 and not w.crate.out and not (cargo.loaded(w) and w.cars.freight.remaining>0):
 			ui.hint("Aussteigen","3")
 	elif moving:

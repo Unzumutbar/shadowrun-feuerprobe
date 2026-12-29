@@ -14,6 +14,7 @@ const WIDTH := 1280 # Pixels of the picture.
 var game
 var folder := ""
 var marks := []
+var done := 0 # Highest number among the finished marks.
 var pins := [] # Their nodes, in the same order.
 var start := {} # First corner while the key is held.
 var held := 0.0
@@ -213,7 +214,7 @@ static func drawn(box: Array) -> Dictionary:
 func add(from: Dictionary,to: Dictionary):
 	var own: int = game.multiplayer.get_unique_id()
 	var r: Dictionary = game.runners[own]
-	var mark := {nr=1,art="Bereich" if to else "Punkt",ort=game.mission.zone(game.mission.state.people[own],r.body.position),notiz="",
+	var mark := {nr=done+1,art="Bereich" if to else "Punkt",ort=game.mission.zone(game.mission.state.people[own],r.body.position),notiz="",
 		punkt=plain(from.at),flaeche=plain(from.normal),getroffen=from.what,auge=plain(from.eye),blick=[snappedf(game.look.x,0.001),snappedf(game.look.y,0.001)],
 		zeit=Time.get_datetime_string_from_system(false,true),modus=game.mode,stand=edition()}
 	for other in marks:
@@ -309,15 +310,18 @@ func recall():
 		node.queue_free()
 	pins.clear()
 	marks.clear()
-	var path := folder.path_join("markierungen.json")
-	if FileAccess.file_exists(path):
-		var data = JSON.parse_string(FileAccess.get_file_as_string(path))
-		if data is Array:
-			for mark in data:
-				# Numbers come back as fractions.
-				mark.nr = int(mark.nr)
-				marks.append(mark)
-				pin(mark)
+	# Finished marks lie in a folder beside this one, their numbers stay taken.
+	done = stored(folder+"-erledigt").reduce(func(high,mark): return maxi(high,int(mark.nr)),0)
+	for mark in stored(folder):
+		# Numbers come back as fractions.
+		mark.nr = int(mark.nr)
+		marks.append(mark)
+		pin(mark)
+
+static func stored(place: String) -> Array:
+	var path := place.path_join("markierungen.json")
+	var data = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
+	return data if data is Array else []
 
 # ---- Display
 

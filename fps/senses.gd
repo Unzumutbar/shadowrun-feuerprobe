@@ -57,6 +57,8 @@ static func watchers(m,id: int) -> Array:
 		return list
 	if p.question>0:
 		list.append({name="KADE",at=w.kade.at+Size.UP*1.5,share=p.question/Balance.kade_report})
+	if w.kade.target==id and w.kade.aim>0:
+		list.append({name="KADE",at=m.response.shown(w,m.response.CHIEF)+Size.UP*1.5,share=w.kade.aim/m.kade.patience(m)})
 	if w.team.target==id and w.team.aim>0:
 		var pos: Vector3 = m.game.runners[id].body.position
 		var guards := [0,1].filter(func(i): return m.response.able(w,i)).map(func(i): return m.response.shown(w,i))

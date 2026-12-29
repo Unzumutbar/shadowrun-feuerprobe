@@ -19,12 +19,13 @@ func run():
 	print("RESULT look failures=",failures)
 	quit(1 if failures else 0)
 
-# Boxes that a player can see, single or packed, and the calls to draw them.
+# All boxes, single or packed, and the calls to draw what is shown right now.
 func census() -> Vector2i:
 	var boxes := 0
 	var calls := 0
 	for node in game.stage.find_children("*","GeometryInstance3D",true,false):
-		calls += 1
+		if node.is_visible_in_tree():
+			calls += 1
 		if node is MeshInstance3D and node.mesh is BoxMesh:
 			boxes += 1
 		elif node is MultiMeshInstance3D and node.multimesh.mesh is BoxMesh:

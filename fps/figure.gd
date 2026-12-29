@@ -30,8 +30,8 @@ const NAPE := Vector3(0,-0.22,0.27)
 const CLIMB := Vector3(0,-0.2,0.16)
 const PILLOW := Vector3(0,-0.25,0.14)
 # Stances without a floor below the feet.
-const ALOFT := ["ladder","rope","canopy","fall","sit","vault"]
-const FLAT := ["lying","fall"]
+const ALOFT := ["ladder","rope","canopy","fall","sit","vault","crawl"]
+const FLAT := ["lying","fall","crawl"]
 # Distance of the body from a ladder and from a rope.
 const LADDER := 0.34
 const ROPE := 0.22
@@ -501,6 +501,8 @@ static func clasp(kind: String,side: float) -> Array:
 			return [Vector3(-side*0.2,-0.45,-0.87),Vector3(0,-0.87,0.4),0.15]
 		"drag":
 			return [Vector3(0,-0.75,-0.66),Vector3(-side,0,0),1.1]
+		"crawl":
+			return [Vector3(-side*0.15,-0.1,-0.98),Vector3(0,-1,0.1),0.2]
 	return [Vector3(side*0.5,-0.85,-0.1),Vector3(-side,0,-0.5),0.45]
 
 func arrange(dt: float,aim: float,pace: float,share: float):
@@ -665,6 +667,13 @@ func shape(kind: String) -> PackedVector3Array:
 				Vector3(0.44,0.3,-0.34),Vector3(0.6,0.44,-0.14),
 				prop,Vector3(0.6,0.82,-0.05),
 				Vector3.ZERO,Vector3(0,0.42,0)])
+		"crawl":
+			# On forearms and knees, one hand and the other knee go ahead.
+			var pull := 0.17*sin(climb*TAU/0.95)
+			return PackedVector3Array([Vector3(0,0.31,0),Vector3(-1.46,0.05*signf(pull)*absf(pull),0),
+				Vector3(-0.2,0.05,0.64+pull),Vector3(0.2,0.05,0.64-pull),
+				Vector3(-0.2,0.06,-0.95+pull),Vector3(0.2,0.06,-0.95-pull),
+				Vector3(0,far,0.92),Vector3(0,1.15,0)])
 		"drag":
 			return PackedVector3Array([Vector3.ZERO,Vector3.ZERO,Vector3.ZERO,Vector3.ZERO,
 				Vector3(-0.17,0.55,-0.46),Vector3(0.17,0.55,-0.46),Vector3.ZERO,Vector3.ZERO])

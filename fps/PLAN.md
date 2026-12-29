@@ -1,6 +1,6 @@
 # Plan: Look, Third Person, HUD, Drohnen und Veyrath
 
-Stand 29.12.2026, **alle 16 Etappen sind gebaut.** Was jetzt noch fehlt, könnt nur ihr prüfen: der Spieltest zum Balancing, die Mischung mit Kopfhörern, die erste Steam-Runde mit deinem Bruder und der Test auf vier PCs, mit dem M6 beginnt. Eine Liste dafür steht am Ende von Etappe 16. Die Wünsche, die während Etappe 6 dazukamen, sind seit dem Start von Etappe 7 in die Reihenfolge eingeplant. Mit Etappe 9 kamen Springen, das echte Treppenhaus und das Balancing dazu, nach Etappe 14 die Runden über Steam.
+Stand 29.12.2026, **alle 17 Etappen sind gebaut**, ebenso alle Markierungen bis Nummer 48. Zuletzt kamen Wände und Türen im Personalflur und auf 112, und alle Gespräche lassen sich jetzt auch mit der Maus führen. Die Gespräche stehen bei Etappe 17, die Markierungen als sechste Runde bei Etappe 9. Die von außen verspiegelten Fenster sind auf deinen Wunsch wieder entfernt. Was noch fehlt, könnt nur ihr prüfen: der Spieltest zum Balancing, die Mischung mit Kopfhörern, die erste Steam-Runde mit deinem Bruder und der Test auf vier PCs, mit dem M6 beginnt. Eine Liste dafür steht am Ende von Etappe 16. Die Wünsche, die während Etappe 6 dazukamen, sind seit dem Start von Etappe 7 in die Reihenfolge eingeplant. Mit Etappe 9 kamen Springen, das echte Treppenhaus und das Balancing dazu, nach Etappe 14 die Runden über Steam.
 
 ## Deine Wünsche und wo sie landen
 
@@ -9,7 +9,7 @@ Stand 29.12.2026, **alle 16 Etappen sind gebaut.** Was jetzt noch fehlt, könnt 
 | Third-Person-Ansicht | 2 |
 | Eigener Körper beim Blick nach unten in First Person | 3 |
 | Grafische Updates | 1, 8 |
-| HUD mit Schleichanzeige, Sichtbarkeit, Entdeckung | 4 |
+| HUD mit Schleichanzeige, Sichtbarkeit, Entdeckung | 4, neu gezeichnet in 17 |
 | Skulpturen, Kunstwerke, Möbel | 8 |
 | Objekte auf einen Blick erkennbar, zum Beispiel Badewanne, Dusche, Toilette, Bett und Herd | 8 |
 | Spiegel, Wanddeko und eine leichte Reflexion im Glasaufzug | 8 |
@@ -28,6 +28,14 @@ Stand 29.12.2026, **alle 16 Etappen sind gebaut.** Was jetzt noch fehlt, könnt 
 | Treppenhaus über alle Etagen, mit Abkürzung, angedeuteten Türen und einem Easter Egg | 13 |
 | Betäubungsimpuls ist zu stark, Balancing | 14 |
 | Multiplayer über Steam mit dem Trick über „Spacewar“ | 15 |
+| Kade greift bei Alarm ein | Markierung 29, steht bei Etappe 9 |
+| Anzeige weniger voll und atmosphärischer | 17 |
+| Eine Aufgabe für den leeren Raum auf 112: Klimazentrale und Versteck der Crew | 17 |
+| Zerschossene Feuerlöscher stoßen Rauch aus | 17 |
+| Außenfenster von außen verspiegelt, ohne Wintergarten und Kuppel | 17, auf deinen Wunsch wieder entfernt |
+| Alle Stopps der Seilwinde auf einen Blick, mit Maus und Tastatur wählbar | 13, nachgerüstet am 29.12.2026 |
+| Alle Gespräche und Auswahllisten zusätzlich mit der Maus bedienbar | 17, nachgerüstet am 29.12.2026 |
+| Hochsicherheit auf 110 und Penthouse ab 111 im Treppenhaus erkennbar | Markierung 41, steht bei Etappe 9 |
 
 ## Was schon geprüft ist
 
@@ -62,6 +70,9 @@ Die Schulterkamera zeigt mehr vom Raum und dazu die eigene Figur. An denselben z
 1. **Stil, entschieden am 28.12.2026:** Mit dem Start von Etappe 1 gilt der gezeichnete Neon-Look wie in den Porträts. Ein realistischer Look bräuchte fremde Modelle und Texturen und deutlich mehr Grafikleistung.
 2. **Kade, entschieden am 28.12.2026:** Es gibt ihn als Mensch und als Troll, und jeder Run wählt zufällig eine der beiden Varianten. Der Mensch ist deutlich bulliger als im ersten Entwurf. Beide Entwürfe sind abgenommen, das Bild dazu ist `fps/tools/entwurf/kade_varianten.webp`.
 3. **Easter Egg, Etage entschieden am 29.12.2026:** Es ist die 66. Der Raum ist gebaut und leer, **sein Inhalt ist noch offen**.
+4. **Anzeige, entschieden am 29.12.2026:** Du willst alle neun Vorschläge aus Etappe 17.
+5. **Leerer Raum auf 112, entschieden am 29.12.2026:** eine Kombination aus Klimazentrale und Versteck der Crew.
+6. **Verspiegelte Außenfenster, entschieden am 29.12.2026:** Nein. Sie waren gebaut, haben dir aber nicht gefallen. Die Fenster bleiben von beiden Seiten klar.
 
 ## Reihenfolge
 
@@ -83,10 +94,11 @@ Die Schulterkamera zeigt mehr vom Raum und dazu die eigene Figur. An denselben z
 | 14 | Balancing | Impuls mit vier Ladungen, langsame Notöffnung, alle Werte in einer Datei und in `balance.txt` änderbar | alle davor | **gebaut**, Feinschliff nach deinem Spieltest |
 | 15 | Multiplayer über Steam | Runden übers Internet mit Freundesliste, Einladung oder Code | – | **gebaut**, der Test zwischen zwei Konten steht aus |
 | 16 | Abschluss | Anzeige und Lautstärken aufgeräumt, fertiges Gesamtpaket | alle | **gebaut**, eure Prüfungen stehen aus |
+| 17 | Ruhigere Anzeige und Klimazentrale | Anzeige als AR-Linse, Nebel und Kaltluft vom Pult auf 112, ein Fund der Crew pro Run, Rauch aus zerschossenen Feuerlöschern | – | **gebaut**, dein Eindruck steht aus |
 
 **Warum so:** Die Größe muss vor den Möbeln feststehen, sonst baue ich sie zweimal. Glas und Einrichtung müssen stehen, bevor sie zerbrechen können. Der Klang kommt danach, damit Scherben und Explosion gleich mitklingen. Springen kommt vor dem Treppenhaus, weil Geländer und Schacht dafür passen müssen. Das Balancing steht fast am Ende, denn jede neue Fähigkeit verschiebt das Gleichgewicht.
 
-Der Aufwand ist meine reine Arbeitszeit: Etappe 1 brauchte knapp eine Stunde, Etappe 2 gut eine, Etappe 3 eine Dreiviertelstunde, Etappe 4 knapp eine Stunde, Etappe 5 anderthalb, Etappe 6 gut anderthalb, Etappe 7 gut eine halbe, Etappe 8 samt Pool rund zwei, Etappe 9 samt Markierungen eine, Etappe 10 rund anderthalb, Etappe 11 samt Markierungen knapp zwei, Etappe 12 eine gute, Etappe 13 eineinviertel, Etappe 14 und Etappe 15 je gut eine, Etappe 16 rund eine. Geschätzt waren für die ersten vierzehn 14 bis 22 Stunden, gebraucht habe ich dafür rund siebzehn.
+Der Aufwand ist meine reine Arbeitszeit: Etappe 1 brauchte knapp eine Stunde, Etappe 2 gut eine, Etappe 3 eine Dreiviertelstunde, Etappe 4 knapp eine Stunde, Etappe 5 anderthalb, Etappe 6 gut anderthalb, Etappe 7 gut eine halbe, Etappe 8 samt Pool rund zwei, Etappe 9 samt Markierungen eine, Etappe 10 rund anderthalb, Etappe 11 samt Markierungen knapp zwei, Etappe 12 eine gute, Etappe 13 eineinviertel, Etappe 14 und Etappe 15 je gut eine, Etappe 16 rund eine, Etappe 17 knapp anderthalb. Geschätzt waren für die ersten vierzehn 14 bis 22 Stunden, gebraucht habe ich dafür rund siebzehn.
 
 Jede Etappe endet gleich: automatische Tests bestanden, Bilder zur Ansicht, neue EXE, README ergänzt. Dann spielst du sie an, bevor die nächste beginnt. Beim Bauen laufen nur die Tests, die zur Änderung gehören, die ganze Reihe einmal am Ende.
 
@@ -165,11 +177,11 @@ Der Körper kostet auf der RTX 4080 in Hoch 0,01 ms pro Bild und auf der Prozess
 - Aufrecht bei normalem Licht gelten die bisherigen Sichtweiten. Dunkelheit verkürzt sie auf 40 %, helles Licht verlängert sie um 15 %.
 - **Neu bei normalem Licht:** Ducken verkürzt die Sichtweite jetzt bei allen, bisher nur beim Eingreifteam. Ein Sprint verlängert sie um 15 %.
 
-**Neues HUD**
+**Neues HUD** (seit Etappe 17 anders gezeichnet, die Regeln dahinter gelten weiter)
 
 | Element | Zeigt |
 |---|---|
-| Schleichanzeige unten in der Mitte | Auge mit Sichtbarkeit, darunter Lärm, dazu „Im Dunkeln“, „Halbschatten“ oder „Im Licht“ |
+| Schleichanzeige unten in der Mitte, seit dem 29.12.2026 nur beim Ducken | Auge mit Sichtbarkeit, darunter Lärm, dazu „Im Dunkeln“, „Halbschatten“ oder „Im Licht“ |
 | Entdeckungsbögen um das Fadenkreuz | wer dich bemerkt, aus welcher Richtung und wie weit es ist |
 | Alert-Uhr | sechs Segmente mit Routine, Verdacht, Alarm und Lockdown |
 | Kompassband | Ziel, Mitspieler und Ausgänge mit Entfernung |
@@ -239,7 +251,7 @@ Das Wegnetz entsteht beim ersten Start einer Runde in rund 0,25 s, ein Weg koste
 - **Kade als Mensch:** 1,91 m, sehr breite Schultern, Stiernacken, kantiger Kiefer, kurzes graues Haar, Ohrhörer mit Spiralkabel, anthrazitfarbener Anzug mit Krawattenklammer, freie Unterarme aus Chrom.
 - **Kade als Troll:** knapp 2,60 m, geschwungene Hörner mit Platinringen, gepflegte Hauer, dunkles Haar im Zopf, mitternachtsblauer Anzug mit offenem Hemd und Manschettenknöpfen, Schulterholster, Chromhände, Sektglas.
 - **Zufällige Wahl:** Der Host wählt beim Start jedes Runs eine der beiden Varianten, die Chance ist gleich groß. Alle Spieler sehen dieselbe, auch wer später dazukommt. Mit `Feuerprobe.exe -- kade=troll` oder `kade=mensch` legt der Host sie fest.
-- **Gleiche Regeln:** Sichtweite, Nachweise, Keycard und Taschendiebstahl unterscheiden sich nicht, so wie im Abenteuer. Der Troll geht im Personalflur mittig und hält am Ausgabefenster und am Sammlerlift etwas früher an. Eine Gästegruppe steht jetzt gut einen halben Meter weiter östlich, sie war beiden im Weg. Jede Variante spricht eigene Sätze aus dem Leitfaden.
+- **Gleiche Regeln:** Sichtweite, Nachweise, Keycard und Taschendiebstahl unterscheiden sich nicht, so wie im Abenteuer. Der Troll geht im Personalflur mittig und hält am Ausgabefenster und am Kabinettlift etwas früher an. Eine Gästegruppe steht jetzt gut einen halben Meter weiter östlich, sie war beiden im Weg. Jede Variante spricht eigene Sätze aus dem Leitfaden.
 - **Leben in den Figuren:** Alle blinzeln und sehen den an, der vor ihnen steht. Venn hebt das Glas. Kade zuckt kurz mit Händen und Schultern, greift als Mensch ans Ohr und nippt als Troll am Sekt. Trägt er die Keycard, hängt sie sichtbar an seinem Gürtel.
 - **Runner:** neun Modelle, eins je Vorlage und eins für die freie Wahl. Kessel ist als Zwerg deutlich kleiner, Bastion als Troll größer. Augenhöhe, Tempo und Trefferfläche bleiben für alle gleich. Eine Verkleidung färbt weiterhin nur die Kleidung um.
 - **Alle anderen:** Eingreifteam, Bürowache, Empfang, Personal an den Garderoben und die Besucher auf 112. Die 80 Gäste verteilen sich auf zehn Körperformen, darunter Orks, Trolle, Elfen und Zwerge.
@@ -427,6 +439,82 @@ Aus Nummer 19 ist eine Regel für alle Schriften geworden: In den Räumen für G
 
 Ein Test in der Rolle `gala` hält das fest.
 
+**Vierte Runde: Markierungen 22 bis 32 (22 bis 31 umgesetzt am 29.12.2026)**
+
+| Nr. | Ort | Änderung |
+|---|---|---|
+| 22 | Gala 111 | Die Wand zum Wintergarten reicht jetzt bis zur Decke, und keine Pflanze ragt mehr hindurch. |
+| 23 | Gala 111 | Der Block unter der Freitreppe ist weg, ebenso der gleiche unter der Treppe zum Dach. |
+| 24 | Skycab-Lobby 112 | Ein Wartebereich mit rundem Samtsofa, Champagnerkühler, Gläserpyramide und Häppchen, Messingfernrohr und Gepäckwagen. Eine Servicekraft und drei Gäste warten dort. |
+| 25 | VIP-Lounge 112 | Die Tür zur Suite hat normale Höhe und ist von der Lounge aus ein Spiegel. „Privat“ steht nur noch auf einem kleinen Messingschild daneben. |
+| 26 | Gala 111 | Das gleiche kleine Schild neben der Tür zum Arbeitszimmer. |
+| 27 | Gala 111 | Über dem Lift steht „KABINETT“ in Messing. Im Spiel und in der Anleitung heißt er jetzt Kabinettlift. Die Unterlagen für den Spieltisch sagen weiter Sammlerlift. |
+| 28 | Personalflur 111 | Der Durchgang aus Nummer 12 ist zu. Zur Terrasse und zur Außenleiter geht es durch die Küche. |
+| 29 | Gala 111 | Kade greift bei Alarm ein, siehe unten. |
+| 30 | VIP-Lounge 112 | Zwei Glastüren trennen Lounge und Terrasse vom Skycab. Sie gehen auf, wenn jemand näher kommt. Die Sitzgruppe daneben steht dafür jetzt an der Westwand. |
+| 31 | Infinity-Pool 112 | Geländer und Glas über dem Wasser sind weg, das Wasser läuft über die Kante. Hinunterfallen kann niemand. |
+| 32 | Service 112 | Deine Frage nach dem leeren Raum. Vier Ideen stehen in Etappe 17. |
+
+Vorher und nachher zeigt `fps/build/vergleich/hinweise-22-31.webp`. Die Bilder und Notizen zu 1 bis 31 liegen jetzt in `fps/build/markierungen-erledigt`.
+
+**Kade bei Alarm (Nummer 29):** Sobald die Gäste fliehen, rennt er zu Dr. Venn, bringt sie in den Wintergarten und jagt dann die Crew über alle Etagen. Er sieht so weit wie das Eingreifteam, zielt aber länger. Mensch und Troll folgen denselben Regeln.
+
+- **Dr. Venn** wartet geduckt auf ihn, höchstens zwölf Sekunden. Vom entferntesten Punkt seiner Runde ist er nach gut sieben Sekunden bei ihr, vier Sekunden später sind beide in Sicherheit.
+- **Aufhalten:** Der erste Impuls betäubt ihn acht Sekunden, der nächste vier. Scharf braucht es je nach Crewgröße sieben bis neun Körpertreffer.
+- **Keycard:** Sie bleibt an seinem Gürtel. Ihr nehmt sie, solange er betäubt ist, oder von hinten, während er jemand anderen verfolgt.
+- **Nur Feueralarm:** Dann bringt er Dr. Venn in Sicherheit und geht zurück auf seine Runde.
+- **Werte:** sieben neue in `balance.gd`, sie beginnen mit `kade_` oder heißen `pulse_kade`.
+
+Ungeübte simulierte Runner auf der Flucht vom Tresor, je 20 Versuche. Gezählt sind Runs, in denen niemand zu Boden geht:
+
+| | Ohne Kade | Mit Kade |
+|---|---|---|
+| Allein, nur Impulse | 90 % | 85 % |
+| Zu zweit, nur Impulse | 80 % | 80 % |
+| Zu viert, nur Impulse | 100 % | 95 % |
+| Mit scharfen Schüssen, 1, 2 und 4 Runner | 100 % | 100 % |
+
+Der Unterschied ist bei 20 Versuchen kaum größer als der Zufall. Ob er sich im Spiel gefährlich genug anfühlt, entscheidet dein Spieltest.
+
+**Nebenbei behoben:** Verließ jemand die Runde, während eine Drohne auf ihn zielte, brach der Host die Berechnung der Drohnen ab.
+
+Alle 126 Prüfungen sind im ersten Durchlauf bestanden, darunter 107 neue Einzelschritte zu Kade und eine Runde zu dritt. Die ZIP-Datei startet entpackt auf beiden Grafikeinheiten. Die Grafikkosten habe ich nicht neu gemessen.
+
+**Fünfte Runde: Markierungen 33 bis 43 (umgesetzt am 29.12.2026)**
+
+| Nr. | Ort | Änderung |
+|---|---|---|
+| 33 | Materiallager 111 | Aus den offenen Enden an der Decke ist ein geschlossener Blechschacht geworden, auch auf der Seite der Umkleide. An beiden Einstiegen steht eine Klappe mit leuchtendem Rahmen offen, daneben hängt eine Trittschlaufe eurer Crew. Die Klappe über dem Büro stößt ihr beim Aussteigen auf. Innen liegen Kabel und Leuchtstreifen, und euer Runner kriecht auf Knien und Ellbogen hindurch. |
+| 34 | Klimazentrale 112 | Die fehlende Wand am Treppenhaus steht. Auf dem Dach war dieselbe Lücke, dort ist sie auch zu. |
+| 35 | Gala 111 | Die Spiegeltür zum Arbeitszimmer hat denselben Rahmen wie die zur Suite. Sie ist jetzt normal hoch, darüber geht die Wand weiter. |
+| 36 | Dach | Die Gondel hing an zwei Armen, die mitfuhren und in der Luft endeten. Jetzt trägt sie ein Kran mit vier Masten am östlichen Dachrand. Laufkatze und Seile folgen ihr bis hinunter zur Straße. |
+| 37 | Personalflur 111 | „Eventbüro“ steht auf einem Schild vor der Fuge, und der Pfeil zeigt in die richtige Richtung. |
+| 38 | Tiefgarage P2 | „Fracht“ und „Pförtner“ stehen untereinander und ganz auf der Wand. |
+| 39 | Versorgungsgang EG | Die drei Schilder hängen zwischen den Stützen statt dahinter. |
+| 40 | Versorgungsgang EG | „Treppenhaus“ und „Lobby“ sind Tafeln, die an Stangen von der Decke hängen. |
+| 41 | Treppenhaus | Zwei Zonen mit je einem Tor, siehe unten. |
+| 42 | Terrasse 111 | Das Vordach klingt und bricht jetzt wie Glas. Jede seiner fünf Scheiben zerspringt einzeln, die Scherben fallen auf die Terrasse. |
+| 43 | Service 112 | Eine Schiebetür aus Stahl trennt Klimazentrale und Servicegang. Sie geht von selbst auf, wenn jemand näher kommt. |
+
+**Zonen im Treppenhaus (Nummer 41):** Unter 110 und unter 111 steht je ein Tor, das ihr beim Gehen und am Seil seht. Bis 109 bleibt alles wie bisher. 110 ist Hochsicherheit: Stahlplatten an den Wänden, rote Geländer, kaltes Licht. Ab 111 beginnt das Penthouse als geschützter Bereich, mit dunkler Vertäfelung, Messing und warmem Licht. Tafeln nennen in beide Richtungen, was hinter dem Tor liegt. Die Tore sind nur Kennzeichnung: Niemand wird kontrolliert oder aufgehalten.
+
+**Weitere Schilder:** Ein Messprogramm hat alle Schriften im Gebäude abgesucht. Sieben weitere schwebten oder waren verdeckt und sind mit korrigiert: „Keycard“ über der Kassette im Eventbüro, „Gondel 03“ am Dachrand, „Service / 112“ und auf 110 zweimal „Sensorik“, „Werkstatt“ und „Klimatechnik / 07“.
+
+Vorher und nachher zeigt `fps/build/vergleich/hinweise-33-43.webp`.
+
+**Sechste Runde: Markierungen 44 bis 48 (umgesetzt am 29.12.2026)**
+
+| Nr. | Ort | Änderung |
+|---|---|---|
+| 44, 45 | Personalflur 111 | Die breite Lücke zum Frachtaufzug ist zu. Geblieben ist ein Durchgang mit Sturz und dem Schild „Fracht“, so breit wie die zu Küche und Depot. Das schwebende Notausgangsschild ist weg. Beide Markierungen saßen an derselben Stelle. |
+| 46 | Skycab 112 | Eine Tür mit Rahmen trennt die Lobby vom Servicegang. Zur Lobby hin ist sie aus Lack und Messing, zum Gang hin aus Stahl, ohne Glas. |
+| 47 | VIP-Lounge 112 | Die Wand zum Servicegang ist geschlossen, davor hängt ein Bild. |
+| 48 | Service 112 | Eine Stahltür mit Rahmen und ohne Glas trennt Servicegang und Pantry. |
+
+Beide Türen öffnen sich von selbst. Von der Lounge zur Klimazentrale geht es jetzt durch die Pantry neben der Bar oder durch die Lobby des Skycabs.
+
+Vorher und nachher zeigt `fps/build/vergleich/hinweise-44-48.webp`. Bilder und Notizen aller Runden liegen in `fps/build/markierungen-erledigt`, im Spiel steht keine Markierung mehr. Neue zählen ab 49 weiter.
+
 Der Garten kostet bei 1280 × 720 auf der RTX 4080 in der Stufe Hoch bis zu 0,4 ms pro Bild. Auf der Prozessorgrafik des Ryzen 7 7700X sind es in der Stufe Sparsam 4 bis 6 ms, dort läuft er mit rund 50 Bildern pro Sekunde.
 
 Dateien: neu `matter.gd`, `wreck.gd`, `smoke.gd`, `charge.gd`, `marker.gd`, vier Shader, `test/wreck.gd` und `test/marker.gd`; geändert `effects.gd`, `combat.gd`, `weapon.gd`, `lights.gd`, `loadout.gd`, `gear.gd`, `hud.gd`, `stage.gd`, `roof.gd`, `penthouse.gd`, `private_wing.gd`, `garage.gd`, `venue.gd`, `main.gd`, `run.gd`, `tools/sound.cjs` und kleinere Stellen in weiteren Modulen.
@@ -594,7 +682,7 @@ Die Grafikkosten haben sich an sechs vollen Orten nicht verändert: 1,4 bis 2,3 
 - **Länge:** alle 122 Stockwerke vom Dach bis P2 in einem Schacht, ohne Nahtstelle. In der Mitte ist er offen, ihr seht bis nach unten.
 - **Türen:** Jede Etage hat eine. Sechs gehören wie bisher zum Spiel. Die übrigen tragen Nummer und Mieter, von der Klinik im 91. bis zum Tanzkeller im 25. Durch den Spalt fällt Licht, dahinter ist etwas zu hören. **E** drückt die Klinke, 116 bleiben zu und antworten mit einem Satz.
 - **Easter Egg:** Die Tür auf **Etage 66** gibt nach. Dahinter liegt ein leerer, beleuchteter Raum von 12 mal 9 m. Was hineinkommt, entscheidest du.
-- **Seilwinde:** Vier Seile hängen im Treppenauge, für jeden Runner eines. Am Geländer wählt ihr mit **E** und **4** das Ziel und hängt euch mit **1** ein. Unterwegs hält **E** auf der nächsten Etage, **S** bremst.
+- **Seilwinde:** Vier Seile hängen im Treppenauge, für jeden Runner eines. Am Geländer öffnet **E** eine Liste mit allen Stopps, ein Klick oder eine Ziffer genügt. Unterwegs hält **E** auf der nächsten Etage, **S** bremst.
 - **Erdgeschoss:** Ein Versorgungsgang von 32 m verbindet Treppenhaus und Lobby. Seine Tür liegt in der Nordwand neben dem Glasaufzug. Wo früher die Treppe war, hängt jetzt eine Tafel mit allen Mietern.
 - **Verfolger:** Das Eingreifteam läuft jede Stufe selbst. Es braucht 2,4 Sekunden je Stockwerk, so lange wie ihr im Gehen.
 
@@ -625,6 +713,21 @@ Dateien: neu `tenants.gd`, `hoist.gd`, `supply.gd`, `vacant.gd`, `well.gdshader`
 | Der Blick in die Tiefe bleibt auch in Sparsam flüssig | 9 bis 14 ms auf der Prozessorgrafik, eine ganze Fahrt am Seil im Mittel 7 ms und im längsten Bild 19 ms. Auf der RTX 4080 sind es in Hoch 2 bis 4 ms. An acht Stellen verglichen kostet das neue Treppenhaus so viel wie das alte. |
 
 Alle 113 Prüfungen sind bestanden. Danach habe ich noch dem Scanner beigebracht, Runner am Seil zu bemerken, und die 13 betroffenen Prüfungen wiederholt. Der Start dauert 0,06 Sekunden länger als vorher. Die Bilder zeigt `fps/build/vergleich/etappe-13_treppenhaus.webp`. Die neuen Klänge habe ich nicht mit Ohren geprüft.
+
+### Etagenliste für die Seilwinde (gebaut am 29.12.2026)
+
+Bisher habt ihr das Ziel mit **4** durchgeschaltet. Jetzt stehen alle sechs Stopps vom Dach bis P2 untereinander, jeder mit Ziffer und Fahrzeit. Eine goldene Raute zeigt, wohin euer Auftrag führt.
+
+- **Am Geländer:** **E** öffnet die Liste und gibt den Mauszeiger frei. Ein Klick oder die Ziffer **1** bis **6** fährt sofort los. Pfeiltasten und Mausrad wechseln die Zeile, **E** bestätigt. **Esc** oder die rechte Maustaste schließt.
+- **Am Seil:** Eine schmale Liste steht neben dem Fadenkreuz, und ein Pfeil läuft mit euch mit. Mit Ziffer oder Mausrad wechselt ihr zu einem Stopp, der noch vor euch liegt. Mit **4** ging das schon vorher, nur stand es am Seil nirgends.
+- **Auf anderen Etagen:** Steigt ihr unterwegs aus, zeigt die Liste auch dort, wo ihr steht.
+- **Etage 66** fehlt in der Liste mit Absicht, damit das Easter Egg geheim bleibt.
+
+Wie gewünscht habe ich nur kurz geprüft: Klick, Ziffern, Pfeile, Mausrad und **Esc**, die Fahrt zu viert im LAN und einige Bilder. Die ganze Testreihe lief danach nicht mehr. Wie sich der Mauszeiger anfühlt, merkt nur ihr im Spiel. Die Liste zeigt `fps/build/vergleich/etappe-13_etagenliste.webp`.
+
+Weil dir die Liste gefällt, funktionieren inzwischen alle Gespräche so, siehe Etappe 17.
+
+Dateien: neu `picker.gd`; geändert `hoist.gd`, `hud.gd`, `lens.gd`, `main.gd`, `ui.gd`, `reticle.gd` und `run.gd`, dazu `test/hoist.gd` und `test/check.gd`.
 
 ## Etappe 14 · Balancing (gebaut am 29.12.2026, dein Spieltest steht aus)
 
@@ -752,6 +855,91 @@ Vorher und nachher zeigt `fps/build/vergleich/etappe-16_abschluss.webp`.
 4. **M6, vier PCs:** eine Runde im LAN, eine über Steam, möglichst mit einem schwachen Laptop dabei. In den Einstellungen steht, wie viele Bilder pro Sekunde er schafft. Zwischendurch soll einer die Runde verlassen und wieder beitreten, und alle vier sollen zusammen Aufzug und Seilwinde nehmen.
 
 Was am Gebäude stört, markiert ihr unterwegs mit **M**. Für alles andere reicht mir eine kurze Notiz.
+
+## Etappe 17 · Ruhigere Anzeige, Klimazentrale und Versteck (gebaut am 29.12.2026, dein Eindruck steht aus)
+
+Dein Eindruck war: zu voll und nicht atmosphärisch genug. Du hast alle neun Vorschläge gewählt und für den leeren Raum auf 112 (Markierung 32) eine Kombination aus Klimazentrale und Versteck der Crew. Während des Baus kam der Wunsch dazu, dass zerschossene Feuerlöscher Rauch ausstoßen.
+
+### Die neue Anzeige
+
+| Nr. | Vorschlag | So ist es gebaut |
+|---|---|---|
+| 1 | Linse statt Kästen | Keine dunklen Flächen mehr. Die Schrift leuchtet fein wie auf einer AR-Linse, ist leicht gewölbt und hat einen weichen Schatten hinter sich. |
+| 2 | Auftrag kommt und geht | Er erscheint oben links, sobald es einen neuen gibt, und verschwindet nach sechs Sekunden, bei langen Sätzen etwas später. Beim ersten Betreten eines Raums steht dort kurz sein Name. |
+| 3 | Ziele im Raum statt Kompass | Eine goldene Raute schwebt am Ziel, ein Winkel mit Nummer über jedem Mitspieler. Was außer Sicht ist, wird ein Pfeil am Rand. Ausgänge erscheinen, sobald jemand den Koffer trägt. |
+| 4 | Alert nur, wenn er steigt | Bei Routine ist die Ecke oben rechts leer. Ab Verdacht steht dort ein kleiner Ring. Steigt der Alert, wird er drei Sekunden lang groß und nennt die Stufe. |
+| 5 | Eine Frist statt Liste | Nur die dringendste, Gefahr geht vor. |
+| 6 | Munition an der Waffe | Der Zähler am Gehäuse genügt, in der Schulterkamera steht er klein am Fadenkreuz. Tastenhinweise verschwinden, wenn ihr die Taste benutzt oder eine gute Minute gesehen habt. |
+| 7 | Ausrüstung und Crew leise | Kleine Symbole mit ihrer Taste, ohne Namen. Wie es Mitspielern geht, steht nur bei Verletzung an ihrer Markierung. |
+| 8 | Gefahr als Licht und Störung | Die Bögen haben weder Name noch Prozent. Der Rand leuchtet rot aus der Richtung, aus der jemand zielt oder trifft. Bei Stromausfall, Betäubung, Hacks und einer Stimme im Kopf flackert die Linse. **Flackern** in den Einstellungen schaltet das ab. |
+| 9 | Auge ohne Zahlen | Das Lid zeigt die Sichtbarkeit, zwei Balken das Licht, Wellen den Lärm. Es ist nur beim Ducken da. |
+
+**Tab** holt alles zurück: Einzelheiten zum Auftrag, Crew, Ausrüstung, Ausgänge und alle Fristen. Einmal tippen lässt es stehen, gedrückt halten zeigt es nur so lange. Weiterhin hängt keine Warnung allein an der Farbe, jede Stufe hat auch eine eigene Form.
+
+### Klimazentrale auf 112 (Idee A)
+
+Der Raum hat jetzt Schaltschränke, Gasflaschen, Werkbank und Rohre. Das Pult steht am Personaltreppenhaus gegenüber der Tür, **E** öffnet die Auswahl:
+
+| Wahl | Wirkung |
+|---|---|
+| Nebel in der Gala oder in der Lounge | 25 s lang sieht dort niemand weiter als 4 m, weder Kade und Wachen noch Kameras, Drohnen und ihr selbst. |
+| Kaltluft in der Gala | Alle 50 Gäste im Osten gehen ohne Panik ins Foyer und in den Salon Nord, nach gut 20 s ist der Osten leer. Nach einer Minute kommen sie zurück. Dr. Venn und das Personal bleiben. |
+
+Jeder Eingriff kostet einen Alert-Punkt, weil das Pult ihn mitschreibt. Danach pausiert die Anlage 45 s, und ohne Strom steht sie. Zu zweit lohnt es sich am meisten: Einer bleibt am Pult, der andere geht im Nebel durch die Gala.
+
+### Versteck der Crew (Idee C)
+
+Hinter dem nördlichen Klimagerät hängt ein grauer Kasten. Nur eure Linse zeigt das Zeichen der Crew darüber. Pro Run liegt zufällig eines von drei Dingen darin: Rauchgranate, Sprengladung oder Medkit. Es kommt in eine neue Tasche auf **T**, zusätzlich zu Q und C, und reicht für einen Einsatz. Wer den Kasten öffnet, hinterlässt keine Spur.
+
+### Feuerlöscher
+
+Ein Treffer mit scharfer Munition oder eine Explosion in der Nähe lässt sie platzen. Die Wolke entspricht einer Rauchgranate: gleich groß, 12 s lang, gleiche Wirkung auf Wachen, Kameras, Kade und Drohnen. Bemerkt sie jemand, kostet das ebenfalls einen Alert-Punkt. Impulse richten nichts an. Jede Flasche platzt nur einmal und liegt danach leer am Boden. 19 Stück hängen auf P2, 110, 111 und 112. Zwei auf 110 waren hinter Möbeln verdeckt, die habe ich samt Schild versetzt.
+
+### Zahlen und Prüfungen
+
+Alle neuen Werte stehen in `balance.gd` und lassen sich in `balance.txt` ändern: `air_fog`, `air_veil`, `air_cold`, `air_walk` und `air_rest`. Wegen der Feuerlöscher dürfen jetzt sechs statt vier Wolken gleichzeitig stehen (`smoke_most`), die älteste löst sich dann früher auf.
+
+| Bedingung | Ergebnis |
+|---|---|
+| Alle automatischen Tests bestanden | Ja, alle 130 Rollen. Im ersten Durchgang fielen drei durch. Eine war nur aus dem Takt und bestand beim Wiederholen. Zwei prüften nach alten Vorgaben: Das neue Türschild und das AR-Zeichen am Versteck kannten sie noch nicht, und ausgeblendeter Nebel zählte als Zeichenaufwand. Nach der Korrektur bestehen beide. |
+| Gäste laufen in der Kälte nicht durcheinander | Ja. Startzeiten und Warteplätze sind vorausberechnet, niemand kommt einem anderen näher als 46 cm. Ändern sich die Wege, rechnet `tools/cold.cjs` sie neu aus. |
+| Alle Bildschirme zeigen dasselbe | Ja, geprüft mit drei Instanzen. Auch wer mitten in der Kaltluft beitritt, sieht den leeren Osten, das offene Versteck und den leeren Feuerlöscher. |
+| Grafikkosten der Linse | 0,2 ms pro Bild auf der RTX 4080, rund 1,1 ms auf der Prozessorgrafik in Sparsam |
+| Grafikkosten von Nebel und Kaltluft | bis 0,4 ms auf der RTX 4080 in Hoch bei 2560 × 1440, bis 2,3 ms auf der Prozessorgrafik in Sparsam bei 1920 × 1080 |
+| Fertiges Paket | `Feuerprobe.zip` mit 88 MB. Entpackt startet das Spiel auf beiden Grafikeinheiten. Für Runden zu mehreren brauchen alle diese neue Fassung. |
+| Wirkt die Anzeige im Spiel ruhig genug, und fehlt euch etwas? | **offen, das entscheidest du** |
+
+Dateien: neu `lens.gd`, `lens.gdshader`, `rim.gdshader`, `climate.gd`, `haze.gdshader`, `stash.gd`, `test/climate.gd`, `tools/cold.gd`, `tools/cold.cjs` und `tools/things/air.cjs`; neu geschrieben `hud.gd`; geändert unter anderem `wreck.gd`, `smoke.gd`, `gear.gd`, `gala.gd`, `mirror.gd`, `special.gd`, `decor.gd` und `balance.gd`.
+
+Vorher und nachher zeigt `fps/build/vergleich/etappe-17_anzeige-und-klima.webp`.
+
+### Gespräche mit der Maus (gebaut am 29.12.2026)
+
+Jede Frage im Spiel lässt sich jetzt anklicken, von der Wartungstür über Kade und Garderobe bis zum Klimapult und zum Hacken einer Drohne.
+
+- **Antworten:** Klick, Ziffer oder Zeile mit Mausrad und Pfeiltasten wählen und mit **E** bestätigen. **Esc** oder die rechte Maustaste bricht ab.
+- **Gehen** könnt ihr dabei weiterhin. Wer sich entfernt, beendet das Gespräch wie bisher.
+- **Drohnen und Kade** bewegen sich. Solange die Frage offen ist, dreht sich die Ansicht von selbst mit, sonst würde die Verbindung abreißen.
+- **Kein Versehen:** Ein Schuss im letzten Moment oder ein doppeltes **E** gibt keine Antwort. Beim Koffer steht der Zeiger zuerst auf „Abbrechen“, weil das Öffnen das Siegel bricht.
+- **Frachtaufzug:** Statt mit **4** durchzuschalten, seht ihr beide anderen Ziele auf einmal. Fehlt noch etwas, zum Beispiel der Sonderhalt, steht es daneben.
+- **Ergebnis:** Auch von der Abrechnung am Ende führt ein Klick zurück zur Auswahl.
+
+| Bedingung | Ergebnis |
+|---|---|
+| Automatische Tests | Wie gewünscht nur kurz: Ich habe die Rollen rund um Gespräche, Anzeige, Aufzüge und die Etage 112 laufen lassen, dazu das Team aus vier Instanzen. Sie bestehen, darunter die neue Rolle `talk`. Die ganze Reihe aus jetzt 131 Rollen lief danach nicht mehr. |
+| Fertiges Paket | `Feuerprobe.zip` mit 89 MB, startet entpackt auf beiden Grafikeinheiten. Für Runden zu mehreren brauchen alle diese neue Fassung. |
+| Fühlt sich der Mauszeiger richtig an? | **offen, das merkst nur du im Spiel** |
+
+Dateien: neu `pointer.gd`, `answers.gd` und `test/talk.gd`; geändert `picker.gd`, `hud.gd`, `main.gd`, `ui.gd`, `reticle.gd`, `transit.gd`, `gear.gd`, `kade.gd`, `run.gd`, `cabin.gd` und `delivery.gd`. Bilder zeigt die unterste Reihe von `fps/build/vergleich/hinweise-44-48.webp`.
+
+### Verspiegelte Außenfenster (gebaut und wieder entfernt am 29.12.2026)
+
+Von außen spiegelten die Fenster die Stadt, von innen blieben sie klar. Das hat dir im Spiel nicht gefallen, deshalb ist es komplett zurückgebaut. Die Fenster sehen wieder aus wie vorher, auch die der Suite zum Wintergarten hin. Die Spiegel und das Spiegelglas im Gebäude sind geblieben, ebenso alles aus den Markierungen 33 bis 43.
+
+| Bedingung | Ergebnis |
+|---|---|
+| Automatische Tests | Vor dem Rückbau bestanden alle 131 Rollen. Danach habe ich nur die betroffenen wiederholt, sie bestehen: `house`, `art`, `wreck`, `look` und `hud`. Die Rolle `front` gibt es nicht mehr, Gondelkran und Treppenhauszonen prüft jetzt `house`. Es sind also wieder 130. |
+| Fertiges Paket | `Feuerprobe.zip` mit 89 MB, startet entpackt auf beiden Grafikeinheiten. Für Runden zu mehreren brauchen alle diese neue Fassung. |
 
 ## Risiken
 

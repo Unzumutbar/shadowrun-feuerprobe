@@ -1,10 +1,12 @@
 extends "res://test/check.gd"
 
 # Role "garden": the winter garden, its ways, its stream and its sounds.
-# Role "house": what carries letters, light barriers, the dumbwaiter and the
-# places where the crew has hung up its ropes.
+# Role "house": what carries letters, light barriers, the dumbwaiter, the places
+# where the crew has hung up its ropes, the crane that carries the gondola and
+# the two zones at the top of the stairwell.
 const Things = preload("res://furniture.gd")
 const Garden = preload("res://garden.gd")
+const Stairs = preload("res://stairs.gd")
 var space: PhysicsDirectSpaceState3D
 var m
 
@@ -33,6 +35,13 @@ func run():
 		barriers()
 		dumbwaiter()
 		ropes()
+		walls()
+		crane()
+		zones()
+		plants()
+		await doors()
+		await below_stairs()
+		await edge()
 		await trolley()
 	print("RESULT ",kind," failures=",failures)
 	quit(1 if failures else 0)
@@ -180,7 +189,7 @@ func letters():
 	for label: Label3D in game.stage.find_children("*","Label3D",true,false):
 		var at: Vector3 = label.global_position+label.global_basis.z.normalized()*0.4
 		var guests: bool = (at.y>0.3 and at.y<3.7 and at.x<38.75 and (at.x>6.45 and at.z> -10 or at.x>10.35 and at.z<= -10 and at.z> -14 or at.x>3.85 and at.z<= -14 and at.z> -19.5 or at.z>7.05 and at.z<14.5)
-			or at.y>4 and at.y<7.9 and at.x>(2.2 if at.z> -9.5 else 5.85) and at.x<38.75 and at.z> -14 and at.z<14.5)
+			or at.y>4 and at.y<7.9 and at.x>(5.85 if at.z<3.5 else -7.1) and at.x<38.75 and at.z> -14 and at.z<14.5)
 		if guests and label!=m.upper.sign_panel and ["/","→","←","↑","↓"].any(func(mark): return label.text.contains(mark)):
 			wrong.append("%s %s"%[label.text,at.snappedf(0.1)])
 	verify(wrong.is_empty(),"no signs of the staff in the rooms for guests %s"%[wrong.slice(0,6)])
@@ -251,11 +260,213 @@ func ropes():
 		var mark: Array = m.special.marks.filter(func(node): return node.position.distance_to(spot)<2.4)
 		if tool.is_empty() or mark.is_empty():
 			bare.append(spot)
-	verify(bare.is_empty() and m.special.marks.size()==6,"tools and a mark at every rope %s"%[bare])
+	verify(bare.is_empty() and m.special.marks.size()==9,"tools and a mark at every rope, more marks at the hideout and below both ducts %s"%[bare])
 	# The marks turn to whoever looks at them.
 	var eye := Vector3(20,9.4,3)
 	m.special.draw(m,eye)
 	verify(m.special.marks.all(func(node): return node.global_basis.z.normalized().dot((Vector3(eye.x,node.position.y,eye.z)-node.position).normalized())>0.999),"they face the runner")
+
+# Rooms are closed up to their ceiling, and the corridor of the staff ends.
+func walls():
+	var open := []
+	for i in 26:
+		for y in [2.95,3.15,3.22,3.29,3.36]:
+			var from := Vector3(26.0+i*0.5,y,-9.2)
+			var hit := ray(from,from+Vector3.FORWARD*3)
+			if hit.is_empty() or hit.position.z< -10.01:
+				open.append(from.snappedf(0.01))
+	for y in [3.22,3.29,3.36]:
+		if ray(Vector3(38.3,y,-9.7),Vector3(41,y,-9.7)).is_empty():
+			open.append(y)
+	verify(open.is_empty(),"nobody looks over the wall between gala and winter garden %s"%[open.slice(0,4)])
+	var gaps := []
+	for i in 24:
+		var from := Vector3(3.9+i*0.1,1.2,-12.5)
+		var hit := ray(from,from+Vector3.FORWARD*4)
+		if hit.is_empty() or hit.position.z< -13.96:
+			gaps.append(from.x)
+	verify(gaps.is_empty(),"the end of the staff corridor is a wall %s"%[gaps])
+	# Below the ceiling of 112 a door leaves no gap either.
+	for at in [Vector3(25.2,0,-5.5),Vector3(6.3,0,5.4),Vector3(6.3,0,7.75),Vector3(2.5,0,-5.5)]:
+		var way := Vector3.RIGHT if at.x>20 else Vector3.LEFT
+		verify([6.6,7.1,7.7].all(func(y): return not ray(Vector3(at.x,y,at.z),Vector3(at.x,y,at.z)+way*1.0).is_empty()),"the wall goes on above the door at %s"%at)
+	verify([2.56,2.8,3.1].all(func(y): return not ray(Vector3(27.4,y,6.4),Vector3(27.4,y,7.4)).is_empty()),"and above the one of the study")
+	# The stairwell has four walls where it stands in a room or on the roof.
+	var bare := []
+	for y in [4.6,5.8,7.3,8.4,9.6,10.8]:
+		for x in [-6.9,-6.0,-5.0,-4.0]:
+			var hit := ray(Vector3(x,y,-2.2),Vector3(x,y,-3.8))
+			if hit.is_empty() or hit.position.z< -3.5:
+				bare.append(Vector2(x,y))
+	verify(bare.is_empty(),"nobody looks into the stairwell from the south, on 112 and on the roof %s"%[bare.slice(0,4)])
+	# What it says above the lift of the collector.
+	var landings: Array = m.transit.cabs.lift.landings
+	verify(landings[1].label==null and landings[0].label!=null and landings[1].gate!=null,"guests read a name above the lift, the staff its storey")
+
+# The trolley runs above the car, and four ropes reach from its drums to the arms.
+func crane():
+	var outside = m.transit.scene
+	var worst := 0.0
+	var car = m.transit.cabs.gondola
+	var home: Vector3 = car.body.position
+	for at in car.stops+[(car.stops[0]+car.stops[2])/2,car.stops[0]+Vector3(0,-3,0)]:
+		car.body.position = at
+		outside.hang(car)
+		var top: Vector3 = outside.ropes.global_position
+		var low: float = top.y-outside.ropes.global_basis.get_scale().y
+		worst = maxf(worst,maxf(absf(low-at.y-outside.HOOK),Vector2(top.x-at.x,top.z-at.z).length()))
+		worst = maxf(worst,absf(outside.trolley.position.y-outside.BEAM))
+	car.body.position = home
+	outside.hang(car)
+	verify(worst<0.01,"at every height the ropes end at the arms of the gondola, off by %.3f m"%worst)
+	# The runway carries the trolley from one dock to the other.
+	var masts: Array = game.stage.find_children("*","StaticBody3D",true,false).filter(func(body): return absf(body.position.x-38.4)<0.01 and body.position.y>10 and body.position.y<11.5)
+	var from: float = masts.map(func(b): return b.position.z).min()
+	var to: float = masts.map(func(b): return b.position.z).max()
+	verify(masts.size()==4 and car.stops.all(func(stop): return stop.z>from-0.7 and stop.z<to+0.7),"four masts carry the runway above all docks, from %.1f to %.1f"%[from,to])
+
+# Two borders, below 110 and below 111, each told on the way up and on the way
+# down. They are signs and nothing else: whoever walks is not held up.
+func zones():
+	verify(Stairs.zone(-8)==0 and Stairs.zone(-4)==1 and Stairs.zone(0)==2 and Stairs.zone(8)==2 and Stairs.zone(-440)==0,"three zones: plain up to 109, guarded on 110, private from 111 on")
+	var texts: Array = game.stage.find_children("*","Label3D",true,false).filter(func(label): return label.position.x< -3.8 and label.position.x> -7.2 and label.position.z> -8.2 and label.position.z< -3.4)
+	var missing := []
+	for line in [["110",-6.0],["ZUTRITT NUR MIT FREIGABE",-6.0],["111+",-2.0],["GESCHÜTZTER BEREICH",-2.0],["ENDE DER",-6.0],["↓  110",-2.0]]:
+		if not texts.any(func(label): return label.text==line[0] and label.position.y>line[1] and label.position.y<line[1]+2.9):
+			missing.append(line)
+	verify(missing.is_empty(),"boards at both borders say what begins there %s"%[missing])
+	var held := []
+	for level in [Stairs.GUARDED,Stairs.PRIVATE]:
+		for x in [-6.4,-4.6]:
+			for off in [-0.3,0.0,0.3]:
+				for y in [0.35,0.9,1.4]:
+					var from := Vector3(x+off,level+y,Stairs.SOUTH-0.35)
+					var hit := ray(from,Vector3(from.x,from.y,Stairs.BACK-0.25))
+					if not hit.is_empty() and hit.normal.y<0.5:
+						held.append([from.snappedf(0.01),hit.position.snappedf(0.01)])
+	verify(held.is_empty(),"both gates are open for everybody %s"%[held.slice(0,3)])
+
+# Plants in pots keep their leaves inside of the room.
+func plants():
+	var out := []
+	var count := 0
+	for piece in game.stage.things.pieces:
+		if not (piece.kind in ["palm","olive","monstera","pot_fig","pot_fern","bush","flowers"]):
+			continue
+		count += 1
+		var mesh := Things.fetch(piece.kind)
+		var foot: Vector3 = piece.place.origin
+		var worst := 0.0
+		for i in mesh.get_surface_count():
+			var data := mesh.surface_get_arrays(i)
+			var spots: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
+			var step := maxi(1,spots.size()/160)
+			for k in range(0,spots.size(),step):
+				var at: Vector3 = piece.place*spots[k]
+				var from := Vector3(foot.x,at.y,foot.z)
+				if at.y<foot.y+0.3 or from.distance_to(at)<0.1:
+					continue
+				var hit := ray(from,at)
+				if not hit.is_empty() and not hit.collider.has_meta("hull"):
+					worst = maxf(worst,hit.position.distance_to(at))
+		if worst>0.03:
+			out.append("%s %s %.2f"%[piece.kind,foot.snappedf(0.1),worst])
+	verify(count>8 and out.is_empty(),"%d plants keep their leaves inside of their room %s"%[count,out])
+
+# The doors on 112 that need no key open early enough for whoever runs.
+func doors():
+	var r = game.runners[1]
+	for way in [["lounge",Vector3(11.6,4,5.4),PI/2],["lounge",Vector3(1.0,4,5.4),-PI/2],["deck",Vector3(10.4,4,7.75),PI/2],["deck",Vector3(1.4,4,7.6),-PI/2],
+			["climate",Vector3(5.2,4,-5.5),PI/2],["climate",Vector3(-1.4,4,-5.5),-PI/2],
+			["pantry",Vector3(3.45,4,-6.4),0.0],["lobby",Vector3(3.6,4,0.4),PI],["lobby",Vector3(3.6,4,6.7),0.0]]:
+		var line: Vector3 = m.paths.DOORS[way[0]][0]
+		var forth := Vector3.FORWARD.rotated(Vector3.UP,way[2])
+		r.body.position = way[1]
+		r.body.velocity = Vector3.ZERO
+		r.axis = Vector2.ZERO
+		r.aim = Vector2(way[2],0)
+		for i in 60:
+			await physics_frame
+		var leaf: StaticBody3D = m.paths.leaves[way[0]]
+		var was: float = m.paths.ajar(way[0])
+		var shut: bool = was==0 and leaf.collision_layer==1
+		r.axis = Vector2.UP
+		r.shift = true
+		var slow := 0
+		var ticks := 0
+		while ticks<150 and (r.body.position-line).dot(forth)<2.2:
+			await physics_frame
+			ticks += 1
+			if ticks>30 and Vector2(r.body.velocity.x,r.body.velocity.z).length()<4.4:
+				slow += 1
+		r.axis = Vector2.ZERO
+		r.shift = false
+		verify(shut and slow==0 and ticks<150,"the door %s lets a running runner through (%d ticks, %d slow) %s"%[way[0],ticks,slow,r.body.position.snappedf(0.01)])
+	for i in 90:
+		await physics_frame
+	r.body.position = Vector3(12,4,-3)
+	for i in 60:
+		await physics_frame
+	verify(m.paths.FREE.all(func(name): return m.paths.ajar(name)==0),"all of them shut again")
+	r.body.position = Vector3(7.2,4,-5.6)
+	r.aim = Vector2(PI/2,0)
+	r.axis = Vector2.UP
+	for i in 60:
+		await physics_frame
+	r.axis = Vector2.ZERO
+	verify(r.body.position.x>5.9,"no way from the lounge straight into the service passage")
+	m.state.deck_open = true
+	for i in 40:
+		await physics_frame
+	verify(m.paths.ajar("deck")==1 and m.paths.leaves.deck.collision_layer==0,"a broken one stays open")
+	m.state.deck_open = false
+
+# Nothing is left below the stairs that somebody could get caught at.
+func below_stairs():
+	var r = game.runners[1]
+	var caught := []
+	for start in [[Vector3(14.5,0,1.2),Vector2(PI,0)],[Vector3(15.2,0,1.2),Vector2(PI,0)],[Vector3(16.0,0,1.2),Vector2(PI,0)],[Vector3(14.5,0,5.5),Vector2.ZERO],[Vector3(15.2,0,5.5),Vector2.ZERO],[Vector3(16.0,0,5.5),Vector2.ZERO],
+			[Vector3(17.6,0,3.3),Vector2(PI/2,0)],[Vector3(2.7,4,9.0),Vector2(-PI/2,0)],[Vector3(2.7,4,9.8),Vector2(-PI/2,0)],[Vector3(4.5,4,12.6),Vector2.ZERO]]:
+		for low in [true,false]:
+			r.body.position = start[0]
+			r.body.velocity = Vector3.ZERO
+			r.low = low
+			r.aim = start[1]
+			for axis in [Vector2.UP,Vector2.DOWN]:
+				r.axis = axis
+				for i in 75:
+					await physics_frame
+			r.axis = Vector2.ZERO
+			if r.body.position.distance_to(start[0])>0.9 and (r.body.position-start[0]).dot(Vector3.FORWARD.rotated(Vector3.UP,start[1].x))>0.3:
+				caught.append([start[0],low,r.body.position.snappedf(0.01)])
+	r.low = false
+	verify(caught.is_empty(),"whoever creeps below the stairs comes out again %s"%[caught])
+
+# The far edge of the pool is open to the city, and still nobody falls.
+func edge():
+	var r = game.runners[1]
+	var pool: Rect2 = m.upper.pool
+	var blind := []
+	for i in 9:
+		for y in [4.47,4.7,5.0,5.6]:
+			var from := Vector3(pool.position.x+0.6+i*(pool.size.x-1.2)/8,y,pool.end.y-0.6)
+			if not ray(from,from+Vector3.BACK*3).is_empty():
+				blind.append(from.snappedf(0.01))
+	verify(blind.is_empty(),"nothing stands above the water %s"%[blind.slice(0,4)])
+	r.body.position = Vector3(pool.end.x-1.4,3.45,pool.end.y-1.2)
+	r.body.velocity = Vector3.ZERO
+	r.aim = Vector2(PI,0)
+	r.axis = Vector2.UP
+	r.shift = true
+	var far := 0.0
+	for i in 200:
+		r.jump = i%40<3
+		await physics_frame
+		far = maxf(far,r.body.position.z)
+	r.axis = Vector2.ZERO
+	r.shift = false
+	r.jump = false
+	verify(far<pool.end.y and r.body.position.y>3.3,"and nobody gets over the edge, not even with a jump (%.2f m before it)"%(pool.end.y-far))
 
 # The trolley runs along with its rider and goes back to its place.
 func trolley():

@@ -23,6 +23,9 @@ var idle := 0.0
 var jerk := 0.0
 var bow := 0.0
 var crouch := 0.0
+var kneel := 0.0 # On one knee, a fist on the floor.
+var fell := 0.0 # Flat on the back.
+var thick := 0.16 # Then the hips are this high above the floor.
 # Wrist, fingers, palm and elbow of both hands as if the person stood upright,
 # how far the fingers are bent, and how much of it is reached.
 var wish := [null,null]
@@ -39,6 +42,7 @@ var told := Vector3.ZERO # Last place that was announced, and how long ago.
 var since := 0.0
 var drift := Vector3.ZERO
 var ways: Array[Vector2] = []
+var slope := 0.0 # Metres up per metre ahead, on stairs.
 
 func _init():
 	scale = Vector3.ONE*Size.K
@@ -128,6 +132,16 @@ func chase(to: Vector3,yaw: float,dt: float,known: bool):
 		ways.clear()
 	position += drift*dt+(told+drift*since-position)*(1-exp(-4*dt))
 
+# The same for a place in the axes of the person, however the trunk is bent.
+func press(i: int,at: Vector3,fingers: Vector3,palm: Vector3,closed := 0.0,pole := Vector3.INF):
+	var body: Transform3D = now[bone.chest]
+	var turn := body.basis.inverse()
+	reach(i,turn*(at-body.origin)+rest.chest,turn*fingers,turn*palm,closed,turn*pole if pole.is_finite() else pole)
+
+# Where a hand is and where it points: fingers along -z, the thumb upwards.
+func fist(i: int) -> Transform3D:
+	return now[bone["hand"+SIDES[i]]]*back["hand"+SIDES[i]].affine_inverse()
+
 # Goals for people of ordinary height, unless somebody has asked for another.
 func hand(i: int,at: Vector3,fingers: Vector3,palm: Vector3,grip := 0.0,pole := Vector3.INF):
 	if wish[i]==null:
@@ -149,6 +163,15 @@ func act(dt: float,speed := 0.0,turned := 0.0):
 	var hips: Vector3 = Vector3(-sin(phase)*0.018*size*go+sin(clock*0.55)*0.010*size*(1-go),0,rest.pelvis.z)
 	var wanted: float = rest.pelvis.y-size*(0.012+0.02*go+0.02*run+0.36*crouch)
 	var pelvis := Basis.from_euler(Vector3(-0.10*run-0.3*crouch,-0.07*beat,0.02*sin(phase)*go))
+	var low := smoothstep(0,1,kneel)*(1-fell)
+	var flat := smoothstep(0,1,fell)
+	if low+flat>0:
+		for i in 2:
+			var foot: Vector3 = rest["foot"+SIDES[i]]
+			ankles[i] = ankles[i].interpolate_with(Transform3D(Basis(Vector3.RIGHT,-1.0*i),foot+Vector3(0,0.07*i,0.62*i-0.26)*size),low)
+			ankles[i] = ankles[i].interpolate_with(Transform3D(Basis.from_euler(Vector3(1.2,0.4-0.8*i,0)),Vector3(foot.x*1.6,0.09*size,-legs*0.95)),flat)
+		wanted = lerpf(lerpf(wanted,rest.pelvis.y-0.42*size,low),thick*size,flat)
+		pelvis = pelvis.slerp(Basis(Vector3.RIGHT,-0.12),low).slerp(Basis(Vector3.RIGHT,PI/2-0.05),flat)
 	for i in 2:
 		var root: Vector3 = hips+pelvis*(rest["thigh"+SIDES[i]]-rest.pelvis)
 		var gap: Vector3 = ankles[i].origin-root
@@ -159,6 +182,8 @@ func act(dt: float,speed := 0.0,turned := 0.0):
 	joint("pelvis",Transform3D(pelvis,hips))
 	var breath := sin(clock*1.6)*(1-go)
 	var chest := Basis.from_euler(Vector3(-bow-0.035*go-0.14*run-0.5*crouch+0.008*breath,0.08*beat+0.05*jerk*sin(clock*70),-0.012*sin(clock*0.55)*(1-go)))
+	if low+flat>0:
+		chest = chest.slerp(Basis.from_euler(Vector3(-0.62,-0.16,0)),low).slerp(Basis(Vector3.RIGHT,PI/2-0.1),flat)
 	joint("chest",Transform3D(chest,hips+pelvis*(rest.chest-rest.pelvis)))
 	for i in 2:
 		var t: String = SIDES[i]
@@ -198,7 +223,7 @@ func feet(go: float,run: float,step: float) -> Array[Transform3D]:
 			pitch = lerpf(PUSH,LAND,smoothstep(0,0.85,k))
 			lift = sin(k*PI)
 		at.z += 0.045*size*go
-		at.y += lift*size*(lerpf(0.035,0.13,run)*go+0.05*stir*(1-go))
+		at.y += lift*size*(lerpf(0.035,0.13,run)*go+0.05*stir*(1-go))-at.z*slope
 		pitch *= go
 		# Heel or ball of the foot stay where they are.
 		var pivot := Vector3(0,-rest["foot"+SIDES[i]].y,(0.06 if pitch>0 else -0.13)*size)

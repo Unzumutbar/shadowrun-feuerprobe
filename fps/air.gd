@@ -42,6 +42,7 @@ const ROOMS := {gala="gala",foyer="foyer",salon="salon",garden="garden",library=
 	lockers="cellar",guards="cellar",drivers="cellar",boxes="cellar",refuse="cellar",control="server",depot="plant",garage="garage",street="street",supply="cellar",vacant="vacant"}
 # How much of the thunder comes in, in dB.
 const OPEN := {terrace=0,roof=0,sky=0,garden=-7,gala=-13,foyer=-14,salon=-12,study=-12,lounge=-10,suite=-11,street=-10,kitchen=-18,service=-22,stairs=-22}
+const GUSH := -13.0 # The vents, while they fill a room with fog.
 const HUSHED := ["air_vent","air_server","air_kitchen"] # They need electricity.
 const LINES := {
 	say_alarm="Achtung. Sicherheitsalarm. Der Sammlungsbereich ist gesperrt.",
@@ -267,19 +268,21 @@ func update(m,dt: float):
 	if game.frame%6==0 or place=="":
 		place = where(m,eye)
 	near = lerpf(near,hall(m,eye),1-exp(-4*dt))
-	rooms(w,dt)
+	rooms(w,dt,not m.training and m.climate.blowing(place))
 	if m.training:
 		return
 	songs(m,w,dt)
 	alarms(m,w,eye,dt)
 	storm(m,dt)
 
-func rooms(w: Dictionary,dt: float):
+func rooms(w: Dictionary,dt: float,gush := false):
 	var goal: Dictionary = PLACES[place]
 	var off: bool = w.get("blackout",0.0)>0
 	var way := 1-exp(-2.6*dt)
 	for key in LOOPS:
 		var want: float = db_to_linear(goal[key]) if goal.has(key) else 0.0
+		if key=="air_vent" and gush:
+			want = maxf(want,db_to_linear(GUSH))
 		if (off and key in HUSHED) or (key=="air_crowd" and (w.get("gala",{}).get("evac",-1.0)>=0 or w.done or w.get("band",{}).get("off",false))):
 			want = 0.0
 		level[key] = lerpf(level[key],want,way)
@@ -339,7 +342,7 @@ func songs(m,w: Dictionary,dt: float):
 # Is somebody after the own runner right now?
 func hunted(m,w: Dictionary) -> bool:
 	var p: Dictionary = w.people.get(game.multiplayer.get_unique_id(),{})
-	return w.team.hunt or w.team.target!=0 or (not p.is_empty() and p.injury>0)
+	return w.team.hunt or w.kade.hunt or w.team.target!=0 or w.kade.target!=0 or (not p.is_empty() and p.injury>0)
 
 func alarms(m,w: Dictionary,eye: Vector3,dt: float):
 	var now := {alarm=w.alarm and not m.response.practice,leave=w.gala.evac>=0,power=w.blackout>0,team=w.team.eta==0 and not m.response.practice}

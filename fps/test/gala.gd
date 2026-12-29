@@ -145,6 +145,9 @@ func reactions():
 	verify(w.alert==5 and gala.moving(w) and g.watch.is_empty() and w.people[1].choice=="","gunfire interrupts conversation once")
 	choose("venn",Vector2.ZERO,"bluff")
 	verify(not w.iris,"no remote approval during evacuation")
+	verify(w.gala.lead<0 and gala.venn_at(w).distance_to(gala.escape.get_point_position(0))<0.01,"Venn stays down until Kade is there")
+	w.kade.stun = 99.0
+	w.gala.lead = w.gala.clock
 	gala.step(m,2.1)
 	verify(gala.venn_at(w).z< -10 and gala.moving(w),"Venn crosses conservatory door")
 	await route([[31.55,-8],[31.55,-11.8],[29.5,-12.1]])
@@ -165,6 +168,8 @@ func reactions():
 	w.fire_alarm = true
 	m.gala.step(m,0.01)
 	var start: float = w.gala.evac
+	m.gala.step(m,Balance.kade_wait-0.1)
+	verify(w.gala.lead<0,"she waits for him, but not forever")
 	m.gala.step(m,21)
 	verify(start>=0 and start==w.gala.evac and w.alert==0 and not m.gala.moving(w),"fire alarm evacuates once with no extra alert")
 
@@ -176,7 +181,8 @@ func coop(hosting: bool):
 		game.runners[other].body.position = GALLERY
 		verify(await wait_for(func(): return not m.state.gala.watch.is_empty()),"client triggers local reaction")
 		verify(await wait_for(func(): return m.gala.moving(m.state)),"client shot starts evacuation")
-		verify(await wait_for(func(): return not m.gala.moving(m.state),8),"host sees Venn take cover")
+		verify(await wait_for(func(): return not m.gala.moving(m.state),20),"host sees Venn take cover")
+		verify(m.state.kade.duty>0 and m.state.kade.at.distance_to(m.gala.SHELTER)<3,"with Kade at her side")
 		game.runners[other].body.position = REFUGE
 		verify(await wait_for(func(): return m.state.iris),"client gets authorization for team")
 		await create_timer(0.45).timeout
@@ -187,7 +193,7 @@ func coop(hosting: bool):
 		verify(await wait_for(func(): return m.state.gala.watch.has(6) and m.state.alert==1),"client sees startled group")
 		game.send_action("fire")
 		verify(await wait_for(func(): return m.gala.moving(m.state) and m.state.alert==5),"client sees evacuation")
-		verify(await wait_for(func(): return game.runners[id].body.position.distance_to(REFUGE)<0.1 and m.focus(id,game.gaze)=="venn",9),"client can reach same refuge")
+		verify(await wait_for(func(): return game.runners[id].body.position.distance_to(REFUGE)<0.1 and m.focus(id,game.gaze)=="venn",22),"client can reach same refuge")
 		game.send_action("venn")
 		game.send_action("bluff")
 		verify(await wait_for(func(): return m.state.iris),"shared authorization")

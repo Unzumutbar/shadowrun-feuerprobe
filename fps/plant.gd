@@ -163,8 +163,9 @@ func build_duct(venue,ends: Array):
 		for j in 5:
 			s.block(s,base+Vector3(side*0.09,0.21+j*0.24,0),Vector3(0.14,0.06,0.81),STEEL)
 	s.solid(Vector3(35.36,-1.34,-15.5),Vector3(5,0.82,0.12),DARK)
-	for side in [-1,1]:
-		s.sign_at(s,"KLIMATECHNIK    /    07",Vector3(35.36,-1.34,-15.5+side*0.08),0 if side==1 else PI,0.25,CYAN)
+	# On the other side two pipes run in front of the lintel.
+	s.sign_at(s,"KLIMATECHNIK    /    07",Vector3(35.36,-1.34,-15.42),0,0.25,CYAN)
+	s.placard(Vector3(35.36,-1.82,-16.08),PI,Vector2(3.0,0.34),[["KLIMATECHNIK    /    07",0.24,CYAN]],[],0.85)
 	for z_pos in [-9,-13.6]:
 		s.things.stand("climate_unit",Vector3(37.8,-4,z_pos),Vector3(1.55,2.74,2.42),-90)
 

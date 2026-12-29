@@ -219,11 +219,15 @@ func landing(stop: int) -> Dictionary:
 	s.block(frame,hall+Vector3.UP*(height+0.09),axis*(width+0.22)+side.abs()*0.05+Vector3.UP*0.1,INK)
 	result.strips.append(s.block(frame,hall+side*0.03+Vector3.UP*(height+0.045),axis*(width+0.05)+side.abs()*0.02+Vector3.UP*0.025,ICE,true))
 	s.block(frame,hall+Vector3.UP*(height+0.32),axis*(width+0.22)+side.abs()*0.05+Vector3.UP*0.36,INK)
-	# The staff reads what it is, guests only see the storey.
+	# The staff reads what it is. Guests only see the storey, or in brass where the
+	# lift would take them.
 	var named: bool = look.get("named",false)
 	if named:
 		s.sign_at(frame,title.to_upper(),hall+side*0.03+Vector3.UP*(height+0.4),angle,0.12,GOLD)
-	result.label = s.sign_at(frame,"",hall+side*0.03+Vector3.UP*(height+(0.24 if named else 0.32)),angle,0.13 if named else 0.19,ICE)
+	if front.has("word"):
+		s.things.single(frame,"word_"+front.word,hall+side*0.025+Vector3.UP*(height+0.32),rad_to_deg(angle),s.Furniture.PLAIN,Vector3(1.2,1.2,0.8))
+	else:
+		result.label = s.sign_at(frame,"",hall+side*0.03+Vector3.UP*(height+(0.24 if named else 0.32)),angle,0.13 if named else 0.19,ICE)
 	var panel: Vector3 = hall+axis*(width/2+0.32)+Vector3.UP*1.22
 	s.block(frame,panel,axis*0.17+side.abs()*0.05+Vector3.UP*0.32,INK)
 	result.button = s.block(frame,panel+side*0.03+Vector3.UP*0.03,axis*0.08+side.abs()*0.02+Vector3.UP*0.08,ICE,true)
@@ -359,22 +363,23 @@ func draw(car: Dictionary,barred: bool):
 		line = ("↑   " if stops[trip[1]].y>stops[trip[0]].y else "↓   ")+line
 	if display:
 		var inside := line
-		if left<=0 and car.get("next",-1)>=0 and car.next!=car.stop and stops.size()>2:
-			inside = "%s   →   %s"%[line,names[car.next]]
+		if left<=0 and car.target!=car.stop and stops.size()>2:
+			inside = "%s   →   %s"%[line,names[car.target]]
 		if display.text!=inside:
 			display.text = inside
 	for i in landings.size():
 		var entry: Dictionary = landings[i]
-		if entry.is_empty() or entry.label==null:
+		if entry.is_empty() or entry.button==null:
 			continue
 		var here: bool = left<=0 and trip[1]==i
 		var colour := RED if barred else (ICE if here else GOLD)
 		var text := "GESPERRT" if barred and left<=0 else line
-		if entry.shown!=text:
+		if entry.label and entry.shown!=text:
 			entry.shown = text
 			entry.label.text = text
 		if entry.colour!=colour:
 			entry.colour = colour
-			entry.label.modulate = Color(colour)
+			if entry.label:
+				entry.label.modulate = Color(colour)
 			for lamp in entry.strips+[entry.button]:
 				lamp.material_override = s.paint(colour,true)

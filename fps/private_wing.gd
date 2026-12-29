@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Size = preload("res://size.gd")
+const Penthouse = preload("res://penthouse.gd")
 const DARK := "211b2a"
 const WOOD := "573746"
 const BRASS := "c28d50"
@@ -43,20 +44,23 @@ func _init(stage,venue,roof,w: Dictionary):
 	s.things.word("library",Vector3(19.25,2.85,6.915),180,1.4)
 	# The gallery door is made of glass. Whoever shoots at it needs no key. Both
 	# doors slide into the wall, so nothing on them stands out further than that.
-	doors.study = s.solid(Vector3(reader.x,1.6,reader.z),Vector3(1.5,3.2,0.06),DARK)
+	# What lies behind them only tells a small plaque beside each, see decor.gd.
+	# The study has the same frame as the suite upstairs, and the same mirror.
+	var foot := Vector3(reader.x,0,reader.z)
+	var pane := Vector3(1.5,Penthouse.TALL,0.06)
+	s.solid(foot+Vector3.UP*(pane.y+3.2)/2,Vector3(1.4,3.2-pane.y,0.1),venue.WINE)
+	Penthouse.casing(s,foot-Vector3.RIGHT*0.73,foot+Vector3.RIGHT*0.73)
+	doors.study = s.solid(foot+Vector3.UP*pane.y/2,pane,DARK)
 	doors.study.set_meta("stuff",s.Matter.GLASS)
 	doors.study.get_child(1).material_override = roof.glass
-	s.panes.append({body=doors.study,size=Vector3(1.5,3.2,0.06),door="study"})
+	s.panes.append({body=doors.study,size=pane,door="study"})
 	for x in [-0.72,0.72]:
-		s.block(doors.study,Vector3(x,0,0),Vector3(0.06,3.2,0.09),BRASS)
-	for y in [-1.56,-0.34,1.56]:
-		s.block(doors.study,Vector3(0,y,0),Vector3(1.5,0.08,0.09),BRASS)
-	s.block(doors.study,Vector3(0,-0.27,0),Vector3(1,0.06,0.094),GOLD,true)
+		s.block(doors.study,Vector3(x,0,0),Vector3(0.06,pane.y,0.09),BRASS)
+	for y in [0.04,1.26,pane.y-0.04]:
+		s.block(doors.study,Vector3(0,y-pane.y/2,0),Vector3(1.5,0.08,0.09),BRASS)
+	s.block(doors.study,Vector3(0,1.33-pane.y/2,0),Vector3(1,0.06,0.094),GOLD,true)
 	doors.library = s.solid(Vector3(lock.x,1.6,lock.z),Vector3(0.08,3.2,1.75),WOOD)
-	# Through the bare glass one would read the letters of the other side as well.
-	s.block(doors.study,Vector3(0,0.27,0),Vector3(1.24,0.32,0.08),DARK)
 	for side in [-1,1]:
-		s.things.single(doors.study,"word_private",Vector3(0,0.27,side*0.04),0 if side==1 else 180,s.Furniture.PLAIN,Vector3(1.2,1.2,0.25))
 		s.block(doors.library,Vector3(side*0.035,0,0),Vector3(0.022,3,0.075),BRASS)
 		s.block(doors.library,Vector3(side*0.035,-0.38,0),Vector3(0.026,0.16,0.54),GOLD)
 	# Shaft of the private lift on both floors.

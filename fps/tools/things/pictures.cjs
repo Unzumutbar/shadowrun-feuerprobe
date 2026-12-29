@@ -98,6 +98,7 @@ const PICTURES={
 	gents:[130,130,w=>box(0,0,130,130,"#101626",`rx="14"`)+box(6,6,118,118,"none",`rx="10" stroke="#3ff0e4" stroke-width="3"`)+dot(65,28,12,"#3ff0e4")+box(48,44,34,40,"#3ff0e4",`rx="7"`)+line("M57 84V114M73 84V114M44 50V78M86 50V78","#3ff0e4",10)],
 	ladies:[130,130,w=>box(0,0,130,130,"#101626",`rx="14"`)+box(6,6,118,118,"none",`rx="10" stroke="#ff5fa8" stroke-width="3"`)+dot(65,28,12,"#ff5fa8")+path("M54 44h22l18 48H36Z","#ff5fa8")+line("M57 92V114M73 92V114M50 52L38 78M80 52L92 78","#ff5fa8",9)],
 	gents_gold:[130,130,w=>box(0,0,130,130,"#12201d",`rx="14"`)+box(6,6,118,118,"none",`rx="10" stroke="#efc27a" stroke-width="3"`)+dot(65,28,12,"#efc27a")+box(48,44,34,40,"#efc27a",`rx="7"`)+line("M57 84V114M73 84V114M44 50V78M86 50V78","#efc27a",10)],
+	private_gold:[300,110,(w,h)=>box(0,0,w,h,"#12201d",`rx="12"`)+box(6,6,w-12,h-12,"none",`rx="8" stroke="#efc27a" stroke-width="2.4"`)+text("PRIVAT",w/2,35,40,"#efc27a",{mid:true,w:0.1,gap:2.6})],
 	ladies_gold:[130,130,w=>box(0,0,130,130,"#12201d",`rx="14"`)+box(6,6,118,118,"none",`rx="10" stroke="#efc27a" stroke-width="3"`)+dot(65,28,12,"#efc27a")+path("M54 44h22l18 48H36Z","#efc27a")+line("M57 92V114M73 92V114M50 52L38 78M80 52L92 78","#efc27a",9)],
 	stencil:[260,130,(w,h)=>path("M34 106h34M51 106V74M30 26h42q2 48 -21 48q-23 0 -21 -48Z","none",`stroke="#e8eef4" stroke-width="8"`)+line("M118 104h52M130 96V34M118 50l12 -18l12 18M158 96V34M146 50l12 -18l12 18","#e8eef4",8)+path("M190 66a30 30 0 0 1 60 0Z","#e8eef4")+line("M220 66V98q0 10 12 8M220 36V28","#e8eef4",7)],
 	stripes:[260,64,(w,h)=>{let s=box(0,0,w,h,"#f0b51e");for(let i=-1;i<7;i++)s+=path(poly([[i*44+20,0],[i*44+42,0],[i*44+22,h],[i*44,h]]),"#16171d");return s}],
@@ -156,6 +157,17 @@ const PICTURES={
 	aro_slide:[100,100,()=>aro("M18 32L82 50")+line("M50 41V50",AIR,3)+dot(50,55,6.5,AIR)+line("M50 64V76M50 66L42 52L47 44M50 66L58 54L53 45M50 76L42 86M50 76L56 87",AIR,5)],
 	aro_chute:[100,100,()=>aro("M24 44L47 66M76 44L53 66M42 42L49 64M58 42L51 64")+path("M20 44C22 24 36 15 50 15S78 24 80 44C74 38 66 38 61 44C56 38 44 38 39 44C34 38 26 38 20 44Z",AIR)+dot(50,67,5.5,AIR)+line("M50 74V82M50 82L45 89M50 82L55 89",AIR,4.6)],
 	aro_ladder:[100,100,()=>aro("")+line("M36 20V80M58 20V80M36 32H58M36 44H58M36 56H58M36 68H58",AIR,5)+line("M74 66V34M67 41l7 -8l7 8M67 59l7 8l7 -8",AIR,4.4)],
+	// An open crate and a way into it.
+	aro_stash:[100,100,()=>aro("")+line("M24 50L50 40L76 50L50 60ZM24 50V70L50 81L76 70V50M50 60V81",AIR,4.6)+line("M50 12V32M42 25l8 8l8 -8",AIR,4.6)],
+	// On hands and knees through a duct.
+	aro_crawl:[100,100,()=>aro("")+line("M14 28H86M14 76H86",AIR,3.4)+dot(71,44,6.5,AIR)+line("M62 49L37 51L45 71H31M37 51L27 60L19 71M62 49L58 60L66 71H75",AIR,5)],
+	// Both rooms that hang on the climate centre, with everything that it can do.
+	climate:[440,180,(w,h)=>{const C="#3ff0e4",A="#ffb02e",B="#8fd0ff";let s=box(0,0,w,h,"#07141d");for(let i=0;i<22;i++)s+=line(`M${i*20+10} 0V${h}`,"#0e2430",1);for(let i=0;i<9;i++)s+=line(`M0 ${i*20+10}H${w}`,"#0e2430",1);
+		const room=(x,title,floor)=>{s+=box(x,34,190,96,"#0c2029",`stroke="${C}" stroke-width="2.4"`)+text(title,x+2,10,15,C)+text(floor,x+148,10,15,"#d8fffb");for(let i=0;i<5;i++){const u=x+22+i*36;s+=box(u-11,38,22,5,"#d9a55c")+path(`M${u-9} 47h18l5 22q-14 7 -28 0Z`,i%2?"#5e7f9a":"#46657d",`opacity="0.75"`)}
+			for(let i=0;i<3;i++)s+=line(`M${x+10} ${88+i*14}q14 -10 28 0t28 0t28 0t28 0t28 0t28 0`,["#9fc4d8","#6f97b0","#4d7188"][i],4-i*0.6)};
+		room(12,"GALA","111");room(238,"LOUNGE","112");s+=line("M107 34V130",B,1.6,`stroke-dasharray="5 5"`);
+		const x=152,y=100;for(let i=0;i<3;i++){const a=PI*i/3;s+=line(`M${f(x-cos(a)*17)} ${f(y-sin(a)*17)}L${f(x+cos(a)*17)} ${f(y+sin(a)*17)}`,"#07141d",7)+line(`M${f(x-cos(a)*17)} ${f(y-sin(a)*17)}L${f(x+cos(a)*17)} ${f(y+sin(a)*17)}`,"#d8f4ff",3)}
+		s+=text("NEBEL",16,148,14,A)+text("KALTLUFT",116,148,14,B)+text("NEBEL",242,148,14,A);for(let i=0;i<9;i++)s+=box(326+i*11,148+(i%3)*2,7,16-(i%3)*2,i<6?C:"#1d4450");return s}],
 	circle:[300,300,(w)=>{const c=w/2,K="#ffffff",ring=(r,k)=>`<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="${K}" stroke-width="${k}"/>`;let s=ring(143,5)+ring(131,2)+ring(98,3)+ring(40,3);for(const k of [0,1])s+=line(poly([0,1,2].map(i=>[c+cos(PI*2*i/3+PI/2+k*PI)*98,c+sin(PI*2*i/3+PI/2+k*PI)*98])),K,3);const r=dice(107);for(let i=0;i<18;i++){const a=PI*2*i/18;s+=`<g transform="translate(${f(c+cos(a)*114.5)} ${f(c+sin(a)*114.5)}) rotate(${f(a*180/PI+90)})">`+line(`M0 -9V9M-5 ${f(-8+r()*8)}L5 ${f(-8+r()*14)}M-5 ${f(r()*8)}L5 ${f(r()*8)}`,K,2.4)+"</g>"}for(let i=0;i<6;i++){const a=PI*i/3+PI/6;s+=dot(c+cos(a)*70,c+sin(a)*70,6,K)}return s+path(poly([[c-26,c],[c,c-15],[c+26,c],[c,c+15]]),"none",`stroke="${K}" stroke-width="3"`)+dot(c,c,7,K)}],
 };
 // Rows of similar height, the tallest first.

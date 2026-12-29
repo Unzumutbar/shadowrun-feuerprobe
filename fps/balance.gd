@@ -20,6 +20,7 @@ static var pulse_pause := 0.42 # Between two pulses.
 static var pulse_range := 9.6 # [12]
 static var pulse_guard := 12.0 # So long the first pulse knocks out a guard
 static var pulse_drone := 16.0 # and a drone.
+static var pulse_kade := 8.0 # Kade has a thicker skin.
 static var pulse_wear := 0.5 # Each further one on the same target lasts this share of the one before.
 static var pulse_forget := 45.0 # After this time on its feet the first one counts again.
 static var find_range := 11.0 # [14] From here somebody notices a colleague on the floor
@@ -57,6 +58,14 @@ static var team_climb := 1.75 # So much faster on the stairs.
 static var team_keep := 7.0 # [9] From here they rather aim than come closer.
 static var team_search := 5.0 # They look around at the last known place for this time.
 static var team_memory := 60.0 # Nobody goes to look at a place after more seconds.
+
+# ---- Kade, as soon as there is an alarm. He sees as far as the team does.
+static var kade_health: Array[float] = [150.0,170.0,190.0,210.0]
+static var kade_aim: Array[float] = [3.0,2.8,2.6,2.4] # A runner in sight until his shot.
+static var kade_rush := 3.8 # To Dr. Venn and with her to the winter garden,
+static var kade_chase := 3.0 # after the crew
+static var kade_close := 2.2 # and towards a runner in sight.
+static var kade_wait := 12.0 # Dr. Venn waits this long for him, then she goes alone.
 
 # ---- Drones of the security
 static var drone_scouts: Array[int] = [1,1,2,2] # From alert 2
@@ -103,7 +112,7 @@ static var gear_shield := 5.0 # [6]
 static var gear_leash := 18.0 # [23] Of the micro drone.
 static var smoke_radius := 3.4 # [4]
 static var smoke_veil := 1.1 # So much smoke between two people hides them.
-static var smoke_most := 4 # Clouds at the same time.
+static var smoke_most := 6 # Clouds at the same time. Fire extinguishers count as well.
 static var smoke_seen := 11.0 # [14] Whoever sees it from closer raises the alert.
 static var charge_delay := 5.0
 static var charge_deadly := 2.2 # [3] Puts everybody down,
@@ -149,6 +158,13 @@ static var kade_report := 5.0 # In sight until he reports a runner.
 static var kade_cleared := 75.0
 static var kade_away := 12.0 # Distracted by a radio call,
 static var kade_again := 45.0 # and until the next one works.
+
+# ---- Climate centre on 112
+static var air_fog := 25.0 # So long fog comes out of the vents of the gala or of the lounge.
+static var air_veil := 3.2 # [4] So much of it between two people hides them.
+static var air_cold := 60.0 # The guests stay away from the east of the gala for this time
+static var air_walk := 1.9 # and walk at this pace.
+static var air_rest := 45.0 # Until the vents work again.
 
 # ---- Rope winch: top speed, acceleration and brake
 static var winch_down: Array[float] = [28.0,8.0,12.0]

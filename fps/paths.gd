@@ -28,14 +28,22 @@ const LOW := -480
 const HIGH := 8
 const CORNERS := 8 # Turning points of one storey.
 # Doors with a leaf: where it hangs, how far it slides and what keeps it open.
+# The last five open for everybody.
 const DOORS := {
 	"office":[Vector3(0,0,0),Vector3.ZERO,""],
 	"study":[Vector3(27.5,0,7),Vector3(-1.5,0,0),"study"],
 	"library":[Vector3(25.75,0,10.375),Vector3(0,0,1.75),"library"],
 	"suite":[Vector3(25.75,4,-5.5),Vector3(0,0,-2),"suite_open"],
 	"sensors":[Vector3(28.75,-4,4.625),Vector3(0,0,-1.775),"sensor_open"],
-	"gate":[Vector3(30.25,-4,7),Vector3(-2.94,0,0),"service_open"]
+	"gate":[Vector3(30.25,-4,7),Vector3(-2.94,0,0),"service_open"],
+	"lounge":[Vector3(5.75,4,5.375),Vector3(0,0,-1.75),"lounge_open"],
+	"deck":[Vector3(5.75,4,7.75),Vector3(0,0,1.5),"deck_open"],
+	"climate":[Vector3(2,4,-5.5),Vector3(0,0,2),"climate_open"],
+	"pantry":[Vector3(3.45,4,-9.5),Vector3(1.5,0,0),"pantry_open"],
+	"lobby":[Vector3(3.6,4,3.5),Vector3(-1.8,0,0),"lobby_open"]
 }
+const FREE := ["lounge","deck","climate","pantry","lobby"]
+const GREET := 2.8 # They stand open before somebody who runs gets there.
 const PACE := 2.6 # Leaves, openings per second.
 const CLEAR := 0.55 # So far open they let somebody through.
 # From here a door opens for whoever has a key.
@@ -58,7 +66,7 @@ var moving := [] # Guards and drones. Looked up once per tick for all doors.
 func _init(session,m):
 	game = session
 	stairs = m.stairs
-	leaves = {study=m.wing.doors.study,library=m.wing.doors.library,suite=m.upper.door,sensors=m.ops.door,gate=m.transit.scene.lock}
+	leaves = {study=m.wing.doors.study,library=m.wing.doors.library,suite=m.upper.door,sensors=m.ops.door,gate=m.transit.scene.lock}.merged(m.upper.gates)
 	for key in leaves:
 		leaves[key].set_meta("home",leaves[key].position)
 		leaves[key].set_meta("gap",0.0)
@@ -250,10 +258,10 @@ static func towards(from: Vector3,to: Vector3,at: Vector3) -> bool:
 	return absf(to.y-at.y)<1 and gap<0.75 and gap<Vector2(from.x-at.x,from.z-at.z).length()
 
 # Nobody gets caught in a door that closes again.
-func occupied(at: Vector3) -> bool:
+func occupied(at: Vector3,reach := 1.3) -> bool:
 	return game.runners.values().any(func(r):
 		var way: Vector3 = r.body.position-at
-		return absf(way.y)<0.7 and Vector2(way.x,way.z).length()<1.3)
+		return absf(way.y)<0.7 and Vector2(way.x,way.z).length()<reach)
 
 # Every computer moves the leaves on its own, like those of the stairs.
 func move(w: Dictionary,dt: float):
@@ -262,7 +270,7 @@ func move(w: Dictionary,dt: float):
 		var leaf: StaticBody3D = leaves[key]
 		var before: float = leaf.get_meta("gap")
 		var at: Vector3 = DOORS[key][0]
-		var open: bool = w[DOORS[key][2]] or wanted(at) or (before>0 and occupied(at))
+		var open: bool = w[DOORS[key][2]] or wanted(at) or (occupied(at,GREET) if key in FREE else before>0 and occupied(at))
 		var gap := move_toward(before,1.0 if open else 0.0,dt*PACE)
 		if gap==before:
 			continue

@@ -909,7 +909,7 @@ func hud(ui,id: int) -> bool:
 			news = entry[1]
 	ui.order(["VEYRATH",news,eyes()] if close else ["FLUCHT",TITLES[via][1]])
 	if via in [LIFT,RIG,JUMP]:
-		ui.fact("Höhe %d m"%maxi(0,roundi(m.game.runners[id].body.position.y+444)))
+		ui.gauge("Höhe %d m"%maxi(0,roundi(m.game.runners[id].body.position.y+444)))
 	ui.fact("Ankunft",ui.CALM,maxf(0,LONG[via]-clock))
 	if known():
 		var f: Dictionary = m.state.flight

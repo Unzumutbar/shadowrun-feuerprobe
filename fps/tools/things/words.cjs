@@ -44,7 +44,7 @@ const word=(t,s,size=0.2,{gap=0.3}={})=>{const all=[];let x=0;for(const c of s){
 	t.as("light","a87434");for(const l of all)ribbon(t,put(l),size*0.17,0.004);
 	t.as("gold",C.BRASS);for(const l of all)bar(t,put(l),size*0.085,size*0.1,size*0.17)};
 const chevron=(t,turn,size=0.2)=>{const at=(x,y)=>{const a=turn*PI/180;return [(x*cos(a)-y*sin(a))*size,(x*sin(a)+y*cos(a))*size]},lines=[[at(-0.55,0),at(0.5,0)],[at(0.08,0.42),at(0.5,0),at(0.08,-0.42)]];t.reach=0;t.floor=false;t.as("light","a87434");for(const l of lines)ribbon(t,l,size*0.17,0.004);t.as("gold",C.BRASS);for(const l of lines)bar(t,l,size*0.085,size*0.1,size*0.17)};
-const TITLES={gala:"GALA",foyer:"FOYER",salon:"SALON",terrace:"TERRASSE",garden:"WINTERGARTEN",library:"BIBLIOTHEK",kitchen:"KÜCHE",staff:"PERSONAL",washroom:"WASCHRAUM",desk:"EMPFANG",skycab:"SKYCAB",lounge:"LOUNGE",vip:"VIP LOUNGE",bar:"BAR",private:"PRIVAT",suite:"SUITE",study:"ARBEITSZIMMER",house:"VESPERLINE",works:"COLLECTIONS",tower:"MERIDIAN",spire:"MERIDIAN SPIRE"};
+const TITLES={gala:"GALA",foyer:"FOYER",salon:"SALON",terrace:"TERRASSE",garden:"WINTERGARTEN",library:"BIBLIOTHEK",kitchen:"KÜCHE",staff:"PERSONAL",washroom:"WASCHRAUM",desk:"EMPFANG",skycab:"SKYCAB",lounge:"LOUNGE",vip:"VIP LOUNGE",bar:"BAR",cabinet:"KABINETT",suite:"SUITE",study:"ARBEITSZIMMER",house:"VESPERLINE",works:"COLLECTIONS",tower:"MERIDIAN",spire:"MERIDIAN SPIRE"};
 // ---- What the crew brings along
 // A folding frame that stands without a screw in the roof. Its bar carries
 // whatever hangs on it. The runner steps up from +z.
@@ -77,5 +77,5 @@ const THINGS={
 };
 for(const [key,s] of Object.entries(TITLES))THINGS["word_"+key]=t=>word(t,s);
 // Marks of the crew. They hang in the air and have neither front nor back.
-for(const key of ["rope","slide","chute","ladder"])THINGS["aro_"+key]=t=>{t.floor=false;t.reach=0;holo(t,"aro_"+key,0,0,0,0.5,0.5,{glow:"8ff8ee"})};
+for(const key of ["rope","slide","chute","ladder","stash","crawl"])THINGS["aro_"+key]=t=>{t.floor=false;t.reach=0;holo(t,"aro_"+key,0,0,0,0.5,0.5,{glow:"8ff8ee"})};
 module.exports={things:THINGS};

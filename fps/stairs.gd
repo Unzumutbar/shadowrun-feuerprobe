@@ -23,7 +23,7 @@ const DOORS := {8:"DACH",4:"112",0:"111",-4:"110",-180:"66",-444:"EG",-480:"P2"}
 # Landings with a way on, for signs and advice. Nobody mentions storey 66.
 const WAYS := [8,4,0,-4,-444,-480]
 const HINTS := {
-	8:"Skycab im Süden",4:"Wartungsgalerie · Durchgang im Osten",0:"Zum Personalflur nach Osten",
+	8:"Skycab im Süden",4:"Klimazentrale · Durchgang im Osten",0:"Zum Personalflur nach Osten",
 	-4:"Zum Technikring im Osten",-180:"Leer. Nur der Wind ist eingezogen.",
 	-444:"Versorgungsgang zur Lobby im Süden",-480:"Anlieferung und Catering-Van im Südosten"
 }
@@ -49,6 +49,17 @@ const NEAR := 9.0 # The light of a real lamp fades out between these distances,
 const FADE := 15.0 # see well.gdshader.
 const SLOTS := 12 # Storeys around the camera with real lamps and readable signs.
 const HOLLOW := 3 # Doors around the ear that let something be heard.
+# The house has three zones. The guarded one with 110 begins on the landing half
+# way up from 109, the penthouse on the one half way up to 111.
+const GUARDED := -6
+const PRIVATE := -2
+const ZONES := [
+	{rail=AMBER,edge=AMBER,post=STEEL,tread=TREAD,slab=STONE,sign=AMBER,line=AMBER,strip="ffe7c4",lamp=WARM},
+	{rail="cf4a48",edge="ff6a55",post="1b2430",tread="4d5b6c",slab="3c4856",sign="ff7a66",line=RED,strip="e4edff",lamp="cbdcff",
+		wall="54647a",frame="2a3441",coat=6.0},
+	{rail="d9b071",edge="e8c78c",post="251f38",tread="463e63",slab="342d4d",sign="ffdfa6",line="ffcd84",strip="ffe9c6",lamp="ffdba6",
+		wall="372f55",frame="1c1730",coat=7.0}]
+const SKIN := 0.02 # Panels on the walls of both upper zones.
 var s
 var roof
 var game
@@ -78,7 +89,11 @@ func _init(session,top,w: Dictionary):
 	for level in DOORS:
 		entrance(level)
 	shell()
+	guard()
 	furnish()
+
+static func zone(y: float) -> int:
+	return 2 if y>PRIVATE-0.5 else (1 if y>GUARDED-0.5 else 0)
 
 # ---- The body of the shaft
 
@@ -203,9 +218,11 @@ func dress():
 	var middle := (LEFT+RIGHT)/2
 	var eye := RIGHT-LEFT
 	for level in range(BOTTOM,TOP+1,4):
-		core.append(brick(Vector3(x,level-0.1,(NORTH+FRONT)/2),Vector3(wide,0.2,FRONT-NORTH),STONE))
-		var tint := ICE if level in WAYS else AMBER
-		lit.append(brick(Vector3(CORE,level+2.95,-7.3),Vector3(1.5,0.05,0.12),"ffe7c4",1,1))
+		var here: Dictionary = ZONES[zone(level)]
+		var over: Dictionary = ZONES[zone(level+2)]
+		core.append(brick(Vector3(x,level-0.1,(NORTH+FRONT)/2),Vector3(wide,0.2,FRONT-NORTH),here.slab))
+		var tint: String = ICE if level in WAYS and zone(level)==0 else here.line
+		lit.append(brick(Vector3(CORE,level+2.95,-7.3),Vector3(1.5,0.05,0.12),here.strip,1,1))
 		signals[level] = lit.size()
 		lit.append(brick(Vector3(-3.962,level+1.30,DOOR+0.68),Vector3(0.02,0.028,0.075),ICE if level in WAYS else RED,1,3))
 		if Tenants.kind(level).is_empty() or Tenants.kind(level)[0]!="":
@@ -215,31 +232,35 @@ func dress():
 		if level==TOP:
 			break
 		core.append(brick(Vector3(-3.875,level+3.1,DOOR),Vector3(0.15,1.8,1.0),BLUE))
-		core.append(brick(Vector3(x,level+1.9,(BACK+SOUTH)/2),Vector3(wide,0.2,SOUTH-BACK),STONE))
-		lit.append(brick(Vector3(CORE,level+4.6,-3.9),Vector3(1.5,0.05,0.12),"ffe7c4",1,1))
+		core.append(brick(Vector3(x,level+1.9,(BACK+SOUTH)/2),Vector3(wide,0.2,SOUTH-BACK),over.slab))
+		lit.append(brick(Vector3(CORE,level+4.6,-3.9),Vector3(1.5,0.05,0.12),over.strip,1,1))
 		# A line of light follows the edge of the eye down through the house.
 		if level>BOTTOM:
 			lit.append(brick(Vector3(middle,level-0.03,FRONT+0.014),Vector3(eye,0.045,0.028),tint,1,3))
-		lit.append(brick(Vector3(middle,level+1.97,BACK-0.014),Vector3(eye,0.045,0.028),tint,1,3))
+		var next: String = tint if zone(level+2)==0 else over.line
+		lit.append(brick(Vector3(middle,level+1.97,BACK-0.014),Vector3(eye,0.045,0.028),next,1,3))
 		for way in [1,-1]:
 			var foot := Vector3(0,level if way>0 else level+2,FRONT if way>0 else BACK)
 			var head := foot+Vector3(0,2,way*RUN)
 			var side: float = (RIGHT+EAST)/2 if way>0 else (LEFT+WEST)/2
 			var edge: float = RIGHT-0.014 if way>0 else LEFT+0.014
-			core.append(bar(Vector3(side,foot.y-0.27,foot.z),Vector3(side,head.y-0.27,head.z),WIDE,STONE,0,0,0.14))
-			lit.append(bar(Vector3(edge,foot.y-0.10,foot.z),Vector3(edge,head.y-0.10,head.z),0.028,tint,1,3,0.045))
+			core.append(bar(Vector3(side,foot.y-0.27,foot.z),Vector3(side,head.y-0.27,head.z),WIDE,ZONES[zone(foot.y)].slab,0,0,0.14))
+			lit.append(bar(Vector3(edge,foot.y-0.10,foot.z),Vector3(edge,head.y-0.10,head.z),0.028,tint if way>0 else next,1,3,0.045))
 	pile(core)
 	trim = pile(lit,0.0,false).multimesh
-	# One bundle of four storeys is drawn thirty times over, the last is shorter.
+	# One bundle of four storeys is drawn over and over. The uppermost have paint
+	# of their own.
 	var many: MultiMesh = bundle(4)
-	for n in 30:
+	for n in 29:
 		var node := MultiMeshInstance3D.new()
 		node.multimesh = many
 		s.add_child(node)
 		node.position.y = BOTTOM+n*16
 		near(node)
-	near(pile(kit_of(0.0)+kit_of(4.0,LID-8.68)))
-	near(pile(crown()))
+	var last := []
+	for level in range(-16,TOP,4):
+		last.append_array(kit_of(level,LID-8.68 if level==TOP-4 else 0.78))
+	near(pile(last+crown()))
 	shutters()
 	# Light below every door, from the garage up to the roof.
 	var row := Image.create(123,1,false,Image.FORMAT_RGBA8)
@@ -259,39 +280,43 @@ func near(node: MultiMeshInstance3D) -> MultiMeshInstance3D:
 func bundle(storeys: int) -> MultiMesh:
 	var list := []
 	for n in storeys:
-		list.append_array(kit_of(n*4.0))
+		list.append_array(kit_of(n*4.0,0.78,true))
 	var node: MultiMeshInstance3D = s.pile(s,list,WELL)
 	var mesh := node.multimesh
 	node.free()
 	return mesh
 
-# Steps, railings and whatever hangs on the walls of one storey.
-func kit_of(y: float,rods := 0.78) -> Array:
-	var list := fittings(y)
+# Steps, railings and whatever hangs on the walls of one storey. A plain one may
+# stand anywhere below the zones.
+func kit_of(y: float,rods := 0.78,plain := false) -> Array:
+	var below: Dictionary = ZONES[0 if plain else zone(y)]
+	var above: Dictionary = ZONES[0 if plain else zone(y+2)]
+	var list := fittings(y,0.78,below)
 	for way in [1,-1]:
+		var look := below if way>0 else above
 		var foot: float = y if way>0 else y+2
 		var z: float = FRONT if way>0 else BACK
 		var side: float = (RIGHT+EAST)/2 if way>0 else (LEFT+WEST)/2
 		for i in 11:
 			var high := foot+2.0*(i+0.5)/11
 			var at: float = z+way*RUN*(i+0.5)/11
-			list.append(brick(Vector3(side,high-0.13,at),Vector3(WIDE,0.26,RUN/11+0.01),TREAD))
-			list.append(brick(Vector3(side,high+0.002,at-way*RUN/22+way*0.02),Vector3(WIDE-0.03,0.012,0.03),AMBER))
+			list.append(brick(Vector3(side,high-0.13,at),Vector3(WIDE,0.26,RUN/11+0.01),look.tread))
+			list.append(brick(Vector3(side,high+0.002,at-way*RUN/22+way*0.02),Vector3(WIDE-0.03,0.012,0.03),look.edge))
 		var rail: float = RIGHT-0.035 if way>0 else LEFT+0.035
 		var grip: float = EAST-0.07 if way>0 else WEST+0.07
-		for line in [[rail,0.95,0.045,AMBER],[rail,0.52,0.022,STEEL],[rail,0.24,0.022,STEEL],[grip,0.93,0.04,AMBER]]:
+		for line in [[rail,0.95,0.045,look.rail],[rail,0.52,0.022,look.post],[rail,0.24,0.022,look.post],[grip,0.93,0.04,look.rail]]:
 			list.append(bar(Vector3(line[0],foot+line[1],z),Vector3(line[0],foot+2+line[1],z+way*RUN),line[2],line[3]))
 		for i in 5:
 			var share := (i+0.5)/5
-			list.append(brick(Vector3(rail,foot+2*share+0.46,z+way*RUN*share),Vector3(0.026,0.95,0.026),STEEL))
-	list.append_array(railing(Vector3(LEFT,y,FRONT+0.035),Vector3(RIGHT,y,FRONT+0.035)))
-	list.append_array(railing(Vector3(LEFT,y+2,BACK-0.035),Vector3(RIGHT,y+2,BACK-0.035)))
+			list.append(brick(Vector3(rail,foot+2*share+0.46,z+way*RUN*share),Vector3(0.026,0.95,0.026),look.post))
+	list.append_array(railing(Vector3(LEFT,y,FRONT+0.035),Vector3(RIGHT,y,FRONT+0.035),below))
+	list.append_array(railing(Vector3(LEFT,y+2,BACK-0.035),Vector3(RIGHT,y+2,BACK-0.035),above))
 	# The lamp above the half landing hangs from the next one.
 	list.append_array(hanger(Vector3(CORE,y+4.6,-3.9),rods))
 	return list
 
 # Door frame, lamp and fire hose, on every main landing.
-func fittings(y: float,rods := 0.78) -> Array:
+func fittings(y: float,rods := 0.78,look: Dictionary = ZONES[0]) -> Array:
 	var list := hanger(Vector3(CORE,y+2.95,-7.3),rods)
 	for k in [-1,1]:
 		list.append(brick(Vector3(-3.955,y+1.12,DOOR+k*0.54),Vector3(0.05,2.24,0.08),INK))
@@ -300,8 +325,11 @@ func fittings(y: float,rods := 0.78) -> Array:
 	list.append(brick(Vector3(-3.955,y+1.25,DOOR+0.68),Vector3(0.03,0.19,0.11),INK))
 	list.append(brick(Vector3(WEST+0.05,y+1.15,-7.22),Vector3(0.1,0.62,0.5),"8c2f3a"))
 	list.append(brick(Vector3(WEST+0.105,y+1.15,-7.22),Vector3(0.015,0.34,0.34),"d8c8d6"))
-	list.append(brick(Vector3((WEST+EAST)/2,y+1.05,NORTH+0.008),Vector3(EAST-WEST-0.02,0.045,0.016),AMBER))
+	list.append(brick(Vector3((WEST+EAST)/2,y+1.05,NORTH+0.008+skin(look)),Vector3(EAST-WEST-0.02,0.045,0.016),look.rail))
 	return list
+
+static func skin(look: Dictionary) -> float:
+	return SKIN if look.has("wall") else 0.0
 
 static func hanger(at: Vector3,rods: float) -> Array:
 	var list := [brick(at+Vector3.UP*0.055,Vector3(1.56,0.06,0.17),INK)]
@@ -309,15 +337,16 @@ static func hanger(at: Vector3,rods: float) -> Array:
 		list.append(brick(at+Vector3(k*0.6,0.07+rods/2,0),Vector3(0.014,rods,0.014),INK))
 	return list
 
-static func railing(a: Vector3,b: Vector3) -> Array:
-	var list := [bar(a+Vector3.UP*0.98,b+Vector3.UP*0.98,0.045,AMBER),bar(a+Vector3.UP*0.54,b+Vector3.UP*0.54,0.022,STEEL),bar(a+Vector3.UP*0.24,b+Vector3.UP*0.24,0.022,STEEL)]
+static func railing(a: Vector3,b: Vector3,look: Dictionary) -> Array:
+	var list := [bar(a+Vector3.UP*0.98,b+Vector3.UP*0.98,0.045,look.rail),bar(a+Vector3.UP*0.54,b+Vector3.UP*0.54,0.022,look.post),bar(a+Vector3.UP*0.24,b+Vector3.UP*0.24,0.022,look.post)]
 	for share in [0.0,0.5,1.0]:
-		list.append(brick(a.lerp(b,share)+Vector3.UP*0.49,Vector3(0.03,0.98,0.03),STEEL))
+		list.append(brick(a.lerp(b,share)+Vector3.UP*0.49,Vector3(0.03,0.98,0.03),look.post))
 	return list
 
 # Nothing leads on above the roof landing.
 func crown() -> Array:
-	return fittings(TOP,0.02)+railing(Vector3(LEFT,TOP,FRONT+0.035),Vector3(RIGHT,TOP,FRONT+0.035))+railing(Vector3(RIGHT,TOP,FRONT+0.035),Vector3(EAST,TOP,FRONT+0.035))
+	var look: Dictionary = ZONES[2]
+	return fittings(TOP,0.02,look)+railing(Vector3(LEFT,TOP,FRONT+0.035),Vector3(RIGHT,TOP,FRONT+0.035),look)+railing(Vector3(RIGHT,TOP,FRONT+0.035),Vector3(EAST,TOP,FRONT+0.035),look)
 
 # Doors of the tenants. They look like the others, but none of them opens.
 func shutters():
@@ -393,7 +422,14 @@ func assign(slot: Dictionary,level: int):
 	var here := Tenants.title(level)
 	slot.signs[0].text = here
 	slot.signs[1].text = "     ".join([under,over].filter(func(part): return part!=""))
-	slot.signs[2].text = here+"   ·   "+Tenants.title(level+4) if level<TOP else ""
+	# Both gates have boards of their own, see guard().
+	slot.signs[2].text = here+"   ·   "+Tenants.title(level+4) if level<TOP and level+2 not in [GUARDED,PRIVATE] else ""
+	for i in 3:
+		var look: Dictionary = ZONES[zone(level+(2 if i==2 else 0))]
+		slot.signs[i].position.z = SOUTH-0.015-skin(look) if i==2 else NORTH+0.015+skin(look)
+		if i!=1:
+			slot.signs[i].modulate = Color(look.sign)
+	shine(slot)
 	slot.signs[3].text = here
 	var entry := Tenants.at(level)
 	for i in 3:
@@ -404,6 +440,108 @@ func assign(slot: Dictionary,level: int):
 		slot.signs[6].text = entry[3]
 		var tint: String = Tenants.kind(level)[0]
 		slot.signs[6].modulate = Color(tint if tint!="" else "8b9bb0")
+
+# The lamps of every zone have a light of their own, until the power fails.
+func shine(slot: Dictionary):
+	for i in 2:
+		slot.lamps[i].light_color = Color(AMBER if emergency else ZONES[zone(slot.level+i*2)].lamp)
+
+# ---- The two zones above
+
+# Panels on all walls, and on the landing where a zone begins a bulkhead with two
+# gates. It marks the border and nothing else: nobody is checked or held up.
+func guard():
+	var skins := []
+	var lit := []
+	var bulk := []
+	for part in [[1,GUARDED,PRIVATE],[2,PRIVATE,LID]]:
+		var look: Dictionary = ZONES[part[0]]
+		var low: float = part[1]
+		var high: float = part[2]
+		var body := StaticBody3D.new()
+		body.set_meta("stuff",s.Matter.METAL if part[0]==1 else s.Matter.LACQUER)
+		var list := [[Vector3(WEST,low,-7.78),Vector3(WEST+SKIN,high,-3.68)],[Vector3(-7.02,low,NORTH),Vector3(EAST,high,NORTH+SKIN)],
+			[Vector3(-6.80,low,SOUTH-SKIN),Vector3(-4.08,high,SOUTH)],[Vector3(EAST-SKIN,low,-6.56),Vector3(EAST,high,-3.68)]]
+		for level in range(GUARDED-2,TOP+1,4):
+			var from := maxf(level+2.32,low)
+			var to := minf(level+4,LID)
+			if from<high and to>low:
+				list.append([Vector3(EAST-SKIN,from,-7.90),Vector3(EAST,to,-6.56)])
+		for panel in list:
+			var middle: Vector3 = (panel[0]+panel[1])/2
+			var size: Vector3 = panel[1]-panel[0]
+			skins.append(brick(middle,size,look.wall,0,look.coat))
+			put(body,box(size),middle)
+			# A line of light runs around the shaft where the zone begins.
+			if is_equal_approx(panel[0].y,low):
+				var flat := size.x<size.z
+				lit.append(brick(Vector3(middle.x,low+0.03,middle.z),Vector3(size.x+0.016 if flat else size.x,0.05,size.z if flat else size.z+0.016),look.line,1,3))
+		s.add_child(body)
+		gate(low,look,part[0]==1,bulk,lit)
+	near(pile(skins,0.0,false))
+	near(pile(bulk+lit,0.0,false))
+	# What everybody reads who comes up or down: where this flight leads to.
+	# The left one is seen from below, the right one from above, each through its
+	# own gate.
+	var up := Vector2(-4.60,1.04)
+	var on := Vector2(-6.38,0.86)
+	plate(up,GUARDED+1.50,ZONES[1],[["110",0.24,0.44],["HOCHSICHERHEIT",-0.14,0.112],["ZUTRITT NUR MIT FREIGABE",-0.33,0.060]])
+	plate(on,GUARDED+1.16,ZONES[0],[["↓  109",0.18,0.27],["ENDE DER",-0.13,0.085],["HOCHSICHERHEIT",-0.29,0.085]])
+	plate(up,PRIVATE+1.50,ZONES[2],[["111+",0.24,0.44],["PENTHOUSE",-0.14,0.150],["GESCHÜTZTER BEREICH",-0.33,0.076]])
+	plate(on,PRIVATE+1.16,ZONES[1],[["↓  110",0.18,0.27],["HOCHSICHERHEIT",-0.14,0.092],["NUR MIT FREIGABE",-0.31,0.066]])
+	for line in [["HOCHSICHERHEIT",EAST-WIDE/2,GUARDED,0.108,1],["↓   109",WEST+WIDE/2,GUARDED,0.15,0],["PENTHOUSE",EAST-WIDE/2,PRIVATE,0.15,2],["↓   110",WEST+WIDE/2,PRIVATE,0.15,1]]:
+		parts.append(text(line[0],Vector3(line[1],line[2]+2.33,BACK-0.135),PI,line[3],ZONES[line[4]].sign))
+	for door in [[-4,"HOCHSICHERHEIT",0.115],[0,"PENTHOUSE",0.15],[4,"PENTHOUSE",0.15]]:
+		parts.append(text(door[1],Vector3(EAST-SKIN-0.024,door[0]+2.62,DOOR),-PI/2,door[2],ZONES[zone(door[0])].sign))
+
+# Beam and pillars stand where nobody walks: overhead, at the walls and in the
+# corners of the eye. Only shots meet them.
+func gate(y: float,look: Dictionary,armed: bool,list: Array,lit: Array):
+	var x := (WEST+EAST)/2
+	var hull := StaticBody3D.new()
+	hull.collision_layer = s.Matter.BRITTLE
+	hull.collision_mask = 0
+	hull.set_meta("stuff",s.Matter.METAL)
+	s.add_child(hull)
+	var frames := [[Vector3(x,y+2.33,BACK-0.04),Vector3(EAST-WEST,0.34,0.18)]]
+	for post in [[WEST+0.035,0.03],[LEFT+0.10,0.20],[RIGHT-0.10,0.20],[EAST-0.035,0.03]]:
+		frames.append([Vector3(post[0],y+0.98,BACK-0.06),Vector3(post[1],2.36,0.12)])
+	for frame in frames:
+		list.append(brick(frame[0],frame[1],look.frame))
+		put(hull,box(frame[1]),frame[0])
+	lit.append(brick(Vector3(x,y+2.155,BACK-0.04),Vector3(EAST-WEST-0.1,0.014,0.07),look.line,1,3))
+	for side in [WEST+0.052,LEFT-0.002,RIGHT+0.002,EAST-0.052]:
+		lit.append(brick(Vector3(side,y+1.30,BACK-0.06),Vector3(0.008,1.5,0.02),look.line,1,3))
+	# Stripes where somebody could run into something, and across both sills.
+	var mark: Array = ["ffc42e",5.0] if armed else [look.rail,0.0]
+	for side in [LEFT+0.10,RIGHT-0.10]:
+		list.append(brick(Vector3(side,y+0.28,BACK-0.06),Vector3(0.206,0.5 if armed else 0.03,0.126),mark[0],0,mark[1]))
+	list.append(brick(Vector3(x,y+2.475,BACK-0.04),Vector3(EAST-WEST-0.02,0.05 if armed else 0.014,0.186),mark[0],0,mark[1]))
+	for side in [(WEST+LEFT)/2,(RIGHT+EAST)/2]:
+		list.append(brick(Vector3(side,y+0.002,BACK+0.075),Vector3(WIDE,0.006,0.13 if armed else 0.02),mark[0],0,mark[1]))
+	# Bars up to the next landing, and between the pillars above the railing.
+	var tint: String = look.post if armed else look.rail
+	for i in 20:
+		list.append(brick(Vector3(lerpf(WEST+0.08,EAST-0.08,i/19.0),y+3.15,BACK-0.04),Vector3(0.022,1.32,0.022),tint))
+	for i in 5:
+		list.append(brick(Vector3(lerpf(LEFT+0.32,RIGHT-0.32,i/4.0),y+1.57,BACK-0.035),Vector3(0.018,1.2,0.018),tint))
+	# A frame around every door of the zone.
+	for level in ([-4] if armed else [0,4,8]):
+		for k in [-1,1]:
+			list.append(brick(Vector3(-3.983,level+1.12,DOOR+k*0.54),Vector3(0.012,2.24,0.076 if armed else 0.018),mark[0],0,mark[1]))
+		list.append(brick(Vector3(-3.983,level+2.25,DOOR),Vector3(0.012,0.084 if armed else 0.018,1.156),mark[0],0,mark[1]))
+		if level<TOP:
+			list.append(brick(Vector3(EAST-SKIN-0.01,level+2.62,DOOR),Vector3(0.02,0.30,1.16),INK))
+
+# A board on the south wall in the colours of the zone it leads to.
+func plate(wide: Vector2,y: float,look: Dictionary,lines: Array):
+	var at := Vector3(wide.x,y,SOUTH-SKIN-0.012)
+	var list := [brick(at,Vector3(wide.y,1.0,0.024),INK)]
+	for k in [-1,1]:
+		list.append(brick(at+Vector3(0,k*0.51,0),Vector3(wide.y,0.022,0.032),look.line,1,3))
+	near(pile(list,0.0,false))
+	for line in lines:
+		parts.append(text(line[0],at+Vector3(0,line[1],-0.016),PI,line[2],look.sign))
 
 # ---- Doors that open
 
@@ -456,6 +594,7 @@ func shell():
 		var high := 3.64 if level==4 else 3.03
 		s.barrier(Vector3(-3.75,level,-8.1),Vector3(-3.75,level,-3.5),high,0.1,BLUE,[[DOOR-0.5,DOOR+0.5,2.2]])
 		s.solid(Vector3(-5.5,level+high/2,-8.06),Vector3(3.5,high,0.08),BLUE)
+		s.solid(Vector3(-5.505,level+high/2,-3.47),Vector3(3.61,high,0.06),BLUE)
 	s.solid(Vector3(-7.28,9.5,-5.77),Vector3(0.06,3.03,4.66),BLUE)
 	# Outside of the freight shaft next to it.
 	s.solid(Vector3(-7.28,-0.3,-9.75),Vector3(0.06,7.9,3.62),BLUE)
@@ -591,10 +730,11 @@ func power(off: bool):
 	emergency = off
 	well.set_shader_parameter("outage",1.0 if off else 0.0)
 	well.set_shader_parameter("lamp",Color(AMBER if off else WARM))
+	well.set_shader_parameter("cold",Color(ZONES[1].lamp))
+	well.set_shader_parameter("gold",Color(ZONES[2].lamp))
 	well.set_shader_parameter("strength",(0.65 if off else 1.35)*s.Look.GAIN)
 	for slot in pool:
-		for bulb in slot.lamps:
-			bulb.light_color = Color(AMBER if off else WARM)
+		shine(slot)
 
 func draw(m):
 	var w: Dictionary = m.state
@@ -715,7 +855,7 @@ func hud(ui,w: Dictionary,id: int,pos: Vector3,action: String) -> bool:
 		y = storey(pos.y)
 	ui.order(["TREPPE",advice(w,id,y),Vector3.INF,"Hinauf bis zum Dach, hinunter bis P2. Treppe und Seilwinde laufen auch bei Notstrom und Lockdown."])
 	if w.catering and not w.registered and not w.checked and y<SCANNER:
-		ui.fact("Personenscanner über der Lobby",ui.WATCH)
+		ui.gauge("Personenscanner über der Lobby",ui.WATCH)
 		ui.more("Ohne Schichteintrag meldet der Scanner dich: +2 Alert.")
 	if action=="tenant":
 		var entry := Tenants.at(storey(y))

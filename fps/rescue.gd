@@ -9,7 +9,8 @@ const Item = preload("res://loadout.gd").Item
 const REACH := 2.1
 const LEASH := 2.4
 const GAP := 0.86*Size.K
-# People outside the crew share one register: guests 0–79, response team 100+.
+# People outside the crew share one register: guests 0–79, response team 100
+# and 101, Kade 102.
 const GUARDS := 100
 var labels := {}
 
@@ -52,6 +53,10 @@ func hit(m,id: int,line: String,from := Vector3.INF) -> bool:
 	m.game.report_wound(id,from)
 	if m.response.practice:
 		return true
+	# Two of them never fire at the same runner in the same moment.
+	for shooter in [m.state.team,m.state.kade]:
+		if shooter.target==id:
+			shooter.aim = 0.0
 	if p.injury<=0:
 		p.injury = Balance.crew_limp
 		m.notice(id,line+" · Bewegung für %s s verlangsamt."%Balance.say(Balance.crew_limp))
@@ -103,6 +108,12 @@ func patient(m,id: int,aim: Vector2) -> int:
 		if not w.hurt[key][1] and m.nearby(id,w.hurt[key][0]+Size.UP*0.4,REACH,aim):
 			return -key-1
 	return 0
+
+# Does the runner look at the card on the floor rather than at the patient?
+func beside(m,id: int,aim: Vector2) -> bool:
+	var eye: Vector3 = m.game.runners[id].body.position+Size.UP*(1.0 if m.state.people[id].low else 1.65)
+	var beam := Vector3.FORWARD.rotated(Vector3.RIGHT,aim.y).rotated(Vector3.UP,aim.x)
+	return beam.angle_to(m.state.card-eye)<beam.angle_to(spot(m,patient(m,id,aim),id)+Size.UP*0.4-eye)
 
 func treat(m,id: int,who: int):
 	if who<0:
@@ -250,10 +261,10 @@ func hud(m,ui,id: int):
 		return
 	if p.down>0:
 		var medic := holder(w,id,"aid")
-		ui.order(["AM BODEN","Die Crew nimmt dich mit" if p.transit>0 else "Die Crew kann dich versorgen oder ziehen"])
+		ui.order(["AM BODEN","Die Crew nimmt dich mit" if p.transit>0 else "Die Crew kann dich versorgen oder ziehen"],true)
 		if m.game.runners.size()==1:
 			var beside: bool = w.carrier==0 and w.bag.distance_to(m.game.runners[id].body.position)<2.5
-			ui.order(["AM BODEN","Der Koffer liegt neben dir" if beside else "Gleich stehst du wieder auf"])
+			ui.order(["AM BODEN","Der Koffer liegt neben dir" if beside else "Gleich stehst du wieder auf"],true)
 		ui.hint("")
 		if medic!=0:
 			ui.progress("%s versorgt dich"%title(m,medic),w.people[medic].aid_time)

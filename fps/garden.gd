@@ -307,7 +307,9 @@ func stones():
 		stop(FALLS+Vector3(0,step[1]/2,step[2]/2),Vector3(step[0]*2,step[1],step[2]))
 	var yaw := -rad_to_deg(ACROSS.angle())
 	things.put("g_bridge",BRIDGE,yaw)
-	stop(BRIDGE-Vector3.UP*0.05,Vector3(SPAN.x,0.1,SPAN.y),yaw).set_meta("stuff",s.Matter.GLASS)
+	var deck := stop(BRIDGE-Vector3.UP*0.05,Vector3(SPAN.x,0.1,SPAN.y),yaw)
+	deck.set_meta("stuff",s.Matter.GLASS)
+	deck.set_meta("flat",true)
 	# The bench looks past the tree at the water.
 	things.put("g_bench",Vector3(36.25,0,-13.4),252)
 	for k in [-1,0,1]:

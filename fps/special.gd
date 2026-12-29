@@ -3,6 +3,8 @@ extends RefCounted
 # Fixed belays. Only the host accepts an attachment and advances the runner.
 const Size = preload("res://size.gd")
 const Figure = preload("res://figure.gd")
+const Stash = preload("res://stash.gd")
+const Dispatch = preload("res://dispatch.gd")
 const LABELS := {
 	"pyramid":"Glaspyramide → Salon 111",
 	"balcony":"Sky-Terrasse → Privatbalkon 111",
@@ -79,7 +81,8 @@ func rig(s):
 	roof.rod(s,hatch+Vector3(1.62,0.26,0),hatch+Vector3(0.45,0.17,0),0.022,roof.CORD,true)
 	things.stand("rig_jump",anchors.basejump+Vector3(1.95,0,-0.36),Vector3(1.6,1.14,0.36),180)
 	for spot in [["rope",Vector3(hinge.x,9.95,-9.1)],["rope",hatch+Vector3(0,1.75,0)],["slide",anchors.balcony+Vector3(0,1.75,0.1)],
-			["chute",anchors.basejump+Vector3(0,1.75,0)],["ladder",roof.ladder+Vector3(0,1.75,0.5)],["ladder",roof.ladder+Vector3(0,-5.4,-0.1)]]:
+			["chute",anchors.basejump+Vector3(0,1.75,0)],["ladder",roof.ladder+Vector3(0,1.75,0.5)],["ladder",roof.ladder+Vector3(0,-5.4,-0.1)],["stash",Stash.MARK],
+			["crawl",Dispatch.SLOTS.staff_void+Vector3.UP*1.95],["crawl",Dispatch.SLOTS.store_void+Vector3.UP*1.95]]:
 		var mark: MeshInstance3D = things.single(s,"aro_"+spot[0],spot[1],0,s.Furniture.PLAIN,Vector3.ONE*1.1)
 		mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mark.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
@@ -241,7 +244,7 @@ func hud(ui,w: Dictionary,p: Dictionary,action: String) -> bool:
 	var title := "FALLSCHIRM" if key=="basejump" else "SEILZUGANG"
 	ui.order([title,LABELS[key],Vector3.INF,"Der Schirm öffnet sich von selbst. Wer im Umkreis von 3,7 m steht, springt mit." if key=="basejump" else "Immer nur eine Person zugleich."])
 	if key=="pyramid" and not w.unlatched:
-		ui.fact("Alarmkontakt stromlos" if w.blackout>0 else "Alarmkontakt aktiv",ui.CALM if w.blackout>0 else ui.WATCH)
+		ui.gauge("Alarmkontakt stromlos" if w.blackout>0 else "Alarmkontakt aktiv",ui.CALM if w.blackout>0 else ui.WATCH)
 	if moving:
 		ui.progress("Anflug" if key=="basejump" else ("Am Seil" if key!="rungs" else "Aufstieg"),p.transit)
 	elif p.choice==action:
