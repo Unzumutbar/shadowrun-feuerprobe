@@ -2,7 +2,8 @@ extends "res://test/check.gd"
 
 # Three complete runs for two players, from the entry to the escape. Both
 # processes walk with movement input and use the same actions as a player.
-# Nobody is moved, and no timer, item or flag is set by the test.
+# Nobody is moved, and no timer, item or flag is set by the test. Only the drone
+# docks stay shut, drones.gd and the loud run for one player take care of those.
 # PACE runs more ticks per second. Every tick still simulates 1/60 s.
 const PACE := 3
 const NORTH := Vector2.ZERO
@@ -21,8 +22,7 @@ func run():
 	var hosting := kind.ends_with("host")
 	var plan := kind.trim_suffix("host").trim_suffix("join")
 	var pace := 1 if "realtime" in OS.get_cmdline_user_args() else PACE
-	Engine.physics_ticks_per_second = 60*pace
-	Engine.time_scale = pace
+	hasten(pace)
 	game = load("res://main.tscn").instantiate()
 	root.add_child(game)
 	game.ui.entry.selected = {social=game.UI.Entry.GUEST,outage=game.UI.Entry.GONDOLA,assault=game.UI.Entry.ROOF}[plan]
@@ -33,11 +33,14 @@ func run():
 	verify(complete,"two equipped runners")
 	if complete:
 		id = game.multiplayer.get_unique_id()
+		own = id
 		mate = game.runners.keys().filter(func(peer): return peer!=id)[0]
+		if hosting:
+			world().docks_shut = 9999.0
 		await call(plan+("_host" if hosting else "_join"))
 		if not aborted:
 			var w := world()
-			print("Outcome ",w.extraction,", ",w.escaped,"/",w.total,", alert ",w.alert,", pay ",w.pay,", ",w.verdict)
+			print("Outcome ",w.extraction,", ",w.escaped,"/",w.total,", alert ",w.alert,", pay ",w.pay,", %.0f s, "%w.gala.clock,w.verdict)
 			if hosting:
 				await create_timer(2.5).timeout
 	print("RESULT ",kind," failures=",failures)
@@ -126,7 +129,7 @@ func go(points: Array,stop := Callable()):
 			tick += 1
 			stalled = stalled+1 if here.distance_to(at(id))<0.002 else 0
 			if stalled>400 or tick>4800:
-				fail("path blocked towards %s"%[point])
+				fail("path blocked towards %s %s"%[point,game.mission.state.drones.values().filter(func(d): return d.at.distance_to(here)<3)])
 				return
 	halt()
 
@@ -137,8 +140,8 @@ func guard_in_view() -> int:
 		return -1
 	var eye: Vector3 = at(id)+Vector3.UP*game.EYE
 	for i in 2:
-		var chest: Vector3 = m.response.position(w,i)+Vector3.UP*1.35
-		if m.response.able(w,i) and eye.distance_to(chest)<13 and m.visible_between(eye,chest):
+		var chest: Vector3 = m.response.position(w,i)+Size.UP*1.35
+		if m.response.able(w,i) and eye.distance_to(chest)<Balance.pulse_range-0.3 and m.visible_between(eye,chest):
 			return i
 	return -1
 
@@ -155,29 +158,68 @@ func react():
 		await until(func(): return world().carrier!=id,"case put down to free both hands")
 	for shot in 24:
 		var i := guard_in_view()
-		if i<0:
+		if i<0 or me().cells<1:
 			break
-		await use("pulse",sight(game.mission.response.position(world(),i)+Vector3.UP*1.35))
+		await use("pulse",sight(game.mission.response.position(world(),i)+Size.UP*1.35))
 		for tick in 48:
 			await physics_frame
 	if carrying and me().down<=0:
 		await use("case",Vector2(game.look.x,-1.4))
 		await until(func(): return world().carrier==id,"case picked up again")
 
+# Call the lift and get in as soon as the doors are open. Whoever comes later
+# waits until the car is back.
+func get_in(name: String,seat := Vector3.ZERO):
+	if aborted or lost():
+		return
+	var cab = game.mission.transit.cabs[name]
+	var stop := landing(name)
+	var side: Vector3 = cab.fronts[stop].side
+	var front: Vector3 = cab.doorway(stop)+side*1.1
+	await go([[front.x,front.z]])
+	for attempt in 60:
+		if aborted or lost() or (car(name).stop==stop and car(name).remaining<=0 and cab.gap>=1):
+			break
+		await use("call",sight(cab.doorway(stop)+Vector3.UP*1.35))
+		await within(1,func(): return lost() or (car(name).stop==stop and cab.gap>=1))
+	var middle := threshold(name,stop)
+	await go([[middle.x,middle.z],[cab.stops[stop].x+seat.x,cab.stops[stop].z+seat.z]])
+	await until(func(): return game.runners[id].car==name,"inside "+cab.title)
+
+func get_out(name: String):
+	if aborted or lost():
+		return
+	var cab = game.mission.transit.cabs[name]
+	var stop := landing(name)
+	var side: Vector3 = cab.fronts[stop].side
+	await until(func(): return cab.gap>=1,"%s opens on %s"%[cab.title,cab.names[stop]])
+	var middle := threshold(name,stop)
+	var out: Vector3 = cab.doorway(stop)+side*1.1
+	await go([[middle.x,middle.z],[out.x,out.z]])
+
+func arrive(name: String,to: int):
+	var cab = game.mission.transit.cabs[name]
+	await until(func(): return car(name).stop==to and cab.left<=0 and car(name).remaining<=0 and absf(at(id).y-cab.stops[to].y)<0.1,"%s to %s"%[cab.title,cab.names[to]])
+
+func shuttle(to: int):
+	await get_in("lift")
+	await use("ride",game.look)
+	await arrive("lift",to)
+	await get_out("lift")
+
 func ride_up():
-	await use("lift",EAST)
-	await until(func(): return absf(at(id).y)<0.1,"back on 111")
+	await shuttle(1)
 
 func ride_down():
-	await use("lift",EAST)
-	await until(func(): return absf(at(id).y+4)<0.1,"collector lift to 110")
+	await shuttle(0)
 
 # 1. Guest list: Venn's approval, the card via Kade, two factors, Skycab.
 
 func social_host():
-	verify(me().vehicle=="glass" and other().vehicle=="glass","crew starts together in the glass lift")
-	await use("depart",NORTH,"bluff")
-	await until(func(): return me().vehicle=="" and absf(at(id).y)<0.1,"crew arrives as guests")
+	await until(func(): return game.runners.values().all(func(r): return r.car=="glass"),"crew starts together in the glass lift",3)
+	await use("ride",NORTH,"bluff")
+	await arrive("glass",1)
+	await get_out("glass")
 	await go([[-4.5,10],[10.5,10],[10.5,5.25],[10.5,-0.75],[14.5,0.2]])
 	await until(func(): return world().iris,"partner wins Venn's approval")
 	for attempt in 3:
@@ -193,7 +235,7 @@ func social_host():
 		await go([[4.55,-0.75],[10.5,-0.75],[14.5,0.2]])
 	await until(func(): return world().owner==id,"keycard handed out",2)
 	await go([[4.55,-0.75]] if at(id).x<6 else [])
-	await go([[33.5,-0.75],[33.5,5.25],[36.3,5.25]])
+	await go([[33.5,-0.75],[33.5,5.25]])
 	await ride_down()
 	await go([[34,5.25],[34,8.5]])
 	crouch(true)
@@ -210,9 +252,9 @@ func social_host():
 	crouch(true)
 	await go([[34,8.5]])
 	crouch(false)
-	await go([[34,5.25],[36.3,5.25]])
+	await go([[34,5.25]])
 	await ride_up()
-	await go([[33.5,5.25],[33.5,-0.75],[23.5,-0.75],[23.5,7.68],[4.5,7.68],[4.5,13.67],[1.65,13.67],[1.65,8.5]])
+	await go([[33.5,5.25],[33.5,-0.75]]+UPSTAIRS+[[20.5,5.2],[19.25,7.68],[4.5,7.68],[4.5,13.67],[1.65,13.67],[1.65,8.5]])
 	var pad: Vector3 = game.mission.upper.pad
 	await go([[pad.x+0.6,pad.z]])
 	await until(func(): return world().booked and world().arrival<=0 and at(mate).distance_to(pad)<2.6,"cab and partner on the roof")
@@ -236,13 +278,16 @@ func meet_kade():
 	fail("Kade never came within reach")
 
 func social_join():
-	await until(func(): return me().vehicle=="" and absf(at(id).y)<0.1,"client arrives as guest")
+	await until(func(): return car("glass").target==1,"partner shows the invitation")
+	await arrive("glass",1)
+	await until(func(): return at(mate).z<12,"partner out of the way")
+	await get_out("glass")
 	await go([[-4.5,10],[10.5,10],[10.5,5.25],[10.5,-0.75],[31.85,-0.75],[31.85,-3.9]])
 	await use("venn",NORTH,"bluff")
 	await until(func(): return world().iris,"client convinces Venn")
 	await go([[31.85,-0.75]])
 	await until(func(): return world().owner==mate,"client sees partner with the keycard",90)
-	await go([[33.5,-0.75],[33.5,5.25],[36.3,5.25]])
+	await go([[33.5,-0.75],[33.5,5.25]])
 	await ride_down()
 	await go([[34,5.25],[34,8.5]])
 	crouch(true)
@@ -256,9 +301,9 @@ func social_join():
 	crouch(true)
 	await go([[34,8.5]])
 	crouch(false)
-	await go([[34,5.25],[36.3,5.25]])
+	await go([[34,5.25]])
 	await ride_up()
-	await go([[33.5,5.25],[33.5,-0.75],[23.5,-0.75],[23.5,7.68],[2.25,7.68],[-1.25,7.12]])
+	await go([[33.5,5.25],[33.5,-0.75]]+UPSTAIRS+[[20.5,5.2],[19.25,7.68],[2.25,7.68],[-1.25,7.12]])
 	await use("book",SOUTH,"bluff")
 	await until(func(): return world().booked,"client books the cab in Venn's name")
 	var pad: Vector3 = game.mission.upper.pad
@@ -269,21 +314,26 @@ func social_join():
 # 2. Power cut: one runner at the mains, one in the duct, gondola on battery.
 
 func outage_host():
-	verify(me().vehicle=="gondola" and other().vehicle=="gondola","crew starts together in the gondola")
-	await use("depart",NORTH,"bluff")
-	await until(func(): return me().vehicle=="" and absf(at(id).y+4)<0.1,"authorized docking on 110")
+	await until(func(): return game.runners.values().all(func(r): return r.car=="gondola"),"crew starts together in the gondola",3)
+	await use("ride",NORTH,"bluff")
+	await arrive("gondola",1)
+	await get_out("gondola")
 	await go([[30.25,-5.5],[30.25,-13.6],[35.4,-13.6],[35.8,-17.2],[6.75,-17.2],[6.75,-0.5],[0.8,-0.5],[0.8,6.85]])
 	await until(func(): return at(mate).distance_to(Vector3(35.85,-4,-11.25))<0.4,"partner ready at the grille")
 	await use("power",SOUTH,"bluff")
 	await until(func(): return world().blackout>0,"mains disconnected")
 	await until(func(): return world().carrier==mate,"partner has the case")
 	verify(world().blackout>0,"one outage is long enough")
-	await go([[0.8,-0.5],[6.75,-0.5],[6.75,-17.2],[35.8,-17.2],[35.4,-13.6],[30.25,-13.6],[30.25,-5.5],[36.3,-5.5]],func(): return world().done or me().vehicle!="")
+	await go([[0.8,-0.5],[6.75,-0.5],[6.75,-17.2],[35.8,-17.2],[35.4,-13.6],[30.25,-13.6],[30.25,-5.5],[36.3,-5.5]])
+	await get_in("gondola",Vector3(-0.5,0,-0.9))
 	await until(func(): return world().done,"escape on battery")
 	verify(world().alert==1 and world().pay==6 and world().escaped==2 and not world().unlocked,"power cut: vault never opened, everyone out")
 
 func outage_join():
-	await until(func(): return me().vehicle=="" and absf(at(id).y+4)<0.1,"client docks on 110")
+	await until(func(): return car("gondola").target==1,"partner shows the work order")
+	await arrive("gondola",1)
+	await until(func(): return at(mate).x<33,"partner out of the way")
+	await get_out("gondola")
 	await go([[30.25,-5.5],[30.25,-13.6],[35.4,-13.6],[35.85,-11.25]])
 	await until(func(): return world().blackout>0,"client sees the power go out",90)
 	await use("duct",WEST,"bluff")
@@ -292,9 +342,11 @@ func outage_join():
 	await until(func(): return world().carrier==id,"client takes the case")
 	await use("duct",EAST,"bluff")
 	await until(func(): return at(id).x>35 and me().transit<=0,"back with the case")
-	await go([[35.4,-13.6],[30.25,-13.6],[30.25,-5.5],[37.5,-5.5]])
-	await until(func(): return at(mate).distance_to(game.mission.transit.desk)<2.4,"partner back from the mains",60)
-	await use("dock",NORTH,"divert")
+	await go([[35.4,-13.6],[30.25,-13.6],[30.25,-5.5],[36.3,-5.5]])
+	await get_in("gondola",Vector3(0.5,0,0.9))
+	await until(func(): return game.runners[mate].car=="gondola","partner back from the mains",60)
+	await create_timer(0.6).timeout
+	await use("ride",NORTH,"divert")
 	await until(func(): return world().done,"client starts the escape")
 	verify(world().extraction=="Gondel" and world().escaped==2,"client sees the result")
 
@@ -317,31 +369,33 @@ func rope_down():
 func assault_host():
 	await leap(0)
 	await rope_down()
-	await go([[31.55,-11.6],[31.55,-6.45],[30.65,-6.45],[30.65,-0.75],[33.5,-0.75],[33.5,5.25],[36.3,5.25]])
+	await go([[31.55,-11.6],[31.55,-6.45],[30.65,-6.45],[30.65,-0.75],[33.5,-0.75],[33.5,5.25]])
 	await ride_down()
 	await go([[34,5.25],[34,8.5]])
 	for bullet in 3:
 		await use("fire",WEST)
-	await until(func(): return world().destroyed and world().alarm,"drone shot, alarm raised")
+	await until(func(): return world().drones[0].out and world().alarm,"drone shot, alarm raised")
 	await go([[16.3,8.5],[16.3,0],[20.75,-0.3]])
 	await until(func(): return world().opening>=1,"partner forces the vault")
 	await go([[20.75,-6],[26.4,-6],[26.4,-10.4]])
 	await use("case",Vector2(0,-0.4))
 	await until(func(): return world().carrier==id,"case taken under alarm")
-	await go([[26.4,-6],[20.75,-6],[20.75,0],[16.25,0],[16.25,8.5],[34,8.5],[34,5.25],[36.3,5.25]])
+	await go([[26.4,-6],[20.75,-6],[20.75,0],[16.25,0],[16.25,8.5],[34,8.5],[34,5.25]])
 	await until(func(): return other().down>0,"partner hit by the response team",90)
 	await ride_up()
 	await go([[33.5,5.25],[33.5,-0.75]])
 	await go([[at(mate).x+1.25,at(mate).z]])
 	verify(aborted or other().down>0,"rescuer arrives in time")
 	await use("kit_q",game.look)
-	await use("aid",sight(at(mate)+Vector3.UP*0.4),"bluff")
+	await use("aid",sight(at(mate)+Size.UP*0.4),"bluff")
 	await until(func(): return me().aid==mate or other().down<=0,"first aid under the shield")
 	await until(func(): return other().down<=0 and me().down<=0,"partner back up")
 	await until(func(): return at(mate).x<at(id).x-3 or at(mate).z>5,"escort takes the lead")
 	await go([[10.5,-0.75],[10.5,5.25],[10.5,10],[-4.5,10],[-4.5,14.4]])
-	await until(func(): return at(mate).distance_to(Vector3(-4.5,0,15.5))<2.6,"escort at the lift")
-	await use("exit",SOUTH,"bluff")
+	await until(func(): return game.runners[mate].car=="glass","escort in the lift")
+	await get_in("glass",Vector3(0.9,0,-0.2))
+	await create_timer(0.6).timeout
+	await use("ride",SOUTH,"bluff")
 	await until(func(): return world().done,"escape by glass lift")
 	verify(world().alert==6 and world().pay==3 and world().escaped==2 and world().hurt.is_empty(),"frontal: loud, nobody left behind, no casualties")
 
@@ -351,24 +405,29 @@ func assault_join():
 	await rope_down()
 	await go([[31.55,-11.6],[31.55,-6.45],[30.65,-6.45],[30.65,-0.75],[33.5,-0.75],[33.5,3.6]])
 	await until(func(): return at(mate).y< -3,"partner takes the lift first")
-	await go([[33.5,5.25],[36.3,5.25]])
+	await go([[33.5,5.25]])
 	await ride_down()
 	await until(func(): return world().alarm,"client hears the alarm")
 	await go([[34,5.25],[34,8.5],[16.3,8.5],[16.3,0],[23.05,-1.0]])
 	await use("service",NORTH,"bluff")
 	await until(func(): return world().unlocked and world().bypass,"client uses the emergency opening")
 	await until(func(): return world().carrier==mate,"partner has the case")
-	await go([[23.05,0],[16.25,0],[16.25,8.5],[34,8.5],[34,5.25],[36.3,5.25]])
+	await go([[23.05,0],[16.25,0],[16.25,8.5],[34,8.5],[34,5.25]])
 	await ride_up()
 	passive = true
 	await until(func(): return game.mission.response.on_site(world()),"response team on 111",60)
 	await go([[33.5,5.25],[33.5,-0.75],[12,-0.75]],func(): return world().team.target==id)
+	if world().team.target!=id:
+		# The team may already be on its way down to the vault. A shot into the
+		# ceiling calls it back.
+		await use("fire",Vector2(0,1.2))
 	await until(func(): return me().down>0,"client draws the fire and goes down",60)
 	var left: float = me().get("down",0.0)
 	verify(aborted or left>30,"rescue window is open, %.0f s"%left)
 	await until(func(): return me().down<=0,"client is treated")
 	verify(aborted or me().injury>0,"client still limps")
 	passive = false
-	await go([[10.5,-0.75],[10.5,5.25],[10.5,10],[-4.5,10],[-3.2,13.9]])
+	await go([[10.5,-0.75],[10.5,5.25],[10.5,10],[-4.5,10],[-4.5,14.4]])
+	await get_in("glass",Vector3(-0.9,0,-0.2))
 	await until(func(): return world().done,"client escapes",90)
 	verify(world().extraction=="Glasaufzug" and world().escaped==2,"client sees the result")

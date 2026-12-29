@@ -1,8 +1,9 @@
 extends RefCounted
 
+const Balance = preload("res://balance.gd")
 const Plant = preload("res://plant.gd")
+const Size = preload("res://size.gd")
 const PROMPTS := {"shaft":"Steigleiter","duct":"Lüftungskanal","power":"USV bedienen"}
-const OUTAGE := 90.0
 const CLIMB := 3.2
 const CRAWL := 5.0
 var scene: Plant
@@ -11,13 +12,13 @@ func _init(stage,venue):
 	scene = Plant.new(stage,venue)
 
 func focus(m,id: int,pos: Vector3,aim: Vector2) -> String:
-	if pos.y< -4.1 or pos.y>8.1:
+	var level := -4 if Size.on(-4,pos) else 0
+	if not Size.on(level,pos):
 		return ""
 	if pos.x> -3.75 and absf(pos.z-scene.shaft.z)<0.93:
-		var level := roundf(pos.y/4)*4
 		if m.nearby(id,scene.shaft+Vector3.UP*(level+1.48),1.96,aim):
 			return "shaft"
-	if pos.y< -3.9:
+	if level<0:
 		if m.nearby(id,scene.switch_at,2.1,aim):
 			return "power"
 		for mouth in scene.mouths:
@@ -32,7 +33,7 @@ func answer(m,id: int,here: String,first: bool):
 	var pos := body.position
 	if here=="power":
 		if first:
-			w.blackout = 0.0 if w.blackout>0 else OUTAGE
+			w.blackout = 0.0 if w.blackout>0 else Balance.house_outage
 			for peer in w.people:
 				m.notice(peer,"Notstrom aktiv. Leser und Sensoren laufen weiter." if w.blackout>0 else "Netzversorgung wiederhergestellt.")
 		return
@@ -41,11 +42,9 @@ func answer(m,id: int,here: String,first: bool):
 		return
 	var target: Vector3
 	if here=="shaft":
-		var y := roundf(pos.y/4)*4+(4 if first else -4)
-		if y< -4 or y>8:
-			m.notice(id,"Ende der Steigleiter.")
+		if not first:
 			return
-		target = scene.shaft+Vector3(0.75,y,0)
+		target = scene.shaft+Vector3(0.75,0.0 if pos.y< -2 else -4.0,0)
 	else:
 		var inside := pos.x<28.75
 		if not first and w.vent_open:
@@ -120,34 +119,34 @@ func zone(pos: Vector3) -> String:
 		return "KLIMATECHNIK" if pos.z< -7.5 and pos.x>31.75 else "TECHNIKFLUR"
 	return "SAMMLUNG" if pos.z< -2.5 else "SICHERHEIT"
 
-func objective(w: Dictionary,pos: Vector3) -> String:
-	if absf(pos.y)<0.1 and pos.x< -0.5 and pos.z< -1.5 and pos.z> -8:
-		return "DEPOT    /    Steigleiter im Westen    ·    Über den Kernflur zurück zu Fracht und Gala"
-	if absf(pos.y+4)>0.1:
-		return ""
+func objective(w: Dictionary,pos: Vector3) -> Array:
+	if Size.on(0,pos) and pos.x< -0.5 and pos.z<(-1.5 if pos.x< -2.75 else -2.1) and pos.z> -8:
+		return ["DEPOT","Steigleiter im Westen nehmen",scene.shaft+Vector3.UP*1.5,"Über den Kernflur zurück zu Fracht und Gala."]
+	if not Size.on(-4,pos):
+		return []
 	if pos.x<5.75:
 		if pos.z< -3.5:
-			return "KERN    /    Fracht und Treppe im Westen    ·    Durchgang zum Ring im Nordosten"
+			return ["KERN","Durch den Nordosten zum Technikring",Vector3(5.75,-2.8,-9.6),"Fracht und Treppe liegen im Westen."]
 		if pos.z>2.5:
-			return "USV    /    Schalter an der Südwand. Nach Norden zurück zur Löschzentrale."
-		return "LÖSCHZENTRALE    /    USV im Süden    ·    Ring im Osten    ·    Steigleiter im Westen"
+			return ["USV","Der Schalter ist an der Südwand",scene.switch_at,"Ohne Strom werden Räume ohne Notlicht dunkel. Nach Norden zurück zur Löschzentrale."]
+		return ["LÖSCHZENTRALE","USV im Süden, Technikring im Osten",Vector3.INF,"Steigleiter im Westen."]
 	if pos.x<7.75 or pos.z< -15.5 or pos.z>10:
 		if w.carrier:
-			return "RING    /    Steigleiter im Westen über die Löschzentrale    ·    Gondel im Osten"
-		return "RING    /    Nordost zur Klimatechnik    ·    Süden zum Drohnenknoten    ·    USV im Westen"
+			return ["RING","Im Osten zur Gondel",Vector3.INF,"Steigleiter im Westen über die Löschzentrale."]
+		return ["RING","Im Nordosten zur Klimatechnik",Vector3(31.75,-2.8,-13.55),"Drohnenknoten im Süden, USV im Westen."]
 	if pos.x>=28.75 and pos.z< -7.5:
 		if w.carrier:
-			return "FLUCHT    /    Im Technikflur nach Süden zur Gondelschleuse"
+			return ["FLUCHT","Im Technikflur nach Süden zur Gondel"]
 		if pos.x<31.75:
-			return "TECHNIKFLUR    /    Nordöstlicher Durchgang zur Klimatechnik    ·    Süden zur Gondel"
-		return "KLIMA    /    Von Osten an M 07 herantreten    ·    E am Gitter"
-	if w.vent_open and pos.x<28.75 and pos.z< -2.5 and not w.carrier:
-		return "SAMMLUNG    /    Schwarzen Koffer bergen   ·   %.1f m"%pos.distance_to(w.bag)
-	if w.vent_open and pos.x<28.75 and pos.z< -2.5 and w.carrier:
-		return "FLUCHT    /    Durch M 07 in der Ostwand zur Gondel zurück"
+			return ["TECHNIKFLUR","Durch den Nordosten zur Klimatechnik",Vector3(31.75,-2.8,-13.55),"Gondel im Süden."]
+		return ["KLIMA","Von Osten an das Gitter M 07 treten",scene.mouths[0]]
+	if w.vent_open and pos.x<28.75 and pos.z< -2.5:
+		if not w.carrier:
+			return ["SAMMLUNG","Den schwarzen Koffer bergen",w.bag]
+		return ["FLUCHT","Durch M 07 in der Ostwand zurück",scene.mouths[1],"Danach nach Süden zur Gondel."]
 	if w.blackout>0 and pos.z>=7:
-		return "NOTSTROM    /    Im Sensorgang durch den südlichen Drohnenknoten zum Ring"
-	return ""
+		return ["NOTSTROM","Durch den südlichen Drohnenknoten zum Ring",Vector3(25.25,-2.8,10)]
+	return []
 
 func hud(ui,w: Dictionary,p: Dictionary,pos: Vector3,action: String) -> bool:
 	if w.done:
@@ -156,36 +155,22 @@ func hud(ui,w: Dictionary,p: Dictionary,pos: Vector3,action: String) -> bool:
 	if not moving and action not in PROMPTS:
 		return false
 	var key: String = p.route if moving else action
-	ui.status.text = "MERIDIAN SPIRE    /    WARTUNG    •    Alert %d/6    •    Esc"%w.alert
-	ui.task.visible = true
-	ui.task.text = "TECHNIK    /    "+PROMPTS[key]
-	ui.readout.visible = true
-	ui.readout.text = "Notstrom   %d s   ·   Leser und Sensoren aktiv"%ceili(w.blackout) if w.blackout>0 else "Netz aktiv"
-	ui.prompt.text = ""
-	ui.dialogue.visible = p.ttl>0
-	ui.dialogue.text = p.note
+	ui.order(["TECHNIK",PROMPTS[key]])
 	if moving:
-		var dest := floor_name(p.target.y) if key=="shaft" else ("Sammlung" if p.target.x<28.75 else "Klimatechnik")
-		ui.task.text += "    →    %s    ·    %.1f s"%[dest,p.transit]
+		ui.progress("Nach "+(("110" if p.target.y< -2 else "111") if key=="shaft" else ("nebenan zur Sammlung" if p.target.x<28.75 else "nebenan zur Klimatechnik")),p.transit)
 	elif p.choice==action:
-		ui.dialogue.visible = true
 		match action:
 			"shaft":
-				var options := []
-				if pos.y<7.9:
-					options.append("1   ↑ "+floor_name(pos.y+4))
-				if pos.y> -3.9:
-					options.append("2   ↓ "+floor_name(pos.y-4))
-				ui.dialogue.text = "STEIGLEITER    /    Einzeln klettern\n"+"     ·     ".join(options)+"     ·     3   Zurück"
+				ui.ask("STEIGLEITER","Immer nur eine Person zugleich.",[["1","Hinauf · 111" if pos.y< -2 else "Hinunter · 110"],["3","Zurück"]])
 			"power":
-				ui.dialogue.text = "USV    /    Laufende Fahrten enden regulär. Neue Liftfahrten pausieren.\n1   %s     ·     3   Zurück"%("Netz einschalten" if w.blackout>0 else "Netz für 90 s trennen")
+				ui.ask("USV","Laufende Fahrten enden regulär, neue pausieren. Räume ohne Notlicht werden dunkel.",
+					[["1","Netz einschalten" if w.blackout>0 else "Netz für %s s trennen"%Balance.say(Balance.house_outage)],["3","Zurück"]])
 			"duct":
-				var quiet := "Gitter lösen (+1 Alert)" if w.blackout>0 else "USV im Westen erforderlich"
-				ui.dialogue.text = "M 07    /    Lüftungskanal\n"+("1   Durchqueren" if w.vent_open else "1   %s     ·     2   Aufbrechen (+4 Alert)"%quiet)+"     ·     3   Zurück"
+				if w.vent_open:
+					ui.ask("LÜFTUNGSKANAL M 07","",[["1","Durchqueren"],["3","Zurück"]])
+				else:
+					ui.ask("LÜFTUNGSKANAL M 07","" if w.blackout>0 else "Leise nur ohne Strom. Die USV steht im Westen.",
+						[["1","Gitter leise lösen (+1 Alert)"],["2","Aufbrechen (+4 Alert)"],["3","Zurück"]])
 	else:
-		ui.prompt.text = "E    "+PROMPTS[action]
-	ui.task.reset_size()
+		ui.hint(PROMPTS[action])
 	return true
-
-func floor_name(y: float) -> String:
-	return "Dach" if y>7.9 else str(111+roundi(y/4))

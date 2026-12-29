@@ -2,14 +2,19 @@ extends RefCounted
 
 # The host sends a clock, local incidents and one evacuation time. All peers
 # sample the same routes, including a runner who joins mid-evacuation.
+const Size = preload("res://size.gd")
 const Guests = preload("res://guests.gd")
+const Person = preload("res://person.gd")
 const GROUPS := [
-	Vector3(9.25,0,-4.7),Vector3(12.1,0,-7.7),Vector3(15.1,0,-4.6),Vector3(18.9,0,-7.7),
+	Vector3(9.55,0,-4.7),Vector3(12.1,0,-7.7),Vector3(15.1,0,-4.6),Vector3(20.4,0,-15.4),
 	Vector3(23.1,0,-4.6),Vector3(26.5,0,-7.7),Vector3(29.35,0,-4.8),Vector3(35.4,0,-5.7),
-	Vector3(7.7,0,2.4),Vector3(12.65,0,4.1),Vector3(15.3,0,2.4),Vector3(19.45,0,4.15),
-	Vector3(18.55,0,1.35),Vector3(27.5,0,3.8),Vector3(30.2,0,1.86),Vector3(34.85,0,1.53)
+	Vector3(7.7,0,2.4),Vector3(13.3,0,5.9),Vector3(24.7,0,1.9),Vector3(22.6,0,4.5),
+	Vector3(21.1,0,1.75),Vector3(27.5,0,3.8),Vector3(30.2,0,1.86),Vector3(35.4,0,1.53)
 ]
+const OUTSIDE := 3 # This group stands on the terrace.
 const SIZE := 5
+const CIRCLE := 0.99*Size.K # From the middle of a group to its guests.
+const EYES := Size.UP*1.58 # Of the curator.
 var count := SIZE*GROUPS.size()
 const WALK := 2.65
 const SHELTER := Vector3(29.5,0,-13.6)
@@ -17,7 +22,7 @@ const CHAT := [
 	"„Der mit dem Funkgerät? Kade. Jede vierte Runde trägt er die Karte selbst.“",
 	"„Am Ausgabefenster wollen sie den Schichtauftrag sehen. Frag im Personalgang.“",
 	"„Am liebsten zeigt Venn ihre Sammlung unter vier Augen.“",
-	"„Die Glaskuppel über uns? Bei dem Wetter möchte ich da nicht hoch.“",
+	"„Der Pool oben reicht bis an die Kante. Da siehst du die ganze Stadt.“",
 	"„Der Tresor braucht beides. Die Karte allein bringt dir gar nichts.“",
 	"„Bei Feuer bringen sie die Gäste hier in den Nordsaal.“",
 	"„Im Notfall geht die Doktorin direkt in den Wintergarten.“",
@@ -26,7 +31,7 @@ const CHAT := [
 	"„Zurück zum Glasaufzug? Durch den goldenen Durchgang ins Foyer.“",
 	"„Kade wollte meinen Namen. Zum Glück hat Venn für mich gebürgt.“",
 	"„Die Bibliothek hat noch ein richtiges Schloss. Wie altmodisch.“",
-	"„Der Pool oben reicht bis an die Kante. Da siehst du die ganze Stadt.“",
+	"„Die Glaskuppel über uns? Bei dem Wetter möchte ich da nicht hoch.“",
 	"„Reservier das Skycab auf 112. Abgeholt wirst du oben auf dem Dach.“",
 	"„Neunzig Sekunden für beide Freigaben. Dann fängt man von vorne an.“",
 	"„Mein Fahrer wartet auf P2. Ich nehme den Privatlift im Arbeitszimmer.“"
@@ -35,7 +40,9 @@ var routes: Array[Curve3D] = []
 var delays: Array[float] = []
 var escape := Curve3D.new()
 var guests: Guests
-var curator: Node3D
+var curator: Person
+var raised := 0.0 # The glass of the curator.
+var pause := 3.0
 var shown := 0.0
 
 func _init(s,venue,w: Dictionary):
@@ -44,32 +51,42 @@ func _init(s,venue,w: Dictionary):
 	for i in count:
 		prepare(i)
 	space_departures()
-	for point in [venue.venn,Vector3(31.55,1.58,-9.3),Vector3(31.55,1.58,-11.8),SHELTER+Vector3.UP*1.58]:
+	for point in [venue.venn,Vector3(31.55,0,-9.3)+EYES,Vector3(31.55,0,-11.8)+EYES,SHELTER+EYES]:
 		escape.add_point(point)
-	curator = venue.figure(escape.get_point_position(0)-Vector3.UP*1.58,"086d70",2.4,true,false)
+	curator = venue.person("venn",escape.get_point_position(0)-EYES,2.4,"",{},false)
+	curator.lift = 0.05
+	venue.caption(curator,"DR. AMARA VENN",2.08,0.15,s.ICE)
 
 func prepare(i: int):
 	var group := floori(float(i)/SIZE)
 	var center: Vector3 = GROUPS[group]
 	var angle := TAU*(i%SIZE)/SIZE+group*1.73
-	var start := center+Vector3(sin(angle),0,cos(angle))*0.99
+	var start := center+Vector3(sin(angle),0,cos(angle))*CIRCLE
 	var lane := (i%2-0.5)*0.94
 	var n := i%40
 	var row := floori(n/10.0)
 	var column := n%10
 	var path := Curve3D.new()
 	path.add_point(start)
-	if center.z<0:
+	var place := Vector3(11.0+column*1.38+(1.35 if column>=3 else 0.0),0,-10.53-row*0.68)
+	if group==OUTSIDE:
+		# In through the glass front, between two who already wait there.
+		var gate := 17.18+lane*0.5
+		path.add_point(Vector3(start.x,0,-15+lane*0.6))
+		path.add_point(Vector3(gate,0,-15+lane*0.6))
+		path.add_point(Vector3(gate,0,-12.6))
+		path.add_point(place)
+	elif center.z<0:
 		# North of the three exhibits, then through the salon doorway.
 		var aisle := -6.91+lane
 		path.add_point(Vector3(start.x,0,aisle))
 		path.add_point(Vector3(15.25+lane,0,aisle))
 		path.add_point(Vector3(15.25+lane,0,-10.65))
-		var x := 11.0+column*1.38+(1.35 if column>=3 else 0.0)
-		path.add_point(Vector3(x,0,-10.53-row*0.68))
+		path.add_point(place)
 	else:
-		# Eastern groups pass the foot of the stairs, never through the steps.
-		var aisle := (0.03 if center.x>17 else 4.65)+lane
+		# Eastern groups go north of the stairs, never through the steps. The
+		# one beside the stage goes straight to the middle of the hall.
+		var aisle := (0.03 if center.x>17 else (2.4 if center.x<9 else 5.6))+lane
 		path.add_point(Vector3(start.x,0,aisle))
 		path.add_point(Vector3(10.5+lane,0,aisle))
 		path.add_point(Vector3(10.5+lane,0,8.35))
@@ -120,7 +137,7 @@ func aimed(m,eye: Vector3,beam: Vector3,reach: float) -> Array:
 	for i in count:
 		if m.state.hurt.has(i):
 			continue
-		var distance: float = m.Rescue.aimed(eye,beam,spot(m.state,i),1.8,reach)
+		var distance: float = m.Rescue.aimed(eye,beam,spot(m.state,i),1.8*Size.K,reach)
 		if distance>=0 and distance<best[1]:
 			best = [i,distance]
 	return best
@@ -128,7 +145,7 @@ func aimed(m,eye: Vector3,beam: Vector3,reach: float) -> Array:
 func listening_group(m,id: int,aim: Vector2) -> int:
 	var g: Dictionary = m.state.gala
 	var pos: Vector3 = m.game.runners[id].body.position
-	if g.evac>=0 or absf(pos.y)>0.2 or pos.x<5.75 or pos.z>7 or pos.z< -10:
+	if g.evac>=0 or absf(pos.y)>0.2 or pos.x<6.35 or pos.z>7:
 		return -1
 	var best := -1
 	var distance := 3.5
@@ -137,7 +154,7 @@ func listening_group(m,id: int,aim: Vector2) -> int:
 		if g.watch.has(group) or center.distance_to(pos)>distance:
 			continue
 		for i in range(group*SIZE,(group+1)*SIZE):
-			var ear := routes[i].get_point_position(0)+Vector3.UP*1.52
+			var ear := routes[i].get_point_position(0)+Size.UP*1.52
 			if m.nearby(id,ear,2.4,aim):
 				best = group
 				distance = center.distance_to(pos)
@@ -160,7 +177,7 @@ func watch(m,source: Vector3,radius: float,panic := false) -> int:
 		return 0
 	var heard := 0
 	for group in GROUPS.size():
-		var eye: Vector3 = GROUPS[group]+Vector3.UP*1.48
+		var eye: Vector3 = GROUPS[group]+Size.UP*1.48
 		if source.distance_to(eye)>radius or not m.visible_between(eye,source):
 			continue
 		if not panic and g.watch.has(group):
@@ -173,17 +190,27 @@ func watch(m,source: Vector3,radius: float,panic := false) -> int:
 		heard += 1
 	return heard
 
+# The light goes out. Every group in the hall turns towards the entrance with
+# the switch.
+func wonder(w: Dictionary):
+	var g: Dictionary = w.gala
+	if g.evac>=0:
+		return
+	for group in GROUPS.size():
+		if group!=OUTSIDE and not g.watch.has(group):
+			g.watch[group] = [g.clock,Vector3(6.4,1.3,0.4),false]
+
 func noise(m,id: int,source: Vector3,loud: bool):
 	var g: Dictionary = m.state.gala
 	if g.evac>=0 or m.state.alarm or m.state.fire_alarm:
 		return
 	if loud:
-		m.escalate(4)
+		m.escalate(4,source)
 		m.notice(id,"Schuss auf der Gala · Evakuierung · Alarm")
 		return
 	if g.clock-g.pulse>=0.7 and watch(m,source,7.5,true)>0:
 		g.pulse = g.clock
-		m.escalate(1)
+		m.escalate(1,source)
 		m.notice(id,"Gäste melden den Impuls · +1 Alert")
 
 func step(m,dt: float):
@@ -210,42 +237,58 @@ func step(m,dt: float):
 func hint(w: Dictionary) -> String:
 	if not evacuating(w):
 		return "Gäste in Deckung" if w.gala.clock-w.gala.pulse<4.5 else ""
-	return "Evakuierung · Venn flieht zum Wintergarten" if moving(w) else "Evakuierung · Venn im Wintergarten"
+	return "Evakuierung · Venn flieht" if moving(w) else "Evakuierung · Venn im Wintergarten"
+
+# She looks at whoever speaks to her and raises her glass. Nobody flees with one.
+func host(m,dt: float):
+	var w: Dictionary = m.state
+	var fleeing := evacuating(w)
+	var at: Vector3 = escape.sample_baked(minf((shown-w.gala.evac)*WALK,escape.get_baked_length()) if fleeing else 0.0)-EYES
+	var yaw := 2.4
+	if moving(w):
+		var next := escape.sample_baked(minf(escape.get_baked_length(),(shown-w.gala.evac)*WALK+0.2))
+		yaw = atan2(at.x-next.x,at.z-next.z)
+	elif fleeing:
+		yaw = -2.35
+	curator.chase(at,yaw,dt,true)
+	curator.watch(m,3.6)
+	curator.habit = "front" if fleeing else ""
+	curator.parts.glass.visible = not fleeing
+	if fleeing:
+		return
+	# A toast to every visitor, and a sip now and then.
+	pause -= dt
+	if pause<0:
+		pause = randf_range(7.0,13.0)
+	var goal := float(pause<1.7 or (curator.gaze.is_finite() and pause>5.0 and pause<6.6))
+	raised = move_toward(raised,goal,dt*1.9)
+	var up := smoothstep(0,1,raised)
+	var drink := up*float(not curator.gaze.is_finite())
+	var tip := Basis(Vector3.RIGHT,0.72*drink)
+	curator.lift = 0.05+0.10*drink
+	curator.reach(1,Vector3(0.150,1.235,-0.230).lerp(Vector3(0.150,1.455,-0.335).lerp(Vector3(0.062,1.478,-0.238),drink),up),tip*Vector3(-0.62,0.40,-0.67),tip*Vector3(-0.62,-0.10,0.78),0.0,Vector3(0.75,-0.8,0.35))
 
 func draw(m):
 	var w: Dictionary = m.state
 	var g: Dictionary = w.gala
 	var cam: Vector3 = m.game.cam.position
-	var at := venn_at(w)
-	curator.position = at-Vector3.UP*1.58
-	if moving(w):
-		var next := escape.sample_baked(minf(escape.get_baked_length(),(g.clock-g.evac)*WALK+0.2))
-		curator.rotation.y = atan2(at.x-next.x,at.z-next.z)
-		var stride := sin(g.clock*13)*0.55
-		for side in ["Left","Right"]:
-			curator.get_node(side+"Leg").rotation.x = stride
-			curator.get_node(side+"Sleeve").rotation.x = -stride
-			stride = -stride
-	elif evacuating(w):
-		curator.rotation.y = -2.35
-		for side in ["Left","Right"]:
-			curator.get_node(side+"Leg").rotation.x = 0
-			curator.get_node(side+"Sleeve").rotation.x = 0
+	var dt: float = m.game.get_physics_process_delta_time()
+	# Fill the time between two messages of the host.
+	if m.game.mode=="join" and not w.done and absf(g.clock-shown)<0.3:
+		shown = minf(shown+dt,g.clock)
+	else:
+		shown = g.clock
+	host(m,dt)
 	guests.node.visible = count>0 and cam.y> -0.5 and cam.y<12 and cam.distance_to(Vector3(21,1,0))<54
 	if not guests.node.visible or DisplayServer.get_name()=="headless":
 		return
-	# Interpolate only the decorative guests between LAN snapshots.
-	if m.game.mode=="join" and not w.done and absf(g.clock-shown)<0.3:
-		shown = minf(shown+m.game.get_physics_process_delta_time(),g.clock)
-	else:
-		shown = g.clock
 	for i in count:
 		var group := floori(float(i)/SIZE)
 		var path := routes[i]
 		var point := path.get_point_position(0)
 		var look: Vector3 = GROUPS[group]-point
 		var duck := 0.0
-		var running := false
+		var running := 0.0
 		if w.hurt.has(i):
 			point = w.hurt[i][0]
 			duck = 1.0
@@ -254,7 +297,7 @@ func draw(m):
 			var distance := (elapsed-delays[i])*WALK
 			var length := path.get_baked_length()
 			point = path.sample_baked(clampf(distance,0,length))
-			running = distance>0 and distance<length
+			running = clampf(distance*4,0,1)*clampf((length-distance)*4,0,1)
 			if distance<length:
 				look = path.sample_baked(clampf(distance+0.24,0.12,length))-point
 			else:
@@ -265,11 +308,11 @@ func draw(m):
 			var reaction := smoothstep(0,0.42,shown-event[0])*(1-smoothstep(3.2,4.5,shown-event[0]))
 			look = look.lerp(point.direction_to(event[1]),reaction)
 			duck = reaction if event[2] else 0.0
-		else:
-			# Let the speaker take a small step into the circle on their turn.
-			var beat := fposmod(shown+group*1.7-i%SIZE*3.4,17.0)
-			point += look*(smoothstep(0,0.8,beat)-smoothstep(2.6,3.4,beat))*0.17
-		var far := cam.distance_squared_to(point)>19*19
-		if far and (m.game.frame+i)%5!=0 and shown>0.1 and guests.ready[i]:
+		var away := cam.distance_to(point)
+		if away>19 and (m.game.frame+i)%3!=0 and shown>0.1 and guests.ready[i]:
 			continue
-		guests.pose(i,point,atan2(-look.x,-look.z),shown,duck,running)
+		if m.game.view.blocks(m.game.cam,point):
+			guests.hide(i)
+			continue
+		guests.pose(i,point,atan2(-look.x,-look.z),duck,running,away)
+	guests.flush(shown)

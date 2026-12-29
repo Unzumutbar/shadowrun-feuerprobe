@@ -2,8 +2,10 @@ extends Node3D
 
 # The weapon in front of the camera. All motion is calculated, there are no
 # animation files. Drawn with its own field of view and in front of walls.
+const Balance = preload("res://balance.gd")
 const Motion = preload("res://motion.gd")
 const Wardrobe = preload("res://wardrobe.gd")
+const Figure = preload("res://figure.gd")
 const FIELD := 60.0
 const PULSE := "61f6ed"
 const LIVE := "ff9a47"
@@ -15,9 +17,11 @@ const SIGHT := [Vector3(0.0,-0.0815,-0.33),Vector3.ZERO]
 const RUN := [Vector3(0.06,-0.15,-0.37),Vector3(-0.32,0.85,0.32)]
 const SLIDE := [Vector3(0.08,-0.115,-0.39),Vector3(0.04,0.1,0.42)]
 const AWAY := [Vector3(0.17,-0.46,-0.3),Vector3(-0.95,0.25,0.1)]
+const VAULT := [Vector3(0.16,-0.235,-0.36),Vector3(-0.3,0.45,-0.5)]
 const RELOAD := [Vector3(0.1,-0.062,-0.41),Vector3(0.3,0.2,-0.6)]
 const MUZZLE := Vector3(0,0.008,-0.43)
 const PORT := Vector3(0.03,0.02,-0.04)
+const COUNTER := Vector3(0,0.012,0.0942)
 var gun := Node3D.new()
 var support := Node3D.new()
 var clip := Node3D.new()
@@ -30,7 +34,7 @@ var flare := Node3D.new()
 var flare_time := 0.0
 var halo: MeshInstance3D
 var palette := {}
-var coat := -1
+var coat := ""
 var glow := ""
 var lag := Vector2.ZERO
 var last := Vector2.ZERO
@@ -39,7 +43,17 @@ var speed := Vector3.ZERO
 var run := 0.0
 var slide := 0.0
 var side := 0.0
+var vault := 0.0
+var heave := 0.0 # Up and down in a jump, the weapon lags behind.
 var breath := 0.0
+
+# Where the counter of the weapon appears on a screen of this size while the
+# weapon rests. It has a field of view of its own, so only the height matters.
+static func display(screen: Vector2) -> Rect2:
+	var middle: Vector3 = HIP[0]+Basis.from_euler(HIP[1])*COUNTER
+	var scale := 0.5*screen.y/tan(deg_to_rad(FIELD/2))/-middle.z
+	var half := Vector2(0.018,0.017)*scale
+	return Rect2(screen/2+Vector2(middle.x,-middle.y)*scale-half,half*2)
 
 func surface(hex: String,energy := 0.0) -> StandardMaterial3D:
 	var key := hex+str(energy)
@@ -143,7 +157,7 @@ func build():
 	counter.font_size = 20
 	counter.depth = 0.0004
 	counter.material = surface("dffcff",1.7)
-	var digits := place(gun,Vector3(0,0.012,0.0942),counter,null)
+	var digits := place(gun,COUNTER,counter,null)
 	digits.layers = LAYER
 	# Magazine. The left hand leaves the weapon to change it.
 	gun.add_child(clip)
@@ -232,15 +246,16 @@ static func blend(a: Array,b: Array,amount: float) -> Array:
 	return [a[0].lerp(b[0],amount),a[1].lerp(b[1],amount)]
 
 func update(game,w,dt: float):
-	visible = w.ready>0.01
+	# Over the shoulder the figure holds the weapon.
+	visible = w.ready>0.01 and not game.view.outside
 	if not visible or dt<=0:
 		last = game.look
 		return
 	var r: Dictionary = game.runners[game.multiplayer.get_unique_id()]
 	var view = game.view
 	tint(LIVE if w.live else PULSE)
-	counter.text = "%02d"%w.rounds if w.live else "--"
-	var share: float = float(w.rounds)/w.MAGAZINE if w.live else 1.0
+	counter.text = "%02d"%(w.rounds if w.live else floori(w.cells))
+	var share: float = float(w.rounds)/Balance.gun_rounds if w.live else w.cells/Balance.pulse_cells
 	gauge.scale.z = maxf(0.01,share)
 	gauge.position.z = 0.075*(1-share)
 	dress(game)
@@ -261,12 +276,18 @@ func update(game,w,dt: float):
 	slide = move_toward(slide,float(r.slide),dt*7)
 	var cross: float = Motion.flat(r.body.velocity).dot(Vector3.RIGHT.rotated(Vector3.UP,game.look.x))
 	side = lerpf(side,cross,1-exp(-9*dt))
+	vault = move_toward(vault,float(r.vault),dt*(11 if r.vault else 6))
+	heave = lerpf(heave,clampf(r.body.velocity.y,-7,5) if r.air and not r.vault else 0.0,1-exp(-13*dt))
+	if view.thump>0:
+		speed.x -= view.thump*3.6*view.motion
+		view.thump = 0.0
 	breath += dt
 	var steady: float = 1-0.85*w.focus
 	var sights := smoothstep(0,1,w.focus)
 	var pose := blend(HIP,SLIDE,smoothstep(0,1,slide)*(1-sights))
 	pose = blend(pose,RUN,smoothstep(0,1,run)*(1-sights))
 	pose = blend(pose,SIGHT,sights)
+	pose = blend(pose,VAULT,smoothstep(0,1,vault))
 	hold(w,dt)
 	if w.reload>0:
 		var u: float = 1-w.reload/w.span
@@ -278,6 +299,8 @@ func update(game,w,dt: float):
 	at += Vector3(sin(view.stride*PI)*0.0075,-absf(cos(view.stride*PI))*0.0085,0)*step
 	at += Vector3(-side*0.0016,sin(breath*1.7)*0.0011,0)*steady
 	at += Vector3(lag.x*0.11,lag.y*0.08,0)*steady
+	at.y -= heave*0.0034*steady*view.motion
+	angle.x -= heave*0.011*steady*view.motion
 	at.z += recoil.z*(0.55 if w.focus>0.5 else 1.0)
 	at.y += recoil.x*0.05*steady
 	angle += Vector3(-lag.y*0.9,-lag.x*0.95,-lag.x*0.8)*steady
@@ -290,7 +313,8 @@ func update(game,w,dt: float):
 # Left hand and magazine during a reload.
 func hold(w,_dt: float):
 	if w.reload<=0:
-		support.position = Vector3.ZERO
+		# The left hand is on the obstacle.
+		support.position = Vector3(-0.12,-0.3,0.12)*smoothstep(0,1,vault)
 		clip.position = Vector3.ZERO
 		clip.show()
 		return
@@ -310,7 +334,8 @@ func dress(game):
 	var m = game.mission
 	var p: Dictionary = m.state.people.get(game.multiplayer.get_unique_id(),{})
 	var outfit: int = p.get("outfit",0)
-	if outfit!=coat:
-		coat = outfit
+	var tint: String = Wardrobe.COLORS[outfit] if outfit>0 else Figure.SLEEVES[p.get("role",0)]
+	if tint!=coat:
+		coat = tint
 		for sleeve in sleeves:
-			sleeve.material_override = surface(["243349","d5e0dc","d48839","762c56"][outfit])
+			sleeve.material_override = surface(tint)

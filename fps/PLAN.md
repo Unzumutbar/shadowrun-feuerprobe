@@ -1,0 +1,771 @@
+# Plan: Look, Third Person, HUD, Drohnen und Veyrath
+
+Stand 29.12.2026, **alle 16 Etappen sind gebaut.** Was jetzt noch fehlt, könnt nur ihr prüfen: der Spieltest zum Balancing, die Mischung mit Kopfhörern, die erste Steam-Runde mit deinem Bruder und der Test auf vier PCs, mit dem M6 beginnt. Eine Liste dafür steht am Ende von Etappe 16. Die Wünsche, die während Etappe 6 dazukamen, sind seit dem Start von Etappe 7 in die Reihenfolge eingeplant. Mit Etappe 9 kamen Springen, das echte Treppenhaus und das Balancing dazu, nach Etappe 14 die Runden über Steam.
+
+## Deine Wünsche und wo sie landen
+
+| Wunsch | Etappe |
+|---|---|
+| Third-Person-Ansicht | 2 |
+| Eigener Körper beim Blick nach unten in First Person | 3 |
+| Grafische Updates | 1, 8 |
+| HUD mit Schleichanzeige, Sichtbarkeit, Entdeckung | 4 |
+| Skulpturen, Kunstwerke, Möbel | 8 |
+| Objekte auf einen Blick erkennbar, zum Beispiel Badewanne, Dusche, Toilette, Bett und Herd | 8 |
+| Spiegel, Wanddeko und eine leichte Reflexion im Glasaufzug | 8 |
+| Möbel, Kunst und Räume im Stil von Cyberpunk und Shadowrun | 8 |
+| Tieferer Pool mit einer Cocktailbar im Wasser | 8 |
+| Eigene Modelle für Dr. Amara Venn und Kade, Kade zufällig als Mensch oder Troll | 6 |
+| Licht, Klang, Atmosphäre | 1 (Licht), 10 (Klang, Wetter, Stadt) |
+| Wachdrohnen bei Alarm, fliegend und am Boden | 5 |
+| Interaktion: Lichtschalter, Drohnen hacken und mehr | 4, 5, 8, 9, 10 |
+| Größere Räume | 7 |
+| Patronenhülsen, Einschusslöcher, Funken, brechendes Glas, Rauchgranate, Sprengstoff | 9 |
+| Stellen und Bereiche im Spiel markieren, um Räume gezielt zu korrigieren | 9, Korrekturen jederzeit |
+| Kellner und spielendes Hologramm-Orchester | 10 |
+| Veyrath erscheint je nach Fluchtweg | 11 |
+| Springen | 12 |
+| Treppenhaus über alle Etagen, mit Abkürzung, angedeuteten Türen und einem Easter Egg | 13 |
+| Betäubungsimpuls ist zu stark, Balancing | 14 |
+| Multiplayer über Steam mit dem Trick über „Spacewar“ | 15 |
+
+## Was schon geprüft ist
+
+Alles wurde neben dem Spiel ausprobiert, ohne es zu ändern, bis auf den Spiegeltest am Stand vor Etappe 1. Die Entwurfsbilder und Testwerkzeuge liegen lokal in `fps/build/entwurf`. Der Ordner wird nicht eingecheckt. Die Baupläne der Figuren liegen seit Etappe 6 in `fps/tools/people`, der Entwurf für Veyrath in `fps/tools/entwurf`. Beide Ordner gehören mit ins Repo.
+
+| Frage | Ergebnis |
+|---|---|
+| Passt der Stil der Porträts zum Spiel? | Ja. Tuschelinien, Schraffur und Neonlicht funktionieren mit den vorhandenen Räumen, auch bei Glas und Schildern. |
+| Ist Platz für eine Schulterkamera? | Ja. An 8.648 begehbaren Stellen auf P2, 110, 111, 112 und dem Dach hat sie meist die vollen 2,40 m. Eng wird es im Serverraum (35 % der Blickrichtungen unter 1 m), im Personalflur (33 %) und im Eventbüro (24 %). |
+| Lassen sich Venn, beide Kades und Veyrath per Code bauen? | Ja, alle vier sind im Prototyp erkennbar. Je Figur bleiben 20.000 bis 32.000 Dreiecke und höchstens 0,8 MB. Bei beiden Kades ist aus vier Metern kaum ein Unterschied zum vollen Modell zu sehen. Blender oder gekaufte Modelle sind nicht nötig. |
+| Passt Kade als Troll auf seine Runde? | Ja, mit drei angepassten Wegpunkten. Der Weg hat dann überall mindestens 3,20 m Höhe und nach jeder Seite 0,92 m Platz. Der Troll misst mit Hörnern 2,63 m und an den Schultern 1,26 m. Aus seiner Augenhöhe sieht er dieselben Stellen wie der Mensch. |
+| Finden Drohnen ihren Weg? | Ja. Die Wegnetze für fünf Etagen entstehen beim Start in 0,15 s, ein Weg kostet 0,1 bis 0,2 ms. Türen und Treppen verbindet seit Etappe 5 ein gemeinsames Netz. |
+| Sind Spiegel und eine Reflexion im Glasaufzug möglich? | Ja, beides ist am Stand nach Etappe 1 ausprobiert. Der Spiegel zeigt den Raum, die Mitspieler und die eigene Figur. In den Scheiben des Aufzugs spiegeln sich Kabine und Fahrgäste, die Stadt bleibt dahinter sichtbar. Ein Spiegel kostet pro Bild knapp 2 ms auf der RTX 4080 in Hoch und knapp 7 ms auf der Prozessorgrafik in Sparsam. Die Reflexion im Aufzug kostet dort 1,2 und 1,5 ms, weil dafür nur Kabine und Fahrgäste noch einmal gezeichnet werden. |
+| Kann das Treppenhaus wirklich über 110 Etagen gehen? | Ja, seit Etappe 13 tut es das. Zwischen 111 und EG liegen 444 m, das sind 111 Stockwerke zu je 4 m. Zeiten und Kosten stehen dort. |
+| Gibt es schon hell und dunkel? | Vor dem Umbau nur teilweise: 223 Lampen leuchteten, keine warf Schatten, und für Wachen spielte Licht keine Rolle. Das haben Etappe 1 und 4 geändert. |
+
+Grafikkosten pro Bild bei etwa 1920 × 1080, nach Etappe 1 an zwölf Orten gemessen:
+
+| | RTX 4080 | Prozessorgrafik des Ryzen 7 7700X |
+|---|---|---|
+| Vor Etappe 1 | 0,3 bis 0,9 ms | 17 bis 38 ms |
+| Neuer Stil, Stufe Sparsam | 0,3 bis 0,6 ms | 14 bis 25 ms |
+| Neuer Stil, Stufe Mittel | 0,7 bis 1,9 ms | im Entwurf 59 bis 71 ms |
+| Neuer Stil, Stufe Hoch | 0,9 bis 2,6 ms | im Entwurf 92 bis 104 ms |
+
+Ohne Qualitätsstufen wäre der neue Stil auf schwachen Geräten also unspielbar. Die Stufe Sparsam rechnet mit 70 % der Auflösung je Seite und ohne Schatten. Damit läuft er dort an jedem gemessenen Ort schneller als das alte Bild, wirkt aber etwas weicher. Das Referenzgerät mit Ryzen 7 5825U ist noch nicht gemessen.
+
+Die Schulterkamera zeigt mehr vom Raum und dazu die eigene Figur. An denselben zwölf Orten braucht sie auf der RTX 4080 in Hoch 1,0 bis 2,4 ms, auf der Prozessorgrafik in Sparsam 15 bis 29 ms. Im Schnitt sind das 0,2 und 1,2 ms mehr als in der Ego-Sicht. Am teuersten ist die Lounge auf 112 mit ihren Glasscheiben.
+
+## Entscheidungen
+
+1. **Stil, entschieden am 28.12.2026:** Mit dem Start von Etappe 1 gilt der gezeichnete Neon-Look wie in den Porträts. Ein realistischer Look bräuchte fremde Modelle und Texturen und deutlich mehr Grafikleistung.
+2. **Kade, entschieden am 28.12.2026:** Es gibt ihn als Mensch und als Troll, und jeder Run wählt zufällig eine der beiden Varianten. Der Mensch ist deutlich bulliger als im ersten Entwurf. Beide Entwürfe sind abgenommen, das Bild dazu ist `fps/tools/entwurf/kade_varianten.webp`.
+3. **Easter Egg, Etage entschieden am 29.12.2026:** Es ist die 66. Der Raum ist gebaut und leer, **sein Inhalt ist noch offen**.
+
+## Reihenfolge
+
+| Nr. | Etappe | Danach spielbar | Braucht | Aufwand |
+|---|---|---|---|---|
+| 1 | Look und Qualitätsstufen | das ganze Spiel im neuen Stil | – | **fertig** |
+| 2 | Third Person | Schulterkamera mit Zielen und Interaktion | – | **fertig** |
+| 3 | Eigener Körper in First Person | beim Blick nach unten Rumpf, Beine und Füße des eigenen Runners | – | **fertig** |
+| 4 | Licht, Wahrnehmung und HUD | Schleichen im Dunkeln, Lichtschalter, neue Anzeige | – | **fertig** |
+| 5 | Drohnen und freie Verfolgung | Drohnen bei Alarm, Hacken, Wachen verfolgen frei | – | **fertig** |
+| 6 | Figuren | Venn, beide Kades, Runner, Wachen und Gäste als echte Modelle | – | **fertig** |
+| 7 | Mehr Raum | das Gebäude wirkt 1,25-mal so groß, die engsten Stellen sind breiter | – | **fertig** |
+| 8 | Kunst, Möbel und Räume | eigene Exponate mit AR-Tafeln, erkennbare Möbel und Bäder, Spiegel und Wanddeko, Bühne, Bar und Buffet, tiefer Pool mit Cocktailbar | – | **fertig** |
+| 9 | Treffer und Zerstörung | Hülsen, Einschusslöcher, Funken, brechendes Glas, Rauchgranate, Sprengladung, Markieren mit M | – | **fertig** |
+| 10 | Gala, Klang und Atmosphäre | Kellner, Servicedrohnen, Hologramm-Quartett, Musik, Raumklang, Alarmstimmung, lebendige Stadt | 9 | **fertig** |
+| 11 | Veyrath | eigener Auftritt bei jeder Flucht, dazu Skycab-Flug und Van-Fahrt | – | **fertig** |
+| 12 | Springen | Sprung mit der Leertaste, über Tresen, Sofas und Brüstungen hinweg | – | **fertig** |
+| 13 | Echtes Treppenhaus | alle Etagen vom Dach bis P2, Seilwinde als Abkürzung, Etage 66 für dein Easter Egg | 12 | **fertig** |
+| 14 | Balancing | Impuls mit vier Ladungen, langsame Notöffnung, alle Werte in einer Datei und in `balance.txt` änderbar | alle davor | **gebaut**, Feinschliff nach deinem Spieltest |
+| 15 | Multiplayer über Steam | Runden übers Internet mit Freundesliste, Einladung oder Code | – | **gebaut**, der Test zwischen zwei Konten steht aus |
+| 16 | Abschluss | Anzeige und Lautstärken aufgeräumt, fertiges Gesamtpaket | alle | **gebaut**, eure Prüfungen stehen aus |
+
+**Warum so:** Die Größe muss vor den Möbeln feststehen, sonst baue ich sie zweimal. Glas und Einrichtung müssen stehen, bevor sie zerbrechen können. Der Klang kommt danach, damit Scherben und Explosion gleich mitklingen. Springen kommt vor dem Treppenhaus, weil Geländer und Schacht dafür passen müssen. Das Balancing steht fast am Ende, denn jede neue Fähigkeit verschiebt das Gleichgewicht.
+
+Der Aufwand ist meine reine Arbeitszeit: Etappe 1 brauchte knapp eine Stunde, Etappe 2 gut eine, Etappe 3 eine Dreiviertelstunde, Etappe 4 knapp eine Stunde, Etappe 5 anderthalb, Etappe 6 gut anderthalb, Etappe 7 gut eine halbe, Etappe 8 samt Pool rund zwei, Etappe 9 samt Markierungen eine, Etappe 10 rund anderthalb, Etappe 11 samt Markierungen knapp zwei, Etappe 12 eine gute, Etappe 13 eineinviertel, Etappe 14 und Etappe 15 je gut eine, Etappe 16 rund eine. Geschätzt waren für die ersten vierzehn 14 bis 22 Stunden, gebraucht habe ich dafür rund siebzehn.
+
+Jede Etappe endet gleich: automatische Tests bestanden, Bilder zur Ansicht, neue EXE, README ergänzt. Dann spielst du sie an, bevor die nächste beginnt. Beim Bauen laufen nur die Tests, die zur Änderung gehören, die ganze Reihe einmal am Ende.
+
+**Sicherung:** Der Stand vor Etappe 1 liegt als Archiv in `fps/build/sicherung`. Der Ordner wird nicht eingecheckt.
+
+---
+
+## Etappe 1 · Look und Qualitätsstufen (fertig am 28.12.2026)
+
+- **Zeichenstil:** Tuschelinien an Kanten, Schraffur in dunklen Flächen, leuchtende Neonstreifen, dunklere Grundstimmung mit Magenta, Türkis und Gold.
+- **Licht:** Die nächsten Lampen werfen Schatten. Jede Etage bekommt eine eigene Farbstimmung. Böden glänzen leicht, das Dach wirkt nass.
+- **Figuren:** harte Licht- und Schattenflächen wie in den Porträts, farbiges Licht an den Rändern, gezeichneter Chrom.
+- **Qualitätsstufen** Sparsam, Mittel und Hoch in den Einstellungen. Beim ersten Start wählt das Spiel selbst nach einer kurzen Messung. Dazu eine zuschaltbare Bildratenanzeige.
+- **Weniger Zeichenaufrufe:** Feste Einrichtung wird je Abschnitt zusammengefasst, damit Etappe 8 Platz für mehr Details hat. Statt bis zu 2.999 Aufrufen pro Bild sind es höchstens 673 in Sparsam, 951 in Mittel und 1.219 in Hoch.
+
+Dateien: neu `look.gd`, `ink.gdshader`, `toon.gdshader`, `room.gdshader`, `test/look.gd`; geändert `stage.gd`, `settings.gd`, `ui.gd`, `roof.gd`, `main.gd` und alle Module, die Figuren bauen.
+
+| Bedingung | Ergebnis |
+|---|---|
+| Jede Etage im Vorher-Nachher-Bild geprüft | 26 Ansichten auf P2, EG, 110, 111, 112, Dach und im Treppenhaus |
+| Hoch auf der RTX 4080 unter 5 ms | höchstens 2,6 ms |
+| Sparsam auf der Prozessorgrafik nicht langsamer als vorher | an allen zwölf Orten schneller, höchstens 25 statt 38 ms |
+
+## Etappe 2 · Third Person (fertig am 28.12.2026)
+
+- **V** wechselt zwischen Ego- und Schulterkamera, **B** wechselt die Schulter. Die Wahl bleibt gespeichert. Beim Zielen rückt die Kamera heran.
+- **Wände:** Die Kamera weicht nach vorn aus, rückt an Türen dichter an den Kopf oder schaut darüber hinweg. Unter etwa 0,9 m blendet sie in die Ego-Sicht. In Transportkiste, Speiseaufzug, Schacht, Kanal und beim Drohnenflug bleibt es bei der Ego-Sicht.
+- **Zielen:** Das Fadenkreuz bestimmt den Zielpunkt, der Schuss geht vom Runner dorthin. Steht etwas dazwischen, zeigt das Fadenkreuz es an. Die Trefferregeln des Hosts bleiben unverändert, ebenso die Reichweiten für E.
+- **Eigene Figur:** sichtbar in der Schulterkamera. In der Ego-Sicht kam der Körper mit Etappe 3 dazu.
+- **Neue Haltungen:** Nachladen, Koffer tragen, Verletzte ziehen, am Boden liegen, Leiter, Seil, Fallschirm. Davon profitieren auch die Mitspieler im LAN.
+- **Nebenbei geändert:** Die Rohre in den beiden Kühlräumen auf 110 sind jetzt fest, bisher lief man durch sie hindurch. Das Seil zum Privatbalkon hängt über den Händen statt an der Hüfte.
+
+Dateien: neu `posture.gd`, `test/shoulder.gd` und `test/late.gd`; geändert vor allem `view.gd`, `main.gd`, `stage.gd`, `figure.gd`, `weapon.gd`, `hands.gd`, `reticle.gd`, `effects.gd`, `settings.gd` und `ui.gd`.
+
+| Bedingung | Ergebnis |
+|---|---|
+| Beide Ansichten treffen aus gleicher Position dasselbe Ziel | 207 Zielpunkte aus der Ego-Sicht und über beide Schultern: immer dieselbe Sicherheitskraft. 27 Schalter, Türen und Personen reagieren gleich. |
+| Kamera steckt an keiner begehbaren Stelle in einer Wand | kein Fall an 9.061 Stellen mit 434.928 Blickrichtungen auf P2, 110, 111, 112 und Dach. Auch in Aufzügen und Treppenhaus war in keinem Bild eine Wand. |
+| Vier lokale Instanzen spielen fehlerfrei zusammen | bestanden, zwei davon in der Schulterkamera |
+| Gefühl | offen, darüber entscheidet dein Spieltest |
+
+Zwischen Serverschränken, in Ecken und mit dem Rücken zur Wand bleibt es bei der Ego-Sicht. Auf 110 betrifft das 11 % der Blickrichtungen, auf 111, 112 und P2 6 bis 7 %, auf dem Dach fast keine.
+
+## Etappe 3 · Eigener Körper in First Person (fertig am 28.12.2026)
+
+- **Ganzer Körper:** Wer in der Ego-Sicht nach unten blickt, sieht Brust, Gürtel, Beine und Schuhe des eigenen Runners. Es ist dieselbe Figur wie in der Schulterkamera und bei den Mitspielern, mit gleicher Kleidung und Verkleidung.
+- **Bewegung:** Die Beine laufen, sprinten, schleichen, rutschen, fallen und landen mit. Beim Umsehen im Stand bleiben die Füße stehen und steigen erst nach, wenn der Blick etwa 50° zur Seite geht.
+- **Neuer Gang für alle:** Ein Fuß am Boden rutscht nicht mehr, und seitwärts drehen sich die Beine in die Laufrichtung. Das sieht man auch bei Mitspielern und Sicherheitskräften.
+- **Passt zur Waffe:** Mit gezogener Waffe bleibt vor der Kamera alles, wie es war, und die Arme der Figur sind ausgeblendet. Ohne Waffe sind sie zu sehen, sonst fehlten dem Körper die Arme. Kopf und ausgeblendete Arme werfen weiter Schatten. Sie fehlen nur der eigenen Kamera, damit die Spiegel aus Etappe 7 die ganze Figur zeigen.
+- **Besondere Lagen:** Koffer in der Hand, Erste Hilfe, Ziehen, am Boden liegen, Leiter, Seil und Fallschirm. Beim Helfen und Ziehen senkt sich der Blick, nach einer Landung federt er kurz ein.
+- Seit Etappe 6 ist der eigene Körper das Modell des gewählten Runners.
+- **Nebenbei geändert:** Die Crew trägt Gürtel, Gurte und Knieschoner, und ihre Jacke ist etwas heller. Auf dunklem Boden war sie von oben kaum zu sehen. Die ganze Testreihe dauert 65 statt rund 100 Sekunden, dazu gibt es einen Schnelltest von 15 Sekunden.
+
+Dateien: neu `test/body.gd`; geändert vor allem `figure.gd`, `view.gd`, `posture.gd` und `stage.gd`, dazu `main.gd`, `hands.gd`, `wardrobe.gd`, `ui.gd` und `test/run.ps1`.
+
+| Bedingung | Ergebnis |
+|---|---|
+| Vollständiger Körper ohne Lücken in jeder Haltung | 80 Momente vom Stehen bis zum Fallschirm mit je 42 Blicken. Beim Blick nach unten sind alle erwarteten Körperteile da, Lücken an Hüfte, Knie oder Knöchel sind höchstens 17 mm groß. |
+| Bei 90° bis 120° Sichtfeld ragt kein Körperteil in die Kamera | kein Teil näher als 13 cm an den Augen |
+| Zielen, Treffer und Interaktion unverändert | alle bisherigen Tests bestanden, darunter 207 Zielpunkte sowie 27 Schalter, Türen und Personen |
+| Gefühl | offen, darüber entscheidet dein Spieltest |
+
+Der Körper kostet auf der RTX 4080 in Hoch 0,01 ms pro Bild und auf der Prozessorgrafik in Sparsam höchstens 0,3 ms.
+
+## Etappe 4 · Licht, Wahrnehmung und HUD (fertig am 28.12.2026)
+
+**Licht als Spielregel**
+
+- **Räume:** Jede Lampe gehört zu einem von 41 Räumen. Sie sind hell, gedimmt, dunkel oder im Alarmlicht. Durch offene Türen und das Ausgabefenster fällt Licht von nebenan herein. Bild und Regeln benutzen dieselben Räume.
+- **43 Lichtschalter** neben den Türen, mit E zu bedienen. Bei Stromausfall bleibt nur in Fluren, Foyer, Gala, Lounge, Skycab-Lobby und Tiefgarage warmes Notlicht, alle anderen Räume im Turm werden dunkel.
+- **Bürowache:** Sie bemerkt ein ausgeschaltetes Licht in sieben Räumen, geht hin, schaltet es ein und kehrt zurück. So lange ist das Ausgabefenster unbewacht. Jeder dritte Gang kostet einen Alert-Punkt, damit sich der Trick nicht beliebig wiederholen lässt. Kade und das Eingreifteam schalten das Licht im Vorbeigehen ein.
+
+**Eine gemeinsame Wahrnehmung**
+
+- Bürowache, Kamera, Kade, Eingreifteam und Wächterdrohne rechnen mit derselben Sichtbarkeit aus Licht, Haltung, Bewegung, Abstand und Tarnung. Vorher hatte jeder eigene Regeln.
+- Aufrecht bei normalem Licht gelten die bisherigen Sichtweiten. Dunkelheit verkürzt sie auf 40 %, helles Licht verlängert sie um 15 %.
+- **Neu bei normalem Licht:** Ducken verkürzt die Sichtweite jetzt bei allen, bisher nur beim Eingreifteam. Ein Sprint verlängert sie um 15 %.
+
+**Neues HUD**
+
+| Element | Zeigt |
+|---|---|
+| Schleichanzeige unten in der Mitte | Auge mit Sichtbarkeit, darunter Lärm, dazu „Im Dunkeln“, „Halbschatten“ oder „Im Licht“ |
+| Entdeckungsbögen um das Fadenkreuz | wer dich bemerkt, aus welcher Richtung und wie weit es ist |
+| Alert-Uhr | sechs Segmente mit Routine, Verdacht, Alarm und Lockdown |
+| Kompassband | Ziel, Mitspieler und Ausgänge mit Entfernung |
+| Auftragskarte | ein kurzer Satz, Details mit Tab |
+| Crew, Ausrüstung, Waffe | Zustand der Mitspieler, Q und C mit Abklingring, Munition |
+| Hinweise am Objekt | „E Licht aus“ direkt am Schalter statt als Textzeile |
+
+Farbe steht nie allein, jede Stufe hat auch eine eigene Form. Früher schrieben 15 Dateien an 182 Stellen Text ins HUD. Jetzt liefern sie nur noch Daten, gezeichnet wird allein in `hud.gd`. Ist gerade ein Entdeckungsbogen zu sehen, rückt der Hinweis zum Objekt unter das Fadenkreuz, damit sich beides nicht überdeckt.
+
+**Nebenbei geändert:** In der Umkleide sieht das Personal im Dunkeln nur noch rund 3,6 statt 9 m weit. Breite Räume wie die Küche haben mehr Lampen. Schalter und Stromausfall haben eigene Geräusche.
+
+Dateien: neu `lights.gd`, `senses.gd`, `guard.gd`, `hud.gd`, `gloom.gdshaderinc`, `test/stealth.gd` und `test/hud.gd`; geändert fast alle Module mit HUD-Texten, dazu `mission.gd`, `run.gd`, `stage.gd`, `ui.gd`, beide Shader und `tools/sound.cjs`.
+
+| Bedingung | Ergebnis |
+|---|---|
+| Dunkel und geduckt nachweislich schwerer zu sehen als hell und laufend | bei allen fünf Beobachtern gemessen: Bürowache 2,8 statt 7,8 m, Kamera 1,1 statt 3,2 m, Kade 1,5 statt 7,5 m, Eingreifteam 2,5 statt 12,7 m, Wächterdrohne 1,1 statt 6,7 m |
+| Bisherige Abläufe bei normalem Licht unverändert | alle bisherigen Tests bestanden, darunter neun vollständige Runs und die drei Koop-Strategien |
+| Jede Anzeige bei 1280 × 720 und 1920 × 1080 lesbar | In fünf Bildgrößen überdeckt sich nichts, auch nicht mit eingeblendeten Details. An 6.488 Stellen passt der Auftrag in zwei Zeilen. Die kleinste Schrift misst 13 Pixel bei 720 Zeilen und knapp 20 bei 1080. |
+| Gefühl | offen, darüber entscheidet dein Spieltest |
+
+Auf der Prozessorgrafik kostet die Dunkelheit in Sparsam rund 0,5 ms pro Bild. Die RTX 4080 braucht in Hoch für Gala und Lounge 1,5 bis 1,8 ms. Die Anzeige selbst belegt den Prozessor 0,1 ms je Takt.
+
+## Etappe 5 · Drohnen und freie Verfolgung (fertig am 28.12.2026)
+
+| Typ | Bewegung | Aufgabe | Schwachstelle |
+|---|---|---|---|
+| Aufklärer | fliegt schnell | sucht, markiert für 8 s und meldet, schießt nicht | fällt nach zwei Treffern, folgt Geräuschen |
+| Wächter | fliegt langsam | hält nieder, betäubt zuerst, schießt scharf nach scharfem Feuer | Sensor vorn |
+| Läufer | vier Beine, nimmt Treppen | versperrt Gänge und verfolgt, betäubt aus der Nähe | Rücken, kauert nach jedem Schlag drei Sekunden |
+| Raupe | Ketten, nur auf P2 | wie der Läufer, anderes Modell | Rücken, keine Treppen |
+
+| Alert | Drohnen bei ein bis zwei Runnern | bei drei bis vier | Herkunft |
+|---|---|---|---|
+| 0–1 | nur der Wächter im Sensorgang | ebenso | – |
+| 2–3 | ein Aufklärer prüft jeden neuen Vorfall | zwei Aufklärer | Werkstatt 110, Drohnenport auf dem Dach |
+| 4–5 | dazu ein Wächter und ein Läufer oder eine Raupe | je zwei Aufklärer und Wächter, dazu ein Läufer oder eine Raupe | dazu Depot P2 und Drohnenschacht 111 |
+| 6 | drei bei Solo, vier zu zweit, Nachschub alle 40 s | fünf zu dritt, sechs zu viert, Nachschub alle 40 s | alle Docks |
+
+- **Docks:** Elf Plätze an vier Stellen. Jede Drohne kommt sichtbar von ihrer Plattform oder klappt sich vor dem Schacht in der Küche auf. Keine erscheint aus dem Nichts.
+- **Wegnetz:** Drohnen und Eingreifteam gehen durch dieselben Türen und Treppen wie ihr, vom Dach bis P2. Türen öffnen sich für sie. Nur der Tresor bleibt ihnen verschlossen.
+- **Hacken mit dem Cyberdeck:** blenden (15 s), abschalten (40 s) oder übernehmen (30 s). Übernommene Drohnen fliegt der Runner selbst. Aufklärer senden eine Falschmeldung, die anderen betäuben Wachen und Drohnen.
+- **Weitere Mittel:** Docks am Host 110 für drei Minuten sperren, Transponder aus der Werkstatt, Verkleidung mit Nachweis, Impuls, Schüsse, Locksender, Licht aus.
+- **Eingreifteam:** Es läuft seine Runde auf 111, bis jemand die Crew bemerkt. Dann verfolgt es sie durch das ganze Gebäude, sucht am letzten bekannten Ort und kehrt danach zurück. Damit ist die offene „freie Verfolgung“ aus dem README erledigt.
+
+**Beim Testen geändert**, weil Läufer sonst Treppen und Flure auf Dauer blockierten:
+
+- Nach jedem Schlag kauert ein Läufer drei Sekunden, so lange ist der Weg frei. Wer beim Ausholen zurückweicht, wird nicht getroffen.
+- Nach einer Betäubung kann vier Sekunden lang keine Drohne erneut betäuben.
+- Nur Wächter schießen scharf, und nur wenn die Crew vorher scharf geschossen hat. Das gilt auch für den Wächter im Sensorgang. Bisher verletzte er euch bei jedem Alarm. Dafür fällt er jetzt nach zwei Treffern in den Sensor statt nach drei beliebigen.
+
+Dateien: neu `drones.gd`, `paths.gd`, `machine.gd` und `test/drones.gd`; geändert unter anderem `run.gd`, `response.gd`, `combat.gd`, `gear.gd`, `operations.gd`, `stairs.gd`, `main.gd`, `sound.gd` und `tools/sound.cjs` mit zehn neuen Klängen.
+
+| Bedingung | Ergebnis |
+|---|---|
+| Jede Alert-Stufe schickt die richtigen Drohnen | für ein bis vier Runner geprüft |
+| Von jedem Dock jeden Bereich erreichen | 517 Wege zwischen elf Docks und allen Räumen gefunden, ausgenommen der verschlossene Tresor |
+| In zehn simulierten Minuten keine länger als fünf Sekunden fest | vier Läufe zu je 150 Sekunden mit sechs Drohnen bei Alert 6, keine steckte fest oder ging durch eine Wand |
+| Vier lokale Instanzen sehen dieselben Drohnen | ja, größte Abweichung 0,45 m bei bewegten Drohnen. Ein Client hat dabei den Wächter geflogen. |
+| Gefühl | offen, darüber entscheidet dein Spieltest |
+
+Das Wegnetz entsteht beim ersten Start einer Runde in rund 0,25 s, ein Weg kostet im Schnitt 0,6 ms. Ein ruhiger Takt braucht 1,04 statt 0,90 ms, ein lauter mit sechs Drohnen rund 1,6 ms von verfügbaren 16,7 ms. Sechs Drohnen im Bild kosten die Prozessorgrafik in Sparsam 0,4 bis 2,2 ms.
+
+## Etappe 6 · Figuren (fertig am 28.12.2026)
+
+- **Werkzeug:** `tools/model.cjs` erzeugt weiche Formen mit Skelett als `.glb`, so wie `sound.cjs` die Klänge erzeugt. Die Baupläne liegen in `tools/people`. Die 27 Dateien in `model/` lassen sich in Blender öffnen und ersetzen.
+- **Dr. Amara Venn:** Ork, kahl mit geometrischem Tattoo, spitze Ohren mit Silberohrringen, Hauer mit Silberkappen, ein bernsteinfarbenes und ein schwarzes Cyberauge, dunkelgrüner Anzug mit hohem Kragen, goldene Brosche, Sektglas.
+- **Kade als Mensch:** 1,91 m, sehr breite Schultern, Stiernacken, kantiger Kiefer, kurzes graues Haar, Ohrhörer mit Spiralkabel, anthrazitfarbener Anzug mit Krawattenklammer, freie Unterarme aus Chrom.
+- **Kade als Troll:** knapp 2,60 m, geschwungene Hörner mit Platinringen, gepflegte Hauer, dunkles Haar im Zopf, mitternachtsblauer Anzug mit offenem Hemd und Manschettenknöpfen, Schulterholster, Chromhände, Sektglas.
+- **Zufällige Wahl:** Der Host wählt beim Start jedes Runs eine der beiden Varianten, die Chance ist gleich groß. Alle Spieler sehen dieselbe, auch wer später dazukommt. Mit `Feuerprobe.exe -- kade=troll` oder `kade=mensch` legt der Host sie fest.
+- **Gleiche Regeln:** Sichtweite, Nachweise, Keycard und Taschendiebstahl unterscheiden sich nicht, so wie im Abenteuer. Der Troll geht im Personalflur mittig und hält am Ausgabefenster und am Sammlerlift etwas früher an. Eine Gästegruppe steht jetzt gut einen halben Meter weiter östlich, sie war beiden im Weg. Jede Variante spricht eigene Sätze aus dem Leitfaden.
+- **Leben in den Figuren:** Alle blinzeln und sehen den an, der vor ihnen steht. Venn hebt das Glas. Kade zuckt kurz mit Händen und Schultern, greift als Mensch ans Ohr und nippt als Troll am Sekt. Trägt er die Keycard, hängt sie sichtbar an seinem Gürtel.
+- **Runner:** neun Modelle, eins je Vorlage und eins für die freie Wahl. Kessel ist als Zwerg deutlich kleiner, Bastion als Troll größer. Augenhöhe, Tempo und Trefferfläche bleiben für alle gleich. Eine Verkleidung färbt weiterhin nur die Kleidung um.
+- **Alle anderen:** Eingreifteam, Bürowache, Empfang, Personal an den Garderoben und die Besucher auf 112. Die 80 Gäste verteilen sich auf zehn Körperformen, darunter Orks, Trolle, Elfen und Zwerge.
+
+**Beim Bauen geändert:**
+
+- Den Schatten eines Gasts wirft jetzt ein gröberes Modell. Vorher kostete die Gala in Hoch knapp die Hälfte mehr Grafikleistung als vor der Etappe, jetzt ist es ein Fünftel. Im Bild ist kein Unterschied zu sehen.
+- Auf den Rechnern der Mitspieler läuft Kade zwischen zwei Meldungen des Hosts gleichmäßig weiter. Vorher rutschten dort seine Füße.
+- Runner und Eingreifteam stehen jetzt aufrecht. Ihre Knie waren im Stand immer stark gebeugt, bei den alten Kastenfiguren fiel das nur nicht auf.
+- Die Schulterkamera hält zusätzlich einen Zentimeter Abstand zu jeder Wand. Im Treppenhaus steckte sie sonst für ein einzelnes Bild in einer Mauerecke.
+- Eine Aufklärungsdrohne konnte selten mitten in einem Türsturz anhalten. Sie prüft ihren Halteplatz jetzt an fünf Punkten auf freie Höhe.
+
+Dateien: neu `tools/model.cjs`, `tools/people/`, `model/`, `model.gd`, `person.gd`, `soft.gdshader`, `crowd.gdshader` und `test/cast.gd`; geändert unter anderem `kade.gd`, `gala.gd`, `guests.gd`, `figure.gd`, `venue.gd`, `response.gd`, `mission.gd`, `wardrobe.gd`, `view.gd`, `drones.gd` und `paths.gd`.
+
+| Bedingung | Ergebnis |
+|---|---|
+| Beide Kades entsprechen den abgenommenen Entwürfen | im Bildvergleich ja, im Spiel entscheidet dein Blick |
+| Venn im Vergleich mit ihrem Porträt | offen, das nimmst du ab. Das Bild dazu ist `fps/build/vergleich/etappe-6_figuren.webp`. |
+| Beide Varianten laufen ihre Runde ohne Anstoßen | ja, auf 55 und 53 m Weg berührt keine eine Wand. Der nächste Gast steht 0,97 m neben der Linie. |
+| Vier lokale Instanzen zeigen dieselbe Variante | ja. Der Host hatte den Troll, die drei anderen sahen ihn auch, einer kam erst später dazu. |
+| Füße bleiben auf dem Boden | ja, keiner sinkt ein oder schwebt. Ein Fuß am Boden rutscht höchstens 2 cm in einer Zehntelsekunde. |
+| Gala mit 80 Gästen flüssig in jeder Stufe | Auf der Prozessorgrafik in Sparsam ja: 27 statt 22 ms pro Bild, also rund 37 Bilder pro Sekunde. Mittel und Hoch bleiben dort mit 71 und 110 ms zu langsam, vor der Etappe waren es 58 und 91 ms. Auf der RTX 4080 lag Hoch vorher bei 1,5 bis 1,8 ms. Neu messen ließ sie sich nicht, weil ein anderes Programm sie auslastete. Hochgerechnet sind es rund 2 ms. |
+
+Je Figur sind es höchstens 32.000 Dreiecke und 0,8 MB. Der Rechentakt ist gleich geblieben, das Spiel lädt knapp 0,1 s länger.
+
+## Etappe 7 · Mehr Raum (fertig am 28.12.2026)
+
+Die Räume haben wirklichkeitsnahe Maße, und die wirken am Bildschirm eng. Faktor 1,25 macht Flure und Decken luftiger, ohne dass die Gala leer aussieht. Bei 1,5 hätten sich die Gäste darin verloren, Türen und Theken hätten wie für Riesen gebaut gewirkt.
+
+- **Alles wirkt 1,25-mal so groß:** Runner, Wachen, Gäste, Kade, Venn, Drohnen, Waffen und Kameras sind ein Fünftel kleiner. Für euch sieht das aus wie ein größeres Gebäude. Wände, Aufzüge, Wachrunden und Zeitlimits gelten unverändert weiter.
+- **Personalflur:** 2,60 statt 2,00 m breit. Das wirkt jetzt wie 3,25 m.
+- **Eventbüro:** 4,00 statt 3,50 m tief, der Gang davor 2,10 statt 1,50 m breit. Im Westen bleibt der Gang schmal, weil dahinter der Leiterschacht liegt. Sicherheitsraum und Materiallager geben gut einen halben Meter ab und wirken trotzdem größer als vorher.
+- **Serverraum:** zwei statt drei Schrankreihen, die Gänge dazwischen sind 1,65 statt 0,70 m breit.
+- **Tempo:** Ihr kommt so schnell durch jeden Raum wie bisher. Gefühlt sind das jetzt 5,3 statt 4,2 m/s im Gehen und 8,3 statt 6,6 m/s im Sprint.
+- **Entfernungen:** Kompass, Drohnenanzeige, Ausrüstung, Fallschirmsprung und README nennen umgerechnete Meter.
+- **In Reichweite geblieben:** Lichtschalter, Lichtschranken, die Brüstung am Ausgabefenster, die Sockel von Karte, Koffer und Edelsteinen und die Wächterdrohne im Sensorgang sitzen tiefer. So funktionieren Greifen, Deckung und Zielen wie vorher.
+- **Möbel:** Theken, Schreibtische und andere Möbel wirkten danach ein Viertel zu groß. Das hat Etappe 8 behoben.
+
+**Beim Bauen repariert:**
+
+- Im Durchgang zur Gala stand ein Pfosten, durch den man hindurchlief, und die Schilder schwebten in der Öffnung. Jetzt hängen sie an einem Türsturz.
+- Kein Schild ist mehr spiegelverkehrt zu lesen. Von hinten ist es unsichtbar.
+- Im Hintergrund des Hauptmenüs lagen ein roter Leuchtbalken und Regentropfen mitten im Büro. Beides ist weg.
+
+Dateien: neu `size.gd` mit dem Faktor; geändert `tools/level.cjs`, `layout.json`, `stage.gd`, `venue.gd`, `annex.gd`, `plant.gd`, `lights.gd` und fast alle Skripte, die Körpermaße oder Entfernungen enthalten.
+
+| Bedingung | Ergebnis |
+|---|---|
+| Laufwege, Regeln und Zeitlimits gelten weiter | alle 81 Prüfungen bestanden, darunter neun vollständige Runs und die drei Koop-Strategien |
+| Die kleineren Figuren finden keine Abkürzungen | auf sechs Ebenen stehend und geduckt geprüft. Neu erreichbar ist nur eine Nische von 0,6 m² hinter der Lasertafel auf 110. |
+| Schulterkamera hat mehr Platz | Anteil der Blickrichtungen mit weniger als 1 m: Personalflur 10 statt 32 %, Eventbüro 24 statt 34 %, Serverraum 28 statt 34 %, im ganzen Gebäude 8 statt 11 % |
+| Gefühl | offen, darüber entscheidet dein Spieltest. Achte auf das Tempo und darauf, dass Ziele auf gleicher Strecke etwas kleiner sind. |
+
+Der Vergleich vorher und nachher ist `fps/build/vergleich/etappe-7_raum.webp`.
+
+## Etappe 8 · Kunst, Möbel und Räume (fertig am 28.12.2026)
+
+Alle Räume sind neu eingerichtet, im Stil von Cyberpunk und Shadowrun: Neonkanten, Chrom, Holo-Anzeigen, offene Kabel und ein paar arkane Zeichen. Bibliothek und Suite behalten Holz und Leder als Gegensatz.
+
+- **Galerie und Salon 111:** acht verschiedene Kunstwerke statt drei ähnlicher Ringe. Zu jedem öffnet sich eine AR-Tafel mit Alter, Herkunft und Wert, manche verraten mehr.
+- **Tresor 110:** Cybertech, ein schlagendes Herz im Tank, eine Büste mit Chromschädel, eine verzauberte Schale mit Aura in der Astralsicht, Waffen, Schatulle, Bücher und Archive.
+- **Gala:** Bühne, Bar und Buffet stehen für Quartett und Kellner in Etappe 10 bereit.
+- **Vorbereitet zum Zerbrechen:** Flaschen, Gläser, Vitrinen, Lampen, Vasen und Bildschirme sind einzeln erfasst.
+- **Schranke auf P2:** Sie hält jetzt auf, daneben führt am Pförtnerhaus ein Durchgang für Fußgänger vorbei.
+- **Schild am Foyer:** Es hängt an einem Türsturz und ist von beiden Seiten richtig zu lesen.
+
+**Auf einen Blick erkennbar**
+
+| Ort | Objekte | Daran erkennbar |
+|---|---|---|
+| Gäste-WC 111 | Waschtische, Kabinen mit Toiletten | Becken mit Armatur, Spülkasten, Brille und Deckel, Papierrolle, Handtuchspender |
+| Bad der Suite 112 | Badewanne, Dusche, Toilette, Doppelwaschtisch | freistehende Wanne mit Wasser und Armatur, Glaswand mit Brausekopf und Abfluss |
+| Schlafraum und Ankleide 112 | übergroßes Bett, Nachttische, Schränke | Kopfteil, Kissen, Decke mit Falten, Maßanzüge auf der Stange |
+| Küche 111 | Herd, Backofen, Spüle, Kühlschrank | Kochfelder mit Topf und Pfanne, Drehregler, Ofentür mit Griff, Abzugshaube |
+| Pantry und Bar 112 | Theke, Flaschenregal, Kaffeemaschine | Flaschen, Gläser, Zapfhahn, Barhocker |
+| Umkleiden 111 und P2 | Spinde, Bänke, Waschbecken, auf 111 auch das Personal-WC | Lüftungsschlitze, Schloss, Kleiderhaken, Uniformen |
+| Bibliothek und Arbeitszimmer | Kamin, Sessel, Bücherregale, Schreibtisch | Flammen auf Holzscheiten, Armlehnen, Tischlampe, Papiernotizbuch |
+
+**Pool mit Cocktailbar**
+
+Dieser Wunsch kam während der Etappe dazu.
+
+- **Tiefer:** Das Wasser ist für euch knapp 1,30 statt 0,60 m tief und reicht bis zur Brust. Zwischen der Terrasse und den Decken von Foyer und Bibliothek darunter liegen nur 80 cm. Deshalb hat der Pool jetzt einen erhöhten Rand mit Stufen an beiden Enden.
+- **Im Wasser:** Ihr watet gut halb so schnell wie an Land. Geduckt taucht ihr unter und seht alles in der Farbe des Wassers.
+- **Bar „Uferlos“:** Sie steht halb im Pool, mit fünf Hockern im Wasser, drei auf der Terrasse, Flaschenregalen und Barkeeper. Hinter den Tresen kommt man trocken.
+
+**Spiegel, Glas und Wände**
+
+- **Spiegel** hängen im Gäste-WC, im Bad der Suite, in beiden Umkleiden und an der Garderobe im Foyer, in der Ankleide steht einer auf dem Boden. Ihr seht euch selbst, eure Mitspieler und die Wache, die hinter euch den Raum betritt.
+- **Spiegelglas am Sicherheitsraum:** Vom Foyer aus ist es ein Spiegel, von innen blickt ihr hinaus. Für Wachen und Schüsse bleibt es eine Wand.
+- **Kosten im Griff:** Nur der nächste sichtbare Spiegel ist lebendig, die anderen zeigen den Raum ohne Personen. In Sparsam gilt das für jeden. Ein Spiegel im Spiegel bleibt matt, und Schatten fehlen im Spiegelbild. Der Unterschied ist kaum zu sehen, spart im Foyer aber ein Drittel der Rechenzeit.
+- **Reflexion im Glasaufzug:** Kabine, Geländer und Fahrgäste spiegeln sich in allen drei Stufen leicht in den Scheiben. Die Stadt bleibt dahinter gut zu sehen.
+- **Wanddeko:** 262 Teile, von Gemälden und Reliefs bei der Gala über Stadtkarte und Uhren im Privatbereich bis zu Dienstplänen, Warntafeln, Fluchtplänen und Graffiti auf 110 und P2.
+
+Dateien: neu `furniture.gd`, `gallery.gd`, `decor.gd`, `mirror.gd`, `pool.gd`, sieben Shader, `tools/things.cjs` mit den Bauplänen in `tools/things`, `model/things.glb`, `model/pictures.svg` und `test/art.gd`; geändert alle Module, die Räume bauen.
+
+| Bedingung | Ergebnis |
+|---|---|
+| Kein Exponat doppelt, jede Tafel lesbar | 14 Stücke, jedes einmal. Der Test stellt sich vor jedes und misst Größe, Blickrichtung und freie Sicht der Tafel. |
+| Alle Laufwege sind frei | alle 82 Prüfungen bestanden, darunter neun vollständige Runs und die drei Koop-Strategien. Auf sechs Ebenen ist die begehbare Fläche mit dem Stand vor der Etappe verglichen. Zu ist nur die Ecke hinter der Toilette im Bad der Suite, knapp 1 m² ohne Durchgang. |
+| Jedes Objekt sofort erkennbar | Alle Räume sind im Bild geprüft. Darüber entscheidet dein Spieltest. |
+| Spiegel und Scheiben zeigen die eigene Figur richtig | in beiden Ansichten, stehend, geduckt und bewaffnet geprüft, dazu eine Fahrt im Glasaufzug |
+| Hoch bleibt vor einem Spiegel unter 5 ms | 1,9 bis 2,6 ms an elf Stellen vor Spiegeln, in Mittel 1,2 bis 1,6 ms |
+
+Grafikkosten pro Bild bei 1920 × 1080, an denselben Orten vor und nach der Etappe gemessen:
+
+| | Vorher | Nachher |
+|---|---|---|
+| RTX 4080, Stufe Hoch | 1,0 bis 2,3 ms | 1,1 bis 2,4 ms |
+| Prozessorgrafik des Ryzen 7 7700X, Stufe Sparsam | 16 bis 29 ms | 16 bis 32 ms |
+
+Auf der Prozessorgrafik läuft die volle Gala damit nur noch mit gut 30 Bildern pro Sekunde. Entfernte Formen werden in Sparsam gröber gezeichnet, das spart dort bis zu einer Millisekunde.
+
+Der Vergleich vorher und nachher ist `fps/build/vergleich/etappe-8_einrichtung.webp`, der Pool `fps/build/vergleich/etappe-8_pool.webp`.
+
+## Etappe 9 · Treffer und Zerstörung (fertig am 28.12.2026)
+
+| Wunsch | Vorher | Jetzt |
+|---|---|---|
+| Patronenhülsen | 15 mm lang, dunkel, nach vier Sekunden weg | doppelt so groß und hell. Die letzten 160 bleiben liegen, prallen von Wänden ab und liegen auch auf Stufen und Tischen. |
+| Einschusslöcher | 5,5 bis 8 cm groß, auf dunklen Wänden kaum zu sehen | deutlich größer mit hellem Rand, eigene Formen für Putz, Holz, Metall, Glas, Stein, Stoff und Lack |
+| Funken | an jeder Wand dieselben zwölf Striche | nur an Metall und Bildschirmen, mit kurzem Licht. Putz staubt, Holz splittert, Wasser spritzt. |
+| Zerstörbares Glas und Umgebung | fehlte | Flaschen, Gläser, Vasen, Vitrinen, die Duschwand, Lampen und Bildschirme zerbrechen. Dazu kommen 18 Scheiben: das Spiegelglas am Sicherheitsraum, zwei Fenster in den Diensträumen auf P2, die Glasfronten zur Sky-Terrasse und die Galerietür des Arbeitszimmers, die jetzt aus Glas ist. |
+| Rauchgranate | fehlte | fliegt, prallt ab und füllt den Raum 12 Sekunden lang mit gezeichnetem Rauch. Wachen, Kameras, Kade, Drohnen und Eingreifteam sehen nicht hindurch. |
+| Sprengladung | fehlte | eine pro Person und Run, zündet nach fünf Sekunden. Öffnet jede Tür in der Nähe, auch den Tresor, zerbricht Glas im Umkreis und löst den Lockdown aus. |
+
+- **Glas:** Scharfe Schüsse zerbrechen es und fliegen weiter, Impulse nicht. Danach ist der Weg frei, für euch und für die Blicke der Wachen. Schritte auf Scherben sind fast doppelt so laut wie normale.
+- **Über dem Abgrund:** Außenscheiben, Geländer und Glasaufzug bekommen nur Risse.
+- **Lampen:** Ist die letzte Lampe eines Raums zerschossen, ist es dort dunkel. Der Schalter hilft dann nicht mehr.
+- **Koop:** Der Host entscheidet, was zerbricht. Der eigene Schuss wirkt trotzdem sofort.
+
+**Räume korrigieren: Markieren mit M**
+
+Dieses Werkzeug kam während der Etappe dazu. Im Spiel setzt **M** eine nummerierte Markierung auf das, was ihr anseht. Haltet ihr die Taste, spannt ihr einen Bereich auf. Dazu könnt ihr eine Notiz schreiben. Bild, Koordinaten und das getroffene Bauteil liegen danach in `fps/build/markierungen`. Dann genügt zum Beispiel „Markierung 3: die Theke einen halben Meter nach links“. Ich lese Ort und Bauteil nach, ändere den Bauplan und zeige dir ein Bild vorher und nachher. Kleine Korrekturen gehen so jederzeit zwischen den Etappen.
+
+Räume im Godot-Editor zu verschieben, hilft dagegen nicht. Sie entstehen bei jedem Start neu aus dem Code.
+
+**Erste Runde: Markierungen 2 bis 14 (umgesetzt am 28.12.2026)**
+
+| Nr. | Ort | Änderung |
+|---|---|---|
+| 2, 3, 4 | Gala 111 | Die drei Skulpturen stehen wieder auf Sockeln. Die waren in Etappe 8 verloren gegangen. |
+| 5 | VIP-Lounge 112 | Schild und Seil vom Atrium in den Salon sind weg. |
+| 6 | Wartung 112 | Die Steigleiter endet auf 111. Zwischen 110 und 111 bleibt sie, dort führt der Weg zum Stromausfall entlang. |
+| 7 | VIP-Lounge 112 | Die Freitreppe steigt jetzt an der Südseite des Atriums nach Osten. Der Umgang ist rundherum begehbar, und oben kommt ihr drinnen an. |
+| 8 | Gala 111 | Die Tür zum Arbeitszimmer ist von der Gala aus ein Spiegel. Von innen seht ihr hindurch. |
+| 9 | Foyer 111 | Die Leuchtlinien im Boden treffen sich in sauberen Ecken. |
+| 10 | Skycab-Lobby 112 | Das Schild am Empfang ist weg. Reservieren könnt ihr dort weiter. |
+| 11 | Pantry 112 | Der Speiseaufzug steht mit dem Rücken an der Westwand und öffnet nach Osten. Wer mitfährt, dreht sich unterwegs. |
+| 12 | Personalflur 111 | Die Außenleiter steht in einer Ecke der Terrasse hinter einer Wand. Daneben führt eine Personaltür hinaus. |
+| 13 | Salon Nord 111 | Eine Glastür führt auf die Terrasse. Unter einem Vordach steht eine der 16 Gästegruppen. |
+| 14 | Foyer 111 | Am Glasaufzug öffnet nur noch die Tür zum Ausstieg. |
+
+In die Räume und unter das Dach der Poolbar regnet es nicht mehr hinein, dafür seht ihr den Regen jetzt auch von drinnen. Vorher und nachher zeigt `fps/build/vergleich/markierungen_2-14.webp`.
+
+**Zweite Runde: Markierungen 15 bis 17 (umgesetzt am 29.12.2026)**
+
+| Nr. | Ort | Änderung |
+|---|---|---|
+| 15 | Gala 111 | Das Leuchtlogo über der Bar ist weg. Auf dem Tresen steht dafür eine goldene Cocktailkarte ohne Preise. |
+| 16 | Küche 111 | Das Schild ist weg, ebenso Ramen-Hologramm, Warntafel und Dienstplan. Jetzt gibt es eine Kräuterwand, einen Weinschrank, eine Menütafel und ein Gericht der Spitzenküche als Hologramm. |
+| 17 | Waschraum am Salon Nord | Kein Graffiti mehr. Kabinen, Waschtisch und Wände passen jetzt zur Gala. |
+
+Vorher und nachher zeigt `fps/build/vergleich/markierungen_15-17.webp`. In den Räumen für Gäste verhindert ein Test, dass Werbung, Graffiti oder Aushänge zurückkehren. In Personalräumen und auf P2 bleiben sie.
+
+**Beim Bauen repariert:** Die Türen von Arbeitszimmer, Bibliothek und Suite verschwinden offen ganz in der Wand. Vorher schoben sich Blatt, Griff oder Schild vor Bilder und Uhr.
+
+**Dritte Runde: Markierungen 18 bis 21 (umgesetzt am 29.12.2026)**
+
+| Nr. | Ort | Änderung |
+|---|---|---|
+| 18 | Sicherheit 110 | Alle drei Lichtschranken sind nach Westen gerückt. Jede reicht von Wand zu Wand, auch bei offener Schleuse. Die westliche endete ebenfalls in der Luft, am Durchgang zu den Drohnen. |
+| 19 | Sky-Terrasse 112 | Die Tafel ist weg. Am Mast hängen jetzt Winde, Seil und Laufrolle der Crew, darüber ein AR-Zeichen. Ebenso an Pyramide, Wintergartenluke und Absprung. |
+| 20 | Service 112 | Der Speiseaufzug sitzt 95 cm weiter links und schließt auf 112 und in der Küche bündig mit der Wand ab. |
+| 21 | Wintergarten 111 | Ein Garten mit Wasserfall, Bach unter einer Glasbrücke, Seerosenteich, vier Hochbeeten und Kirschbaum. Der Steinweg ist von Tür zu Tür frei. |
+
+Aus Nummer 19 ist eine Regel für alle Schriften geworden: In den Räumen für Gäste stehen Buchstaben aus Messing, bei Personal und Technik schlichte Schilder. An den Wegen der Crew zeigen Geräte und ein AR-Zeichen, wo es weitergeht. Ich habe dafür alle rund 130 Schilder durchgesehen, weitere Markierungen dazu sind nicht nötig. Vorher und nachher zeigt `fps/build/vergleich/hinweise-18-21.webp`.
+
+**Geister in der Gala, behoben am 29.12.2026:** Beim Gehen durch die Menge blitzten Gäste kurz an falschen Stellen auf. Alle Gäste eines Modells teilen sich eine Zeichenliste, in der jeder beim Drehen und Gehen den Platz wechseln kann. Die Glättung zwischen zwei Rechenschritten zog die Figur dann einmal quer durch den Raum, vom vorigen Besitzer des Platzes zum neuen. Gemessen beim Gehen durch die stehende Menge:
+
+| | Vorher | Nachher |
+|---|---|---|
+| Bilder mit mindestens einem Geist | 13,3 % | keine |
+| Größter Abstand zum richtigen Platz | knapp 21 m | 0 m |
+
+Ein Test in der Rolle `gala` hält das fest.
+
+Der Garten kostet bei 1280 × 720 auf der RTX 4080 in der Stufe Hoch bis zu 0,4 ms pro Bild. Auf der Prozessorgrafik des Ryzen 7 7700X sind es in der Stufe Sparsam 4 bis 6 ms, dort läuft er mit rund 50 Bildern pro Sekunde.
+
+Dateien: neu `matter.gd`, `wreck.gd`, `smoke.gd`, `charge.gd`, `marker.gd`, vier Shader, `test/wreck.gd` und `test/marker.gd`; geändert `effects.gd`, `combat.gd`, `weapon.gd`, `lights.gd`, `loadout.gd`, `gear.gd`, `hud.gd`, `stage.gd`, `roof.gd`, `penthouse.gd`, `private_wing.gd`, `garage.gd`, `venue.gd`, `main.gd`, `run.gd`, `tools/sound.cjs` und kleinere Stellen in weiteren Modulen.
+
+| Bedingung | Ergebnis |
+|---|---|
+| Jedes Material reagiert anders | sieben Arten von Löchern, dazu Staub, Splitter, Funken, Fasern oder Spritzer mit eigenen Geräuschen. An 17 Stellen im Bild geprüft. |
+| Alle sehen dieselben Scherben und Löcher | mit drei Instanzen geprüft. Die dritte kommt erst nach der Sprengung dazu und findet dieselben Schäden vor. |
+| Kaputtes Glas gibt den Wachen die Sicht frei | geprüft, ebenso der Weg durch die leeren Rahmen. Niemand kann dahinter abstürzen. |
+| Die Sprengladung öffnet den Tresor in jeder Lage | in Ruhe, bei Lockdown, bei Notstrom und nach abgelaufener Freigabe geprüft |
+
+Grafikkosten pro Bild bei 1920 × 1080, an sechs Orten vor und nach der Etappe gemessen:
+
+| | Vorher | Nachher |
+|---|---|---|
+| RTX 4080, Stufe Hoch | 1,2 bis 2,2 ms | 1,1 bis 2,5 ms |
+| Prozessorgrafik des Ryzen 7 7700X, Stufe Sparsam | 18 bis 33 ms | 16 bis 32 ms |
+
+Rauch und Explosion mitten in der Gala sind kaum messbar: Auf der Prozessorgrafik bleibt es dort bei rund 31 ms.
+
+Die Übersicht der neuen Effekte ist `fps/build/vergleich/etappe-9_treffer.webp`.
+
+## Etappe 10 · Gala, Klang und Atmosphäre (fertig am 29.12.2026)
+
+Das Vorbild war der 3D-Plan der Web-App (`src/plan3d/gala.js`).
+
+| Wunsch | Jetzt |
+|---|---|
+| Kellner | Zwei gehen auf 111 zwischen Bar, Buffet und Gästen umher, einer bedient auf 112. Sie warten, wenn ein Runner vor ihnen steht. Bei einem Impuls ducken sie sich, bei der Räumung lassen sie alles fallen und suchen Schutz. |
+| Servicedrohnen | Drei bringen Getränke. Mit dem Cyberdeck lasst ihr das Tablett fallen oder fliegt die Drohne selbst. Das Klirren lenkt Kade, Bürowache und Eingreifteam ab, ohne einen Alert-Punkt zu kosten. |
+| Hologramm-Quartett | Elfe, Diva, Ork und Troll spielen zwei Violinen, Bratsche und Cello. Bogen und Finger folgen den Noten, die zu hören sind. Bei Alarm und Stromausfall flackern sie und verschwinden. |
+| Musik | Ein ruhiges und ein angespanntes Stück kommen von der Bühne. Bei der Räumung reißt die Musik ab, danach bleibt ein tiefer Puls, bei Verfolgung mit Trommeln. |
+| Musikanlage | Ein Pult neben der Bühne dreht die Musik 45 Sekunden lang auf. In gut 21 m Umkreis sind Schritte dann nur noch gut ein Drittel so laut. |
+| Raumklang | Gemurmel, Lüftung, Server, Küche, Wind und Regen, dazu eigener Hall für jede Art von Raum. Schritte klingen auf Stein, Teppich, Metall und nassem Boden verschieden, im Pool platscht es. |
+| Alarm | 16 Drehleuchten, eine Sirene, vier gesprochene Durchsagen und 16 Notleuchten, die bei Stromausfall angehen |
+| Draußen | Fliegender Verkehr auf 42 Bahnen, acht Werbetafeln, zwei Kois aus Licht, Dampf, Suchscheinwerfer, Regen auf den Außenscheiben und Donner passend zum Blitz |
+
+**So habe ich entschieden:**
+
+- **Zwei eigene Regler:** „Musik“ und „Umgebung“ stehen in den Einstellungen neben der Lautstärke.
+- **Schritte der Verfolger:** Kade und das Eingreifteam hört ihr jetzt kommen, durch Wände leiser. Bisher waren sie stumm.
+- **Pause für das Pult:** Nach 45 Sekunden dreht die Haustechnik die Musik wieder herunter. Erst 30 Sekunden später geht es erneut, sonst wären Schritte in der Gala dauerhaft egal.
+- **Durchsagen auch als Text:** Die Stimme ist aus Formeln erzeugt und nur teilweise zu verstehen. Eine Spracherkennung hat eine von vier Durchsagen erkannt.
+- **Jeder dritte Blitz schlägt nah ein,** die anderen grollen später und leiser.
+- **Klarere Außenscheiben:** Sonst wäre die Stadt von drinnen kaum zu sehen.
+- **Sparsam zeigt weniger Stadt:** zwei Fünftel der Wagen in einfacher Form, ohne Dampf und Suchscheinwerfer.
+
+In der Schießprobe gibt es weder Kellner noch Musik.
+
+Dateien: neu `staff.gd`, `quartet.gd`, `musician.gd`, `air.gd`, `siren.gd`, `city.gd`, acht Shader, `tools/music.cjs`, `tools/air.cjs`, `tools/voice.cjs`, `tools/things/gala.cjs`, `tools/things/city.cjs`, `test/mood.gd` und `test/mix.gd`; geändert `sound.gd`, `drones.gd`, `machine.gd`, `gear.gd`, `combat.gd`, `wreck.gd`, `roof.gd`, `transit.gd`, `settings.gd`, `ui.gd`, `hud.gd`, `run.gd`, `tools/sound.cjs`, `tools/things.cjs` und kleinere Stellen in weiteren Modulen.
+
+| Bedingung | Ergebnis |
+|---|---|
+| Kellner und Servicedrohnen versperren keinen Laufweg | Beide sind durchlässig. Alle Runden sind gegen Wände, Möbel und Gäste geprüft, die Drohnen fliegen zwischen den Gruppen über den Köpfen. |
+| Kein Übergang knackt | Am aufgenommenen Ton gemessen: kein Knackser zwischen ruhiger und angespannter Musik, bei Alarm, Stromausfall, lauter Musik und beim Wechsel zwischen fünf Orten |
+| Schritte und Drohnen bleiben im Alarm hörbar | ebenfalls gemessen: Eigene Schritte und eine Drohne in 7 m Entfernung sind rund 10 dB lauter als Musik und Umgebung. Nur solange die Sirene ruft, gehen Schritte unter. Nach drei Rufen wird sie leiser und seltener. Seit Etappe 16 gelten andere Pegel. |
+| Du hast die Mischung mit Kopfhörern freigegeben | **offen.** Zwölf Szenen liegen als Tondateien in `fps/build/ton`, seit Etappe 16 mit angeglichenen Lautstärken. |
+
+Grafikkosten pro Bild, an denselben sechs Orten vor und nach der Etappe gemessen:
+
+| | Vorher | Nachher |
+|---|---|---|
+| RTX 4080, 2560 × 1440, Stufe Hoch | 2,7 bis 4,5 ms | 2,5 bis 3,9 ms |
+| Prozessorgrafik des Ryzen 7 7700X, 1280 × 720, Stufe Sparsam | 12 bis 21 ms | 13 bis 22 ms |
+
+Auf der Prozessorgrafik sind das im Schnitt 0,3 ms mehr, weniger als zwei Messungen am selben Ort voneinander abweichen.
+
+Vorher, nachher und Einzelheiten zeigt `fps/build/vergleich/etappe-10_gala-klang-stadt.webp`.
+
+## Etappe 11 · Veyrath (fertig am 29.12.2026)
+
+Veyrath gehören Turm, Tresor und Koffer. Laut Abenteuer bewertet er die Crew nur, er greift nie an und versperrt keinen Weg. Er bleibt außer Reichweite. Wer auf ihn schießt, beendet den Kontakt.
+
+| Flucht | Auftritt | Dauer |
+|---|---|---|
+| Glasaufzug | gleitet neben der Fassade mit nach unten, ein Auge auf Höhe der Kabine | 16 statt 8 s |
+| Gondel | klettert um die Turmecke, blickt hinein, stößt sich ab | 16 statt 8 s |
+| Skycab | bricht aus den Wolken und fliegt neben dem Taxi her | neuer Flug von 17 s |
+| Fallschirm | erst zieht sein Schatten vorbei, dann kreist er bis zur Landung | 16 statt 13 s |
+| Catering-Van | hockt über der Ausfahrt im Regen, sein Schatten zieht über den Wagen | neue Fahrt von 20 s durch einen Tunnel zur Straße |
+
+Seine Stimme erscheint als Gedankentext mit tiefem Klang. Er beginnt immer mit „Nennt mich Veyrath. Der Turm ist mein.“ Danach folgt je nach Verlauf einer der fünf Texte aus Kapitel 27, wörtlich aus dem Abenteuer.
+
+**So habe ich entschieden:**
+
+- **Reihenfolge der Urteile:** geöffneter Koffer, Zusatzbeute, viel Gewalt, sauberer Run, sonst chaotischer Run. Viel Gewalt heißt: mindestens eine verletzte Person. Sauber heißt: höchstens ein Alert-Punkt, und alle sind an Bord.
+- **Überspringen** zählt je Fluchtweg. An Bord müssen alle zustimmen. Die Fahrt läuft hinter der Auswertung weiter.
+- **Schüsse auf ihn** gehen auch mit Koffer, vom Sitz und vom Schirm aus. Er verstummt, faucht und fliegt davon. Knapp daneben reicht schon. Der Turm hört davon nichts mehr.
+- **Zurückgebliebene** hören die Stimme und lesen den Text, ihre eigene Anzeige bleibt.
+- **Landung:** Die Springer kommen im Zickzack versetzt herunter und setzen weicher auf.
+- **Rampe in der Tiefgarage:** Sie ist jetzt flacher und endet an einem Rolltor. Dahinter liegt der Tunnel für den Van, zu Fuß kommt dort niemand hinein.
+
+Dateien: neu `veyrath.gd`, `beast.gd`, `ride.gd`, drei Shader, `tools/people/veyrath.cjs`, `tools/things/fine.cjs`, `model/veyrath.glb`, 20 Klänge und `test/veyrath.gd`; geändert `transit.gd`, `special.gd`, `delivery.gd`, `run.gd`, `main.gd`, `view.gd`, `figure.gd`, `posture.gd`, `combat.gd`, `hud.gd`, `sound.gd`, `air.gd`, `garage.gd`, `exterior.gd`, `tools/sound.cjs`, `tools/voice.cjs` und kleinere Stellen in weiteren Modulen.
+
+| Bedingung | Ergebnis |
+|---|---|
+| Alle fünf Fluchtwege mit allen fünf Texten automatisch durchgespielt | alle 25 Kombinationen, bis zum letzten Wort und bis zur Auswertung |
+| Die Szenen laufen ohne Schnitt | In jedem Bild gemessen: Euer Blick springt nirgends, und von 23 Punkten an Rumpf, Kopf, Flügeln, Beinen und Schwanz bewegt sich keiner ruckartig. Veyrath kommt euch nie näher als gut vier Meter und steckt in keinem Gebäude. |
+| Nach dem ersten Mal überspringbar | allein und zu zweit geprüft, auch im LAN mit zwei Instanzen |
+| Er versperrt keinen Weg und greift nie an | Er hat keine Kollision und keine Angriffe. Nach einem Schuss findet er zu jedem Zeitpunkt einen Weg hinaus, alle halbe Sekunde ausprobiert. Dabei streift höchstens eine Flügelspitze ein Gebäude. |
+
+Grafikkosten pro Bild:
+
+| | RTX 4080, 2560 × 1440, Stufe Hoch | Prozessorgrafik des Ryzen 7 7700X, 1280 × 720, Stufe Sparsam |
+|---|---|---|
+| Fluchtszenen im Mittel | 0,8 bis 1,0 ms | 6,6 bis 9,1 ms |
+| Teuerster Moment | 1,2 ms | 10,9 ms |
+| Davon Veyrath selbst | höchstens 0,1 ms | 0,3 bis 0,5 ms |
+| Sechs volle Orte im Gebäude, vorher | 1,4 bis 2,3 ms | 12,9 bis 19,3 ms |
+| Dieselben Orte, nachher | 1,4 bis 2,3 ms | 12,7 bis 19,3 ms |
+
+Die Szenen im Bild zeigt `fps/build/vergleich/etappe-11_veyrath.webp`. Seine Stimme ist aus Formeln erzeugt. Ich kann sie nicht mit Ohren beurteilen, deshalb steht jeder Satz auch als Text da.
+
+## Etappe 12 · Springen (fertig am 29.12.2026)
+
+- **Leertaste** springt 65 cm hoch, im Gehen gut 2,30 m und aus dem Sprint 3,70 m weit. Der Sprung beginnt sofort und lässt sich in der Luft etwas lenken. Am Dachrand bleibt die Taste der Absprung mit dem Fallschirm.
+- **Hinüber:** Über alles zwischen 50 cm und 1,45 m setzt der Runner mit derselben Taste hinweg. Was zu breit ist, besteigt er.
+- **Grenzen:** Mit Koffer springt ihr 45 cm hoch und kommt über Hindernisse bis 1,15 m. Im Wasser und beim Ziehen von Verletzten geht es gar nicht. Geländer über dem Abgrund bleiben unüberwindbar.
+- **Vom Umgang auf 112 ins Atrium** könnt ihr springen, landet aber laut und lauft danach kurz langsamer. Dasselbe gilt vom Dach auf die Sky-Terrasse.
+- **Geräusche:** Eine Landung ist so laut wie ein Sprint, eine harte noch lauter.
+
+**Anders als geplant:** Vorgesehen war eine Grenze von etwa 1,20 m. Damit wären nur Sofas und Schreibtische gegangen, denn die Brüstungen sind 1,30 m hoch und die Tresen bis 1,40 m. Deshalb sind es 1,45 m geworden.
+
+### Neue Wege, über die du entscheidest
+
+Ein Test hat das ganze Gebäude mit der Sprungtaste abgesucht. Außer den beiden gewollten Sprüngen ins Atrium und auf die Sky-Terrasse gibt es genau zwei neue Wege zwischen Räumen:
+
+| Weg | Was er bringt | Mein Vorschlag |
+|---|---|---|
+| Ausgabefenster zwischen Personalflur und Eventbüro, in beide Richtungen | An die Karte ohne die Bürotür. Die Wache steht direkt davor und die Kamera sieht das Büro. Er lohnt sich also nur, wenn die Wache weggelockt ist. | bleibt |
+| Leiterschacht vom Materiallager auf 111 hinunter in die Löschzentrale | Geht schneller als die Leiter, dafür eine harte, laute Landung. Zurück kommt ihr nur über die Leiter. | bleibt |
+
+- **Lichtschranken auf 110:** Darüberspringen hilft nicht, sie lösen auch in der Luft aus. Ducken geht weiterhin.
+- **Zerbrochene Fenster:** Durch Springen kommt kein weiterer Weg dazu.
+- **Pförtner auf P2:** Durch sein offenes Fenster hättet ihr in die Loge klettern können. Dort sitzt jetzt eine Panzerglasscheibe mit Durchreiche.
+- **Möbel:** Auf Tresen, Schreibtische, Kisten und Spinde könnt ihr steigen. Von dort geht es nirgends hin, wo ihr nicht hin sollt.
+
+**So habe ich entschieden:**
+
+- **Keine Räuberleiter:** Auf Köpfen und Drohnen rutscht ihr sofort ab. Zu zweit wären sonst Stellen erreichbar, die kein Test absucht.
+- **Treffer im Sprung:** Wer in der Luft getroffen wird, fällt mit seinem Schwung weiter. Koffer und Karte landen auf dem Boden darunter.
+- **Aufstehen:** Wer geduckt unter etwas Niedrigem steckt, bleibt unten, bis Platz ist.
+
+**Nebenbei behoben:** Im LAN konnten Drohnen und Mitspieler auf einem der PCs stehen bleiben und dann nachspringen. Den Fehler gab es schon vor dieser Etappe. ENet hält Daten zurück, sobald Antworten etwas länger brauchen. Das ist für langsame Internetleitungen gedacht und jetzt abgeschaltet. Gemessen habe ich je zwölf Runden zu viert, vier davon gleichzeitig auf einem PC, jede rund 14 Sekunden lang:
+
+| | Vorher | Nachher |
+|---|---|---|
+| Runden, in denen ein Mitspieler hing | 5 von 12 | keine |
+| Längste Pause ohne neue Bewegungen der anderen | gut 1 s | 0,17 s |
+| Pausen einer Runde zusammen | bis 4,7 s | bis 0,4 s |
+
+Dateien: neu `hurdle.gd`, zwölf Klänge, `test/hop.gd` und `test/ways.gd`; geändert `motion.gd`, `main.gd`, `figure.gd`, `posture.gd`, `view.gd`, `hands.gd`, `weapon.gd`, `sound.gd`, `hud.gd`, `rescue.gd`, `run.gd`, `stage.gd`, `roof.gd`, `penthouse.gd`, `exterior.gd`, `cabin.gd`, `garage.gd`, `tools/sound.cjs` und die Höhenabfragen in weiteren Modulen.
+
+| Bedingung | Ergebnis |
+|---|---|
+| Sprung in beiden Ansichten und im LAN ohne spürbare Verzögerung | Der Runner verlässt den Boden im ersten Rechenschritt nach dem Tastendruck, 1/60 Sekunde. Im LAN wartet niemand auf den Host. Weicht dessen Stand ab, sind es weniger als 20 cm, und die verteilt das Spiel unsichtbar. Geprüft mit zwei Instanzen auf einem PC. |
+| Niemand kann das Gebäude verlassen | An rund 96.000 Stellen in acht Richtungen gesprungen, auch mit zerbrochenen Scheiben: kein Weg hinaus, keine Ecke ohne Rückweg. Zur Gegenprobe habe ich die 29 unsichtbaren Zäune über den Geländern weggelassen, dann findet der Test 3.630 Wege hinaus. |
+| Alle bisherigen Wege funktionieren weiter | Alle 105 Prüfungen sind bestanden, darunter sämtliche vollständigen Runs, der Vierertest und die Fahrten, bei denen jetzt auch gesprungen wird. In acht vollständigen Durchläufen steigt der Alert außerdem an genau denselben Stellen wie vor der Etappe. |
+| Dir passt das Gefühl | **offen**, das merkst nur du beim Spielen |
+
+Die Grafikkosten haben sich an sechs vollen Orten nicht verändert: 1,4 bis 2,3 ms auf der RTX 4080, 13 bis 20 ms auf der Prozessorgrafik. Die Bilder zeigt `fps/build/vergleich/etappe-12_springen.webp`. Die neuen Klänge habe ich nicht mit Ohren geprüft.
+
+## Etappe 13 · Echtes Treppenhaus (fertig am 29.12.2026)
+
+- **Länge:** alle 122 Stockwerke vom Dach bis P2 in einem Schacht, ohne Nahtstelle. In der Mitte ist er offen, ihr seht bis nach unten.
+- **Türen:** Jede Etage hat eine. Sechs gehören wie bisher zum Spiel. Die übrigen tragen Nummer und Mieter, von der Klinik im 91. bis zum Tanzkeller im 25. Durch den Spalt fällt Licht, dahinter ist etwas zu hören. **E** drückt die Klinke, 116 bleiben zu und antworten mit einem Satz.
+- **Easter Egg:** Die Tür auf **Etage 66** gibt nach. Dahinter liegt ein leerer, beleuchteter Raum von 12 mal 9 m. Was hineinkommt, entscheidest du.
+- **Seilwinde:** Vier Seile hängen im Treppenauge, für jeden Runner eines. Am Geländer wählt ihr mit **E** und **4** das Ziel und hängt euch mit **1** ein. Unterwegs hält **E** auf der nächsten Etage, **S** bremst.
+- **Erdgeschoss:** Ein Versorgungsgang von 32 m verbindet Treppenhaus und Lobby. Seine Tür liegt in der Nordwand neben dem Glasaufzug. Wo früher die Treppe war, hängt jetzt eine Tafel mit allen Mietern.
+- **Verfolger:** Das Eingreifteam läuft jede Stufe selbst. Es braucht 2,4 Sekunden je Stockwerk, so lange wie ihr im Gehen.
+
+Gemessene Zeiten zwischen 111 und EG:
+
+| | Hinunter | Hinauf |
+|---|---|---|
+| Seilwinde | 21 s | 38 s |
+| Sprinten | rund 3 min | gut 4 min |
+| Gehen | rund 4,5 min | gut 6 min |
+
+**Anders als geplant:** Zu Fuß dauert es länger als geschätzt, im Sprint rund eine halbe Minute, im Gehen knapp eine ganze. Um das offene Treppenauge lauft ihr einen weiteren Bogen als früher um die Mittelwand.
+
+**So habe ich entschieden:**
+
+- **Am Seil** seht ihr immer durch eure eigenen Augen, für die Schulterkamera ist das Treppenauge zu eng. Schießen geht nicht, getroffen werdet ihr auch nicht.
+- **Koffer und Verletzte:** Der Koffer darf ans Seil, ein Partner am Boden nicht.
+- **Verbindungsabbruch am Seil:** Koffer und Karte liegen danach auf dem Podest der nächsten Etage.
+- **Scanner über dem EG:** Er erkennt eine fehlende Anmeldung auch bei Runnern am Seil.
+
+Dateien: neu `tenants.gd`, `hoist.gd`, `supply.gd`, `vacant.gd`, `well.gdshader`, zehn Klänge und `test/hoist.gd`; neu geschrieben `stairs.gd`; geändert `paths.gd`, `main.gd`, `run.gd`, `response.gd`, `drones.gd`, `posture.gd`, `view.gd`, `hud.gd`, `delivery.gd`, `exterior.gd`, `roof.gd`, `city.gd`, `stage.gd`, `lights.gd`, `look.gd`, `air.gd`, `cabin.gd`, `transit.gd`, `sound.gd`, `tools/sound.cjs`, `tools/air.cjs` und die Entfernungsabfragen in weiteren Modulen.
+
+| Bedingung | Ergebnis |
+|---|---|
+| Vom Dach bis P2 ohne Sprung im Bild laufen und gleiten | Ein Testlauf sprintet alle 122 Stockwerke am Stück. In 11.498 Bildern bewegt sich die Kamera nie weiter als 16 cm. Am Seil weicht kein Bild mehr als 13 cm von der gleichmäßigen Fahrt ab. |
+| Winde mit vier Runnern und bei Stromausfall | Vier Instanzen im LAN gleiten gleichzeitig hinunter, jeder Mitspieler höchstens 6 cm neben der Stelle, die der Host sieht. Bei Stromausfall und Lockdown läuft sie weiter. Geprüft auf einem PC. |
+| Jede Etage hat ihre Tür | Der Test drückt auf allen 117 Etagen die Klinke. 116 bleiben zu, die auf 66 öffnet sich. |
+| Der Blick in die Tiefe bleibt auch in Sparsam flüssig | 9 bis 14 ms auf der Prozessorgrafik, eine ganze Fahrt am Seil im Mittel 7 ms und im längsten Bild 19 ms. Auf der RTX 4080 sind es in Hoch 2 bis 4 ms. An acht Stellen verglichen kostet das neue Treppenhaus so viel wie das alte. |
+
+Alle 113 Prüfungen sind bestanden. Danach habe ich noch dem Scanner beigebracht, Runner am Seil zu bemerken, und die 13 betroffenen Prüfungen wiederholt. Der Start dauert 0,06 Sekunden länger als vorher. Die Bilder zeigt `fps/build/vergleich/etappe-13_treppenhaus.webp`. Die neuen Klänge habe ich nicht mit Ohren geprüft.
+
+## Etappe 14 · Balancing (gebaut am 29.12.2026, dein Spieltest steht aus)
+
+| Thema | Vorher | Jetzt |
+|---|---|---|
+| Betäubungsimpuls | Unbegrenzt, bis 23 m, jeder Treffer betäubt gleich lang | Vier Ladungen, alle acht Sekunden kommt eine zurück, Reichweite 12 m. Jeder weitere Impuls auf dasselbe Ziel wirkt halb so lang: 12, 6 und 3 Sekunden bei Sicherheitskräften, 16, 8 und 4 bei Drohnen. Nach 45 Sekunden auf den Beinen gilt wieder die volle Zeit. |
+| Betäubte Kollegen | Fielen niemandem auf | Wer von der Sicherheit sie bis 14 m weit sieht, meldet sie nach drei Sekunden. Ohne Alarm löst das den Alarm aus, danach kostet es einen Alert-Punkt. |
+| Notöffnung am Tresor | Offen nach 0,7 Sekunden | Offen nach zehn Sekunden. Die Riegel sind zu hören, die Anzeige zählt herunter. |
+| Werte | Auf gut 20 Module verteilt | Alle 118 in `balance.gd`, dazu eigene Werte in `balance.txt` neben der EXE |
+
+Unten rechts zeigt die Anzeige vier Zellen, von denen sich die nächste sichtbar füllt. Am Fadenkreuz stehen die Ladungen, sobald eine fehlt, und „zu weit“, wenn ein Impuls nicht ankäme. Kommt eine Ladung zurück, ist das leise zu hören. Bevor jemand einen Betäubten meldet, zeigt ein Bogen „FUND“ die Richtung.
+
+Gemessen mit simulierten Runnern gegen die echte Sicherheit, je 28 Fluchten vom Tresor zum Glasaufzug. „Ungeübt“ heißt: eine Sekunde Reaktionszeit, unruhige Hand und nur halbes Tempo.
+
+| | Vorher | Jetzt |
+|---|---|---|
+| Eingreifteam nur mit Impulsen am Boden halten, 1 bis 4 Runner | 100 % der Zeit, niemand wird getroffen | 11 bis 14 % der Zeit, nach rund einer halben Minute liegt der erste Runner |
+| Ungeübte Flucht nur mit Impulsen, ohne dass jemand zu Boden geht | 100 % der Runs | 92, 71, 96 und 92 % bei 1, 2, 3 und 4 Runnern |
+| Dieselbe Flucht mit scharfen Schüssen | 100 % (zu zweit) | 100, 96, 96 und 100 % |
+| Geübtes Duo mit Notöffnung | nicht verglichen | 46 s, trifft in 57 % der Runs auf das Eingreifteam |
+| Geübtes Duo mit Sprengladung | nicht verglichen | 36 s, immer vor dem Eingreifteam am Aufzug |
+
+**So habe ich entschieden:**
+
+- **Notöffnung:** Sie war schneller und billiger als die Sprengladung, die sich damit nie lohnte. Jetzt kostet die Sprengladung mehr Alert und spart dafür Zeit.
+- **Fund:** Er hebt den Alert höchstens auf 5, wie die Meldungen der Aufklärer. Einen Lockdown lösen Impulse allein also nicht aus.
+- **Unverändert:** Rauch, Schutzfeld, Eingreifteam, Drohnen, Sichtweiten und Seilwinde. In der Simulation ist keine Crewgröße klar im Vorteil, und ohne deinen Spieltest wäre jede Änderung geraten.
+- **Nebenbei behoben:** Auf der Flucht mit Veyrath nahm der Host nur einen Impuls und sechs scharfe Schüsse an. Jetzt gelten dort dieselben Regeln wie im Gebäude.
+
+**Darauf bitte beim Spielen achten:**
+
+1. Reichen vier Ladungen, oder steht ihr oft ohne da?
+2. Sind die zehn Sekunden am Tresor spannend oder nur Warten?
+3. Zu wievielt ist welche Etage zu leicht oder zu schwer? Eingreifteam und Drohnen lassen sich für jede Crewgröße einzeln einstellen.
+4. Zu dritt könnt ihr rechnerisch durchgehend Rauch legen, 3 × 12 Sekunden in 34. Fühlt sich das zu stark an?
+5. Seht ihr Wachen früh genug, und sie euch zu früh?
+
+Eine Notiz wie „zu zweit auf 110 zu leicht“ genügt. Schneller geht es mit einer Zeile in `balance.txt`, die Namen stehen in der README.
+
+Dateien: neu `balance.gd`, `finders.gd`, drei Klänge, `test/balance.gd` und `test/odds.gd`; geändert `combat.gd`, `weapon.gd`, `reticle.gd`, `hud.gd`, `hands.gd`, `response.gd`, `drones.gd`, `rescue.gd`, `run.gd`, `main.gd`, `charge.gd`, `senses.gd`, `sound.gd`, `tools/sound.cjs` und alle Module, die ihre Werte jetzt aus `balance.gd` lesen.
+
+| Bedingung | Ergebnis |
+|---|---|
+| Jede der drei Strategien hat ihre eigene Stärke | **Gästeliste:** kein Alarm und volles Honorar, im Testlauf 156 s. **Stromausfall:** mit 80 s am schnellsten, aber alles muss in 90 Sekunden Dunkelheit passen. **Frontal:** ohne Karte, Freigabe und Wartezeit, auch als Plan B. Wer nur Impulse schießt, die Lichtschranken unterquert und den Wächter betäubt, endet in der Simulation fast immer bei Alert 4 oder 5 und bekommt 5 statt 3 Nuyen. |
+| Der Impuls ist eine Entscheidung und kein Dauerzustand | Ja, siehe Messung. Er ist leise und verletzt niemanden, scharfe Schüsse sind sicherer. |
+| Du bist mit dem Schwierigkeitsgrad zufrieden | offen, das entscheidet dein Spieltest |
+
+Alle 118 Prüfungen sind bestanden. Danach habe ich noch die Meldung zu eigenen Werten im Startmenü angepasst und die 53 schnellen Prüfungen wiederholt. Die fertige EXE startet auf beiden Grafikeinheiten und liest `balance.txt`. Die Grafikkosten sind gleich geblieben, auf der Prozessorgrafik in Sparsam 32 bis 36 ms pro Bild an fünf vollen Orten. Die Anzeige zeigt `fps/build/vergleich/etappe-14_balancing.webp`. Die drei neuen Klänge habe ich nicht mit Ohren geprüft.
+
+## Etappe 15 · Multiplayer über Steam (gebaut am 29.12.2026, der Test zwischen zwei Konten steht aus)
+
+| Thema | Vorher | Jetzt |
+|---|---|---|
+| Runden übers Internet | Nur im LAN, sonst mit VPN oder Portweiterleitung | Über Steam mit der Kennung 480, also „Spacewar“, wie dein Bruder es macht. Steam verbindet die Anschlüsse und verschlüsselt die Leitung. |
+| Beitreten | IP-Adresse eintippen | Die Runde eines Freundes anklicken, eine Einladung annehmen oder den Code des Hosts eingeben. Der Code geht auch ohne Freundschaft auf Steam. |
+| Pausenmenü | Zeigte die IP-Adressen | Zeigt rechts die Crew mit Laufzeit, den Code und die Freunde, die gerade online sind |
+| Verschiedene Fassungen | Fielen erst durch seltsames Verhalten auf | Beide Seiten vergleichen sie vor dem Beitritt, auch im LAN |
+| Der Host ist weg | Die anderen standen, bis die Verbindung ablief | Schließt der Host sein Fenster, kehren sie sofort ins Menü zurück und lesen, warum |
+| Datenmenge je Mitspieler | 100 bis 150 kB/s | 21 bis 27 kB/s, dazu 4 bis 8 kB/s für Positionen |
+
+**So habe ich entschieden:**
+
+- **Kennung 480:** Sie gehört Valves Beispielspiel und ist zum Testen da. Für Runden unter Freunden reicht das. Eure Freunde sehen „Spacewar“. Eine Veröffentlichung braucht eine eigene Kennung für 100 US-Dollar, im Code ist das eine Zeile.
+- **Steam bleibt freiwillig:** Das Spiel meldet sich erst an, wenn jemand „Über Steam spielen“ öffnet. Solo, Training und LAN laufen ohne.
+- **Wer die Runde sieht:** nur Freunde des Hosts. Alle anderen brauchen den Code.
+- **Fremde Dateien:** Die Erweiterung GodotSteam 4.24 (MIT-Lizenz) und Valves `steam_api64.dll` liegen in `addons/godotsteam`, zusammen 8,6 MB. Das Repository ist öffentlich. Mit dem nächsten Commit wären sie es auch.
+
+**Unter schlechter Leitung geprüft:** Eine nachgebaute Leitung verzögert jedes Paket um 45 ms je Richtung, schwankt um 12 ms und verliert 1,5 %. Darüber laufen alle gemeinsamen Prüfungen und die drei Koop-Strategien in Echtzeit. Vier Fehler kamen dabei ans Licht, die zum Teil auch im LAN auftreten konnten. Alle vier sind behoben:
+
+1. Drückte eine Korrektur den Runner kurz an eine Wand, hielt das Spiel das für eine niedrige Decke und ließ ihn geduckt.
+2. Dicht hinter einem Mitspieler hüpfte auf Treppen das Bild.
+3. Kamen zwei schnelle Impulse kurz hintereinander beim Host an, zählte nur der erste.
+4. Wer ein Ziel im Schwung ansah und sofort E oder Q drückte, verlor Gespräch oder Hack gleich wieder. Jetzt darf der Blick 0,3 Sekunden abweichen.
+
+Und eins mit Steam selbst: Beendete der Host das Spiel, während sich die Leitung noch verabschiedete, hing es in einem Test 13 Sekunden lang. Jetzt wartet es dafür 0,4 Sekunden.
+
+Dateien: neu `steam.gd`, `link.gd`, `rounds.gd`, `addons/godotsteam`, `tools/paket.ps1`, `tools/lizenzen.gd`, `tools/beilage/LIESMICH.txt` und drei Testdateien; geändert `main.gd`, `ui.gd`, `run.gd`, `gear.gd` und `combat.gd`.
+
+| Bedingung | Ergebnis |
+|---|---|
+| Anmeldung, Raum und Datenversand mit der echten Steam-Bibliothek | Ja, auf diesem PC mit einem Konto und einem privaten Raum. Zwei Instanzen spielten darüber eine kurze Runde, der Weg dazwischen war lokal. |
+| Eine Runde zwischen zwei Konten übers Internet | **offen, das könnt nur ihr beide prüfen** |
+| Wer Steam nicht hat, merkt nichts davon | Ja. Fehlen Steam oder die beiden Dateien neben der EXE, erklärt die Seite, was zu tun ist. Alles andere läuft. |
+
+Alle 121 Prüfungen sind bestanden, eine erst nach einer Korrektur an der Prüfung selbst. Nach der letzten Änderung habe ich die 56 schnellen wiederholt. Die EXE aus der ZIP-Datei startet auf beiden Grafikeinheiten und meldet sich bei Steam an. Die neuen Seiten zeigt `fps/build/vergleich/etappe-15_steam.webp`, mit erfundenen Namen.
+
+## Etappe 16 · Abschluss (gebaut am 29.12.2026, eure Prüfungen stehen aus)
+
+| Thema | Vorher | Jetzt |
+|---|---|---|
+| Auge | Zeigte an sehr hellen Stellen bis zu 120 % | Höchstens 100 %. Fallt ihr noch stärker auf, gehen Strahlen vom Auge aus, und in sehr hellem Licht steht „Im grellen Licht“ darunter. |
+| Meldungen | Verdeckten in der Ego-Sicht den Zähler an der Waffe | Rücken nach links und brechen um, der Zähler bleibt frei |
+| Eigene Schritte | Drückten beim Rennen die Musik um rund 12 dB weg | 6 dB lauter, und die Musik spielt weiter |
+| Wachen, Kade, Eingreifteam und Drohnen | Leise. Damit man sie hörte, wichen Musik und Raumklang stark zurück. | 3 bis 8 dB lauter, und Musik und Raumklang weichen weniger. Eine Wache in 6 m Entfernung ging in der Gala unter, jetzt ist sie 5 dB lauter als die Musik. Drohnen hört ihr so gut wie vorher. |
+| Zu laute Einzelklänge | Die Sprengladung piepte so laut wie ihre Explosion, die Rauchgranate zischte lauter als ein Schuss, und nichts war über Sekunden lauter als Veyraths Stimme | 4 bis 14 dB leiser, dazu Seilbremse, verschlossene Türen und brechende Scheiben |
+| Sirene und Durchsagen | Lagen übereinander | Wechseln sich ab |
+| Mehrere Runden nacheinander | Jede beendete Runde ließ 4 MB im Speicher zurück | Es bleibt nichts liegen, auch nach elf Runden sind es 196 MB |
+
+Zwischen der leisesten und der lautesten von zwölf aufgenommenen Szenen liegen jetzt 14 statt 21 dB. Übersteuert ist keine.
+
+**So habe ich entschieden:**
+
+- **Lautstärken:** Notizen aus einem Spieltest lagen nicht vor. Deshalb habe ich gemessen und nur angeglichen, was klar herausfiel. Den Rest entscheidest du mit den Reglern für Lautstärke, Musik und Umgebung oder mit einem Satz an mich, zum Beispiel „Drohnen leiser“.
+- **Reihenfolge der Klänge:** Explosion und Schüsse stehen vorn, dann Stimmen und Warnungen, dann Schritte und Drohnen, dahinter Musik und Raumklang.
+- **M5 ist damit fertig gebaut.** Verglichen mit dem Projektplan fehlen drei Dinge, die bisher keine Etappe vorsah: die Manabarriere im Klimakanal, ein begrenzter Vorrat an scharfer Munition und Speicherstände.
+- **Testskript:** Es misst vor dem Start, wie viel der PC gerade für andere Programme rechnet, und startet entsprechend weniger gleichzeitig. Was durchfällt, läuft am Ende noch einmal allein.
+
+Dateien: neu `test/lasting.gd`; geändert `hud.gd`, `hands.gd`, `sound.gd`, `air.gd`, `charge.gd`, `smoke.gd`, `wreck.gd`, `stairs.gd`, `hoist.gd`, `main.gd`, `test/hud.gd`, `test/mood.gd`, `test/mix.gd` und `test/run.ps1`.
+
+| Bedingung | Ergebnis |
+|---|---|
+| Alle automatischen Tests bestanden | Ja, 122 Rollen, sieben davon erst im zweiten Anlauf. Nebenher rechneten andere Programme auf rund sieben Prozessorkernen. Fünf Prüfungen zu mehreren kamen dabei aus dem Takt, eine lief ins Zeitlimit, und einmal stürzte Godot beim Start ab. Einzeln wiederholt haben alle sieben bestanden, und in 60 weiteren Starts kam der Absturz nicht wieder. |
+| Fertiges Paket | `Feuerprobe.zip` mit 87 MB. Entpackt startet das Spiel auf beiden Grafikeinheiten. |
+| Grafikkosten | Nicht neu gemessen, weil die Grafikkarte nebenher beschäftigt war. An Räumen, Licht und Figuren hat diese Etappe nichts geändert. |
+| Lange Runde | 18 Minuten Dauerfeuer mit Rauch und Sprengladungen in einer Kopie des Spiels: Das Spiel wird nicht langsamer. Der Speicher wächst in dieser Zeit von 198 auf 236 MB. |
+| Jemand hat die Mischung angehört | **offen.** Die zwölf Aufnahmen in `fps/build/ton` geben einen schnellen Eindruck. |
+
+Vorher und nachher zeigt `fps/build/vergleich/etappe-16_abschluss.webp`.
+
+### Was nur ihr prüfen könnt
+
+1. **Ein Run allein oder zu zweit**, für Gefühl und Schwierigkeit. Die fünf Fragen dazu stehen in Etappe 14.
+2. **Kopfhörer auf:** einmal durch die Gala schleichen, einmal mit Alarm fliehen. Was ist zu laut, was geht unter?
+3. **Steam mit deinem Bruder:** beide mit derselben ZIP-Datei. Erst einladen, danach einmal mit dem Code beitreten.
+4. **M6, vier PCs:** eine Runde im LAN, eine über Steam, möglichst mit einem schwachen Laptop dabei. In den Einstellungen steht, wie viele Bilder pro Sekunde er schafft. Zwischendurch soll einer die Runde verlassen und wieder beitreten, und alle vier sollen zusammen Aufzug und Seilwinde nehmen.
+
+Was am Gebäude stört, markiert ihr unterwegs mit **M**. Für alles andere reicht mir eine kurze Notiz.
+
+## Risiken
+
+| Risiko | Gegenmaßnahme |
+|---|---|
+| Zu langsam auf schwacher Grafik | Stufe Sparsam, Messung am Ende jeder Etappe. In der Gala bleibt kaum Reserve, deshalb haben Kellner, Quartett und Verkehr dort einfache Formen. Das Referenzgerät musst du testen, ich habe keinen Zugriff darauf. |
+| Auf AMD-Prozessorgrafik bricht etwa jeder zehnte Start ab | Das war schon vor Etappe 10 so. Mit Vulkan verliert der Treiber in den ersten Sekunden die Verbindung zur Grafik, bei der fertigen EXE in 2 von 26 Starts. Mit Direct3D 12 liefen alle 50 Starts durch, auf der Prozessorgrafik genauso schnell. Umgestellt ist noch nichts. Bis dahin hilft ein zweiter Start oder `Feuerprobe.exe --rendering-driver d3d12`. |
+| Spiegel zeichnen den Raum ein zweites Mal | nur der nächste sichtbare Spiegel rechnet, in Sparsam ein ruhiges Bild |
+| Licht verschiebt den Schwierigkeitsgrad | Normales Licht entspricht den Regeln vor Etappe 4. Die Sichtweiten stehen in `balance.gd` und warten auf deinen Spieltest. |
+| Springen öffnet ungewollte Abkürzungen | Ein Test vergleicht alle erreichbaren Orte vorher und nachher und läuft jetzt immer mit. Zwei neue Wege warten auf deine Entscheidung, siehe Etappe 12. |
+| Steam zwischen zwei Konten ist ungetestet | Anmeldung, Raum und Übertragung laufen auf einem PC mit der echten Bibliothek. Klappt der Beitritt bei euch nicht, reicht mir der Satz, den das Spiel dann zeigt. Das LAN bleibt als Ausweg. |
+| Die Kennung 480 gehört Valve | nur für private Runden, vor einer Veröffentlichung eine eigene |
+| Schulterkamera stört in engen Räumen | automatischer Wechsel in die Ego-Sicht, V schaltet jederzeit um |
+
+## Nicht enthalten
+
+Realistische Grafik, gekaufte Modelle, aufgenommene Stimmen, Speicherstände, Manabarriere, begrenzte scharfe Munition und eine Übersichtskarte.

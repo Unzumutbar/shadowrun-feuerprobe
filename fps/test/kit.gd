@@ -1,7 +1,7 @@
 extends "res://test/check.gd"
 
 const Kits = preload("res://loadout.gd")
-const SOUTH := Vector2(PI,-0.43)
+const SOUTH := Vector2(PI,-0.03)
 const START := Vector3(0,0,-0.8)
 
 func run():
@@ -138,7 +138,7 @@ func support():
 	m = game.mission
 	w = m.state
 	p = w.people[1]
-	game.runners[1].body.position = m.gear.watcher(w)-Vector3.UP*1.55
+	game.runners[1].body.position = m.gear.watcher(w)-Size.UP*1.55
 	choose("kit_q",Vector2.ZERO)
 	verify(p.view==8,"astral view")
 	m.gear.step(m,0.02)
@@ -154,9 +154,11 @@ func support():
 	game.add_runner(7,1,at)
 	var partner = w.people[7]
 	w.alarm = true
+	# Without gunfire the guardian would only stun.
+	w.gunfire = true
 	choose("kit_q",Vector2.ZERO)
 	m.security(7,at,2.5)
-	verify(partner.injury==0 and not m.gear.protected_by_crew(m,at+Vector3.RIGHT*5),"nearby ally protected")
+	verify(partner.injury==0 and partner.shock==0 and not m.gear.protected_by_crew(m,at+Vector3.RIGHT*5),"nearby ally protected")
 	m.gear.step(m,13)
 	m.security(7,at,2.5)
 	verify(partner.injury>0,"protection expires")
@@ -182,7 +184,7 @@ func coop(hosting: bool):
 		game.runners[id].aim = SOUTH
 		verify(await wait_for(func(): return game.runners[id].body.position.distance_to(START)<0.1 and m.state.people[id].role==3),"client sees own kit")
 		game.send_action("kit_q")
-		verify(await wait_for(func(): return m.focus(id,SOUTH)=="device"),"client deck online")
+		verify(await wait_for(func(): return m.focus(id,game.gaze)=="device"),"client deck online")
 		game.send_action("device")
 		verify(await wait_for(func(): return game.target_open and m.state.people[1].shield>0),"client sees door and shield")
 		verify(m.gear.protected_by_crew(m,START),"host protects client")

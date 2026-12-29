@@ -183,9 +183,9 @@ func crew_team(hosting: bool):
 		game.send_action("wardrobe")
 		game.send_action("bluff")
 		game.look = EAST
-		verify(await wait_for(func(): return m.state.escorted and m.focus(id,EAST)=="kade",9),"client sees Kade carrying card")
+		verify(await wait_for(func(): return m.state.escorted and m.focus(id,game.gaze)=="kade",9),"client sees Kade carrying card")
 		game.send_action("kade")
-		verify(await wait_for(func(): return m.focus(id,EAST)=="pickpocket",8),"client sees distraction")
+		verify(await wait_for(func(): return m.focus(id,game.gaze)=="pickpocket",8),"client sees distraction")
 		game.send_action("pickpocket")
 		game.send_action("pickpocket")
 		verify(await wait_for(func(): return m.state.owner==id and not m.state.escorted),"card replicated once")

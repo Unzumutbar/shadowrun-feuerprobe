@@ -141,6 +141,24 @@ assert.deepEqual(local(room(garage,'Personal-|treppe')),local(room(roof,'Dach-|a
 assert.equal(data.cross[1]+data.cross[3],0);
 assert.equal(data.office[0]+data.office[2],data.hall[0]);
 assert.ok(data.doorway>1.3 && data.passage[3]>.7);
+// Where the walls of the plans stand closest together, the game moves them
+// apart. The outline of the building stays, the neighbours give some way.
+data.office[3] = 4;
+data.annex.security = [-2.75,4,6.5,3];
+data.table[1] = 1.65;
+data.hall[2] = 2.6;
+data.bay = [-2.75,-2.1,6.5,0.6];
+data.annex.material[3] = 5.9;
+data.passage = [3.55,-1.9,0.4,1.7];
+// The dumbwaiter hides behind the west wall of the pantry and the south wall of
+// the kitchen. Its hatches lie flush in both, see cargo.gd.
+data.dispatch.pantry = [1.6,-11.12];
+// Both ends of a light barrier need a wall that stays: west of the door of the
+// maintenance lock and on both sides of the opening to the drones.
+data.run.beams = [28.35,26.25,24.1];
+// The grand stairs climb to the east along the south side of the atrium. So the
+// gallery around it stays closed and nobody ends up outside by themselves.
+data.upper.stair = [13.75,2,6,2.6];
 const json = JSON.stringify(data,null,2)+'\n';
 const dest = path.join(__dirname,'../layout.json');
 if (process.argv.includes('--check')) assert.equal(fs.readFileSync(dest,'utf8').replaceAll('\r',''),json);

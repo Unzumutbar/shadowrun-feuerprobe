@@ -1,31 +1,38 @@
 extends RefCounted
 
-# Two guards answer an alarm on 111. They share one patrol line, one target and
-# one trigger, so breaking sight always interrupts the whole team.
+# Two guards answer an alarm. They walk their beat on 111 until somebody has
+# noticed the crew. Then they follow it through the whole building, on the same
+# ways as the drones. They share one target and one trigger, so breaking sight
+# always interrupts the whole team.
+const Balance = preload("res://balance.gd")
+const Combat = preload("res://combat.gd")
+const Size = preload("res://size.gd")
 const Rescue = preload("res://rescue.gd")
 const Figure = preload("res://figure.gd")
 const Wardrobe = preload("res://wardrobe.gd")
-const DELAY := 45.0
-const STUN := 12.0
-const SHOT := 2.2
-const SEARCH := 5.0
-const SIGHT := 11.0
-const HEALTH := 120.0
-# Gunfire puts the team on edge. It then sees further and moves faster.
-const EDGE := 10.0
-const FAR := 2.4
+const Senses = preload("res://senses.gd")
+const Motion = preload("res://motion.gd")
+const Paths = preload("res://paths.gd")
 const SPACING := 1.5
 # Shooting practice: guards stand up again after this many seconds.
 const REVIVE := 3.5
 const RANGE := Vector3(13.2,0,-0.75)
 # Keeps both guards visible on the straight legs of the beat in either axis.
 const ABREAST := Vector3(0.38,0,0.38)
-const EYE := Vector3.UP*1.55
+const EYE := Size.UP*1.55
 var beat := Curve3D.new()
 var practice := false
 var noticed := 0
 var figures := []
 var sight: MeshInstance3D
+# Memory of the host: ways of both guards and what they want to look at.
+var minds := []
+var plan := []
+var wait := 0.0
+var wide := false
+var count := -1
+var stamp := Vector3.INF
+var lead := 0
 
 func _init(s,w: Dictionary):
 	for point in [Vector3(-4.5,0,12.4),Vector3(-4.5,0,9.3),Vector3(10.55,0,9.3),Vector3(10.55,0,-0.75),
@@ -34,46 +41,78 @@ func _init(s,w: Dictionary):
 	for i in 2:
 		var figure := Figure.new()
 		s.add_child(figure)
-		figure.build(s,"7c3038","aa8672","ff6a4d",s.INK)
+		figure.build(s,"team","ff6a4d",false)
+		figure.hull.direct = false
 		s.sign_at(figure,"EINGREIFTEAM",Vector3(0,2.08,0),0,0.12,"ff8f7a")
 		figure.get_child(-1).billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		figure.visible = false
 		figures.append(figure)
 	sight = s.block(s,Vector3.ZERO,Vector3(0.012,0.012,1),"ff4b3a",true)
 	sight.visible = false
+	w.team = {eta=0.0,at=0.0,way=1,target=0,aim=0.0,edge=0.0,hunt=false,crew=[]}
+	for i in 2:
+		w.team.crew.append({at=Vector3.ZERO,yaw=0.0,stun=0.0,worn=0,mend=0.0,found=0.0,out=false,health=Balance.team_health[0]})
+	place(w,beat.get_point_position(0))
 	# eta: -1 idle, above zero on the way, zero on site.
-	w.team = {eta=-1.0,at=SPACING,way=1,goal=-1.0,wait=0.0,yaw=0.0,target=0,aim=0.0,edge=0.0,
-		crew=[{d=SPACING,stun=0.0,out=false,health=HEALTH},{d=0.0,stun=0.0,out=false,health=HEALTH}]}
+	w.team.eta = -1.0
+
+# Both guards on their beat beside this place, with nothing on their minds.
+func place(w: Dictionary,at: Vector3,yaw := 0.0):
+	var t: Dictionary = w.team
+	t.merge({eta=0.0,at=clampf(beat.get_closest_offset(at),SPACING,beat.get_baked_length()),target=0,aim=0.0},true)
+	for i in 2:
+		t.crew[i].at = post(t,i)
+		t.crew[i].yaw = yaw
+	settle(w)
+
+func settle(w: Dictionary):
+	w.team.hunt = false
+	plan.clear()
+	minds = [{trip={},goal=Vector3.INF,fresh=0.0,stall=0.0},{trip={},goal=Vector3.INF,fresh=0.0,stall=0.0}]
 
 # Shooting practice in the gallery without guests, alert or injuries.
 func rehearse(m,id: int):
 	var w: Dictionary = m.state
 	practice = true
 	m.gala.count = 0
+	m.staff.dismiss(m)
+	w.band.off = true
 	w.alarm = true
-	w.team.eta = 0.0
-	w.team.at = beat.get_closest_offset(RANGE+Vector3.RIGHT*13)
-	for i in 2:
-		w.team.crew[i].d = w.team.at-i*SPACING
+	place(w,RANGE+Vector3.RIGHT*13,PI/2)
 	var r: Dictionary = m.game.runners[id]
 	m.game.place(r,RANGE)
 	r.goal = RANGE
 	r.aim = Vector2(-PI/2,0)
 	m.game.look = r.aim
 
+# A larger crew may meet a tougher team.
+func health(m) -> float:
+	return Balance.crew(Balance.team_health,m.game.runners.size())
+
+# Seconds with the red beam on a runner until the shot.
+func patience(m) -> float:
+	return Balance.crew(Balance.team_aim,m.game.runners.size())
+
 func on_site(w: Dictionary) -> bool:
 	return w.team.eta==0
 
+# Where a guard belongs while the team walks its beat.
+func post(t: Dictionary,i: int) -> Vector3:
+	return beat.sample_baked(clampf(t.at-i*SPACING,0,beat.get_baked_length()))+ABREAST*(1 if i==0 else -1)
+
 func position(w: Dictionary,i: int) -> Vector3:
-	return beat.sample_baked(w.team.crew[i].d)+ABREAST*(1 if i==0 else -1)
+	return w.team.crew[i].at
 
 # Where the guard stands on this screen. Shots count for what is visible.
 func shown(w: Dictionary,i: int) -> Vector3:
-	var figure: Node3D = figures[i]
-	return Vector3(figure.position.x,0,figure.position.z) if figure.visible else position(w,i)
+	return figures[i].position if figures[i].visible else position(w,i)
 
 func able(w: Dictionary,i: int) -> bool:
 	return w.team.crew[i].stun<=0 and not w.team.crew[i].out
+
+# Places for which doors open.
+func movers(w: Dictionary) -> Array:
+	return [0,1].filter(func(i): return on_site(w) and able(w,i)).map(func(i): return position(w,i))
 
 func announce(m,line: String):
 	for id in m.state.people:
@@ -90,18 +129,18 @@ func covered(w: Dictionary,id: int) -> bool:
 func sees(m,i: int,id: int) -> bool:
 	var w: Dictionary = m.state
 	var p: Dictionary = w.people[id]
-	var pos: Vector3 = m.game.runners[id].body.position
-	if absf(pos.y)>0.3 or not m.rescue.targetable(p) or covered(w,id):
+	if not m.rescue.targetable(p) or covered(w,id):
 		return false
 	var at := position(w,i)
+	var pos: Vector3 = m.game.runners[id].body.position
 	var delta := pos-at
 	var distance := delta.length()
-	if distance>(7.0 if p.low else SIGHT)*(FAR if w.team.edge>0 else 1.0) or (p.mask>0 and distance>3.0):
+	if distance>Senses.reach(Balance.sight_team,Senses.visibility(m,id))*(Balance.team_far if w.team.edge>0 else 1.0):
 		return false
-	var ahead: bool = Vector3.FORWARD.rotated(Vector3.UP,w.team.yaw).dot(delta.normalized())>0.35
+	var ahead: bool = Vector3.FORWARD.rotated(Vector3.UP,w.team.crew[i].yaw).dot(delta.normalized())>0.35
 	if not ahead and (p.low or distance>2.5):
 		return false
-	return m.visible_between(at+EYE,pos+Vector3.UP*(1.0 if p.low else 1.4))
+	return m.seen_between(at+EYE,pos+Size.UP*(1.0 if p.low else 1.4))
 
 func find(m) -> int:
 	var w: Dictionary = m.state
@@ -125,20 +164,21 @@ func step(m,dt: float):
 	var t: Dictionary = w.team
 	if t.eta<0:
 		if w.alarm and not m.jump.practice:
-			t.eta = DELAY
-			announce(m,"Funk · Eingreifteam angefordert · In 45 s auf 111")
+			t.eta = Balance.crew(Balance.team_delay,m.game.runners.size())
+			announce(m,"Funk · Eingreifteam angefordert · In %d s auf 111"%t.eta)
 		return
 	if t.eta>0:
 		t.eta = maxf(0,t.eta-dt)
 		if t.eta==0:
+			place(w,beat.get_point_position(0),PI)
 			announce(m,"Funk · Eingreifteam auf 111 · Kommt vom Glasaufzug durchs Foyer")
 		return
 	t.edge = maxf(0,t.edge-dt)
 	for guard in t.crew:
-		guard.stun = maxf(0,guard.stun-dt)
+		Combat.mend(guard,dt)
 		if practice and guard.out and guard.stun==0:
 			guard.out = false
-			guard.health = HEALTH
+			guard.health = health(m)
 	if not able(w,0) and not able(w,1):
 		t.target = 0
 		t.aim = 0.0
@@ -150,66 +190,194 @@ func step(m,dt: float):
 	if seen!=0:
 		engage(m,seen,dt)
 	else:
-		walk(t,dt)
+		learn(m)
+		if plan.is_empty():
+			patrol(m,dt)
+		else:
+			search(m,dt)
 	for i in 2:
-		if able(w,i) and seen==0:
-			t.crew[i].d = move_toward(t.crew[i].d,clampf(t.at-i*SPACING,0,beat.get_baked_length()),dt*4.0)
+		if able(w,i):
+			m.lights.tend(m,position(w,i))
+
+# ---- Fight
 
 func engage(m,id: int,dt: float):
-	var t: Dictionary = m.state.team
+	var w: Dictionary = m.state
+	var t: Dictionary = w.team
 	var pos: Vector3 = m.game.runners[id].body.position
-	var lead := position(m.state,0 if able(m.state,0) else 1)
-	t.yaw = rotate_toward(t.yaw,atan2(lead.x-pos.x,lead.z-pos.z),dt*6)
-	t.goal = beat.get_closest_offset(pos)
-	t.wait = SEARCH
+	m.tip(pos)
+	for i in 2:
+		if not able(w,i):
+			continue
+		var way: Vector3 = pos-position(w,i)
+		face(t.crew[i],way,dt,6)
+		if way.length()>Balance.team_keep or not sees(m,i,id):
+			advance(m,i,pos,Balance.team_close,dt,true)
 	if m.gear.protected_by_crew(m,pos):
 		t.aim = 0.0
 		return
 	t.aim += dt
-	if t.aim>=SHOT:
+	if t.aim>=patience(m):
 		t.aim = 0.0
-		m.rescue.hit(m,id,"Eingreifteam trifft",lead+Vector3.UP*1.3)
-		if m.state.people[id].down>0:
+		var from := 0 if able(w,0) and (sees(m,0,id) or not able(w,1)) else 1
+		m.rescue.hit(m,id,"Eingreifteam trifft",position(w,from)+Size.UP*1.3)
+		if w.people[id].down>0:
 			# Threat stopped. Move on instead of standing over the runner.
 			t.target = 0
-			t.goal = -1.0
+			count = w.clue.count
+			stamp = w.clue.at
+			settle(w)
 
-func walk(t: Dictionary,dt: float):
+static func face(guard: Dictionary,way: Vector3,dt: float,rate: float):
+	if Vector2(way.x,way.z).length()>0.02:
+		guard.yaw = rotate_toward(guard.yaw,atan2(-way.x,-way.z),dt*rate)
+
+# ---- Ways
+
+# Has anybody noticed the crew somewhere else in the meantime?
+func learn(m):
+	var clue: Dictionary = m.state.clue
+	if clue.age>Balance.team_memory or (clue.count==count and clue.at.distance_to(stamp)<=2.5):
+		return
+	count = clue.count
+	stamp = clue.at
+	wait = Balance.team_search
+	wide = true
+	aim_for(m,[clue.at])
+	m.state.team.hunt = true
+
+# Whoever has the shorter way goes first.
+func aim_for(m,places: Array):
+	plan = places
+	if plan.is_empty():
+		return
+	var ways := [0,1].map(func(i): return m.paths.route(position(m.state,i),m.paths.snap(plan[0])).length if able(m.state,i) else INF)
+	lead = 1 if ways[1]<ways[0] else 0
+
+# Go to the last known place, look around and check the corners next to it.
+func search(m,dt: float):
+	var w: Dictionary = m.state
+	var pace := Balance.team_rush if w.team.edge>0 else Balance.team_chase
+	if not able(w,lead):
+		lead = 1-lead
+	var found := advance(m,lead,plan[0],pace,dt)
+	var there: bool = not found or Paths.over(minds[lead].trip)
+	var mate := 1-lead
+	if able(w,mate):
+		if not there and position(w,mate).distance_to(plan[0])>2.4:
+			advance(m,mate,plan[0],pace,dt)
+		else:
+			# One looks ahead and the other one back.
+			minds[mate].trip = {}
+			w.team.crew[mate].yaw -= dt*1.1
+	if not there:
+		return
+	w.team.crew[lead].yaw += dt*1.3
+	wait -= dt
+	if found and wait>0:
+		return
+	wait = Balance.team_search*0.4
+	aim_for(m,plan.slice(1))
+	if plan.is_empty() and wide and found:
+		wide = false
+		aim_for(m,m.paths.around(position(w,lead),2))
+	if plan.is_empty():
+		# Nothing here. Back to the beat by the shortest way.
+		settle(w)
+		w.team.at = clampf(beat.get_closest_offset(position(w,lead)*Vector3(1,0,1)),SPACING,beat.get_baked_length())
+
+func patrol(m,dt: float):
+	var w: Dictionary = m.state
+	var t: Dictionary = w.team
 	var length := beat.get_baked_length()
-	var before: float = t.at
-	if t.goal>=0:
-		t.at = move_toward(t.at,t.goal,dt*(3.8 if t.edge>0 else 2.8))
-		if t.at==t.goal:
-			t.wait -= dt
-			t.yaw += dt*1.3
-			if t.wait<=0:
-				t.goal = -1.0
-			return
-	else:
-		t.at = clampf(t.at+t.way*dt*1.9,SPACING,length)
+	var home := [0,1].all(func(i): return not able(w,i) or position(w,i).distance_to(post(t,i))<2.5)
+	if home:
+		t.at = clampf(t.at+t.way*dt*Balance.team_walk,SPACING,length)
 		if t.at<=SPACING or t.at>=length:
 			t.way = -t.way
-	var way := signf(t.at-before)
-	if way!=0:
-		var ahead := beat.sample_baked(clampf(t.at+way*0.2,0,length))-beat.sample_baked(clampf(t.at-way*0.2,0,length))
-		if ahead.length()>0.01:
-			t.yaw = rotate_toward(t.yaw,atan2(-ahead.x,-ahead.z),dt*5)
+	for i in 2:
+		if not able(w,i):
+			continue
+		var guard: Dictionary = t.crew[i]
+		var goal := post(t,i)
+		if guard.at.distance_to(goal)>=2.5:
+			advance(m,i,goal,Balance.team_back,dt,false,true)
+			continue
+		guard.at = guard.at.move_toward(goal,dt*4.0)
+		minds[i].trip = {}
+		var way: float = t.way*0.2
+		face(guard,beat.sample_baked(clampf(t.at+way,0,length))-beat.sample_baked(clampf(t.at-way,0,length)),dt,5)
 
-# Live fire on the same floor draws the team to the shooter.
+# One step towards a goal anywhere in the building. False if there is no way.
+func advance(m,i: int,goal: Vector3,pace: float,dt: float,aiming := false,alone := false) -> bool:
+	var guard: Dictionary = m.state.team.crew[i]
+	var mind: Dictionary = minds[i]
+	mind.fresh = maxf(0,mind.fresh-dt)
+	if mind.trip.is_empty() or (mind.goal.distance_to(goal)>0.8 and mind.fresh<=0):
+		mind.goal = goal
+		mind.fresh = 0.4
+		mind.stall = 0.0
+		mind.trip = m.paths.route(guard.at,m.paths.snap(goal))
+	if mind.trip.points.is_empty() or mind.stall>3:
+		mind.trip = {}
+		return false
+	if Paths.over(mind.trip):
+		return true
+	var next := Paths.follow(mind.trip.duplicate(),guard.at,0.35)
+	if not aiming:
+		face(guard,next-guard.at,dt,7)
+	if m.paths.shut(guard.at,next) or hindered(m,i,next,alone):
+		mind.stall += dt
+		return true
+	mind.stall = 0.0
+	if m.stairs.inside(guard.at) and not aiming:
+		pace *= Balance.team_climb
+	guard.at = Paths.follow(mind.trip,guard.at,pace*dt)
+	return true
+
+# Nobody walks through a runner or through the colleague in front.
+func hindered(m,i: int,next: Vector3,alone: bool) -> bool:
+	var w: Dictionary = m.state
+	var at := position(w,i)
+	for id in m.game.runners:
+		if w.people[id].down<=0 and ahead(at,next,m.game.runners[id].body.position,0.8):
+			return true
+	return not alone and able(w,1-i) and ahead(at,next,position(w,1-i),SPACING*0.8)
+
+static func ahead(at: Vector3,next: Vector3,other: Vector3,gap: float) -> bool:
+	return absf(other.y-at.y)<1.2 and Motion.flat(other-next).length()<gap and Motion.flat(other-next).length()<Motion.flat(other-at).length()
+
+# ---- Reactions
+
+# A strange noise is worth a look, unless somebody is in sight.
+func lure(m,pos: Vector3) -> bool:
+	var w: Dictionary = m.state
+	if practice or not on_site(w) or w.team.target!=0:
+		return false
+	var near := [0,1].filter(func(i): return able(w,i) and position(w,i).distance_to(pos)<22)
+	if near.is_empty():
+		return false
+	aim_for(m,[pos])
+	wait = 10.0
+	wide = false
+	count = w.clue.count
+	stamp = w.clue.at
+	w.team.hunt = true
+	return true
+
+# Live fire draws the team to the shooter.
 func hear(m,pos: Vector3):
+	m.tip(pos)
 	var t: Dictionary = m.state.team
-	if t.eta==0 and absf(pos.y)<0.3:
-		t.edge = EDGE
-		if t.target==0:
-			t.goal = beat.get_closest_offset(pos)
-			t.wait = SEARCH
+	if t.eta==0 and t.crew.any(func(guard): return guard.at.distance_to(pos)<Balance.team_ears):
+		t.edge = Balance.team_edge
 
 # A bullet spoils the aim. Suppressing fire buys time for the crew.
 func wound(m,id: int,i: int,damage: float) -> bool:
 	var t: Dictionary = m.state.team
 	var guard: Dictionary = t.crew[i]
 	guard.health = maxf(0,guard.health-damage)
-	t.aim = maxf(0,t.aim-damage*0.02)
+	t.aim = maxf(0,t.aim-damage*Balance.gun_spoil)
 	if guard.health>0:
 		return false
 	strike(m,id,i,true)
@@ -224,22 +392,25 @@ func strike(m,id: int,i: int,lethal: bool):
 	elif lethal:
 		guard.out = true
 		w.hurt[Rescue.GUARDS+i] = [position(w,i),false]
-		m.escalate(2)
+		m.escalate(2,position(w,i))
 		m.notice(id,"Sicherheitskraft schwer verletzt · +2 Alert · Versorgung nötig")
 	else:
-		guard.stun = STUN
-		m.notice(id,"Sicherheitskraft für 12 s betäubt.")
+		m.notice(id,Combat.daze("Sicherheitskraft",guard,Balance.pulse_guard))
+
+# ---- Display
 
 func draw(m):
 	var w: Dictionary = m.state
 	var t: Dictionary = w.team
 	var here: bool = on_site(w) and not w.done
 	var dt: float = m.game.get_physics_process_delta_time()
+	var eye: Vector3 = m.game.cam.position
 	for i in 2:
 		var figure: Figure = figures[i]
-		var goal := position(w,i)
+		var guard: Dictionary = t.crew[i]
+		var goal: Vector3 = guard.at
 		var lying := not able(w,i)
-		var before := Vector3(figure.position.x,0,figure.position.z)
+		var before := figure.position
 		var jump: bool = not figure.visible or before.distance_to(goal)>2
 		# Clients receive ten samples per second. Smooth the steps in between.
 		var next := goal if jump else before.lerp(goal,1-exp(-16*dt))
@@ -247,11 +418,14 @@ func draw(m):
 		if not here:
 			continue
 		figure.position = next
-		figure.rotation.y = t.yaw if jump else lerp_angle(figure.rotation.y,t.yaw,1-exp(-16*dt))
+		figure.rotation.y = guard.yaw if jump else lerp_angle(figure.rotation.y,guard.yaw,1-exp(-16*dt))
 		if lying and figure.fall==0 and not jump:
 			m.game.sound.at("fall",goal,-6)
 		figure.fall = move_toward(figure.fall,float(lying),dt*(3.4 if lying else 2.0))
 		var way := Vector3.ZERO if jump or lying else (next-before)/dt
+		var pace := Vector2(way.x,way.z)
+		# On stairs one foot is higher than the other.
+		figure.grade = figure.grade.lerp(pace.normalized()*clampf(way.y/pace.length(),-1,1) if pace.length()>1 else Vector2.ZERO,1-exp(-16*dt))
 		var aim := 0.0
 		if t.target!=0 and m.game.runners.has(t.target):
 			var delta: Vector3 = m.game.runners[t.target].body.position-next
@@ -266,15 +440,15 @@ func draw(m):
 	sight.visible = here and t.target!=0 and m.game.runners.has(t.target)
 	if sight.visible:
 		var from: Vector3 = figures[0 if able(w,0) else 1].muzzle()
-		var to: Vector3 = m.game.runners[t.target].body.position+Vector3.UP*(0.75 if w.people[t.target].low else 1.1)
-		if t.target==m.game.multiplayer.get_unique_id():
+		var to: Vector3 = m.game.runners[t.target].body.position+Size.UP*(0.75 if w.people[t.target].low else 1.1)
+		if t.target==m.game.multiplayer.get_unique_id() and not m.game.view.outside:
 			# Up close the beam would cover half of the screen.
 			to = to.move_toward(from,1.6)
 		var length := from.distance_to(to)
 		sight.visible = length>0.2
 		if sight.visible:
 			sight.look_at_from_position(from.lerp(to,0.5),to)
-			var width: float = 1+3*t.aim/SHOT
+			var width: float = 1+3*t.aim/patience(m)
 			sight.scale = Vector3(width,width,length)
 
 func hud(m,ui,id: int):
@@ -284,27 +458,33 @@ func hud(m,ui,id: int):
 	if w.done or t.eta<0 or w.people[id].vehicle!="":
 		return
 	if practice:
-		ui.task.text = "SCHIESSPROBE    /    Zwei Sicherheitskräfte, die nach kurzer Zeit wieder aufstehen\nLMT  Feuern   ·   RMT  Zielen   ·   X  Impuls / scharf   ·   R  Nachladen   ·   Treffer zählen nicht"
-		ui.task.reset_size()
-		ui.readout.visible = t.target==id
-		ui.readout.modulate = Color("ffae92")
-		ui.readout.text = "IM VISIER   ·   Treffer in %.1f s"%(SHOT-t.aim)
-		ui.readout.reset_size()
+		ui.order(["SCHIESSPROBE","Zwei Sicherheitskräfte, die wieder aufstehen",Vector3.INF,"LMT feuern · RMT zielen · X Impuls oder scharf · R nachladen. Treffer gegen dich zählen nicht."])
 		return
 	if t.eta>0:
-		ui.readout.text = "Eingreifteam in %d s auf 111    /    "%ceili(t.eta)+ui.readout.text
-	elif t.target==id:
-		ui.readout.modulate = Color("ffae92")
-		ui.readout.text = "IM VISIER   ·   "+("Schutzfeld hält" if m.gear.protected_by_crew(m,pos) else "Treffer in %.1f s   ·   Sichtkontakt lösen"%(SHOT-t.aim))
-	elif absf(pos.y)<0.3:
-		var ready := [0,1].filter(func(i): return able(w,i))
-		if ready.is_empty():
-			var wake := INF
-			for guard in t.crew:
-				if not guard.out:
-					wake = minf(wake,guard.stun)
-			ui.readout.text = "Eingreifteam "+("betäubt   %d s"%ceili(wake) if wake<INF else "ausgeschaltet")+"    /    "+ui.readout.text
+		ui.fact("Eingreifteam kommt",ui.DANGER,t.eta)
+		return
+	if t.target==id:
+		ui.fact("Schutzfeld hält" if m.gear.protected_by_crew(m,pos) else "Im Visier",ui.CALM if m.gear.protected_by_crew(m,pos) else ui.DANGER)
+		return
+	var ready := [0,1].filter(func(i): return able(w,i))
+	if ready.is_empty():
+		var wake := INF
+		for guard in t.crew:
+			if not guard.out:
+				wake = minf(wake,guard.stun)
+		if wake<INF:
+			ui.fact("Eingreifteam betäubt",ui.CALM,wake)
 		else:
-			ui.readout.text = "Eingreifteam   %.0f m    /    "%pos.distance_to(position(w,ready[0]))+ui.readout.text
-	ui.readout.visible = true
-	ui.readout.reset_size()
+			ui.fact("Eingreifteam ausgeschaltet")
+		return
+	var gap := INF
+	var at := pos
+	for i in ready:
+		var there: Vector3 = position(w,i)
+		if there.distance_to(pos)<gap:
+			gap = there.distance_to(pos)
+			at = there
+	if absf(at.y-pos.y)<2.5:
+		ui.fact("Eingreifteam · %d m"%Size.felt(gap),ui.WATCH)
+	else:
+		ui.fact("Eingreifteam %s"%("sucht euch" if t.hunt else "auf Streife"),ui.WATCH)

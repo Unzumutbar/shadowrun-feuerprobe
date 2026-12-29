@@ -2,11 +2,13 @@ extends CanvasLayer
 
 const ICE := Color("79f6dc")
 const Settings = preload("res://settings.gd")
+const Balance = preload("res://balance.gd")
 var reticle := preload("res://reticle.gd").new()
 var tuning := VBoxContainer.new()
 var loadout = preload("res://loadout.gd").new()
-var kit: Label
+var rounds := preload("res://rounds.gd").new()
 var scan := preload("res://scan.gd").new()
+var hud := preload("res://hud.gd").new()
 var panel := PanelContainer.new()
 var column := VBoxContainer.new()
 var address := LineEdit.new()
@@ -14,14 +16,12 @@ enum Entry { SERVICE, ROOF, CATERING, GUEST, GONDOLA }
 var entry := OptionButton.new()
 var note: Label
 var heading: Label
-var status: Label
-var prompt: Label
-var task: Label
-var readout: Label
-var dialogue: Label
+var rate: Label
 var options := []
+var picks := {} # Buttons of every setting with named values.
 var resume: Button
 var exit_session: Button
+var setup: Button
 
 func label(parent: Node, caption: String, size: int, tint := Color.WHITE) -> Label:
 	var item := Label.new()
@@ -31,11 +31,11 @@ func label(parent: Node, caption: String, size: int, tint := Color.WHITE) -> Lab
 	parent.add_child(item)
 	return item
 
-func box(tint: Color) -> StyleBoxFlat:
+func box(tint: Color, margin := 10.0) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
 	style.bg_color = tint
 	style.set_corner_radius_all(4)
-	style.set_content_margin_all(10)
+	style.set_content_margin_all(margin)
 	return style
 
 func button(caption: String, fn: Callable, accent := false, parent: Control = column) -> Button:
@@ -49,37 +49,88 @@ func button(caption: String, fn: Callable, accent := false, parent: Control = co
 	parent.add_child(btn)
 	return btn
 
-# Sliders for the pause menu. Every change can be felt at once.
+# The settings in both menus. Every change can be felt at once.
 func tune(game):
 	tuning.add_theme_constant_override("separation",0)
 	column.add_child(tuning)
+	var pair := HBoxContainer.new()
+	pair.add_theme_constant_override("separation",22)
 	for key in Settings.FIELDS:
 		var field: Array = Settings.FIELDS[key]
+		if field[4]=="":
+			continue
+		var place: Control = tuning
+		if key in Settings.HALVES:
+			if not pair.get_parent():
+				tuning.add_child(pair)
+			place = VBoxContainer.new()
+			place.add_theme_constant_override("separation",0)
+			place.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			pair.add_child(place)
 		var row := HBoxContainer.new()
-		tuning.add_child(row)
+		place.add_child(row)
 		label(row,field[4],15).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if field.size()>6:
+			row.custom_minimum_size.y = 36
+			offer(game,key,row)
+			continue
 		var shown := label(row,game.settings.describe(key),15,ICE)
 		var slider := HSlider.new()
 		slider.min_value = field[0]
 		slider.max_value = field[1]
 		slider.step = field[2]
 		slider.value = game.settings.values[key]
-		slider.custom_minimum_size.y = 24
+		slider.custom_minimum_size.y = 19
 		slider.focus_mode = Control.FOCUS_NONE
-		tuning.add_child(slider)
+		place.add_child(slider)
 		slider.value_changed.connect(func(value: float):
 			game.settings.values[key] = value
 			shown.text = game.settings.describe(key)
 			game.prefer())
 		slider.drag_ended.connect(func(_changed): game.settings.store())
 
+# Named values side by side, the current one is lit.
+func offer(game,key: String,row: HBoxContainer):
+	var names: Array = Settings.FIELDS[key][6]
+	picks[key] = []
+	for i in names.size():
+		var btn := button(names[i],func():
+			game.settings.values[key] = float(i)
+			if key=="quality":
+				game.settings.picked = true
+			game.settings.store()
+			game.prefer(),false,row)
+		btn.focus_mode = Control.FOCUS_NONE
+		btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		btn.add_theme_font_size_override("font_size",15)
+		picks[key].append(btn)
+
+func refresh(game):
+	for key in picks:
+		for i in picks[key].size():
+			var lit: bool = i==roundi(game.settings.values[key])
+			picks[key][i].add_theme_stylebox_override("normal",box(ICE if lit else Color("203447"),5))
+			picks[key][i].add_theme_stylebox_override("hover",box(ICE if lit else Color("30616c"),5))
+			picks[key][i].add_theme_color_override("font_color",Color("061624") if lit else Color.WHITE)
+			picks[key][i].add_theme_color_override("font_hover_color",Color("061624") if lit else Color.WHITE)
+	rate.visible = game.settings.values.rate>0
+	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(),rate.visible)
+
+# On every rendered frame. The rate comes with the time that the graphics chip
+# needs for one of them.
+func count():
+	if rate.visible and Engine.get_process_frames()%20==0:
+		var cost := RenderingServer.viewport_get_measured_render_time_gpu(get_viewport().get_viewport_rid())
+		rate.text = "%d Bilder/s   ·   Grafik %s ms"%[roundi(Engine.get_frames_per_second()),("%.1f"%cost).replace(".",",")]
+
 func build(game):
 	add_child(scan)
 	scan.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	scan.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	scan.hide()
-	reticle.game = game
-	add_child(reticle)
+	for layer in [hud,reticle]:
+		layer.game = game
+		add_child(layer)
 	add_child(panel)
 	panel.set_anchors_preset(Control.PRESET_CENTER_LEFT)
 	panel.offset_left = 62
@@ -87,6 +138,7 @@ func build(game):
 	panel.offset_top = -305
 	panel.offset_bottom = 305
 	panel.custom_minimum_size = Vector2(410,610)
+	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
 	var background := box(Color("091525f5"))
 	background.set_content_margin_all(26)
 	background.border_width_left = 3
@@ -99,7 +151,6 @@ func build(game):
 	heading = label(column,"M5    /    KONSEQUENZEN UND CREW",14,Color("f4c27c"))
 	column.add_child(HSeparator.new())
 	resume = button("Fortsetzen",game.capture,true)
-	exit_session = button("Zurück zur Auswahl",game.lobby)
 	tune(game)
 	entry.add_item("Einstieg    /    Personalgang 111",Entry.SERVICE)
 	entry.add_item("Einstieg    /    Fallschirm",Entry.ROOF)
@@ -112,13 +163,20 @@ func build(game):
 	column.add_child(entry)
 	options.append(entry)
 	options.append(button("Solo   /   Der Koffer",game.start.bind("solo"),true))
+	options.append(button("Über Steam spielen",func():
+		turn(false,true)
+		rounds.show()))
 	options.append(button("LAN-Runde hosten",game.start.bind("host")))
-	address.placeholder_text = "IPv4-Adresse des Hosts"
+	address.placeholder_text = "IPv4 des Hosts"
 	address.text = "127.0.0.1"
 	address.custom_minimum_size.y = 40
-	column.add_child(address)
-	options.append(address)
-	options.append(button("LAN beitreten",game.start.bind("join")))
+	address.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var lan := HBoxContainer.new()
+	lan.add_theme_constant_override("separation",7)
+	column.add_child(lan)
+	options.append(lan)
+	lan.add_child(address)
+	button("LAN beitreten",game.start.bind("join"),false,lan)
 	options.append(button("Training   /   Die Keycard",game.start.bind("training")))
 	var trials := HBoxContainer.new()
 	trials.add_theme_constant_override("separation",7)
@@ -126,126 +184,113 @@ func build(game):
 	options.append(trials)
 	for trial in [["Schießprobe","range"],["Sprungprobe","drop"]]:
 		button(trial[0],game.start.bind(trial[1]),false,trials).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	button("Beenden",get_tree().quit)
+	rounds.build(game,self)
+	var ways := HBoxContainer.new()
+	ways.add_theme_constant_override("separation",7)
+	column.add_child(ways)
+	exit_session = button("Zurück zur Auswahl",game.lobby,false,ways)
+	setup = button("Einstellungen",func(): turn(not tuning.visible and not rounds.page.visible),false,ways)
+	for item in [exit_session,setup,button("Beenden",get_tree().quit,false,ways)]:
+		item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	note = label(column,"",15,ICE)
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	loadout.build(self)
-	kit = label(self,"",15,ICE)
-	kit.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	kit.offset_left = 24
-	kit.offset_top = -76
-	kit.add_theme_stylebox_override("normal",box(Color("071523e6")))
-	kit.visible = false
-	status = label(self,"",17,ICE)
-	status.position = Vector2(24,18)
-	prompt = label(self,"",18)
-	for item in [status,prompt]:
-		item.add_theme_constant_override("outline_size",6)
-	prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	prompt.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	prompt.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	prompt.position.y += 88
-	task = label(self,"",17)
-	task.position = Vector2(24,52)
-	readout = label(self,"",16)
-	readout.position = Vector2(24,117)
-	dialogue = label(self,"",19)
-	dialogue.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	dialogue.offset_left = -370
-	dialogue.offset_right = 370
-	dialogue.offset_top = -148
-	dialogue.offset_bottom = -26
-	dialogue.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	dialogue.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	for item in [task,readout,dialogue]:
-		item.add_theme_stylebox_override("normal",box(Color("071523de")))
-		item.visible = false
+	rate = label(self,"",14,ICE)
+	rate.add_theme_constant_override("outline_size",5)
+	rate.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	rate.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	rate.position += Vector2(-16,1)
+
+# The main menu shows the ways into a run, the settings or the rounds over
+# Steam. There the host also picks the entrance for everybody.
+func turn(settings: bool,online := false):
+	tuning.visible = settings or resume.visible
+	rounds.page.visible = online
+	for item in options:
+		item.visible = not tuning.visible and (not online or item==entry)
+	setup.text = "Zurück" if settings or online else "Einstellungen"
 
 func menu(in_game: bool, message: String):
 	scan.hide()
 	loadout.panel.visible = not in_game
-	kit.visible = false
-	for item in [task,readout,dialogue]:
-		item.visible = false
 	panel.visible = true
 	resume.visible = in_game
 	exit_session.visible = in_game
-	tuning.visible = in_game
-	for item in options:
-		item.visible = not in_game
+	setup.visible = not in_game
+	turn(false)
 	note.text = message
-	status.visible = false
+	rounds.panel.visible = in_game and hud.game.steam.link!=null
+	rounds.refresh()
+	hud.visible = false
 	reticle.visible = false
-	prompt.visible = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 func play():
 	panel.visible = false
 	loadout.panel.visible = false
-	status.visible = true
+	rounds.panel.visible = false
+	hud.visible = true
 	reticle.visible = true
-	prompt.visible = true
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	# Automated runs leave the mouse to whoever is working on this computer.
+	if get_tree().get_script()==null:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
+# One tick of the display. Every part of the rules adds what it knows, the
+# sheet is drawn in hud.gd alone.
 func run_hud(mission, id: int, look: Vector2, runners: Dictionary):
 	if panel.visible or not mission.state.people.has(id):
 		return
+	var game = hud.game
 	var world: Dictionary = mission.state
 	var p: Dictionary = world.people[id]
 	var pos: Vector3 = runners[id].body.position
-	var objective := "01    KEYCARD     /     Am Terminal gegenüber der Bürotür Kameraschleife starten\nOder Dienstauftrag im Westgang holen und an der Ausgabe bluffen."
-	if p.badge:
-		objective = "01    DIENSTAUSWEIS  04     /     Am Ostende des Gangs zur Ausgabe"
-	if world.owner==id:
-		objective = "02    KEYCARD     /     Zum türkis markierten Treffpunkt im Westen   ·   %.1f m"%pos.distance_to(mission.EXIT)
-	elif world.owner!=0:
-		objective = "02    KEYCARD IM TEAM     /     Träger zum Treffpunkt begleiten"
-	elif world.dropped:
-		objective = "01    KARTE BERGEN     /     %.1f m entfernt"%pos.distance_to(world.card)
-	elif world.loop>0:
-		objective = "01    EVENTBÜRO     /     Goldene Karte in der Kassette am Ausgabefenster holen"
-	task.text = objective
-	task.visible = true
-	task.reset_size()
-	var info := PackedStringArray(["SCHLEICHEN" if runners[id].low else "STRG   Schleichen"])
-	if world.loop>0:
-		info.append("Kamera überbrückt  %.1f s"%world.loop)
-	if world.talk>0:
-		info.append("Wache abgelenkt  %.1f s"%world.talk)
-	if p.suspicion>0:
-		info.append("%s   %d %%"%[p.cause,ceili(p.suspicion)])
-	if world.alarm:
-		info.append("ALARM  /  Flucht möglich")
-	readout.text = "    •    ".join(info)
-	readout.modulate = Color("ffae92") if world.alarm or p.suspicion>0 else ICE
-	readout.visible = true
-	readout.reset_size()
 	var action: String = mission.focus(id,look)
+	hud.clear()
+	hud.place(mission.zone(p,pos))
+	if game.blocked_time>0:
+		hud.hint("Durchgang belegt","","",Vector3(0,1.2,0),hud.WATCH)
+	elif game.can_use(pos,look):
+		hud.hint("Tür schließen" if game.target_open else "Tür öffnen","F","",Vector3(0,1.2,0))
+	if world.loop>0:
+		hud.fact("Kamera überbrückt",hud.CALM,world.loop)
+	if world.talk>0:
+		hud.fact("Wache abgelenkt",hud.CALM,world.talk)
 	match action:
-		"badge": prompt.text = "E    Schichtauftrag fälschen"
-		"loop": prompt.text = "E    Kameraschleife starten  ·  20 s" if world.cooldown<=0 else "Terminal gesperrt   %.1f s"%world.cooldown
-		"guard": prompt.text = "E    Wache ansprechen"
+		"badge": hud.hint("Schichtauftrag fälschen")
+		"loop":
+			if world.cooldown<=0:
+				hud.hint("Kameraschleife starten","E","Hält %s s"%Balance.say(Balance.house_loop))
+			else:
+				hud.hint("Terminal gesperrt","","Noch %d s"%ceili(world.cooldown),mission.TERMINAL,hud.WATCH)
+		"guard": hud.hint("Wache ansprechen")
+		"light":
+			var line: String = mission.lights.hint(world,mission.lights.aimed(mission,id,look))
+			hud.hint(line,"E","",Vector3.INF,hud.WATCH if line=="Kein Strom" else hud.CALM)
 		"card":
-			prompt.text = "E    Vault-Keycard nehmen"
-			if not world.dropped and world.talk<=0 and mission.guard_sees(world.card+Vector3.UP*0.21):
-				prompt.text += "    /    Achtung, Wache sieht die Kassette!"
-	dialogue.visible = true
-	if world.done:
-		dialogue.text = "KARTE GESICHERT    /    %s\n%s    ·    Esc   Zurück zur Auswahl"%[world.method,"Mit Alarm entkommen" if world.alarm else "Unentdeckt entkommen"]
-		task.visible = false
-		readout.visible = false
-		prompt.text = ""
-	elif p.dialog and action=="guard":
-		prompt.text = ""
-		dialogue.text = "SECURITY    /    „In wessen Auftrag sind Sie hier?“\n1    „Kade schickt mich.“     ·     2    „Die Küche vermisst eine Lieferung.“\n3    Gespräch beenden"
+			var seen: bool = not world.dropped and world.talk<=0 and mission.guard_sees(world.card+Vector3.UP*0.21,mission.Senses.visibility(mission,id))
+			hud.hint("Keycard nehmen","E","Die Wache sieht die Kassette" if seen else "",Vector3.INF,hud.WATCH if seen else hud.CALM)
+	if p.ttl>0:
+		hud.say(p.note)
+	if p.dialog and action=="guard":
 		if p.get("clearance",0.0)>0:
-			dialogue.text = "SECURITY    /    1   Kades Freigabe vorlegen   ·   2   Lieferung melden   ·   3   Zurück"
-	elif p.ttl>0:
-		dialogue.text = p.note
+			hud.ask("SECURITY","",[["1","Kades Freigabe vorlegen"],["2","Lieferung melden"],["3","Zurück"]])
+		else:
+			hud.ask("SECURITY","„In wessen Auftrag sind Sie hier?“",[["1","„Kade schickt mich.“"],["2","„Die Küche vermisst eine Lieferung.“"],["3","Gespräch beenden"]])
+	if mission.training:
+		hud.order(mission.brief(id))
+		if world.done:
+			hud.result("Karte gesichert",[["Weg",world.method],["Verlauf","mit Alarm entkommen" if world.alarm else "unentdeckt entkommen"]])
 	else:
-		dialogue.visible = false
-	if not mission.training:
-		mission.hud(self,id,action,pos)
-		mission.gear.hud(mission,self,id)
-		mission.rescue.hud(mission,self,id)
-		mission.response.hud(mission,self,id)
+		mission.hud(hud,id,action,pos)
+		mission.gear.hud(mission,hud,id)
+		mission.rescue.hud(mission,hud,id)
+		mission.response.hud(mission,hud,id)
+		mission.drones.hud(mission,hud,id)
+	hud.gather(mission,id,action,look)
+	hud.commit()
+
+# Before the first reply of the host there is nothing else to show.
+func wait_for_host():
+	hud.clear()
+	hud.sheet.load = "Verbindung läuft …"
+	hud.commit()

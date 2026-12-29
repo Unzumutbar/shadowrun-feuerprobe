@@ -1,22 +1,23 @@
 extends RefCounted
 
-enum Item { EMPTY, CONTACT, MASK, DECK, SCOUT, SHIELD, LURE, SENSE, ASTRAL, MEDKIT }
-const GEAR := ["Leer","Kontakt","Tarnmaske","Cyberdeck","Mikrodrohne","Schutzfeld","Locksender","Gefahrensinn","Astralsicht","Medkit"]
+enum Item { EMPTY, CONTACT, MASK, DECK, SCOUT, SHIELD, LURE, SENSE, ASTRAL, MEDKIT, SMOKE, CHARGE }
+const Balance = preload("res://balance.gd")
+const Size = preload("res://size.gd")
+const GEAR := ["Leer","Kontakt","Tarnmaske","Cyberdeck","Mikrodrohne","Schutzfeld","Locksender","Gefahrensinn","Astralsicht","Medkit","Rauchgranate","Sprengladung"]
 const TIPS := [
 	"Kein Gegenstand. Alle regulären Wege bleiben offen.",
-	"Ein Kontakt bürgt 35 s für dich bei Kade. Keine Irisfreigabe.",
-	"12 s schwerer erkennbar. Kameras bleiben aktiv.",
-	"Gerät anvisieren und mit E einen lokalen Eingriff starten.",
-	"Mit WASD und Blickrichtung 20 s erkunden. Erneut drücken für Rückkehr.",
-	"Schützt die Crew im Umkreis von 5 m für 12 s vor Drohne und Eingreifteam.",
-	"Lenkt Kade und die Bürowache 10 s ab. Gäste in der Nähe drehen sich um.",
-	"Zeigt 15 s lang Wachen, Kameras und aktive Lichtschranken.",
-	"Zeigt 15 s lang Auren und den Watcher. Vorsicht vor der Manabarriere.",
-	"Versorgt sofort: Partner, verletzte Gäste oder dich selbst. Hilft auch am Boden."
+	"Ein Kontakt bürgt {s} s für dich bei Kade. Keine Irisfreigabe.",
+	"{s} s schwerer erkennbar. Kameras bleiben aktiv.",
+	"Gerät oder Drohne anvisieren und mit E eingreifen. Drohnen lassen sich blenden, abschalten und fliegen.",
+	"Mit WASD und Blickrichtung {s} s erkunden. Erneut drücken für Rückkehr.",
+	"Schützt die Crew im Umkreis von {shield} m für {s} s vor Drohnen und Eingreifteam.",
+	"Lenkt Kade und die Bürowache {s} s ab. Drohnen und Eingreifteam kommen und sehen nach.",
+	"Zeigt {s} s lang Wachen, Drohnen, Kameras und aktive Lichtschranken.",
+	"Zeigt {s} s lang Auren und den Watcher. Vorsicht vor der Manabarriere.",
+	"Versorgt sofort: Partner, verletzte Gäste oder dich selbst. Hilft auch am Boden.",
+	"Fliegt in Blickrichtung. Die Wolke nimmt Wachen, Kameras und Drohnen {s} s die Sicht.",
+	"Eine je Run, zündet nach {fuse} s. Öffnet jede Tür, auch den Tresor. Löst den Lockdown aus."
 ]
-const MASS := [0,1,1,2,2,2,1,1,1,1]
-const DURATION := [0,35,12,16,20,12,0,15,15,0]
-const COOLDOWN := [0,70,36,32,42,38,38,30,30,20]
 const NAMES := ["Freie Wahl","Velvet","Chamäleon","Kessel","Zephyr","Bastion","Fizz","Stille","Ravn"]
 const ROLES := ["Individuell","Face","Täuschung","Decker","Rigger","Schutz","Ablenkung","Adept","Magie"]
 const PAIRS := [[0,0],[1,2],[2,6],[3,7],[4,3],[5,9],[6,1],[7,9],[8,7]]
@@ -27,6 +28,9 @@ var selectors := []
 var hints := []
 var summary: Label
 var preset := 0
+
+static func tip(item: int) -> String:
+	return TIPS[item].format({s=Balance.say(Balance.gear_lasts[item]),shield=Size.felt(Balance.gear_shield),fuse=Balance.say(Balance.charge_delay)})
 
 static func valid(role: int,a: int,b: int) -> bool:
 	if role<0 or role>=NAMES.size() or a<0 or a>=GEAR.size() or b<0 or b>=GEAR.size():
@@ -82,7 +86,6 @@ func build(ui):
 		var selector := OptionButton.new()
 		for item in GEAR.size():
 			selector.add_item(GEAR[item])
-			selector.set_item_tooltip(item,TIPS[item])
 		selector.add_theme_stylebox_override("normal",ui.box(Color("1d3448")))
 		selector.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		selector.item_selected.connect(custom.bind(slot))
@@ -107,13 +110,16 @@ func custom(item: int,slot: int):
 	refresh()
 
 func refresh():
+	for selector in selectors:
+		for item in GEAR.size():
+			selector.set_item_tooltip(item,tip(item))
 	for i in buttons.size():
 		buttons[i].set_pressed_no_signal(i==preset)
 	var mass := 0
 	for slot in 2:
 		var item: int = selectors[slot].selected
-		hints[slot].text = TIPS[item]
-		mass += MASS[item]
+		hints[slot].text = tip(item)
+		mass += Balance.gear_mass[item]
 	summary.text = "AUSRÜSTUNG    /    "+("Schwer   ·   −8 % Tempo" if mass>2 else "Leicht   ·   Volles Tempo")
 
 func selection() -> Vector3i:

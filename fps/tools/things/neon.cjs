@@ -1,0 +1,35 @@
+// The look of 2080: black lacquer and gunmetal with corners cut off, lines of
+// light, loose cables, holograms, and here and there a trace of magic.
+const {V,oval,smooth}=require("./kit.cjs");
+const {sin,cos,PI,abs,min,max,hypot}=Math,TAU=PI*2;
+const N={CYAN:"3ff0e4",PINK:"ff3f9f",AMBER:"ffa62e",VIOLET:"9f62ff",ACID:"a8ee3e",RED:"ff3d48",ICE:"bff6ff",BLACK:"1a1f2d",GUN:"303c50",SMOKE:"485973",ASH:"73869d",STEEL:"9db0c0",CHROME:"d6e2ea",BRASS:"d9a55c",INK:"0f131c",SHELL:"c9d3da"};
+// Outline of a plate whose corners are cut: below left, below right, above right, above left.
+const cut=(w,h,c=0.06,k=[0,1,0,1])=>{const a=w/2,b=h/2,[p,q,r,s]=k.map(v=>v*c),P=[[-a,-b+p],[-a+p,-b],[a-q,-b],[a,-b+q],[a,b-r],[a-r,b],[-a+s,b],[-a,b-s]];return P.filter((o,i)=>{const n=P[(i+1)%P.length];return hypot(o[0]-n[0],o[1]-n[1])>1e-5})};
+// Flat band along a line, it faces +z.
+const ribbon=(t,P,wide,z,{closed=false}={})=>{const n=P.length,L=[],T=[],unit=(a,b)=>{const l=hypot(b[0]-a[0],b[1]-a[1])||1;return [(b[0]-a[0])/l,(b[1]-a[1])/l]};for(let i=0;i<n;i++){const p=P[i],back=closed||i>0?unit(P[(i+n-1)%n],p):null,on=closed||i<n-1?unit(p,P[(i+1)%n]):null,u=back||on,v=on||back;let m=[-(u[1]+v[1]),u[0]+v[0]];const l=hypot(...m)||1;m=m.map(q=>q/l);const s=wide/2/max(0.45,abs(-m[0]*u[1]+m[1]*u[0]));L.push([p[0]+m[0]*s,p[1]+m[1]*s,z],[p[0]-m[0]*s,p[1]-m[1]*s,z])}
+	for(let i=0;i<(closed?n:n-1);i++){const j=(i+1)%n;T.push([2*i,2*i+1,2*j+1,2*j])}return t.raw(L,L.map(()=>[0,0,1]),T)};
+const line=(t,x,y,z,w,h,d,hex)=>t.as("light",hex).box(x,y,z,w,h,d,{r:0});
+// Plate with cut corners, its middle is given. The edge is a line of light on the front.
+const plate=(t,x,y,z,w,h,d,{c=0.06,k=[0,1,0,1],kind="metal",hex=N.GUN,edge,inset=0.022,wide=0.009,r=0.006}={})=>t.at(x,y,z,{},q=>{q.as(kind,hex).prism(cut(w,h,c,k),d,{r});if(edge){q.as("light",edge);ribbon(q,cut(w-inset*2,h-inset*2,max(0.001,c-inset*0.586),k),wide,d/2+0.0016,{closed:true})}});
+// Lines of a circuit on a front.
+const trace=(t,x,y,z,w,h,hex,n=6,{wide=0.006,kind="light"}={})=>{t.as(kind,hex);for(let i=0;i<n;i++){const s=t.rnd()<0.5?-1:1,y0=((i+0.5)/n-0.5)*h,y1=max(-h/2,min(h/2,y0+(t.rnd()-0.5)*h*0.6)),a=w*(0.08+t.rnd()*0.3),b=min(w*0.9,a+abs(y1-y0)),e=min(w,b+w*(0.08+t.rnd()*0.36)),X=v=>x+s*(v-w/2);ribbon(t,[[X(0),y+y0],[X(a),y+y0],[X(b),y+y1],[X(e),y+y1]],wide,z);t.box(X(e),y+y1,z,wide*2.8,wide*2.8,0.003,{r:0})}};
+const cable=(t,P,hex=N.INK,r=0.012)=>t.as("plain",hex).tube(P,r,{fine:4,seg:6});
+const loom=(t,P,hexes=["0f131c","c8324a","2f8fd0","e8a23a"],r=0.011,gap=0.028)=>hexes.forEach((h,i)=>{const o=(i-(hexes.length-1)/2)*gap;cable(t,P.map((p,j)=>[p[0]+o,p[1]+(j>0&&j<P.length-1?(t.rnd()-0.5)*0.05:0),p[2]+(i%2)*0.014]),h,r)});
+// A picture that glows in the air, readable from the front and mirrored from behind.
+const leaf=(t,key,w,h,code,glow,both)=>{const [u,v,a,b]=require("./pictures.cjs").place(key),P=[[-w/2,-h/2,0],[w/2,-h/2,0],[w/2,h/2,0],[-w/2,h/2,0]],U=[[u,v+b],[u+a,v+b],[u+a,v],[u,v]];t.as(code,glow);for(const s of both?[1,-1]:[1])t.raw(P.map(p=>[p[0],p[1],s*0.0006]),Array(4).fill([0,0,s]),[[0,1,2,3]],U)};
+const holo=(t,key,x,y,z,w,h,{yaw=0,pitch=0,glow="ffffff",from}={})=>{t.glass(q=>q.at(x,y,z,{yaw,pitch},p=>leaf(p,key,w,h,"holo",glow,true)));if(from!==undefined){t.as("plain",N.INK).box(x,from+0.012,z,w*0.4,0.024,0.05,{r:0.006});line(t,x,from+0.026,z,w*0.34,0.006,0.02,N.CYAN);t.glass(q=>{q.as("light",N.CYAN);for(const s of [0,1])q.sheet(1,1,(u,v)=>[x+(u-0.5)*w*(0.34+0.6*v)*(s?-1:1),from+0.03+(y-h/2-from-0.03)*v,z],{both:false})})}};
+// Paint, stickers and glowing signs on a surface.
+const decal=(t,key,x,y,z,w,h,{code="picture",glow="ffffff",yaw=0,pitch=0,roll=0}={})=>t.glass(q=>q.at(x,y,z,{yaw,pitch,roll},p=>leaf(p,key,w,h,code,glow,false)));
+// A picture bent over a surface.
+const wrap=(t,key,nu,nv,f,{code="holo",glow="ffffff",both=true}={})=>{const [u,v,a,b]=require("./pictures.cjs").place(key),P=[],U=[],T=[];for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){P.push(f(i/nu,j/nv));U.push([u+a*i/nu,v+b*j/nv])}for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const o=j*(nu+1)+i;T.push([o,o+1,o+nu+2,o+nu+1])}t.as(code,glow).add(P,T,{uv:U,keep:true,crease:80});if(both)t.add(P,T,{uv:U,keep:true,crease:80,flip:true})};
+// Golden joins of a mended vessel: r gives its radius at a height.
+const cracks=(t,r,y0,y1,n,hex=N.AMBER,w=0.0035)=>{for(let i=0;i<n;i++){let a=TAU*i/n+t.rnd(),P=[];const lo=y0+(y1-y0)*t.rnd()*0.3,hi=y1-(y1-y0)*t.rnd()*0.3;for(let k=0;k<=6;k++){const y=lo+(hi-lo)*k/6;a+=(t.rnd()-0.5)*0.7;P.push([cos(a)*(r(y)+0.001),y,sin(a)*(r(y)+0.001)])}t.as("light",hex).tube(P,w,{seg:4});const m=P[2+i%3],b=a+(t.rnd()-0.5)*2,y=min(y1,m[1]+(y1-y0)*0.2);t.tube([m,[cos(b)*(r(y)+0.001),y,sin(b)*(r(y)+0.001)]],w*0.8,{seg:4})}};
+// Radius of a turned profile at a height.
+const girth=profile=>y=>{for(let i=1;i<profile.length;i++){const [a,b]=[profile[i-1],profile[i]];if(b[1]>a[1]&&y>=a[1]&&y<=b[1])return a[0]+(b[0]-a[0])*(y-a[1])/(b[1]-a[1])}return profile[profile.length-1][0]};
+const crystals=(t,x,y,z,s=1,hex=N.VIOLET,n=6,kind="wave")=>{t.as(kind,hex);for(let i=0;i<n;i++){const a=i*2.39996,lean=i?0.22+0.3*t.rnd():0.03,l=s*(i?0.12+0.13*t.rnd():0.3),r=s*(i?0.02+0.016*t.rnd():0.042),b=[x+cos(a)*s*0.04*(i>0),y,z+sin(a)*s*0.04*(i>0)],way=[cos(a)*sin(lean*2),cos(lean*2),sin(a)*sin(lean*2)];t.tube([b,V.add(b,V.mul(way,l*0.78)),V.add(b,V.mul(way,l))],r,{seg:5,radii:[r*0.75,r,0.0005],crease:15})}};
+// An arm of steel: foot, shoulder, elbow, wrist and the tip of its tool.
+const robot=(t,P,{s=1,hex="e8702a",glow=N.CYAN,tool="grip",cord="c8324a"}={})=>{const [a,b,c,d,e]=P,joint=(p,r)=>{t.as("plain",N.INK).ball(...p,r*s,{seg:12,rows:8});t.as("light",glow).at(...p,{pitch:90},q=>q.tube(oval(r*s*0.96,r*s*0.96,{n:16}),0.006*s,{closed:true,seg:4}))};t.as("plain",N.BLACK).cyl(a[0],a[1],a[2],0.13*s,0.05*s,{seg:18});t.as("gloss",hex).rod(V.add(a,[0,0.04*s,0]),b,0.07*s,{r2:0.055*s,seg:10});t.rod(b,c,0.052*s,{r2:0.042*s,seg:10});t.rod(c,d,0.04*s,{r2:0.03*s,seg:10});joint(b,0.082);joint(c,0.068);joint(d,0.05);t.as("chrome",N.CHROME).rod(d,e,0.02*s,{seg:8});if(tool==="grip"){const w=V.norm(V.sub(e,d));for(const k of [-1,1])t.rod(e,V.add(e,V.add(V.mul(w,0.09*s),[k*0.03*s,0,0])),0.009*s,{seg:5})}cable(t,[V.add(a,[0,0.05*s,-0.08*s]),V.add(b,[0,0.11*s,-0.07*s]),V.add(V.mix(b,c,0.55),[0,0.11*s,0]),V.add(c,[0,0.09*s,0]),V.add(V.mix(c,d,0.6),[0,0.08*s,0]),d],cord,0.011*s)};
+// Letters of glass tube.
+const tubes=(t,s,x,y,z,size,hex,{r=size*0.045}={})=>{const L=require("./pictures.cjs").strokes(s),k=size/6,wide=(s.length*5.6-1.6)*k;t.as("light",hex);for(const [i,P] of L)if(P.length>1)t.tube(P.map(([a,b])=>[x-wide/2+(i*5.6+a)*k,y+size/2-b*k,z]),r,{seg:5});t.as("plain",N.INK);for(let i=0;i<s.length;i+=max(1,s.length-1))t.rod([x-wide/2+(i*5.6+2)*k,y,z-0.05],[x-wide/2+(i*5.6+2)*k,y,z-0.004],0.006,{seg:5})};
+const vent=(t,x,y,z,w,h,n,hex=N.ASH)=>{t.as("plain",N.INK).box(x,y,z,w,h,0.012,{r:0});t.as("metal",hex);for(let i=0;i<n;i++)t.at(x,y-h/2+(i+0.5)*h/n,z+0.014,{pitch:32},q=>q.box(0,0,0,w-0.03,h/n*0.62,0.008,{r:0}))};
+module.exports={N,cut,ribbon,line,plate,trace,cable,loom,holo,decal,wrap,cracks,girth,crystals,robot,tubes,vent,leaf};

@@ -13,7 +13,6 @@ var mouths: Array[Vector3] = []
 var grilles := []
 var fans := []
 var indicators := []
-var lights := {}
 var emergency := false
 
 func _init(stage,venue):
@@ -24,41 +23,38 @@ func _init(stage,venue):
 		venue.slab(room[0],room[1],room[0]+room[2],room[1]+room[3],-4,"273749")
 	build_ring(venue)
 	build_duct(venue,plan.duct)
-	for lamp in s.find_children("*","OmniLight3D",true,false):
-		if lamp.position.y<8 and (lamp.position.y> -5 or lamp.position.y< -470):
-			lights[lamp] = [lamp.light_color,lamp.light_energy]
 
 func build_core(venue,h: Array):
-	# A recessed ladder behind a safety rail. The west side stays enclosed up to the roof.
+	# A recessed ladder behind a safety rail. It leads from the stores on 111 down
+	# to 110 and ends below the ceiling.
 	var x: float = h[0]+h[2]
 	var z: float = h[1]+h[3]/2
 	shaft = Vector3(x+0.12,0,z)
-	venue.slab(x,-4,-0.5,-1.5,0,"293746")
+	venue.slab(x,-4,-0.5,-2.1,0,"293746")
+	venue.slab(x,-2.1,-2.75,-1.5,0,"293746")
 	s.solid(Vector3(-2.1,2.77,-4),Vector3(2.4,0.8,0.16),DARK)
 	s.sign_at(s,"DEPOT    /    SCHACHT",Vector3(-2.1,2.73,-4.1),PI,0.16,AMBER)
-	s.sign_at(s,"↓    SCHACHT    110",Vector3(-2.12,1.8,-1.58),PI,0.15,AMBER)
-	s.solid(Vector3(-1,0.54,-2.16),Vector3(0.85,1.08,1.14),STEEL)
-	s.block(s,Vector3(-1,0.7,-2.16),Vector3(0.88,0.12,1.16),STRIPE)
-	s.solid(Vector3(x-2.52,3.39,z),Vector3(1.96,15,h[3]),DARK)
+	s.sign_at(s,"↓    SCHACHT    110",Vector3(-1.85,1.8,-2.18),PI,0.15,AMBER)
+	s.things.stand("crate_art",Vector3(-1,0,-2.76),Vector3(0.85,1.08,1.14),90,s.Furniture.PLAIN,Vector3(0.97,0.96,0.74))
+	s.solid(Vector3(x-2.52,-0.365,z),Vector3(1.96,7.49,h[3]),DARK)
 	for side in [-1,1]:
-		s.solid(Vector3(x-0.8,3.39,z+side*0.945),Vector3(1.62,15,0.11),STEEL)
-		s.block(s,Vector3(x-1.36,3.16,z+side*0.36),Vector3(0.09,14.22,0.09),AMBER)
-	for j in 43:
+		s.solid(Vector3(x-0.8,-0.365,z+side*0.945),Vector3(1.62,7.49,0.11),STEEL)
+		s.block(s,Vector3(x-1.36,-0.8,z+side*0.36),Vector3(0.09,6.3,0.09),AMBER)
+	for j in 19:
 		s.block(s,Vector3(x-1.34,-3.84+j*0.33,z),Vector3(0.1,0.048,0.74),STEEL)
 	s.solid(Vector3(x-0.75,-4.04,z),Vector3(1.6,0.14,2),DARK)
-	s.solid(Vector3(x-0.75,10.82,z),Vector3(1.6,0.16,2),DARK)
-	for level in [-4,0,4,8]:
-		var label := "DACH" if level==8 else str(111+level/4)
+	s.solid(Vector3(x-0.75,3.3,z),Vector3(1.6,0.16,2),DARK)
+	for level in [-4,0]:
 		var base := Vector3(x,level,z)
 		for side in [-1,1]:
 			s.block(s,base+Vector3(0.06,1.19,side*0.88),Vector3(0.085,2.38,0.06),AMBER,true)
 		s.solid(base+Vector3(0,0.83,0),Vector3(0.1,0.1,1.84),STRIPE)
 		s.solid(base+Vector3(0,2.58,0),Vector3(0.15,0.54,1.92),DARK)
-		s.sign_at(s,"M    /    "+label,base+Vector3(0.09,2.56,0),PI/2,0.21,AMBER)
+		s.sign_at(s,"M    /    %d"%(111+level/4),base+Vector3(0.09,2.56,0),PI/2,0.21,AMBER)
 		s.light(base+Vector3(0.48,2.13,0),AMBER,1.6,4)
 		s.light(base+Vector3(-0.72,2.64,0),CYAN,0.65,2.8)
-		if level<8:
-			s.solid(base+Vector3(0,3.42,0),Vector3(0.12,1.16,2),STEEL)
+		var above := 4.0 if level<0 else 3.38
+		s.solid(base+Vector3(0,(above+2.84)/2,0),Vector3(0.12,above-2.84,2),STEEL)
 
 func build_ring(venue):
 	venue.slab(28.75,-15.5,31.75,-7.5,-4,"273749")
@@ -98,10 +94,10 @@ func build_ring(venue):
 		lamp(pos)
 	for x in [-2.7,-1.6,3.2,4.3]:
 		var front := 6.42 if x>0 else 5.2
-		s.solid(Vector3(x,-2.72,(8+front)/2),Vector3(1,2.56,8-front),DARK)
-		for j in 6:
-			s.block(s,Vector3(x,-3.62+j*0.36,front-0.03),Vector3(0.85,0.28,0.08),STEEL)
-			s.block(s,Vector3(x-0.29,-3.62+j*0.36,front-0.08),Vector3(0.12,0.035,0.04),CYAN,true)
+		s.things.hull(Vector3(x,-2.72,(8+front)/2),Vector3(1,2.56,8-front))
+		s.things.put("battery_rack",Vector3(x,-4,front+0.8),180)
+		if x<0:
+			s.things.put("battery_rack",Vector3(x,-4,7.36),180,s.Furniture.PLAIN,Vector3(1,1,0.78))
 	switch_at = Vector3(0.8,-2.57,8.18)
 	s.solid(switch_at,Vector3(1.78,1.82,0.36),DARK)
 	indicators.append(s.block(s,switch_at+Vector3(0,0,-0.2),Vector3(1.46,0.13,0.05),CYAN,true))
@@ -109,11 +105,7 @@ func build_ring(venue):
 	s.sign_at(s,"NETZTRENNER",switch_at+Vector3(0,-0.4,-0.2),PI,0.13,AMBER)
 	switch_at.z -= 0.26
 	for x in [0,1.1,2.2,3.3,4.4]:
-		var tank := Vector3(x,-2.74,-2.72)
-		s.solid(tank,Vector3(0.98,2.52,1.18),"7d3942")
-		for height in [-0.88,0.7]:
-			s.block(s,tank+Vector3.UP*height,Vector3(1.02,0.13,1.2),DARK)
-		s.sign_at(s,"SF  /  04",tank+Vector3.BACK*0.61,0,0.13)
+		s.things.stand("gas_bottles",Vector3(x,-4,-2.72),Vector3(0.98,2.52,1.18))
 	s.sign_at(s,"←   USV",Vector3(3.57,-2.3,2.41),PI,0.2,AMBER)
 	s.sign_at(s,"RING   ↑   KLIMA",Vector3(7.67,-2.27,-0.5),-PI/2,0.16,CYAN)
 	s.sign_at(s,"KLIMA   →",Vector3(6.8,-2.22,-18.92),0,0.18,CYAN)
@@ -125,13 +117,12 @@ func build_ring(venue):
 	for x in [27.5,29.5]:
 		s.solid(Vector3(x,-3.7,13.43),Vector3(1.65,0.6,1.45),DARK)
 		s.block(s,Vector3(x,-3.37,13.43),Vector3(1.34,0.06,1.12),CYAN,true)
-		s.block(s,Vector3(x,-3.14,13.43),Vector3(0.56,0.46,0.79),STEEL)
-		for side in [-1,1]:
-			s.block(s,Vector3(x+0.48*side,-3.11,13.43),Vector3(0.42,0.13,0.59),DARK)
+		s.things.put("stripes",Vector3(x,-3.7,12.7),180)
+		s.things.put("tool_cart" if x<28 else "cases_low",Vector3(x,-3.34,13.43),0,s.Furniture.PLAIN,Vector3.ONE*0.62)
 
 func lamp(pos: Vector3):
 	s.light(pos,CYAN,1.75,5.8)
-	indicators.append(s.block(s,pos+Vector3.UP*0.48,Vector3(0.82,0.05,0.18),CYAN,true))
+	s.block(s,pos+Vector3.UP*0.48,Vector3(0.82,0.05,0.18),CYAN,true)
 
 func build_duct(venue,ends: Array):
 	var z: float = ends[0][1]
@@ -175,9 +166,7 @@ func build_duct(venue,ends: Array):
 	for side in [-1,1]:
 		s.sign_at(s,"KLIMATECHNIK    /    07",Vector3(35.36,-1.34,-15.5+side*0.08),0 if side==1 else PI,0.25,CYAN)
 	for z_pos in [-9,-13.6]:
-		s.solid(Vector3(37.8,-2.63,z_pos),Vector3(1.55,2.74,2.42),DARK)
-		for j in 10:
-			s.block(s,Vector3(37,-3.69+j*0.24,z_pos),Vector3(0.09,0.09,2.19),STEEL)
+		s.things.stand("climate_unit",Vector3(37.8,-4,z_pos),Vector3(1.55,2.74,2.42),-90)
 
 func update(world: Dictionary):
 	for bar in grilles:
@@ -189,8 +178,5 @@ func update(world: Dictionary):
 	if emergency==(world.blackout>0):
 		return
 	emergency = world.blackout>0
-	for lamp_node in lights:
-		lamp_node.light_color = Color(AMBER) if emergency else lights[lamp_node][0]
-		lamp_node.light_energy = lights[lamp_node][1]*(0.48 if emergency else 1.0)
 	for strip in indicators:
 		strip.material_override = s.paint(AMBER if emergency else CYAN,true)

@@ -52,15 +52,11 @@ func eye(id := 1) -> Vector3:
 
 # The team stands still six metres east of the runner.
 func deploy(gap := 6.0):
-	var m = game.mission
-	var t = m.state.team
-	m.state.alarm = true
-	m.state.alert = 4
-	t.eta = 0.0
-	t.at = m.response.beat.get_closest_offset(HALL+Vector3.RIGHT*gap)
-	t.yaw = PI/2
-	for i in 2:
-		t.crew[i].d = t.at-i*m.response.SPACING
+	var w = game.mission.state
+	w.alarm = true
+	w.alert = 4
+	w.docks_shut = 999.0
+	game.mission.response.place(w,HALL+Vector3.RIGHT*gap,PI/2)
 
 func nearest() -> int:
 	var m = game.mission
@@ -132,29 +128,29 @@ func trigger():
 	await ticks(30)
 	w.pull(true)
 	await ticks(1)
-	verify(w.rounds==Weapon.MAGAZINE-1,"drawn weapon fires with the click")
+	verify(w.rounds==Balance.gun_rounds-1,"drawn weapon fires with the click")
 	verify(w.hot() and w.drawn(),"trigger keeps the runner from sprinting")
 	await ticks(59)
-	verify(absi(Weapon.MAGAZINE-w.rounds-int(Combat.RATE))<=1,"twelve rounds per second, %d fired"%(Weapon.MAGAZINE-w.rounds))
+	verify(absi(Balance.gun_rounds-w.rounds-int(Balance.gun_rate))<=1,"twelve rounds per second, %d fired"%(Balance.gun_rounds-w.rounds))
 	verify(game.mission.state.alarm and game.mission.state.alert==before+4,"live fire raises the alarm once")
 	await ticks(105)
 	verify(w.rounds==0 and w.reload>0,"empty magazine reloads on its own")
-	await ticks(int((Weapon.RELOAD+Weapon.CHAMBER)*60)+8)
-	verify(w.rounds>0 and w.rounds<Weapon.MAGAZINE,"held trigger continues after the reload")
+	await ticks(int((Balance.gun_reload+Weapon.CHAMBER)*60)+8)
+	verify(w.rounds>0 and w.rounds<Balance.gun_rounds,"held trigger continues after the reload")
 	w.pull(false)
 	await ticks(4)
 	w.fill(game)
-	verify(w.reload>0 and w.reload<=Weapon.RELOAD,"quicker with a round in the chamber")
+	verify(w.reload>0 and w.reload<=Balance.gun_reload,"quicker with a round in the chamber")
 	w.pull(true)
 	w.pull(false)
 	await ticks(20)
-	verify(w.reload>0 and w.rounds<Weapon.MAGAZINE,"no shot during the reload")
+	verify(w.reload>0 and w.rounds<Balance.gun_rounds,"no shot during the reload")
 	await ticks(90)
-	verify(w.rounds==Weapon.MAGAZINE,"full again")
+	verify(w.rounds==Balance.gun_rounds,"full again")
 	game.mission.state.carrier = 1
 	w.pull(true)
 	await ticks(20)
-	verify(w.rounds==Weapon.MAGAZINE and w.ready==0 and not w.held,"the case needs both hands")
+	verify(w.rounds==Balance.gun_rounds and w.ready==0 and not w.held,"the case needs both hands")
 	game.mission.state.carrier = 0
 
 func recoil():
@@ -203,12 +199,12 @@ func rules():
 	deploy()
 	var i := nearest()
 	var at: Vector3 = m.response.position(w,i)
-	var body := Combat.direction(sight(eye(),at+Vector3.UP*1.2))
-	var head := Combat.direction(sight(eye(),at+Vector3.UP*1.66))
+	var body := Combat.direction(sight(eye(),at+Size.UP*1.2))
+	var head := Combat.direction(sight(eye(),at+Size.UP*1.66))
 	t.aim = 1.0
 	var hit: Dictionary = m.combat.shoot(m,1,true,eye(),body)
 	verify(hit.kind=="guard" and hit.index==i and not hit.head and not hit.out,"body hit")
-	verify(is_equal_approx(t.crew[i].health,m.response.HEALTH-Combat.DAMAGE) and t.aim<1.0,"bullet hurts and spoils the aim")
+	verify(is_equal_approx(t.crew[i].health,m.response.health(m)-Balance.gun_damage) and t.aim<1.0,"bullet hurts and spoils the aim")
 	hit = m.combat.shoot(m,1,true,eye(),head)
 	verify(hit.head and not hit.out,"headshot")
 	hit = m.combat.shoot(m,1,true,eye(),head)
@@ -217,20 +213,19 @@ func rules():
 	# Out of the first guard's sight, gunfire brings the other one closer.
 	t.edge = 0.0
 	t.target = 0
-	t.goal = -1.0
 	m.combat.quota.clear()
 	r.body.position = Vector3(10.5,0,8.4)
 	m.combat.shoot(m,1,true,eye(),Vector3.UP)
-	verify(t.edge>0 and t.goal>=0 and absf(t.goal-m.response.beat.get_closest_offset(r.body.position))<0.1,"team looks for the shooter")
+	m.response.step(m,0.1)
+	verify(t.edge>0 and t.hunt and m.response.plan[0].distance_to(r.body.position)<0.1,"team looks for the shooter")
 	# The drone of the collection.
 	r.body.position = Vector3(27,-4,8.5)
 	m.combat.quota.clear()
 	var beam := Combat.direction(sight(eye(),m.venue.bot))
 	hit = m.combat.shoot(m,1,true,eye(),beam)
-	verify(hit.kind=="drone" and not w.destroyed,"drone takes a hit")
-	m.combat.shoot(m,1,true,eye(),beam)
+	verify(hit.kind=="drone" and hit.head and not w.drones[0].out,"drone takes a hit in its sensor")
 	hit = m.combat.shoot(m,1,true,eye(),beam)
-	verify(hit.out and w.destroyed,"drone falls after three")
+	verify(hit.out and w.drones[0].out,"drone falls after two")
 	hit = m.combat.shoot(m,1,true,eye(),beam)
 	verify(hit.kind=="wall","wreck no longer stops bullets")
 
@@ -243,12 +238,12 @@ func limits():
 	await ticks(2)
 	deploy()
 	var i := nearest()
-	var chest: Vector3 = m.response.position(w,i)+Vector3.UP*1.2
+	var chest: Vector3 = m.response.position(w,i)+Size.UP*1.2
 	var count := 0
 	for bullet in 30:
 		count += int(not m.combat.shoot(m,1,true,eye(),Vector3.UP).is_empty())
 	verify(count==int(Combat.BURST),"host accepts at most %d rounds at once"%count)
-	m.combat.step(1.0)
+	m.combat.step(m,1.0)
 	verify(m.combat.quota[1]<=Combat.BURST,"quota has a ceiling")
 	# Slightly off target: the claim of the client decides, within reason.
 	var aim := sight(eye(),chest)
@@ -267,7 +262,7 @@ func limits():
 	# A muzzle far away from the own body is not accepted.
 	m.combat.quota.clear()
 	m.combat.answer(m,1,true,chest+Vector3.LEFT*0.8,Vector3.RIGHT,i*2)
-	verify(is_equal_approx(w.team.crew[i].health,m.response.HEALTH-Combat.DAMAGE),"muzzle must be near the runner")
+	verify(is_equal_approx(w.team.crew[i].health,m.response.health(m)-Balance.gun_damage),"muzzle must be near the runner")
 	w.people[1].down = 5.0
 	verify(m.combat.shoot(m,1,true,eye(),Vector3.UP).is_empty(),"nobody shoots from the ground")
 
@@ -280,12 +275,13 @@ func practice():
 	var w = m.state
 	var t = w.team
 	verify(m.response.practice and m.response.on_site(w) and m.gala.count==0,"practice with guards and without guests")
+	verify(not m.staff.actors[0].visible and not m.state.drones.has(m.staff.FIRST) and not m.quartet.playing(w),"without waiters and music as well")
 	verify(game.runners[1].body.position.distance_to(m.response.RANGE)<0.1,"practice starts in the gallery")
 	for i in 2:
 		m.response.wound(m,1,i,999)
 	verify(t.crew.all(func(g): return g.out) and w.alert==4 and w.hurt.is_empty(),"no consequences in practice")
 	await ticks(int(m.response.REVIVE*60)+10)
-	verify(t.crew.all(func(g): return not g.out and g.health==m.response.HEALTH),"guards get up again")
+	verify(t.crew.all(func(g): return not g.out and g.health==m.response.health(m)),"guards get up again")
 	m.rescue.hit(m,1,"Test")
 	m.rescue.hit(m,1,"Test")
 	verify(w.people[1].down==0 and w.people[1].injury==0,"runner is not hurt either")
@@ -306,7 +302,7 @@ func duel(hosting: bool):
 		w.team.crew[0].stun = 0.0
 		verify(await wait_for(func(): return game.runners[other].armed and game.runners[other].live,8),"host sees the drawn weapon")
 		verify(game.runners[other].figure.gun.visible or await wait_for(func(): return game.runners[other].figure.gun.visible,2),"weapon in the hands of the partner")
-		verify(await wait_for(func(): return w.team.crew.any(func(g): return g.health<m.response.HEALTH),8),"client hits a guard")
+		verify(await wait_for(func(): return w.team.crew.any(func(g): return g.health<m.response.health(m)),8),"client hits a guard")
 		verify(await wait_for(func(): return w.team.crew.any(func(g): return g.out),8),"client puts a guard out")
 		verify(w.alert==6 and w.hurt.size()==1,"consequences on the host")
 		await create_timer(1.2).timeout
@@ -327,7 +323,7 @@ func duel(hosting: bool):
 		while Time.get_ticks_msec()-start<6000 and not m.state.team.crew.any(func(g): return g.out):
 			for i in 2:
 				if m.response.able(m.state,i):
-					game.look = sight(game.cam.position,m.response.shown(m.state,i)+Vector3.UP*1.2)
+					game.look = sight(game.cam.position,m.response.shown(m.state,i)+Size.UP*1.2)
 					break
 			await process_frame
 			if first<0 and game.ui.reticle.mark<0.2:
@@ -337,5 +333,5 @@ func duel(hosting: bool):
 		verify(first>=0 and first<150,"hit confirmed after %d ms"%first)
 		verify(m.state.team.crew.any(func(g): return g.out),"client sees the guard go down")
 		verify(game.ui.reticle.grade==2 or await wait_for(func(): return game.ui.reticle.grade==2,2),"marker for a guard out of action")
-		verify(weapon.rounds<Weapon.MAGAZINE and weapon.rounds>0,"rounds are counted on the client")
+		verify(weapon.rounds<Balance.gun_rounds and weapon.rounds>0,"rounds are counted on the client")
 		await create_timer(0.3).timeout

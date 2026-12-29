@@ -1,0 +1,38 @@
+FEUERPROBE
+==========
+
+So geht es los
+1. Die ZIP-Datei ganz entpacken. Alle Dateien müssen zusammen in einem
+   Ordner bleiben.
+2. Steam starten und anmelden. Nur wer allein oder im LAN spielt, braucht
+   kein Steam.
+3. Feuerprobe.exe starten und "Über Steam spielen" wählen.
+
+Selbst eine Runde öffnen
+- Den Einstieg wählen und "Runde hosten" drücken.
+- Esc drücken. Rechts stehen die Freunde, die gerade online sind. Ein Klick
+  lädt sie ein. Darüber steht der Code der Runde zum Weitergeben.
+
+Bei jemandem mitspielen
+- Runden von Freunden und Einladungen erscheinen von selbst auf der Seite.
+  Ein Klick genügt.
+- Oder den Code des Hosts eintippen und "Beitreten" drücken.
+
+Gut zu wissen
+- Alle brauchen dieselbe Fassung des Spiels, also dieselbe ZIP-Datei.
+- In der Freundesliste steht "Spacewar". So heißt die Kennung, die Valve zum
+  Testen bereitstellt.
+- Eine Einladung im Steam-Chat erst annehmen, wenn das Spiel läuft und
+  "Über Steam spielen" offen war. Sonst startet Steam ein anderes Spiel.
+- Beim ersten Start warnt Windows vielleicht vor einer unbekannten App, weil
+  die EXE nicht signiert ist. Startet sie nur, wenn die ZIP-Datei direkt von
+  uns kommt.
+- Steam während der Runde offen lassen. Wer es beendet, schließt damit auch
+  das Spiel.
+- Schließt sich das Spiel auf AMD-Prozessorgrafik gleich nach dem Start, dann
+  noch einmal öffnen.
+
+Tasten
+WASD Laufen, Shift Sprint, Strg Schleichen, Leertaste Springen
+Linke Maustaste Feuern, rechte Zielen, X Modus, E Bedienen, F Tür
+V Ansicht, B Schulter, Tab Details, Esc Menü

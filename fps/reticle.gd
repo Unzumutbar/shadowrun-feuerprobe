@@ -1,7 +1,8 @@
 extends Control
 
-# Crosshair, hit markers, ammunition and the red edge after a hit. The gap of
-# the crosshair is the real spread of the next shot.
+# Crosshair, hit markers and the red edge after a hit. The gap of the crosshair
+# is the real spread of the next shot.
+const Balance = preload("res://balance.gd")
 const ICE := Color("79f6dc")
 const AMBER := Color("ffb35c")
 const RED := Color("ff5b4f")
@@ -14,11 +15,9 @@ var grade := 0 # 0 body, 1 head, 2 out of action
 var blows := [] # Direction in the world and age of hits against the player.
 var pain := 0.0
 var gap := 0.0
+var stop := Vector2.INF # Where something keeps the shot from its target.
 var drawn := [] # What the last drawing looked like.
-var written := -1
 var edge := TextureRect.new()
-var ammo := Label.new()
-var hint := Label.new()
 
 func _init():
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -41,20 +40,6 @@ func _init():
 	edge.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	edge.modulate = Color(RED,0)
 	add_child(edge)
-	for item in [ammo,hint]:
-		add_child(item)
-		item.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-		item.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		item.offset_left = -340
-		item.offset_right = -28
-		item.add_theme_constant_override("outline_size",6)
-	ammo.add_theme_font_size_override("font_size",40)
-	ammo.offset_top = -94
-	ammo.offset_bottom = -44
-	hint.add_theme_font_size_override("font_size",14)
-	hint.modulate = Color(1,1,1,0.75)
-	hint.offset_top = -44
-	hint.offset_bottom = -20
 
 func reset():
 	mark = 9.0
@@ -94,20 +79,15 @@ func _process(dt: float):
 	edge.modulate.a = lerpf(edge.modulate.a,clampf(maxf(hurt,pain*0.7),0,1),1-exp(-18*dt))
 	edge.visible = edge.modulate.a>0.01
 	var shown: bool = w.ready>0.05 and w.usable
-	ammo.visible = shown
-	hint.visible = shown
-	if shown:
-		if written!=int(w.live):
-			written = int(w.live)
-			ammo.add_theme_font_size_override("font_size",40 if w.live else 25)
-		ammo.text = "%d"%w.rounds if w.live else "IMPULS"
-		ammo.modulate = RED if w.live and w.rounds<=6 else (AMBER if w.live else ICE)
-		hint.text = ("SCHARF   ·   R Nachladen   ·   X Impuls" if w.reload<=0 else "Lädt nach …") if w.live else "Leise   ·   X Scharf"
 	# Most frames look like the one before. Only draw again for a difference.
+	stop = Vector2.INF
 	if game.connected:
 		gap = snappedf(opening(),0.2)
+		var snag: Vector3 = game.view.snag
+		if shown and snag.is_finite() and not game.cam.is_position_behind(snag):
+			stop = game.cam.unproject_position(snag).snappedf(0.5)
 	var busy: bool = mark<0.6 or not blows.is_empty()
-	var state := [busy,size,game.connected,game.mission.training,w.usable,w.live,w.ready<0.4,snappedf(w.focus,0.01),gap]
+	var state := [busy,size,game.connected,game.connected and game.mission.state.done,game.mission.training,w.usable,w.live,w.ready<0.4,snappedf(w.focus,0.01),gap,stop,w.grip,-1.0 if w.live else snappedf(w.cells,0.05),w.starved>0]
 	if busy or state!=drawn:
 		drawn = state
 		queue_redraw()
@@ -115,14 +95,33 @@ func _process(dt: float):
 # Distance of the four lines from the centre, for the spread of the next shot.
 func opening() -> float:
 	var r: Dictionary = game.runners[game.multiplayer.get_unique_id()]
-	return tan(game.weapon.spread(r,game.view.pace))*size.y*0.5/tan(deg_to_rad(game.cam.fov*0.5))+3.0
+	var angle: float = game.weapon.spread(r,game.view.pace)*game.view.closeness(game.cam)
+	return tan(angle)*size.y*0.5/tan(deg_to_rad(game.cam.fov*0.5))+3.0
 
 func bar(from: Vector2,to: Vector2,tint: Color,wide := 2.0):
 	draw_line(from,to,Color(DARK,DARK.a*tint.a),wide+2.0,true)
 	draw_line(from,to,tint,wide,true)
 
+# Charges for the pulse, as long as one is missing, and whether it would get
+# there at all.
+func charge(center: Vector2,w):
+	var many := ceili(Balance.pulse_cells)
+	if w.cells<Balance.pulse_cells:
+		for i in many:
+			var from := center+Vector2((i-many*0.5)*13+1.5,34)
+			var share := clampf(w.cells-i,0,1)
+			var tint: Color = (RED if w.starved>0 else AMBER) if w.cells<1 else ICE
+			bar(from,from+Vector2(10,0),Color(1,1,1,0.22),3.0)
+			if share>0:
+				draw_line(from,from+Vector2(10*share,0),Color(tint,1.0 if share>=1 else 0.6),3.0)
+	if w.grip<0:
+		var face: Font = game.ui.hud.face
+		var at := center+Vector2(-60,58)
+		draw_string_outline(face,at,"zu weit",HORIZONTAL_ALIGNMENT_CENTER,120,15,5,DARK)
+		draw_string(face,at,"zu weit",HORIZONTAL_ALIGNMENT_CENTER,120,15,AMBER)
+
 func _draw():
-	if game==null or not game.connected:
+	if game==null or not game.connected or game.mission.state.done:
 		return
 	var center := size*0.5
 	var w = game.weapon
@@ -130,16 +129,26 @@ func _draw():
 	if game.mission.training or w.ready<0.4 or not w.usable:
 		draw_circle(center,3.4,DARK,true,-1.0,true)
 		draw_circle(center,2.0,Color(1,1,1,0.9),true,-1.0,true)
+	elif stop.is_finite():
+		# The shot ends here, not at the target in the middle.
+		draw_arc(center,9,0,TAU,32,Color(RED,0.45),1.4,true)
+		draw_circle(center,1.7,Color(RED,0.7),true,-1.0,true)
+		for way in [Vector2(1,1),Vector2(1,-1)]:
+			bar(stop-way*6,stop+way*6,RED,2.4)
 	elif w.focus>0.6:
-		tint = AMBER if w.live else ICE
+		tint = AMBER if w.live else (Color(1,1,1,0.45) if w.grip<0 else ICE)
 		draw_circle(center,2.3,tint,true,-1.0,true)
 		draw_arc(center,13,0,TAU,40,Color(tint,0.55),1.4,true)
 	else:
 		var reach := 8.0 if w.live else 5.0
-		var faint := Color(1,1,1,1-w.focus)
+		var faint := Color([Color.WHITE,ICE,Color(1,1,1,0.45)][w.grip],1-w.focus)
+		if w.grip<0:
+			faint.a *= 0.45
 		draw_circle(center,1.7,faint,true,-1.0,true)
 		for way in [Vector2.UP,Vector2.DOWN,Vector2.LEFT,Vector2.RIGHT]:
 			bar(center+way*gap,center+way*(gap+reach),faint)
+	if w.usable and not w.live and w.ready>=0.4 and not game.mission.training:
+		charge(center,w)
 	if mark<FADE+0.1*grade:
 		var u := mark/(FADE+0.1*grade)
 		var colour: Color = [Color.WHITE,Color("ffd36b"),RED][grade]
@@ -148,7 +157,7 @@ func _draw():
 		for way in [Vector2(1,1),Vector2(1,-1),Vector2(-1,1),Vector2(-1,-1)]:
 			bar(center+way*spread,center+way*(spread+6.0+2.0*grade),colour,2.0+0.5*grade)
 	for b in blows:
-		var delta: Vector3 = b[0]-game.cam.position
+		var delta: Vector3 = b[0]-game.view.eye
 		var angle: float = atan2(delta.x,-delta.z)+game.look.x-PI/2
 		var colour := Color(RED,1-b[1]/ACHE)
 		draw_arc(center,118,angle-0.33,angle+0.33,18,Color(DARK,colour.a*0.6),11,true)

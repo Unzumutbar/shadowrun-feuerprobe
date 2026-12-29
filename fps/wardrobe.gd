@@ -1,7 +1,10 @@
 extends RefCounted
 
+const Balance = preload("res://balance.gd")
+const Size = preload("res://size.gd")
+const Senses = preload("res://senses.gd")
 const NAMES := ["Runner","Service","Technik","Gast"]
-const COLORS := ["101b2c","d5e0dc","d48839","762c56"]
+const COLORS := ["243349","d5e0dc","d48839","762c56"]
 const CHANGE := 2.0
 const CYCLE := 12.0
 const KEYS := {"bluff":1,"divert":2,"next_stop":3}
@@ -18,7 +21,7 @@ func _init(s,venue,y: float,w: Dictionary):
 		var side := Vector3.FORWARD.rotated(Vector3.UP,spec[2])
 		var panel := at+Vector3.UP*1.52
 		lockers.append(panel)
-		var observer = venue.figure(spec[1],"32556b",0)
+		var observer = venue.person("service_a" if attendants.is_empty() else "service_b",spec[1],0,"front")
 		attendants.append(observer)
 		s.block(s,panel+side*0.05,Vector3(0.74,0.66,0.05),s.INK)
 		s.sign_at(s,"GARDEROBE",panel+side*0.016,spec[2],0.085,s.PAPER)
@@ -52,10 +55,11 @@ func facing(w: Dictionary,index: int) -> float:
 	return atan2(-delta.x,-delta.z)+turn*PI
 
 func watched(m,index: int,pos: Vector3) -> bool:
-	var eye: Vector3 = attendants[index].position+Vector3.UP*1.6
-	var target := pos+Vector3.UP*1.28
+	var eye: Vector3 = attendants[index].position+Size.UP*1.6
+	var target := pos+Size.UP*1.28
 	var forward := Vector3.FORWARD.rotated(Vector3.UP,facing(m.state,index))
-	return forward.dot(eye.direction_to(target))>0.42 and m.visible_between(eye,target)
+	# In a dark room an attendant only notices somebody close by.
+	return eye.distance_to(target)<Senses.reach(Balance.sight_staff,m.lights.level(m.state,pos)) and forward.dot(eye.direction_to(target))>0.42 and m.seen_between(eye,target)
 
 func find_locker(m,id: int,aim: Vector2) -> int:
 	for i in lockers.size():
@@ -114,7 +118,7 @@ func step(m,dt: float):
 			stop(m,id,"Garderobe verlassen. Kleidung unverändert.")
 		elif watched(m,p.locker,pos):
 			stop(m,id,"Beim Umziehen gesehen. Abgebrochen · +1 Alert")
-			m.escalate(1)
+			m.escalate(1,pos)
 		else:
 			p.changing = maxf(0,p.changing-dt)
 			if p.changing==0:
@@ -132,20 +136,22 @@ func draw(m):
 			continue
 		var figure: Node3D = m.game.runners[id].figure
 		var outfit: int = m.state.people[id].outfit
-		if figure and figure.get_meta("outfit",-1)!=outfit:
-			figure.dress(COLORS[outfit])
+		figure.wear(figure.HULLS[m.state.people[id].get("role",0)])
+		if figure.get_meta("outfit",0)!=outfit:
+			figure.dress(COLORS[outfit] if outfit>0 else "")
 			figure.set_meta("outfit",outfit)
 
 func hud(m,ui,id: int,action: String):
 	var p: Dictionary = m.state.people[id]
 	if p.changing>0:
-		ui.prompt.text = "Stillhalten   ·   %.1f s   ·   3   Abbrechen"%p.changing
-		ui.dialogue.visible = true
-		ui.dialogue.text = "Umziehen    /    "+NAMES[p.next_outfit]
+		ui.progress("Umziehen · "+NAMES[p.next_outfit],p.changing,-1.0,"Stillhalten · 3 Abbrechen")
 	elif action=="wardrobe":
-		var index := find_locker(m,id,m.game.look)
+		var index := find_locker(m,id,m.game.gaze)
 		var seen := index>=0 and watched(m,index,m.game.runners[id].body.position)
-		ui.prompt.text = "E   Garderobe    /    "+("Beobachtet" if seen else "Unbeobachtet")
 		if p.choice==action:
-			ui.dialogue.visible = true
-			ui.dialogue.text = "2 s stillhalten    ·    1   Service    ·    2   Technik    ·    4   Gast    ·    3   Zurück\n"+("Passender Nachweis vorhanden" if proof(m.state,p) else "Nachweis für "+NAMES[p.outfit]+"    /    "+missing(p) if p.outfit!=0 else "Kleidung und Nachweis müssen zusammenpassen.")
+			var line := "Kleidung und Nachweis müssen zusammenpassen."
+			if p.outfit!=0:
+				line = "Passender Nachweis vorhanden." if proof(m.state,p) else "Nachweis für %s: %s"%[NAMES[p.outfit],missing(p)]
+			ui.ask("GARDEROBE",("Du wirst beobachtet. " if seen else "")+"2 s stillhalten. "+line,[["1","Service"],["2","Technik"],["4","Gast"],["3","Zurück"]])
+		else:
+			ui.hint("Garderobe","E","Beobachtet" if seen else "Unbeobachtet",Vector3.INF,ui.WATCH if seen else ui.CALM)

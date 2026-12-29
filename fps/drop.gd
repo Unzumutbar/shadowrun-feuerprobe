@@ -1,6 +1,8 @@
 extends RefCounted
 
+const Size = preload("res://size.gd")
 const Roof = preload("res://roof.gd")
+const Posture = preload("res://posture.gd")
 const H = Roof.H
 const FALL := ["free","glide"]
 const DESCENT := ["rope","ladder"]
@@ -20,6 +22,7 @@ func add(id: int, p: Dictionary):
 	p.merge({phase="",landing="",hold=0.0})
 	var r: Dictionary = game.runners[id]
 	r.rig = roof.canopy(r.body)
+	r.rig.scale = Vector3.ONE*Size.K
 	air[id] = {elapsed=0.0,from=Vector3.ZERO,to=Vector3.ZERO,speed=Vector3.ZERO}
 	if enabled:
 		prepare(id,p)
@@ -44,6 +47,10 @@ func prepare(id: int, p: Dictionary):
 	p.landing = ""
 	air[id].elapsed = 0.0
 	air[id].speed = Vector3(0,-6,-5)
+
+# Does the space bar belong to the parachute?
+func ready(id: int) -> bool:
+	return game.mission.state.people.get(id,{}).get("phase","") in ["ready","free","glide"]
 
 func action(id: int, p: Dictionary, key: String) -> bool:
 	var r: Dictionary = game.runners[id]
@@ -110,11 +117,11 @@ func safe_point(id: int) -> Vector3:
 			return place
 	return roof.target
 
-func catch_runner(p: Dictionary):
+func catch_runner(p: Dictionary,pos: Vector3):
 	p.phase = "edge"
 	p.landing = "Sicherungsleine gespannt"
 	if not practice:
-		game.mission.escalate(1)
+		game.mission.escalate(1,pos)
 
 func land(id: int,p: Dictionary,r: Dictionary):
 	var pos: Vector3 = r.body.position
@@ -124,7 +131,7 @@ func land(id: int,p: Dictionary,r: Dictionary):
 	if not margin.has_point(xy) or not free_spot(id,pos):
 		# Safety line catches misses at parapet height, clear of the facade.
 		r.body.position.y = H+1.65
-		catch_runner(p)
+		catch_runner(p,pos)
 		return
 	r.body.position = pos
 	r.body.velocity = Vector3.ZERO
@@ -134,7 +141,7 @@ func land(id: int,p: Dictionary,r: Dictionary):
 		p.hold = 1.4
 		p.landing = "Harte Landung"
 		if not practice:
-			game.mission.escalate(1)
+			game.mission.escalate(1,pos)
 	else:
 		p.landing = "Präzisionslandung" if roof.zone.has_point(xy) else "Neben der Markierung"
 	game.mission.notice(id,p.landing)
@@ -166,7 +173,7 @@ func flight(id: int, r: Dictionary, p: Dictionary, dt: float):
 	var dome := next.y<H+4.4 and roof.atrium.grow(0.45).has_point(xy)
 	var aerial := next.y<H+9.6 and xy.distance_to(Vector2(roof.mast.x,roof.mast.z))<1.6
 	if beyond or dome or aerial:
-		catch_runner(p)
+		catch_runner(p,body.position)
 		return
 	body.position = next
 	if body.position.y<=H:
@@ -226,45 +233,38 @@ func update(world: Dictionary):
 	for id in game.runners:
 		if world.people.has(id):
 			var p: Dictionary = world.people[id]
-			game.runners[id].rig.visible = p.phase=="glide" or (p.route=="basejump" and p.transit<7.2)
+			game.runners[id].rig.visible = p.phase=="glide" or (p.route=="basejump" and p.transit<Posture.OPEN)
 
 func hud(ui, id: int, p: Dictionary, pos: Vector3) -> bool:
 	if p.phase=="" and pos.y<H-0.1:
 		return false
 	var world: Dictionary = game.mission.state
-	var distance := Vector2(pos.x-roof.target.x,pos.z-roof.target.z).length()
-	var extra := "    /    R   Neustart" if practice else ""
-	var heading := wrapi(roundi(-game.look.x*4/PI),0,8)
-	var compass: String = ["N","NO","O","SO","S","SW","W","NW"][heading]
-	ui.status.text = "MERIDIAN SPIRE     /     DACH     •     %d Runner     •     Alert %d/6     •     Esc     /     Blick %s"%[game.runners.size(),world.alert,compass]
-	ui.task.visible = true
-	ui.readout.visible = true
-	ui.readout.modulate = Color.WHITE
-	ui.readout.text = "Wind WSW    /    %.1f m/s    •    H   Zielhilfe%s"%[world.get("wind_speed",wind.length()),extra]
-	ui.dialogue.visible = p.ttl>0
-	ui.dialogue.text = p.note
-	ui.prompt.text = ""
-	ui.task.text = "EINSTIEG    /    Wintergarten im Norden   %.1f m     ·     Leiter im Nordwesten   %.1f m"%[pos.distance_to(roof.hatch),pos.distance_to(roof.ladder)]
+	ui.fact(("Wind aus WSW · %.1f m/s"%world.get("wind_speed",wind.length())).replace(".",","))
+	ui.more("H Zielhilfe"+(" · R Neustart" if practice else ""))
+	ui.order(["DACH","Einstieg über den Wintergarten im Norden",roof.hatch,"Oder über die Leiter im Nordwesten."])
 	match p.phase:
 		"ready":
-			ui.task.text = "ANFLUG   /   Zielt auf die türkise Fläche der Ostterrasse. Jeder springt selbst."
-			ui.prompt.text = "Leertaste    Abspringen"
+			ui.order(["ANFLUG","Auf die türkise Fläche der Ostterrasse zielen",roof.target,"Jeder springt selbst."])
+			ui.hint("Abspringen","Leertaste")
 		"free","glide":
-			ui.task.text = "OSTDACH    /    Höhe %.1f m     ·     %.1f m zum Ziel    /    WASD   Steuern"%[maxf(0,pos.y-H),distance]
-			ui.prompt.text = "Leertaste   Schirm öffnen   /   Automatik bei 33 m" if p.phase=="free" else "Schirm offen    /    Umschalt   Bremsen"
+			ui.order(["ANFLUG","Mit WASD zur türkisen Fläche steuern",roof.target])
+			ui.fact("Höhe über dem Dach %d m"%Size.felt(maxf(0,pos.y-H)))
+			if p.phase=="free":
+				ui.hint("Schirm öffnen","Leertaste","Automatik bei 41 m")
+			else:
+				ui.hint("Bremsen","Umschalt","Schirm offen")
 		"edge":
-			ui.task.text = "FEHLANFLUG   /   Die Sicherungsleine hält."
-			ui.prompt.text = "E    Auf das Dach ziehen"
-		"winch": ui.prompt.text = "Rettungswinde läuft …"
-		"rope": ui.prompt.text = "Abseilen    /    Wintergarten 111"
-		"ladder": ui.prompt.text = "Abstieg    /    Terrasse 111"
+			ui.order(["FEHLANFLUG","Die Sicherungsleine hält"])
+			ui.hint("Auf das Dach ziehen")
+		"winch": ui.progress("Rettungswinde")
+		"rope": ui.progress("Abseilen in den Wintergarten")
+		"ladder": ui.progress("Abstieg zur Terrasse")
 		_:
 			if focus(pos)=="ladder":
-				ui.prompt.text = "E    Leiter zur Terrasse nehmen"
+				ui.hint("Leiter zur Terrasse nehmen")
 			elif focus(pos)=="hatch":
-				ui.prompt.text = "E    Klemmende Luke lösen"
-				if world.releasing:
-					ui.prompt.text = "Luke öffnet …" if world.lid<1 else "E    In den Wintergarten abseilen"
-	ui.task.reset_size()
-	ui.readout.reset_size()
+				if world.releasing and world.lid<1:
+					ui.hint("Luke öffnet sich","","",roof.hatch)
+				else:
+					ui.hint("In den Wintergarten abseilen" if world.releasing else "Klemmende Luke lösen")
 	return true

@@ -2,50 +2,27 @@ extends RefCounted
 
 # Hits, first aid and dragging. The host owns every timer and picks the
 # patient. Clients only send E, 1, 2 and 3 like in any other dialogue.
+const Balance = preload("res://balance.gd")
+const Size = preload("res://size.gd")
+const Motion = preload("res://motion.gd")
 const Item = preload("res://loadout.gd").Item
-const SOLO := 10.0
-const TEAM := 40.0
-const CARE := 4.0
-const GRACE := 4.0
-const LIMP := 4.0
 const REACH := 2.1
 const LEASH := 2.4
-const GAP := 0.86
-const RANGE := 18.0
+const GAP := 0.86*Size.K
 # People outside the crew share one register: guests 0–79, response team 100+.
 const GUARDS := 100
-var fallen := {}
 var labels := {}
 
 func _init(w: Dictionary):
 	w.hurt = {}
 
 func add(m,id: int):
-	m.state.people[id].merge({down=0.0,grace=0.0,recoil=0.0,hostile=0.0,aid=0,aid_time=0.0,drag=0})
-	build(id,m.game)
-
-func build(id: int,game):
-	var s = game.stage
-	var tint: String = game.TINTS[game.runners[id].slot]
-	var figure := Node3D.new()
-	s.add_child(figure)
-	for side in [-1,1]:
-		s.block(figure,Vector3(side*0.14,0.13,0.62),Vector3(0.19,0.21,0.83),s.INK)
-		s.block(figure,Vector3(side*0.33,0.11,-0.16),Vector3(0.13,0.17,0.57),s.STEEL)
-	s.block(figure,Vector3(0,0.17,-0.14),Vector3(0.45,0.29,0.73),s.INK)
-	s.block(figure,Vector3(0,0.17,-0.35),Vector3(0.46,0.30,0.05),tint,true)
-	s.block(figure,Vector3(0,0.17,-0.68),Vector3(0.28,0.28,0.31),s.STEEL)
-	s.block(figure,Vector3(0,0.32,-0.68),Vector3(0.27,0.03,0.069),tint,true)
-	figure.visible = false
-	fallen[id] = figure
+	m.state.people[id].merge({down=0.0,grace=0.0,recoil=0.0,cells=Balance.pulse_cells,hostile=0.0,aid=0,aid_time=0.0,drag=0})
 
 func remove(m,id: int):
 	for other in m.state.people.values():
 		if other.aid==id or other.drag==id:
 			release(other)
-	if fallen.has(id):
-		fallen[id].queue_free()
-		fallen.erase(id)
 
 func release(p: Dictionary):
 	p.aid = 0
@@ -76,8 +53,8 @@ func hit(m,id: int,line: String,from := Vector3.INF) -> bool:
 	if m.response.practice:
 		return true
 	if p.injury<=0:
-		p.injury = LIMP
-		m.notice(id,line+" · Bewegung für 4 s verlangsamt.")
+		p.injury = Balance.crew_limp
+		m.notice(id,line+" · Bewegung für %s s verlangsamt."%Balance.say(Balance.crew_limp))
 	else:
 		fall(m,id)
 	return true
@@ -94,7 +71,7 @@ func fall(m,id: int):
 	p.confirm = 0.0
 	p.choice = ""
 	p.dialog = false
-	p.down = TEAM
+	p.down = Balance.crew_down
 	if w.carrier==id:
 		m.put_down(m.game.runners[id].body.position)
 	for peer in w.people:
@@ -103,8 +80,8 @@ func fall(m,id: int):
 func recover(m,id: int,line: String):
 	var p: Dictionary = m.state.people[id]
 	p.down = 0.0
-	p.injury = LIMP*2
-	p.grace = GRACE
+	p.injury = Balance.crew_limp*2
+	p.grace = Balance.crew_grace
 	for other in m.state.people.values():
 		if other.aid==id or other.drag==id:
 			release(other)
@@ -120,10 +97,10 @@ func patient(m,id: int,aim: Vector2) -> int:
 	var w: Dictionary = m.state
 	for peer in m.game.runners:
 		var p: Dictionary = w.people[peer]
-		if peer!=id and p.down>0 and p.transit<=0 and p.vehicle=="" and m.nearby(id,m.game.runners[peer].body.position+Vector3.UP*0.4,REACH,aim):
+		if peer!=id and p.down>0 and p.transit<=0 and m.nearby(id,spot(m,peer,id)+Size.UP*0.4,REACH,aim):
 			return peer
 	for key in w.hurt:
-		if not w.hurt[key][1] and m.nearby(id,w.hurt[key][0]+Vector3.UP*0.4,REACH,aim):
+		if not w.hurt[key][1] and m.nearby(id,w.hurt[key][0]+Size.UP*0.4,REACH,aim):
 			return -key-1
 	return 0
 
@@ -153,7 +130,7 @@ func interact(m,id: int,action: String,here: String,aim: Vector2) -> bool:
 			m.notice(id,"Wird bereits versorgt.")
 		else:
 			p.aid = who
-			p.aid_time = CARE
+			p.aid_time = Balance.crew_care
 	elif who<0:
 		m.notice(id,"Vor Ort versorgen. Nicht bewegen.")
 	elif w.carrier==id:
@@ -164,8 +141,11 @@ func interact(m,id: int,action: String,here: String,aim: Vector2) -> bool:
 		p.drag = who
 	return true
 
-func spot(m,who: int) -> Vector3:
-	return m.state.hurt[-who-1][0] if who<0 else m.game.runners[who].body.position
+# Where the injured person lies, as seen by the helper.
+func spot(m,who: int,id: int) -> Vector3:
+	if who<0:
+		return m.state.hurt[-who-1][0]
+	return m.game.runners[who].body.position
 
 func valid(w: Dictionary,who: int) -> bool:
 	if who<0:
@@ -177,26 +157,23 @@ func step(m,dt: float):
 	var help: bool = w.people.values().any(func(p): return p.down<=0)
 	for id in m.game.runners:
 		var p: Dictionary = w.people[id]
-		for key in ["grace","recoil","hostile"]:
+		for key in ["grace","hostile"]:
 			p[key] = maxf(0,p[key]-dt)
 		if p.down>0:
-			if p.vehicle!="":
-				recover(m,id,"An Bord versorgt.")
-				continue
 			if holder(w,id,"aid")!=0:
 				continue
 			# Nobody is left waiting for a rescuer who cannot come.
-			p.down = maxf(0,(p.down if help else minf(p.down,SOLO))-dt)
+			p.down = maxf(0,(p.down if help else minf(p.down,Balance.crew_alone))-dt)
 			if p.down==0:
 				recover(m,id,"Aus eigener Kraft aufgestanden · Notsignal geortet · +1 Alert")
-				m.escalate(1)
+				m.escalate(1,m.game.runners[id].body.position)
 			continue
 		if not occupied(p):
 			continue
 		var who: int = p.aid if p.aid!=0 else p.drag
-		if not valid(w,who) or p.transit>0 or p.vehicle!="" or p.phase!="" or p.shock>0:
+		if not valid(w,who) or p.transit>0 or p.phase!="" or p.shock>0:
 			release(p)
-		elif m.game.runners[id].body.position.distance_to(spot(m,who))>LEASH:
+		elif m.game.runners[id].body.position.distance_to(spot(m,who,id))>LEASH:
 			release(p)
 			m.notice(id,"Griff verloren.")
 		elif p.aid!=0:
@@ -206,10 +183,12 @@ func step(m,dt: float):
 				treat(m,id,who)
 
 # A downed runner stays a solid body on the host, so nobody ends up inside
-# another capsule when they stand up. Dragging pulls it along the floor.
+# another capsule when they stand up. Dragging pulls it along the floor. Whoever
+# is hit on the way over an obstacle still gets behind it, and whoever is hit
+# in the air falls on.
 func simulate(m,id: int,r: Dictionary,dt: float) -> bool:
 	var p: Dictionary = m.state.people[id]
-	if p.down<=0 or p.transit>0:
+	if p.down<=0 or p.transit>0 or not r.over.is_empty():
 		return false
 	r.low = false
 	r.axis = Vector2.ZERO
@@ -221,9 +200,15 @@ func simulate(m,id: int,r: Dictionary,dt: float) -> bool:
 		delta.y = 0
 		if delta.length()>GAP:
 			pull = delta.normalized()*minf((delta.length()-GAP)/dt,2.6)
+	var fall: Vector3 = body.velocity if r.air else r.sink
+	if r.air or not body.is_on_floor():
+		fall.y = maxf(fall.y-Motion.GRAVITY*dt,-Motion.TERMINAL)
+	else:
+		fall = Motion.flat(fall).move_toward(Vector3.ZERO,Motion.BRAKE*dt)+Vector3.DOWN*0.5
 	var before := body.position
-	body.velocity = pull+Vector3.DOWN*0.5
+	body.velocity = pull+fall
 	body.move_and_slide()
+	r.sink = body.velocity-pull
 	for other in m.game.runners:
 		if other!=id and m.game.runners[other].body.collision_layer!=0 and body.position.distance_to(m.game.runners[other].body.position)<2*m.game.RADIUS-0.00001:
 			body.position = before
@@ -231,7 +216,7 @@ func simulate(m,id: int,r: Dictionary,dt: float) -> bool:
 	return true
 
 # Distance along the shot to an upright person, or -1 for a miss.
-static func aimed(eye: Vector3,beam: Vector3,foot: Vector3,height := 1.8,reach := RANGE,radius := 0.3) -> float:
+static func aimed(eye: Vector3,beam: Vector3,foot: Vector3,height := 1.8*Size.K,reach := Balance.pulse_range,radius := 0.3*Size.K) -> float:
 	var flat := Vector2(beam.x,beam.z)
 	if flat.length()<0.05:
 		return -1.0
@@ -247,22 +232,9 @@ func untreated(w: Dictionary) -> int:
 
 func draw(m):
 	var w: Dictionary = m.state
-	var me: int = m.game.multiplayer.get_unique_id()
-	for id in fallen:
-		var p: Dictionary = w.people.get(id,{})
-		var lying: bool = p.get("down",0.0)>0 and p.vehicle=="" and p.transit<=0
-		var fresh: bool = lying and not fallen[id].visible
-		fallen[id].visible = lying and id!=me
-		if lying and m.game.runners.has(id):
-			var body: Node3D = m.game.runners[id].body
-			body.visible = false
-			fallen[id].position = body.position
-			fallen[id].rotation.y = body.rotation.y
-			if fresh:
-				fallen[id].reset_physics_interpolation()
 	for key in w.hurt:
 		if not labels.has(key):
-			m.scene.sign_at(m.scene,"",w.hurt[key][0]+Vector3.UP*1.35,0,0.15)
+			m.scene.sign_at(m.scene,"",w.hurt[key][0]+Size.UP*1.35,0,0.15*Size.K)
 			var label: Label3D = m.scene.get_child(-1)
 			label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 			label.outline_size = 12
@@ -274,34 +246,26 @@ func draw(m):
 func hud(m,ui,id: int):
 	var w: Dictionary = m.state
 	var p: Dictionary = w.people[id]
-	if w.done or p.vehicle!="":
+	if w.done:
 		return
 	if p.down>0:
 		var medic := holder(w,id,"aid")
-		ui.task.visible = true
-		ui.task.text = "AM BODEN    /    "+("Gemeinsam mit der Crew befördert" if p.transit>0 else "Ein Teammitglied kann dich versorgen oder in Deckung ziehen")
+		ui.order(["AM BODEN","Die Crew nimmt dich mit" if p.transit>0 else "Die Crew kann dich versorgen oder ziehen"])
 		if m.game.runners.size()==1:
-			ui.task.text = "AM BODEN    /    Der Koffer liegt neben dir, falls du ihn getragen hast"
-		ui.readout.visible = true
-		ui.readout.modulate = Color("ffae92")
+			var beside: bool = w.carrier==0 and w.bag.distance_to(m.game.runners[id].body.position)<2.5
+			ui.order(["AM BODEN","Der Koffer liegt neben dir" if beside else "Gleich stehst du wieder auf"])
+		ui.hint("")
 		if medic!=0:
-			ui.readout.text = "%s versorgt dich   ·   %.1f s"%[title(m,medic),w.people[medic].aid_time]
+			ui.progress("%s versorgt dich"%title(m,medic),w.people[medic].aid_time)
 		else:
-			ui.readout.text = "Du stehst in %d s selbst auf   ·   +1 Alert"%ceili(p.down)
-		ui.prompt.text = ""
+			ui.progress("Du stehst selbst auf",p.down,-1.0,"+1 Alert")
 	elif p.aid!=0:
-		ui.prompt.text = "Versorgen   ·   %.1f s   ·   3   Abbrechen"%p.aid_time
+		ui.progress("Versorgen",p.aid_time,-1.0,"3 Abbrechen")
 	elif p.drag!=0:
-		ui.prompt.text = "%s ziehen   ·   3   Loslassen"%title(m,p.drag)
+		ui.hint("%s loslassen"%title(m,p.drag),"3")
 	elif p.choice=="aid":
-		ui.prompt.text = ""
-		ui.dialogue.visible = true
-		ui.dialogue.text = "ERSTE HILFE    /    4 s in Reichweite bleiben\n1   Versorgen     ·     2   In Deckung ziehen     ·     3   Zurück"
+		ui.ask("ERSTE HILFE","%s s in Reichweite bleiben."%Balance.say(Balance.crew_care),[["1","Versorgen"],["2","In Deckung ziehen"],["3","Zurück"]])
 	if p.down<=0:
 		for peer in m.game.runners:
-			var other: Dictionary = w.people[peer]
-			if peer!=id and other.down>0:
-				ui.readout.visible = true
-				ui.readout.text = "%s am Boden   %.0f m    /    "%[title(m,peer),m.game.runners[peer].body.position.distance_to(m.game.runners[id].body.position)]+ui.readout.text
-	ui.task.reset_size()
-	ui.readout.reset_size()
+			if peer!=id and w.people[peer].down>0:
+				ui.fact("%s am Boden"%title(m,peer),ui.DANGER,w.people[peer].down)

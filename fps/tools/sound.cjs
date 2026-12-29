@@ -86,10 +86,19 @@ class Take {
     for (let i=0;i<this.data.length;i++) this.data[i] = Math.tanh(drive*this.data[i]/peak)/Math.tanh(drive);
     return this;
   }
+  // Blend the end into the start, so that the sound can go on forever.
+  loop(time) {
+    const d = this.data, n = Math.round(time*RATE), rest = d.length-n;
+    for (let i=0;i<n;i++) d[i] = d[i]*Math.sqrt(i/n)+d[rest+i]*Math.sqrt(1-i/n);
+    this.data = d.slice(0,rest);
+    this.endless = true;
+    return this;
+  }
   finish(peak=0.92) {
     // Remove the offset, end in silence and use the full range.
     let low = 0;
-    const d = this.data, a = 1-Math.exp(-2*Math.PI*24/RATE), out = Math.round(0.012*RATE);
+    const d = this.data, a = 1-Math.exp(-2*Math.PI*24/RATE), out = this.endless ? 0 : Math.round(0.012*RATE);
+    if (this.endless) for (let i=0;i<d.length;i++) low += a*(d[i]-low);
     for (let i=0;i<d.length;i++) { low += a*(d[i]-low); d[i] -= low; }
     for (let i=0;i<out;i++) d[d.length-1-i] *= i/out;
     const top = d.reduce((m,v)=>Math.max(m,Math.abs(v)),0)||1;
@@ -138,6 +147,8 @@ const SOUNDS = {
     .sweep(0.095,0.1,0.8,190,130,0.012,hit(0.0006,0.018),1.4).tick(0.095,0.6).ring(0.095,0.55,[1280,2380,3650],0.012)],
   draw: [1,0.26,s=>s.noise(0,0.2,0.7,bow(0.19),slide(900,2800,0.09),'band',0.8).tick(0.17,0.25).ring(0.17,0.2,[1600,2700],0.007)],
   switch_live: [1,0.2,s=>s.tick(0,0.35).ring(0,0.5,[659],0.03).ring(0.055,0.6,[988,1976],0.034)],
+  // One charge of the weapon is back. Quiet and short, it comes often.
+  cell: [2,0.16,s=>s.ring(0,0.42,[s.vary(1318,0.01)],0.022).ring(0.045,0.5,[s.vary(1976,0.01)],0.03)],
   switch_pulse: [1,0.2,s=>s.tick(0,0.35).ring(0,0.5,[988],0.03).ring(0.055,0.6,[659,1318],0.034)],
   hit_wall: [4,0.3,s=>{
     s.noise(0,0.06,1.0,hit(0.0002,0.007),s.vary(1700,0.15),'band',0.6,3);
@@ -150,6 +161,87 @@ const SOUNDS = {
     .noise(0,0.05,0.5,fade(0.006),2600,'band',0.7,2)],
   hit_armor: [3,0.2,s=>s.sweep(0,0.16,0.55,260,105,0.014,hit(0.0008,0.024),1.5).noise(0,0.1,0.9,hit(0.0004,0.016),slide(1700,420,0.02),'low',0.8,1.4)
     .noise(0,0.05,0.5,fade(0.009),s.vary(1500,0.1),'band',1)],
+  hit_wood: [3,0.26,s=>{
+    s.tick(0,0.5).noise(0,0.05,0.9,hit(0.0003,0.008),s.vary(1250,0.12),'band',0.8,2);
+    s.sweep(0,0.12,0.8,s.vary(330,0.1),140,0.012,hit(0.0006,0.02),1.5);
+    for (let i=0;i<7;i++) s.noise(0.015+0.12*s.random(),0.014,0.5*s.random(),fade(0.0022),s.vary(2100,0.3),'band',1.6,1.5);
+    return s;
+  }],
+  hit_cloth: [2,0.18,s=>s.noise(0,0.14,1.0,hit(0.001,0.02),slide(1100,300,0.02),'low',0.7).noise(0.004,0.08,0.25,bow(0.075),2600,'band',0.8)],
+  splash: [2,0.6,s=>{
+    s.noise(0,0.4,0.9,hit(0.002,0.07),slide(3800,700,0.08),'band',0.7);
+    for (let i=0;i<14;i++) { const t = 0.05+0.42*s.random(), f = s.vary(1100,0.5); s.sweep(t,0.05,0.35*s.random(),f,f*1.7,0.02,hit(0.002,0.012)); }
+    return s;
+  }],
+  // A bottle or a tumbler. Every fragment rings on its own.
+  glass_small: [3,0.75,s=>{
+    s.tick(0,1.0,0.0007).noise(0,0.05,0.8,hit(0.0002,0.007),4200,'high',0.7,1.5);
+    for (let i=0;i<22;i++) {
+      const t = i<6 ? 0.004*i : 0.03+0.5*s.random()**1.7;
+      s.ring(t,0.42*(0.3+s.random())*Math.exp(-t*2.2),[s.vary(4300,0.4),s.vary(6900,0.3),s.vary(9800,0.2)],0.009+0.016*s.random());
+    }
+    return s;
+  }],
+  // A whole pane: the crack, the mass coming down, and what is left of it.
+  glass_big: [2,1.9,s=>{
+    s.tick(0,1.3,0.001).noise(0,0.09,1.0,hit(0.0002,0.012),2900,'band',0.6,2.4).sweep(0,0.12,0.5,260,110,0.015,hit(0.0006,0.025),1.5);
+    s.noise(0.02,1.2,0.5,t=>Math.min(1,t/0.05)*Math.exp(-t/0.24)*(0.6+0.4*s.random()),slide(7600,4200,0.5),'high',0.7);
+    for (let i=0;i<78;i++) {
+      const t = i<14 ? 0.01+0.05*s.random() : 0.12+1.35*s.random()**1.5;
+      s.ring(t,0.40*(0.25+s.random())*Math.exp(-t*1.3),[s.vary(3300,0.45),s.vary(5600,0.35),s.vary(8700,0.25)],0.010+0.028*s.random());
+    }
+    return s.glue(1.5);
+  }],
+  // Thick glass that holds.
+  crack: [3,0.32,s=>{
+    s.tick(0,1.2,0.001).noise(0,0.05,1.0,hit(0.0002,0.006),s.vary(3300,0.1),'band',0.8,2.2).sweep(0,0.1,0.6,410,170,0.010,hit(0.0005,0.018),1.4);
+    for (let i=0;i<9;i++) s.tick(0.01+0.16*s.random()**1.5,0.5*s.random(),0.0012,4200);
+    return s.ring(0.002,0.18,[2900,5100,7600].map(f=>s.vary(f,0.08)),0.016);
+  }],
+  // A sole on broken glass.
+  crunch: [4,0.3,s=>{
+    s.noise(0,0.2,0.35,bow(0.18),s.vary(2600,0.15),'band',0.8);
+    for (let i=0;i<20;i++) {
+      const t = 0.01+0.17*s.random();
+      s.noise(t,0.01,0.9*s.random(),fade(0.0013),s.vary(4600,0.35),'band',1.6,1.6);
+      if (i%4===0) s.ring(t,0.16*s.random(),[s.vary(5200,0.3),s.vary(8100,0.2)],0.008);
+    }
+    return s;
+  }],
+  // The electronics behind a screen or a tube die.
+  fizz: [2,0.9,s=>{
+    let gate = 1;
+    s.tick(0,0.9).sweep(0,0.12,0.6,900,120,0.02,hit(0.0005,0.025),1.6);
+    s.add(0.01,0.8,0.45,(t,i)=>{
+      if (i%190===0) gate = s.random()<0.5*Math.exp(-t/0.5) ? s.random() : 0;
+      return gate*Math.tanh(3*Math.sin(2*Math.PI*100*t)+2*Math.sin(2*Math.PI*2340*t));
+    });
+    for (let i=0;i<9;i++) s.noise(0.7*s.random()**1.3,0.016,0.5*s.random(),fade(0.002),s.vary(4200,0.4),'band',1.2,2);
+    return s;
+  }],
+  throw: [1,0.34,s=>s.noise(0,0.3,1.0,bow(0.28),slide(700,2100,0.12),'band',0.9).ring(0.004,0.25,[2300,3700],0.008)],
+  clank: [3,0.36,s=>s.tick(0,0.6).ring(0,0.7,[1180,2370,3890,5240].map(f=>s.vary(f,0.07)),0.034).noise(0,0.05,0.5,hit(0.0005,0.009),1300,'low',0.8,1.5)],
+  // The lid flies off, then the gas rushes out.
+  smoke: [1,4.6,s=>{
+    s.tick(0,0.8).sweep(0,0.2,0.9,240,70,0.02,hit(0.0006,0.04),1.6).ring(0.002,0.3,[1450,2850],0.02);
+    return s.noise(0.01,4.5,0.85,t=>Math.min(1,t/0.03)*(0.35+0.65*Math.exp(-t/0.5))*Math.min(1,(4.5-t)/1.6),t=>2600+1500*Math.exp(-t/0.4)+260*Math.sin(t*9),'band',0.7);
+  }],
+  stick: [1,0.7,s=>s.sweep(0,0.12,0.9,190,100,0.012,hit(0.0006,0.022),1.4).tick(0,0.6).ring(0,0.4,[1240,2160],0.014)
+    .ring(0.2,0.3,[1568],0.03).ring(0.3,0.3,[1568],0.03).ring(0.4,0.42,[2093,4186],0.05)],
+  beep: [1,0.12,s=>s.add(0,0.09,0.8,t=>Math.tanh(2.2*Math.sin(2*Math.PI*2093*t))*bow(0.09)(t)**0.4)],
+  // The charge: a blow in the chest, then the building answers and rubble falls.
+  explosion: [1,3.4,s=>{
+    s.tick(0,1.6,0.0016).noise(0,0.5,1.2,hit(0.0004,0.05),slide(6200,900,0.05),'low',0.8,2.6);
+    s.noise(0,3.0,1.0,hit(0.002,0.42),slide(2600,140,0.22),'low',0.9,2.0);
+    s.sweep(0,2.0,1.0,96,27,0.10,hit(0.001,0.38),2.4).sweep(0,0.5,0.7,230,60,0.04,hit(0.0006,0.09),2);
+    s.echo([0.031,0.062,0.109,0.173,0.262],0.30,1500);
+    for (let i=0;i<46;i++) {
+      const t = 0.25+2.6*s.random()**1.5, g = 0.5*s.random()*Math.exp(-t*0.8);
+      s.noise(t,0.06,g,hit(0.001,0.008),s.vary(900,0.6),'band',1.0,1.6);
+      if (i%3===0) s.ring(t,g*0.4,[s.vary(900,0.4),s.vary(2100,0.4),s.vary(3900,0.3)],0.03);
+    }
+    return s.glue(2.0);
+  }],
   mark: [2,0.07,s=>s.tick(0,0.4,0.0006).ring(0,0.8,[2350,3520],0.009)],
   mark_head: [2,0.2,s=>s.tick(0,0.5,0.0006).ring(0,0.8,[2794,4190,5587],0.026)],
   mark_out: [1,0.32,s=>s.tick(0,0.4).sweep(0,0.14,0.8,420,190,0.018,hit(0.0006,0.03),1.4).ring(0,0.4,[1568,2349],0.03)
@@ -173,6 +265,62 @@ const SOUNDS = {
   }],
   step: [6,0.17,s=>s.sweep(0,0.09,0.3,s.vary(210,0.1),95,0.01,hit(0.0012,0.015)).noise(0,0.07,0.9,hit(0.001,0.013),s.vary(640,0.2),'low',0.8)
     .noise(s.vary(0.058,0.12),0.05,0.4,hit(0.0015,0.01),s.vary(1150,0.2),'low',0.8).noise(0.005,0.09,0.05,bow(0.085),s.vary(2300,0.2),'band',0.8)],
+  // Stone answers with a click, metal rings, a rug swallows nearly all of it.
+  step_stone: [5,0.2,s=>s.tick(0,0.5,0.0008).ring(0,0.42,[s.vary(1750,0.08),s.vary(2900,0.08)],0.007).sweep(0,0.09,0.42,s.vary(240,0.1),105,0.01,hit(0.0008,0.016)).noise(0,0.08,0.7,hit(0.0006,0.011),s.vary(2300,0.15),'low',0.8).noise(0.024,0.1,0.16,hit(0.003,0.018),3100,'band',0.9)],
+  step_soft: [4,0.18,s=>s.sweep(0,0.1,0.6,s.vary(150,0.1),78,0.012,hit(0.003,0.02)).noise(0,0.12,0.7,hit(0.006,0.024),s.vary(620,0.15),'low',0.7).noise(0.02,0.1,0.10,bow(0.09),2100,'band',0.7)],
+  step_metal: [5,0.42,s=>s.tick(0,0.35,0.0008).ring(0,0.5,[430,790,1260,1980,2870].map(f=>s.vary(f,0.07)),0.032).sweep(0,0.12,0.7,s.vary(170,0.1),88,0.012,hit(0.0012,0.026)).noise(0,0.08,0.5,hit(0.0008,0.012),1800,'low',0.8)],
+  step_wet: [5,0.3,s=>{
+    s.sweep(0,0.09,0.35,s.vary(200,0.1),95,0.01,hit(0.001,0.015)).noise(0,0.08,0.6,hit(0.0008,0.012),1900,'low',0.8);
+    s.noise(0.006,0.2,0.75,hit(0.006,0.034),slide(s.vary(3600,0.15),1300,0.04),'band',0.8);
+    for (let k=0;k<4;k++) s.ring(0.03+0.13*s.random(),0.10*s.random(),[1700+1900*s.random()],0.006);
+    return s;
+  }],
+  // A jump is mostly cloth. Both feet come down a moment apart, from high above
+  // the whole body follows.
+  leap: [3,0.34,s=>s.noise(0,0.26,0.6,bow(s.vary(0.24,0.1)),slide(700,2300,0.09),'band',0.7).sweep(0,0.09,0.5,s.vary(170,0.1),92,0.012,hit(0.002,0.02)).noise(0,0.06,0.45,hit(0.0015,0.012),900,'low',0.8)],
+  land: [4,0.42,s=>{
+    const gap = s.vary(0.034,0.25);
+    for (const [t,g] of [[0,1],[gap,0.75]])
+      s.sweep(t,0.16,0.85*g,s.vary(138,0.08),58,0.02,hit(0.0015,0.034),1.4).noise(t,0.1,0.75*g,hit(0.0012,0.017),s.vary(720,0.15),'low',0.8);
+    s.noise(0.03,0.26,0.26,bow(0.24),slide(1900,900,0.08),'band',0.7);
+    return s.glue(1.2);
+  }],
+  crash: [2,0.95,s=>{
+    s.sweep(0,0.34,1.0,s.vary(122,0.06),40,0.035,hit(0.0015,0.075),1.8).noise(0,0.24,0.9,hit(0.001,0.04),slide(1500,280,0.04),'low',0.8,1.5);
+    s.sweep(0.045,0.26,0.7,104,46,0.03,hit(0.002,0.05),1.5).noise(0.045,0.16,0.5,hit(0.0015,0.026),820,'low',0.8);
+    // Hand and gear follow.
+    s.noise(0.13,0.12,0.42,hit(0.002,0.02),s.vary(1250,0.1),'band',0.8).noise(0.08,0.5,0.24,bow(0.46),slide(2100,800,0.16),'band',0.7);
+    for (let k=0;k<5;k++) s.ring(0.05+0.24*s.random(),0.09*s.random(),[2100+1900*s.random(),4300],0.012);
+    return s.echo([0.021,0.043,0.071],0.14,1800).glue(1.3);
+  }],
+  // The flat of the hand, then sleeves and trousers over the edge.
+  vault: [3,0.5,s=>s.sweep(0,0.1,0.55,s.vary(235,0.1),110,0.011,hit(0.0008,0.018)).noise(0,0.07,0.95,hit(0.0006,0.012),s.vary(1500,0.12),'band',0.7,1.4)
+    .noise(0.03,0.4,0.55,bow(s.vary(0.36,0.1)),slide(1300,2700,0.15),'band',0.7).noise(0.16,0.2,0.22,bow(0.18),900,'low',0.7)],
+  wade: [4,0.8,s=>{
+    const long = s.vary(0.6,0.12);
+    s.noise(0,long,0.9,bow(long),t=>420+900*Math.sin(Math.PI*Math.min(1,t/long))**2,'band',0.7).noise(0.05,long*0.8,0.35,bow(long*0.8),2600,'band',0.6);
+    for (let k=0;k<7;k++) { const f = 420+800*s.random(); s.sweep(0.12+0.45*s.random(),0.09,0.16*s.random(),f*1.7,f,-0.06,hit(0.003,0.02)); }
+    return s;
+  }],
+  swim: [3,1.1,s=>{
+    s.noise(0,0.9,1.0,bow(0.9),t=>170+260*Math.sin(Math.PI*Math.min(1,t/0.9))**2,'low',0.9);
+    for (let k=0;k<12;k++) { const f = 190+420*s.random(); s.sweep(0.15+0.7*s.random(),0.12,0.24*s.random(),f*1.5,f,-0.09,hit(0.004,0.028)); }
+    return s;
+  }],
+  plunge: [1,1.5,s=>{
+    s.noise(0,0.5,1.0,hit(0.004,0.09),slide(3200,420,0.09),'low',0.7).noise(0.05,1.3,0.8,hit(0.08,0.32),slide(900,170,0.2),'low',0.8);
+    for (let k=0;k<26;k++) { const f = 240+700*s.random(); s.sweep(0.08+0.9*s.random()**1.5,0.12,0.22*s.random(),f*1.6,f,-0.08,hit(0.003,0.03)); }
+    return s;
+  }],
+  // A tray hits the floor and dances, its glasses do not.
+  tray: [2,2.0,s=>{
+    const metal = [s.vary(640,0.05),1430,2310,3560,5120];
+    let at = 0, gap = 0.21, loud = 1;
+    for (let k=0;k<9;k++) { s.tick(at,0.6*loud).ring(at,0.55*loud,metal.map(f=>s.vary(f,0.02)),0.05).noise(at,0.05,0.35*loud,hit(0.0005,0.01),3000); at += gap; gap *= 0.70; loud *= 0.74; }
+    for (let k=0;k<26;k++) s.ring(0.01+0.7*s.random()**2,0.28*s.random(),[2600+3600*s.random(),5200+3800*s.random()],0.012+0.02*s.random());
+    s.noise(0,0.22,0.8,hit(0.0005,0.035),6200,'high');
+    return s.echo([0.019,0.037,0.061],0.2,3200);
+  }],
   slide: [1,0.75,s=>{
     let rough = 0;
     return s.noise(0,0.72,1.0,t=>{
@@ -186,13 +334,180 @@ const SOUNDS = {
   }],
   fall: [1,0.46,s=>s.sweep(0,0.25,0.5,170,68,0.03,hit(0.0015,0.045),1.5).noise(0,0.2,0.9,hit(0.001,0.034),slide(1100,320,0.04),'low',0.8)
     .noise(0,0.3,0.07,bow(0.28),1700,'band',0.7).sweep(0.14,0.2,0.25,150,72,0.03,hit(0.0015,0.03)).noise(0.14,0.12,0.45,hit(0.001,0.02),640)],
+  // Leaves on a rail, driven by a small motor, and a soft stop.
+  lift_door: [2,0.66,s=>s.noise(0,0.52,0.42,bow(0.52),slide(620,s.vary(1500,0.1),0.2),'band',0.8).sweep(0,0.52,0.3,88,s.vary(126,0.05),0.2,bow(0.52),1.6)
+    .sweep(0.47,0.14,0.6,150,78,0.015,hit(0.001,0.024),1.3).ring(0.475,0.07,[1380,2300],0.008)],
+  lift_bell: [1,1.5,s=>s.ring(0,0.5,[1046.5,2093,3140],0.13).ring(0.19,0.5,[784,1568,2352],0.19)],
+  // Relay, brake and the winch taking the load.
+  lift_go: [1,1.4,s=>s.tick(0,0.25).ring(0,0.35,[640,1480],0.02).sweep(0,0.3,0.75,118,56,0.02,hit(0.001,0.055),1.5)
+    .noise(0.03,0.7,0.2,hit(0.03,0.13),slide(2500,900,0.15),'band',0.7).sweep(0.1,1.2,0.4,44,96,0.4,bow(1.2),1.6)],
+  // A rocker switch. The tubes flicker twice before they burn.
+  light_off: [1,0.16,s=>s.tick(0,0.6).ring(0,0.55,[1450,2500],0.006).sweep(0,0.06,0.5,240,150,0.008,hit(0.0005,0.012),1.3)],
+  light_on: [1,0.7,s=>{
+    s.tick(0,0.6).ring(0,0.55,[1750,2900],0.006).sweep(0,0.06,0.5,260,170,0.008,hit(0.0005,0.012),1.3);
+    for (const t of [0.11,0.24]) s.ring(t,0.14,[3700,5200],0.012);
+    return s.add(0.1,0.58,0.09,t=>Math.sin(2*Math.PI*100*t)*Math.sin(2*Math.PI*50*t)*bow(0.58)(t));
+  }],
+  // Contactors let go one after another, then the fans run down.
+  power_off: [1,1.7,s=>{
+    [0,0.17,0.29].forEach((t,i)=>s.tick(t,0.5).ring(t,0.5-0.1*i,[420,930,1700],0.03).sweep(t,0.2,0.8-0.15*i,130,52,0.02,hit(0.001,0.05),1.6));
+    return s.sweep(0.05,1.6,0.4,210,34,0.5,hit(0.02,0.5),1.4).noise(0.05,1.5,0.14,hit(0.03,0.4),slide(1500,180,0.4),'low',0.7);
+  }],
+  power_on: [1,1.4,s=>{
+    [0,0.12].forEach((t,i)=>s.tick(t,0.5).ring(t,0.5-0.1*i,[520,1100,1900],0.03).sweep(t,0.2,0.7,140,60,0.02,hit(0.001,0.045),1.6));
+    return s.sweep(0.1,1.25,0.32,40,190,0.3,bow(1.25),1.4).noise(0.1,1.2,0.1,bow(1.2),slide(300,1500,0.4),'low',0.7);
+  }],
+  // Clamps let go, then the rotors come up to speed.
+  drone_start: [2,1.7,s=>{
+    s.tick(0,0.5).ring(0,0.5,[760,1610,2700],0.02).tick(0.09,0.35).ring(0.09,0.3,[980,2050],0.016);
+    s.sweep(0.12,1.55,0.34,60,s.vary(196,0.03),0.42,bow(1.55),1.7).sweep(0.12,1.55,0.16,130,s.vary(392,0.03),0.42,bow(1.55),1.4);
+    return s.noise(0.12,1.5,0.3,bow(1.5),slide(500,2600,0.5),'band',0.7);
+  }],
+  // Rubber on a metal foot, and the joint that takes the weight.
+  drone_step: [3,0.2,s=>s.sweep(0,0.1,0.75,s.vary(185,0.08),84,0.012,hit(0.001,0.02),1.4).noise(0,0.07,0.55,hit(0.0008,0.012),s.vary(900,0.2),'low',0.8)
+    .ring(0.003,0.16,[830,1740,2960].map(f=>s.vary(f,0.08)),0.014).sweep(0.05,0.12,0.1,520,s.vary(760,0.1),0.04,bow(0.12))],
+  // Sparks, the motors run down, and it hits the floor.
+  drone_down: [2,1.5,s=>{
+    for (let i=0;i<11;i++) s.noise(0.34*s.random()**1.5,0.02,0.7*s.random(),fade(0.0022),s.vary(3400,0.4),'band',1.2,2);
+    s.sweep(0,0.75,0.5,s.vary(420,0.06),52,0.2,hit(0.004,0.3),2).noise(0,0.6,0.25,hit(0.004,0.16),slide(3000,400,0.18),'low',0.8);
+    s.sweep(0.62,0.3,0.95,128,50,0.03,hit(0.001,0.06),1.7).noise(0.62,0.2,0.8,hit(0.0008,0.03),slide(1500,380,0.03),'low',0.8,1.4);
+    s.ring(0.625,0.3,[560,1290,2180,3300],0.05);
+    for (const t of [0.8,0.91,1.05]) s.ring(s.vary(t,0.04),0.16,[1900,3150,4700].map(f=>s.vary(f,0.15)),0.012);
+    return s.glue(1.2);
+  }],
+  // Two rising notes: it has seen somebody.
+  drone_spot: [1,0.34,s=>{
+    for (const [t,f] of [[0,1318.5],[0.1,1975.5]]) s.add(t,0.13,0.6,x=>Math.tanh(1.6*Math.sin(2*Math.PI*f*x))*hit(0.002,0.05)(x)).ring(t,0.12,[f*2.01],0.02);
+    return s;
+  }],
+  hack_ok: [1,0.6,s=>{
+    [587.3,880,1174.7].forEach((f,i)=>s.add(0.085*i,0.34,0.5,x=>Math.sin(2*Math.PI*f*x+1.4*Math.sin(2*Math.PI*f*2*x)*Math.exp(-x/0.03))*hit(0.002,0.07+0.03*i)(x)));
+    return s.tick(0,0.15);
+  }],
+  // A discharge: hard crackle over the buzz of the coil.
+  zap: [3,0.42,s=>{
+    const arc = [];
+    let gate = 1, level = 0;
+    s.tick(0,0.9).noise(0,0.05,0.8,hit(0.0003,0.008),2800,'band',0.6,2);
+    s.add(0,0.36,0.62,(t,i)=>{
+      if (i%150===0 && t>0.03) gate = s.random()<0.6 ? 0.35+0.65*s.random() : 0;
+      level += 0.12*(gate-level);
+      arc[i] = level*hit(0.001,0.11)(t);
+      return arc[i]*Math.tanh(4*Math.sin(2*Math.PI*233*t)+3*Math.sin(2*Math.PI*1710*t));
+    });
+    return s.noise(0,0.35,0.4,t=>arc[Math.round(t*RATE)],4200,'high').sweep(0,0.2,0.45,300,90,0.03,hit(0.001,0.04),1.4);
+  }],
+  // Running noise of the drones. All tones fit into two seconds as well.
+  drone_scout: [1,2.5,s=>{
+    s.noise(0,2.5,0.42,()=>1,2300,'band',0.6).loop(0.5);
+    for (const [f,g] of [[196,0.34],[198.5,0.3],[392,0.2],[395.5,0.17],[590,0.1],[981,0.045]])
+      s.add(0,2,g,t=>Math.sin(2*Math.PI*f*t+0.5*Math.sin(2*Math.PI*f*t))*(1+0.1*Math.sin(2*Math.PI*6.5*t+f)));
+    return s;
+  }],
+  drone_guardian: [1,2.5,s=>{
+    s.noise(0,2.5,0.5,()=>1,900,'band',0.6).noise(0,2.5,0.3,()=>1,210,'low',0.8).loop(0.5);
+    for (const [f,g] of [[73.5,0.3],[98,0.36],[99.5,0.3],[147,0.22],[196,0.13],[294.5,0.07],[441,0.03]])
+      s.add(0,2,g,t=>Math.sin(2*Math.PI*f*t+0.7*Math.sin(2*Math.PI*f*t))*(1+0.14*Math.sin(2*Math.PI*4*t+f)));
+    return s;
+  }],
+  drone_servo: [1,2.5,s=>{
+    s.noise(0,2.5,0.16,()=>1,1500,'band',1.2).loop(0.5);
+    for (const [f,g] of [[155,0.16],[310,0.34],[312.5,0.22],[620.5,0.13],[930,0.06]])
+      s.add(0,2,g,t=>Math.sin(2*Math.PI*f*t+2.2*Math.sin(2*Math.PI*2*t))*(0.55+0.45*Math.sin(2*Math.PI*4*t)**2));
+    return s;
+  }],
+  // The links of a track hit the floor sixteen times per second.
+  drone_tracks: [1,2.5,s=>{
+    s.noise(0,2.5,0.75,()=>1,170,'low',0.9).noise(0,2.5,0.2,()=>1,1300,'band',0.7).loop(0.5);
+    for (let i=0;i<32;i++) s.noise(i/16,0.05,0.8*(0.7+0.3*s.random()),hit(0.001,0.008),s.vary(i%2 ? 1500 : 1150,0.12),'band',1.1,1.6);
+    for (const [f,g] of [[61,0.32],[122.5,0.2],[245,0.1],[367,0.05]]) s.add(0,2,g,t=>Math.sin(2*Math.PI*f*t+0.6*Math.sin(2*Math.PI*8*t)));
+    return s;
+  }],
+  // One beat of wings that span a street: the air, then the skin that snaps.
+  wing: [3,1.6,s=>{
+    s.noise(0,1.4,1.0,bow(s.vary(0.72,0.1)),slide(s.vary(150,0.1),560,0.24),'low',0.9,1.5);
+    s.noise(0.05,1.2,0.42,hit(0.16,0.2),t=>420+900*Math.exp(-(((t-0.2)/0.16)**2)),'band',0.8,1.2);
+    s.sweep(0.1,1.1,0.8,72,33,0.18,hit(0.06,0.24),1.6);
+    for (let i=0;i<4;i++) s.noise(0.24+i*0.04+0.012*s.random(),0.07,0.26,hit(0.002,0.012),s.vary(860,0.3),'band',1,1.5);
+    return s.glue(1.5);
+  }],
+  // Claws break into the facade.
+  claw: [3,1.0,s=>{
+    s.tick(0,0.8,0.0012).sweep(0,0.5,0.9,118,41,0.05,hit(0.001,0.11),2).noise(0,0.5,0.8,hit(0.001,0.05),slide(1800,300,0.05),'low',0.9,1.8);
+    for (let i=0;i<15;i++) s.noise(0.04+0.65*s.random()**1.4,0.05,0.4*s.random(),hit(0.001,0.008),s.vary(1500,0.6),'band',1.1,1.6);
+    s.noise(0.02,0.6,0.22,hit(0.03,0.13),t=>2300+500*Math.sin(t*70),'band',5);
+    return s.echo([0.041,0.083,0.131],0.22,1400).glue(1.6);
+  }],
+  // Something very large passes close by.
+  gust: [2,3.2,s=>s.noise(0,3.2,1,bow(3.0),t=>170+900*Math.exp(-(((t-1.35)/0.45)**2)),'low',0.8,1.3)
+    .noise(0,3.2,0.3,bow(2.9),t=>700+2200*Math.exp(-(((t-1.3)/0.35)**2)),'band',0.7).sweep(0.5,2.2,0.5,58,28,0.5,bow(2.1),1.5)],
+  growl: [2,2.7,s=>{
+    const f = s.vary(40,0.05), long = bow(2.5);
+    s.add(0,2.7,0.9,t=>{
+      const p = 2*Math.PI*(f*t+0.9*Math.sin(2.1*t));
+      return long(t)*Math.tanh(2.4*(Math.sin(p)+0.6*Math.sin(2*p+0.7)+0.4*Math.sin(3.02*p)+0.3*Math.sin(5.1*p)))*(0.62+0.38*Math.sin(2*Math.PI*17*t+2*Math.sin(3*t)));
+    }).noise(0,2.7,0.6,long,t=>260+140*Math.sin(t*1.8),'band',1.1,1.2);
+    return s.echo([0.07,0.15,0.26],0.3,700).glue(1.7);
+  }],
+  // Doors of the van and of the cab, then what drives them.
+  hatch: [2,0.7,s=>s.noise(0,0.3,0.5,hit(0.05,0.05),slide(700,1500,0.1),'band',1.2).sweep(0.17,0.4,0.9,130,52,0.03,hit(0.001,0.06),1.8).noise(0.17,0.2,0.6,hit(0.001,0.02),900,'low',0.8,1.4).ring(0.175,0.12,[s.vary(640,0.05),s.vary(1480,0.05)],0.02)],
+  ride_van: [1,2.5,s=>{
+    s.noise(0,2.5,0.7,()=>1,250,'low',0.8).noise(0,2.5,0.16,()=>1,1400,'band',0.7).loop(0.5);
+    for (const [f,g] of [[46,0.36],[92.5,0.24],[185,0.1],[277.5,0.06],[741,0.03]])
+      s.add(0,2,g,t=>Math.sin(2*Math.PI*f*t)*(1+0.1*Math.sin(2*Math.PI*3*t+f)));
+    return s;
+  }],
+  ride_cab: [1,2.5,s=>{
+    s.noise(0,2.5,0.6,()=>1,820,'band',0.7).noise(0,2.5,0.4,()=>1,190,'low',0.8).loop(0.5);
+    for (const [f,g] of [[59,0.3],[118,0.3],[236.5,0.18],[473,0.1],[1181,0.05]])
+      s.add(0,2,g,t=>Math.sin(2*Math.PI*f*t+0.5*Math.sin(2*Math.PI*6*t))*(1+0.12*Math.sin(2*Math.PI*2*t+f)));
+    return s;
+  }],
+  // Somebody shakes a door that stays shut: the handle, the leaf in its frame.
+  rattle: [3,0.8,s=>{
+    for (const at of [0,s.vary(0.13,0.15),s.vary(0.27,0.12),s.vary(0.40,0.12)])
+      s.noise(at,0.12,0.9*s.vary(1,0.3),hit(0.0006,0.014),s.vary(620,0.15),'band',0.9,1.4).ring(at+0.004,0.16,[s.vary(410,0.05),s.vary(1130,0.05),s.vary(2380,0.05)],0.016).sweep(at,0.2,0.5,s.vary(120,0.08),70,0.02,hit(0.001,0.03),1.4);
+    return s.echo([0.041,0.083,0.139,0.211],0.32,1700).glue(1.5);
+  }],
+  // A motor strains until the next bolt of the vault gives way.
+  bolts: [3,1.4,s=>s.noise(0,0.76,0.34,bow(0.76),t=>300+260*t,'band',1.1).sweep(0,0.76,0.42,s.vary(50,0.04),s.vary(76,0.04),0.4,bow(0.76),1.8)
+    .sweep(0.72,0.34,1.0,s.vary(108,0.06),43,0.03,hit(0.001,0.08),1.8).noise(0.72,0.1,0.55,hit(0.0008,0.013),s.vary(900,0.1),'band',0.8,1.3)
+    .ring(0.722,0.2,[s.vary(415,0.05),s.vary(1130,0.05),s.vary(1870,0.05)],0.03).echo([0.061,0.113,0.187,0.271],0.3,1300)],
+  // Then the leaf rolls aside and hits the end of its rail.
+  gate: [1,1.7,s=>s.noise(0,0.78,0.6,bow(0.78),slide(260,640,0.4),'band',0.7).sweep(0,0.78,0.5,46,70,0.3,bow(0.78),1.8)
+    .sweep(0.69,0.42,1.1,122,38,0.03,hit(0.001,0.1),1.9).noise(0.69,0.12,0.5,hit(0.0008,0.016),700,'band',0.8,1.3)
+    .ring(0.692,0.2,[312,884,1490],0.045).echo([0.071,0.129,0.211,0.307],0.34,1200)],
+  // A clamp snaps around the rope.
+  hook: [2,0.6,s=>s.ring(0,0.5,[s.vary(1840,0.04),s.vary(3120,0.04),s.vary(4710,0.04)],0.035).tick(0,0.6).noise(0.05,0.1,0.5,hit(0.001,0.012),1500,'band',0.9,1.3).ring(0.09,0.35,[s.vary(1260,0.04),s.vary(2650,0.04)],0.03).tick(0.09,0.5).echo([0.047,0.101,0.173],0.24,2200)],
+  // The brake of the rope bites and lets go.
+  brake: [1,2.2,s=>{
+    s.noise(0,2.2,0.7,t=>Math.min(1,t/0.05)*Math.max(0,1-t/2.1)**0.7,t=>2600-900*t,'band',2.2).noise(0,2.2,0.35,t=>Math.min(1,t/0.05)*Math.max(0,1-t/2.1),500,'low',0.8);
+    let phase = 0;
+    s.add(0,2.1,0.16,t=>{ phase += 2*Math.PI*(980-330*t)/RATE; return (Math.sin(phase)+0.5*Math.sin(2.01*phase))*Math.min(1,t/0.08)*Math.max(0,1-t/2.1); });
+    return s.echo([0.061,0.127],0.2,1500);
+  }],
+  // The rope runs through the clamp, the wind comes on top. Slow and fast only
+  // differ in pitch and loudness.
+  hoist: [1,2.5,s=>{
+    s.noise(0,2.5,0.55,()=>1,1250,'band',0.8).noise(0,2.5,0.5,()=>1,300,'low',0.8).loop(0.5);
+    for (const [f,g] of [[86,0.22],[172,0.18],[344.5,0.13],[689,0.08],[1378.5,0.05],[2067,0.03]])
+      s.add(0,2,g,t=>Math.sin(2*Math.PI*f*t+0.8*Math.sin(2*Math.PI*11*t))*(1+0.25*Math.sin(2*Math.PI*4*t+f)));
+    return s;
+  }],
+  // Runs as long as the cabin moves. All tones fit into its two seconds.
+  lift_hum: [1,2.5,s=>{
+    s.noise(0,2.5,0.5,()=>1,230,'low',0.8).noise(0,2.5,0.12,()=>1,1100,'band',0.7).loop(0.5);
+    for (const [f,g] of [[52,0.4],[104.5,0.3],[156,0.16],[209,0.1],[313.5,0.05]])
+      s.add(0,2,g,t=>Math.sin(2*Math.PI*f*t)*(1+0.18*Math.sin(2*Math.PI*1.5*t+f)));
+    return s;
+  }],
 };
 
-function wav(samples) {
+function wav(samples,rate = RATE) {
   const b = Buffer.alloc(44+samples.length*2);
   b.write('RIFF',0); b.writeUInt32LE(36+samples.length*2,4); b.write('WAVEfmt ',8);
   b.writeUInt32LE(16,16); b.writeUInt16LE(1,20); b.writeUInt16LE(1,22);
-  b.writeUInt32LE(RATE,24); b.writeUInt32LE(RATE*2,28); b.writeUInt16LE(2,32); b.writeUInt16LE(16,34);
+  b.writeUInt32LE(rate,24); b.writeUInt32LE(rate*2,28); b.writeUInt16LE(2,32); b.writeUInt16LE(16,34);
   b.write('data',36); b.writeUInt32LE(samples.length*2,40);
   samples.forEach((v,i)=>b.writeInt16LE(Math.round(Math.max(-1,Math.min(1,v))*32767),44+i*2));
   return b;
@@ -200,16 +515,26 @@ function wav(samples) {
 
 fs.mkdirSync(OUT,{recursive:true});
 let bytes = 0, count = 0;
-for (const [name,[takes,length,make]] of Object.entries(SOUNDS)) {
-  for (let i=1;i<=takes;i++) {
-    const file = wav(make(new Take(name+i,length)).finish());
-    const target = path.join(OUT,`${name}_${i}.wav`);
-    fs.writeFileSync(target,file);
-    // The game reads the file itself. Without this line the editor would
-    // convert it and the export would leave out the original.
-    fs.writeFileSync(target+'.import','[remap]\n\nimporter="keep"\n');
-    bytes += file.length;
-    count++;
-  }
+// The game reads the file itself. Without the second one the editor would
+// convert it and the export would leave out the original.
+function save(name,file) {
+  const target = path.join(OUT,name+'.wav');
+  fs.writeFileSync(target,file);
+  fs.writeFileSync(target+'.import','[remap]\n\nimporter="keep"\n');
+  bytes += file.length;
+  count++;
 }
+for (const [name,[takes,length,make]] of Object.entries(SOUNDS))
+  for (let i=1;i<=takes;i++) save(`${name}_${i}`,wav(make(new Take(name+i,length)).finish()));
+// The strings on the stage, the pulse of the alarm, the noise of the rooms and
+// the voice of the building come at half the rate. The hologram plays from the
+// same score as the strings, so its notes go along.
+const music = require('./music.cjs').compose(), air = require('./air.cjs').compose(), voice = require('./voice.cjs');
+for (const [name,data] of Object.entries(music.files)) save(name+'_1',wav(data,music.rate));
+for (const [name,data] of Object.entries(air.files)) save(name,wav(data,air.rate));
+for (const [name,data] of Object.entries(voice.announce())) save(name+'_1',wav(data,voice.RATE));
+const mind = voice.thoughts();
+for (const [name,data] of Object.entries(mind.files)) save(name+'_1',wav(data,mind.rate));
+fs.writeFileSync(path.join(OUT,'veyrath.json'),JSON.stringify(mind.marks));
+fs.writeFileSync(path.join(OUT,'score.json'),JSON.stringify(music.score));
 console.log(`${count} sounds, ${(bytes/1024).toFixed(0)} KiB`);

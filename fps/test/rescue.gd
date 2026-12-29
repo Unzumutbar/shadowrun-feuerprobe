@@ -38,14 +38,11 @@ func restart(role := 0):
 	await physics_frame
 
 # Put the team on the line without waiting for its journey.
-func deploy(distance: float,yaw: float):
-	var t = game.mission.state.team
-	game.mission.state.alarm = true
-	t.eta = 0.0
-	t.at = distance
-	t.yaw = yaw
-	for i in 2:
-		t.crew[i].d = distance-i*game.mission.response.SPACING
+func deploy(at: Vector3,yaw := PI/2):
+	var w = game.mission.state
+	w.alarm = true
+	w.docks_shut = 999.0
+	game.mission.response.place(w,at,yaw)
 
 func aim_at(target: Vector3) -> Vector2:
 	var r = game.runners[1]
@@ -70,12 +67,12 @@ func alone():
 	for i in 30:
 		await physics_frame
 	verify(w.carrier==0 and Vector2(r.body.position.x-HALL.x,r.body.position.z-HALL.z).length()<0.05,"downed runner cannot act or walk")
-	verify(p.down<=m.rescue.SOLO and game.cam.position.y<0.6,"short solo timer and low camera")
+	verify(p.down<=Balance.crew_alone and game.cam.position.y<0.6*Size.K,"short solo timer and low camera")
 	r.axis = Vector2.ZERO
-	m.rescue.step(m,m.rescue.SOLO)
+	m.rescue.step(m,Balance.crew_alone)
 	verify(p.down==0 and p.injury>0 and w.alert==1,"solo recovery costs one alert")
 	verify(not m.rescue.hit(m,1,"Test"),"brief protection after standing up")
-	m.rescue.step(m,m.rescue.GRACE)
+	m.rescue.step(m,Balance.crew_grace)
 	p.injury = 0.0
 	verify(m.rescue.hit(m,1,"Test") and p.down==0,"vulnerable again")
 
@@ -90,7 +87,7 @@ func partner():
 	var other = w.people[7]
 	m.rescue.fall(m,7)
 	m.rescue.step(m,1.0)
-	verify(other.down>m.rescue.SOLO,"longer timer while help is available")
+	verify(other.down>Balance.crew_alone,"longer timer while help is available")
 	verify(m.focus(1,EAST)=="aid" and m.focus(1,WEST)!="aid","patient in view")
 	choose("aid",EAST,"bluff")
 	verify(p.aid==7 and m.mobility(1)==0,"rescuer kneels")
@@ -103,7 +100,7 @@ func partner():
 	m.rescue.hit(m,1,"Test")
 	verify(p.aid==0 and other.down>0,"hit interrupts treatment")
 	choose("aid",EAST,"bluff")
-	m.rescue.step(m,m.rescue.CARE-0.1)
+	m.rescue.step(m,Balance.crew_care-0.1)
 	verify(other.down>0,"four full seconds of care")
 	m.rescue.step(m,0.2)
 	verify(other.down==0 and other.grace>0 and p.aid==0 and w.alert==0,"partner back on their feet")
@@ -114,15 +111,18 @@ func partner():
 	other.grace = 0.0
 	m.rescue.fall(m,7)
 	choose("aid",EAST,"bluff")
+	var gone: Node3D = game.runners[7].figure
+	await physics_frame
+	verify(gone.stance=="lying","partner drawn on the ground")
 	game.peer_left(7)
 	m.rescue.step(m,0.1)
-	verify(p.aid==0 and m.rescue.fallen.size()==1,"disconnect frees the rescuer")
+	verify(p.aid==0 and game.runners.size()==1 and gone.get_parent().is_queued_for_deletion(),"disconnect frees the rescuer")
 	game.add_runner(8,1,HALL+Vector3.RIGHT*1.3)
 	m.rescue.fall(m,8)
 	p.grace = 0.0
 	m.rescue.fall(m,1)
 	m.rescue.step(m,0.1)
-	verify(p.down<=m.rescue.SOLO and w.people[8].down<=m.rescue.SOLO,"nobody waits for a rescuer who cannot come")
+	verify(p.down<=Balance.crew_alone and w.people[8].down<=Balance.crew_alone,"nobody waits for a rescuer who cannot come")
 
 func drag():
 	await restart()
@@ -173,15 +173,15 @@ func check_beat():
 	var query := PhysicsShapeQueryParameters3D.new()
 	query.collision_mask = 1
 	var shape := CapsuleShape3D.new()
-	shape.radius = 0.255
-	shape.height = 1.77
+	shape.radius = 0.255*Size.K
+	shape.height = 1.77*Size.K
 	query.shape = shape
 	var clear := true
 	var distance := 0.0
 	while distance<=response.beat.get_baked_length():
 		for side in [-1,1]:
 			var at: Vector3 = response.beat.sample_baked(distance)+response.ABREAST*side
-			query.transform = Transform3D(Basis.IDENTITY,Vector3(at.x,0.94,at.z))
+			query.transform = Transform3D(Basis.IDENTITY,Vector3(at.x,0.94*Size.K,at.z))
 			if clear and not space.intersect_shape(query,1).is_empty():
 				print("Obstruction at ",at)
 				clear = false
@@ -198,7 +198,7 @@ func team():
 	verify(t.eta<0,"no team without alarm")
 	w.alarm = true
 	m.response.step(m,1.0)
-	verify(t.eta==m.response.DELAY and p.note.contains("45 s"),"team announced")
+	verify(t.eta==Balance.team_delay[0] and p.note.contains("45 s"),"team announced")
 	m.response.step(m,44.0)
 	verify(not m.response.on_site(w),"time to prepare")
 	m.response.step(m,1.0)
@@ -213,7 +213,7 @@ func team():
 	# West-facing guards six metres east of the runner.
 	var r = game.runners[1]
 	r.body.position = HALL
-	deploy(m.response.beat.get_closest_offset(HALL+Vector3.RIGHT*6),PI/2)
+	deploy(HALL+Vector3.RIGHT*6)
 	verify(m.response.find(m)==1,"runner spotted")
 	r.aim = EAST
 	p.low = true
@@ -237,13 +237,14 @@ func team():
 	m.response.step(m,1.0)
 	r.body.position = Vector3(22,0,-11.5)
 	m.response.step(m,0.1)
-	verify(t.target==0 and t.aim==0 and p.injury==0 and t.goal>=0,"breaking sight stops the shot and starts a search")
+	verify(t.target==0 and t.aim==0 and p.injury==0 and t.hunt,"breaking sight stops the shot and starts a search")
 	r.body.position = HALL
-	t.yaw = PI/2
+	deploy(HALL+Vector3.RIGHT*6)
 	m.response.step(m,2.3)
 	verify(p.injury>0 and p.down==0,"first hit after warning")
 	m.response.step(m,2.3)
-	verify(p.down>0 and t.goal<0,"second hit, then the team moves on")
+	m.response.step(m,0.1)
+	verify(p.down>0 and not t.hunt,"second hit, then the team moves on")
 
 func fight():
 	await restart()
@@ -252,16 +253,16 @@ func fight():
 	var p = w.people[1]
 	var r = game.runners[1]
 	r.body.position = HALL
-	deploy(m.response.beat.get_closest_offset(HALL+Vector3.RIGHT*6),PI/2)
+	deploy(HALL+Vector3.RIGHT*6)
 	w.alert = 4
 	var first: Vector3 = m.response.position(w,0)
 	var second: Vector3 = m.response.position(w,1)
 	var near := second if second.distance_to(HALL)<first.distance_to(HALL) else first
-	choose("pulse",aim_at(near+Vector3.UP*1.2))
-	choose("pulse",aim_at(near+Vector3.UP*1.2))
+	choose("pulse",aim_at(near+Size.UP*1.2))
+	choose("pulse",aim_at(near+Size.UP*1.2))
 	verify(w.team.crew.filter(func(g): return g.stun>0).size()==1 and w.alert==4,"one guard per pulse")
 	p.recoil = 0.0
-	choose("pulse",aim_at((first if near==second else second)+Vector3.UP*1.4))
+	choose("pulse",aim_at((first if near==second else second)+Size.UP*1.4))
 	verify(w.team.crew.all(func(g): return g.stun>0) and w.hurt.is_empty(),"both stunned without casualties")
 	m.response.step(m,5.0)
 	verify(p.injury==0 and w.team.target==0,"stunned team holds fire")
@@ -270,9 +271,9 @@ func fight():
 	p.recoil = 0.0
 	near = m.response.position(w,1)
 	for bullet in 4:
-		choose("fire",aim_at(near+Vector3.UP*1.2))
+		choose("fire",aim_at(near+Size.UP*1.2))
 	verify(w.hurt.is_empty() and w.alert==4,"vest stops four bullets")
-	choose("fire",aim_at(near+Vector3.UP*1.2))
+	choose("fire",aim_at(near+Size.UP*1.2))
 	verify(w.hurt.size()==1 and w.alert==6,"live fire injures a guard and raises the alert")
 	verify(w.team.crew.filter(func(g): return g.out).size()==1,"injured guard stays down")
 	m.finish()
@@ -286,7 +287,7 @@ func bystanders():
 	var r = game.runners[1]
 	var guest: Vector3 = m.gala.spot(w,30)
 	r.body.position = Vector3(guest.x,0,-1.6)
-	choose("fire",aim_at(guest+Vector3.UP*1.2))
+	choose("fire",aim_at(guest+Size.UP*1.2))
 	verify(w.hurt.size()==1 and w.alarm,"stray shot hits a guest")
 	var key: int = w.hurt.keys()[0]
 	var at: Vector3 = w.hurt[key][0]
@@ -298,7 +299,7 @@ func bystanders():
 	choose("aid",Vector2(0,-0.6),"divert")
 	verify(p.drag==0,"injured guest is not moved")
 	choose("aid",Vector2(0,-0.6),"bluff")
-	m.rescue.step(m,m.rescue.CARE)
+	m.rescue.step(m,Balance.crew_care)
 	verify(m.rescue.untreated(w)==0 and m.focus(1,Vector2(0,-0.6))!="aid","guest treated once")
 	w.alert = 4
 	m.finish()
@@ -310,7 +311,7 @@ func bystanders():
 	for i in range(9*m.gala.SIZE,10*m.gala.SIZE):
 		if m.gala.spot(m.state,i).x<guest.x:
 			guest = m.gala.spot(m.state,i)
-	choose("fire",aim_at(guest+Vector3.UP*1.2))
+	choose("fire",aim_at(guest+Size.UP*1.2))
 	verify(m.state.hurt.size()==1 and m.state.alarm,"shot from the foyer into the salon raises the alarm")
 	await restart()
 	verify(game.mission.state.hurt.is_empty() and game.mission.state.team.eta<0,"clean restart")
@@ -345,25 +346,26 @@ func coop(hosting: bool):
 		w.people[other].grace = 0.0
 		game.runners[1].body.position = Vector3(6.6,0,-0.75)
 		game.runners[other].body.position = HALL
-		deploy(m.response.beat.get_closest_offset(HALL+Vector3.RIGHT*6),PI/2)
+		deploy(HALL+Vector3.RIGHT*6)
 		verify(await wait_for(func(): return w.team.crew.any(func(g): return g.stun>0),8),"client stuns a guard")
 		await create_timer(0.5).timeout
 	else:
 		game.look = EAST
-		verify(await wait_for(func(): return m.state.people[1].down>0 and m.focus(id,EAST)=="aid"),"client sees host on the ground")
-		verify(await wait_for(func(): return m.rescue.fallen[1].visible and not game.runners[1].body.visible),"fallen figure shown")
+		verify(await wait_for(func(): return m.state.people[1].down>0 and m.focus(id,game.gaze)=="aid"),"client sees host on the ground")
+		var figure: Node3D = game.runners[1].figure
+		verify(await wait_for(func(): return figure.is_visible_in_tree() and figure.stance=="lying" and figure.skull.global_position.y<0.45*Size.K),"fallen figure shown")
 		game.send_action("aid")
 		game.send_action("bluff")
 		verify(await wait_for(func(): return m.state.people[1].down==0 and m.state.people[1].injury>0),"treatment replicated")
 		verify(await wait_for(func(): return m.state.people[id].down>0),"client goes down")
-		verify(await wait_for(func(): return game.cam.position.y<0.6),"client camera on the floor")
+		verify(await wait_for(func(): return game.cam.position.y<0.6*Size.K),"client camera on the floor")
 		game.send_action("fire")
 		verify(await wait_for(func(): return m.state.people[id].down==0,12),"client back on their feet")
 		verify(await wait_for(func(): return m.response.on_site(m.state) and game.runners[id].body.position.distance_to(HALL)<0.3,8),"client faces the team")
 		var near := 0
 		if m.response.position(m.state,1).distance_to(HALL)<m.response.position(m.state,0).distance_to(HALL):
 			near = 1
-		var delta: Vector3 = m.response.position(m.state,near)+Vector3.UP*1.2-(game.runners[id].body.position+Vector3.UP*game.EYE)
+		var delta: Vector3 = m.response.position(m.state,near)+Size.UP*1.2-(game.runners[id].body.position+Vector3.UP*game.EYE)
 		game.look = Vector2(atan2(-delta.x,-delta.z),asin(delta.normalized().y))
 		game.send_action("pulse")
 		verify(await wait_for(func(): return m.state.team.crew[near].stun>0),"client sees stunned guard")

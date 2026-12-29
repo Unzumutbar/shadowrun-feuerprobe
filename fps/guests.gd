@@ -1,84 +1,166 @@
 extends RefCounted
 
-# One instanced mesh for the entire crowd. Guests have no physics bodies and
-# cannot obstruct mission paths, even when both doors are full.
-const PARTS := 19
-const COATS := ["185869","b84e67","334d72","834474","c9ac85","35425a","146e6d","e1d6c6","653f63","875334"]
-const HAIR := ["23192c","59392d","dab168","3a2945","b2b2be","202437"]
-const SKIN := ["c08b68","724636","ebbf9f","946044","cca38a"]
-const DARK := "182236"
-const TRIM := "eec580"
-var node := MultiMeshInstance3D.new()
-var batch := MultiMesh.new()
+# Ten kinds of guests in three levels of detail. Every kind and level is one
+# instanced mesh whose shader moves heads, arms and legs. Guests have no physics
+# bodies and cannot obstruct mission paths, even when both doors are full.
+const Size = preload("res://size.gd")
+const Model = preload("res://model.gd")
+const COATS := ["1d6f80","c2506b","3b57a0","8f3b80","c9ac85","3a4a72","178a86","d9cbb8","6b3f8a","a0622f"]
+const HAIR := ["2a1c33","6b432c","dab168","4a2f5a","b2b2be","262c4a"]
+const SKIN := ["c08b68","724636","e3b595","946044","cca38a","84936a"]
+# Who stands in the first eight circles, the other eight are the same.
+const CAST := [
+	"herr","dame","ork","diva","dandy", "elfin","herr","zwerg","dame","elf",
+	"dandy","orkin","herr","diva","troll", "dame","herr","ork","elf","diva",
+	"dandy","dame","zwerg","orkin","herr", "elfin","dandy","ork","dame","diva",
+	"herr","elf","dame","troll","orkin", "zwerg","diva","dandy","elfin","ork"
+]
+const SIZE := {herr=1.0,dandy=1.01,dame=0.95,diva=0.96,ork=1.04,orkin=0.99,elf=1.04,elfin=1.0,zwerg=0.80,troll=1.22}
+const FAR := [5.5,13.0] # From here on the second and the third level.
+const HIDDEN := 9
+var node := Node3D.new()
+var kinds := {} # Three meshes, the guests of this kind and its material.
+var shades := MultiMesh.new()
 var ready := PackedByteArray()
+var level := PackedByteArray()
+var place: Array[Transform3D] = []
+var data := PackedColorArray()
+var came: Array[Transform3D] = [] # The same before the last change, and when that was.
+var wore := PackedColorArray()
+var turn := PackedInt32Array()
+var now := 0
+var stale := {}
+var close := 1.0 # Below one the finer levels end earlier.
 
 func _init(stage,count: int):
-	var box := BoxMesh.new()
-	var material := StandardMaterial3D.new()
-	material.vertex_color_use_as_albedo = true
-	box.material = material
-	batch.mesh = box
-	batch.transform_format = MultiMesh.TRANSFORM_3D
-	batch.use_colors = true
-	batch.instance_count = PARTS*count
-	node.multimesh = batch
 	stage.add_child(node)
+	shades.mesh = stage.patch()
+	shades.transform_format = MultiMesh.TRANSFORM_3D
+	shades.instance_count = count
+	var feet := MultiMeshInstance3D.new()
+	feet.multimesh = shades
+	feet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	node.add_child(feet)
 	ready.resize(count)
+	level.resize(count)
+	level.fill(HIDDEN)
+	data.resize(count)
+	place.resize(count)
+	came.resize(count)
+	wore.resize(count)
+	turn.resize(count)
+	turn.fill(-1)
 	for i in count:
-		var coat: String = COATS[i*7%COATS.size()]
-		var skin: String = SKIN[(i*3+floori(i/5.0))%SKIN.size()]
-		var hair: String = HAIR[i*5%HAIR.size()]
-		var colors := [coat,skin,hair,hair,DARK,TRIM,coat if i%3==1 else DARK,coat if i%3==1 else DARK,coat,coat,skin,skin,TRIM,TRIM,"bde4df"]
-		colors.append_array([colors[6],colors[7],coat,coat])
-		for j in PARTS:
-			batch.set_instance_color(i*PARTS+j,Color(colors[j]))
+		data[i] = Color(i,0,0,0)
+		var kind: String = CAST[i%CAST.size()]
+		if not kinds.has(kind):
+			kinds[kind] = recruit(stage,kind)
+		kinds[kind].who.append(i)
+	for kind in kinds.values():
+		for batch in kind.batches+kind.shadows:
+			batch.instance_count = kind.who.size()
+			batch.visible_instance_count = 0
+		for seats in kind.seats:
+			seats.resize(kind.who.size())
+			seats.fill(-1)
 
-func part(index: int,root: Transform3D,center: Vector3,size: Vector3,pitch := 0.0):
-	var basis := Basis(Vector3.RIGHT,pitch).scaled_local(size)
-	batch.set_instance_transform(index,root*Transform3D(basis,center))
+func recruit(stage,kind: String) -> Dictionary:
+	var scene: Node = Model.fetch(kind).instantiate()
+	var skeleton: Skeleton3D = scene.find_children("*","Skeleton3D",true,false)[0]
+	var rest := PackedVector3Array()
+	for i in skeleton.get_bone_count():
+		rest.append(skeleton.get_bone_global_rest(i).origin)
+	var paint: ShaderMaterial = stage.crowd(kind)
+	paint.set_shader_parameter("rest",rest)
+	# A gown leaves room for small steps only.
+	var gown := kind in ["dame","orkin","elfin"]
+	paint.set_shader_parameter("tempo",(14.0 if gown else 7.9)/(SIZE[kind]*Size.K))
+	paint.set_shader_parameter("stride",0.15 if gown else 0.40)
+	for list in [["coats",COATS],["skins",SKIN],["hairs",HAIR]]:
+		paint.set_shader_parameter(list[0],PackedColorArray(list[1].map(func(hex): return Color(hex))))
+	var batches := []
+	var shadows := []
+	# Every lamp draws all shadows once more, so the next coarser level throws
+	# them. Nobody far away has one.
+	for i in 5:
+		var thrown := i>2
+		var batch := MultiMesh.new()
+		batch.transform_format = MultiMesh.TRANSFORM_3D
+		batch.use_custom_data = true
+		batch.mesh = scene.find_children(kind+str(i-2 if thrown else i),"MeshInstance3D",true,false)[0].mesh
+		(shadows if thrown else batches).append(batch)
+		var show := MultiMeshInstance3D.new()
+		show.multimesh = batch
+		show.material_override = paint
+		show.layers = stage.CREW
+		# They run through half of the floor.
+		show.custom_aabb = AABB(Vector3(-2,-0.5,-15),Vector3(42,3.4,29))
+		show.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if thrown else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		node.add_child(show)
+	scene.free()
+	return {batches=batches,shadows=shadows,seats=[[],[],[]],who=[],paint=paint}
 
-func pose(i: int,at: Vector3,yaw: float,t: float,duck: float,running: bool):
+# Somebody right in front of the camera keeps only the patch on the floor.
+func hide(i: int):
+	if level[i]!=HIDDEN:
+		level[i] = HIDDEN
+		stale[CAST[i%CAST.size()]] = true
+
+func pose(i: int,at: Vector3,yaw: float,duck: float,running: float,away: float):
+	var kind: String = CAST[i%CAST.size()]
+	var old := level[i]
+	var want := 0 if away<FAR[0]*close else (1 if away<FAR[1]*close else 2)
+	# Nobody at the border changes the level all the time.
+	if old!=HIDDEN and absi(old-want)==1 and absf(away-FAR[mini(old,want)]*close)<0.5:
+		want = old
+	var root := Transform3D(Basis(Vector3.UP,yaw).scaled(Vector3.ONE*Size.K*SIZE[kind]*(0.97+0.01*(i%7))),at)
+	var custom := Color(i,duck,running,0)
+	if want==old and ready[i] and root.is_equal_approx(place[i]) and custom.is_equal_approx(data[i]):
+		return
+	# Whoever was not to be seen appears without coming from somewhere else.
+	var fresh := old==HIDDEN or not ready[i]
+	came[i] = root if fresh else place[i]
+	wore[i] = custom if fresh else data[i]
+	turn[i] = now
+	level[i] = want
+	place[i] = root
+	data[i] = custom
+	stale[kind] = true
+	shades.set_instance_transform(i,root*Transform3D(Basis.from_scale(Vector3(0.95,1,0.8)),Vector3.UP*0.014))
+	if not ready[i]:
+		shades.reset_instance_physics_interpolation(i)
 	ready[i] = 1
-	var index := i*PARTS
-	var phase := i*3.47
-	var talk := 0.5+0.5*sin(t*1.7+phase)
-	var height := 0.92+0.023*(i%7)
-	var stride := sin(t*12+phase) if running else 0.0
-	var lift := -0.07-0.058*stride*stride if running else talk*0.012
-	var root := Transform3D(Basis(Vector3.UP,yaw+0.12*sin(t+phase)).scaled(Vector3.ONE*height),at)
-	var hip := Vector3(0,0.83-duck*0.46+lift,0)
-	var dress := i%3==1
-	var torso := root*Transform3D(Basis(Vector3.RIGHT,-0.5*duck-(0.22 if running else 0.0)),hip)
-	part(index,torso,Vector3(0,0.29,0),Vector3(0.38,0.69,0.29))
-	var head := torso*Transform3D(Basis(Vector3.UP,0.31*sin(t*1.31+phase)),Vector3(0,0.81,0))
-	part(index+1,head,Vector3.ZERO,Vector3(0.27,0.31,0.26))
-	part(index+2,head,Vector3(0,0.15,0),Vector3(0.289,0.085+0.018*(i%4),0.29))
-	part(index+3,head,Vector3(0,-0.03,0.12),Vector3(0.29,0.48 if dress else 0.21,0.095))
-	part(index+4,head,Vector3(0,0.025,-0.133),Vector3(0.284,0.047,0.025))
-	part(index+5,torso,Vector3(0,0.51,-0.15),Vector3(0.24,0.033,0.018))
-	for j in 2:
-		var side := 2*j-1
-		# Two equal leg segments meet at the knee, so the planted foot stays
-		# on the floor when a guest ducks or the running weight shifts.
-		var foot := Vector3(0,0.12*maxf(0,side*cos(t*12+phase)) if running else 0.0,-0.36*stride*side)
-		var reach := foot-hip
-		var bend := acos(clampf(reach.length()/0.84,0,1))
-		var angle := atan2(-reach.z,-reach.y)
-		var thigh := Vector3.DOWN.rotated(Vector3.RIGHT,angle+bend)*0.42
-		var shin := Vector3.DOWN.rotated(Vector3.RIGHT,angle-bend)*0.42
-		var leg := root.translated_local(hip+Vector3(side*0.105,0,0))
-		var size := Vector3(0.205 if dress else 0.154,0.424,0.21)
-		part(index+6+j,leg,thigh*0.5,size,angle+bend)
-		part(index+15+j,leg,thigh+shin*0.5,size,angle-bend)
-		var gesture := talk*(0.34 if j==1 else 0.18)
-		var pitch := -stride*side*0.73 if running else lerpf(gesture,1.3,duck)
-		var arm := torso*Transform3D(Basis(Vector3.RIGHT,pitch),Vector3(0.246*side,0.56,0))
-		part(index+8+j,arm,Vector3(0,-0.142,0),Vector3(0.125,0.3,0.172))
-		var elbow := 1.12 if running else lerpf(gesture*3.1+0.12,1.86,duck)
-		var forearm := arm*Transform3D(Basis(Vector3.RIGHT,elbow),Vector3.DOWN*0.28)
-		part(index+17+j,forearm,Vector3(0,-0.12,0),Vector3(0.12,0.254,0.137))
-		part(index+10+j,forearm,Vector3(0,-0.31,0),Vector3(0.109,0.128,0.128))
-		part(index+12+j,forearm,Vector3(0,-0.236,0),Vector3(0.128,0.038,0.148))
-		if j==1:
-			var cup := Vector3(0.069,0.148,0.069) if i%3!=0 and not running and duck<0.2 else Vector3(0.022,0.046,0.09)
-			part(index+14,forearm,Vector3(0,-0.31,-0.093),cup,-pitch-elbow)
+
+# Hands on whatever has changed. Between two ticks the engine draws every seat of
+# a batch halfway from its last state to the present one. Whoever moves to the
+# seat of somebody else therefore brings along both states, or a ghost shows up
+# between the two.
+func flush(clock: float):
+	for name in stale:
+		var kind: Dictionary = kinds[name]
+		var count := [0,0,0]
+		for i in kind.who:
+			var l := level[i]
+			if l==HIDDEN:
+				continue
+			var n: int = count[l]
+			var moved := turn[i]==now
+			for batch in [kind.batches[l]]+([kind.shadows[l]] if l<2 else []):
+				if kind.seats[l][n]!=i:
+					batch.set_instance_transform(n,came[i] if moved else place[i])
+					batch.set_instance_custom_data(n,wore[i] if moved else data[i])
+					batch.reset_instance_physics_interpolation(n)
+				batch.set_instance_transform(n,place[i])
+				batch.set_instance_custom_data(n,data[i])
+			kind.seats[l][n] = i
+			count[l] += 1
+		for l in 3:
+			for n in range(count[l],kind.who.size()):
+				kind.seats[l][n] = -1
+			kind.batches[l].visible_instance_count = count[l]
+			if l<2:
+				kind.shadows[l].visible_instance_count = count[l]
+	stale.clear()
+	now += 1
+	for kind in kinds.values():
+		kind.paint.set_shader_parameter("clock",clock)
