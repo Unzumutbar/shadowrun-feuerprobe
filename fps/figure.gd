@@ -9,10 +9,11 @@ const Size = preload("res://size.gd")
 const Model = preload("res://model.gd")
 # Whoever starts without a preset, then the presets in the order of the loadout.
 const HULLS := ["frei","velvet","chamaeleon","kessel","zephyr","bastion","fizz","stille","ravn"]
-# A dwarf and a troll are among them. The troll also looks from up there and
-# needs the room, see stature() in main.gd. All the others share the same eyes.
-const TALL := {velvet=1.02,chamaeleon=0.98,kessel=0.84,zephyr=0.99,bastion=Size.TROLL,fizz=0.96,stille=0.97,ravn=1.04}
-const GIANT := 5 # His number among them.
+# A dwarf and a troll are among them. They also look from their own height and
+# take up that much room, see stature() in main.gd. All the others share the
+# same eyes.
+const TALL := {velvet=1.02,chamaeleon=0.98,kessel=Size.DWARF,zephyr=0.99,bastion=Size.TROLL,fizz=0.96,stille=0.97,ravn=1.04}
+const BUILD := {3:Size.DWARF,5:Size.TROLL} # By their numbers among them.
 const SLEEVES := ["39455f","41405a","2b3853","5b4488","8a5230","33444e","d9553a","34304c","7a6446"]
 const LEG := 0.41
 const HIP := 0.88
@@ -30,6 +31,7 @@ const LEVEL := Vector3(0,-0.18,0.06)
 const NAPE := Vector3(0,-0.22,0.27)
 const CLIMB := Vector3(0,-0.2,0.16)
 const PILLOW := Vector3(0,-0.25,0.14)
+const BROAD := 0.2 # Shoulders beyond this need more room.
 # Stances without a floor below the feet.
 const ALOFT := ["ladder","rope","canopy","fall","sit","table","vault","crawl"]
 const FLAT := ["lying","fall","crawl"]
@@ -458,12 +460,15 @@ func pose(dt: float,velocity: Vector3,low: bool,aim: float,armed: bool,running :
 	var prone := whole if last in FLAT else 0.0
 	var climbing: float = whole if last in ["ladder","rope"] else 0.0
 	var hung := within*(1-prone)
+	var broad := Vector3(0,0,maxf(0,hull.rest.arm_r.x-BROAD))
 	# Only who looks down needs a view past the chest.
 	var back := hung*smoothstep(0.05,0.45,-aim)
 	var short := 1-0.28*duck*hung
 	if hung>0:
 		var tip := clampf(-lean.x*0.4-0.06,-0.3,0.2)
-		var nape := Vector3(0,brow/size,0)+LEVEL.lerp(NAPE,back).lerp(CLIMB,climbing).rotated(Vector3.UP,-frame.rotation.y)
+		# A small body hangs a little lower, a broad one further back. So neither
+		# comes too close to the eyes.
+		var nape := Vector3(0,brow/size,0)+(LEVEL.lerp(NAPE,back).lerp(CLIMB,climbing)+broad).rotated(Vector3.UP,-frame.rotation.y)/sqrt(minf(size,1))
 		lean.x = lerpf(lean.x,-tip,hung)
 		pelvis = pelvis.lerp(nape+Vector3(0,-cos(tip),sin(tip))*SPINE*short,hung)
 	var ankles := walk(dt,pace,heading,whole,back)
@@ -511,7 +516,7 @@ func pose(dt: float,velocity: Vector3,low: bool,aim: float,armed: bool,running :
 	if prone*within>0:
 		# The head is where the eyes are.
 		var nape: Vector3 = frame.transform*(torso.transform*(Vector3.UP*SPINE))
-		var place := (PILLOW if last=="lying" else NAPE).rotated(Vector3.UP,frame.rotation.y)
+		var place := ((PILLOW if last=="lying" else NAPE)+broad*2+Vector3.DOWN*broad.z).rotated(Vector3.UP,frame.rotation.y)
 		frame.position += (Vector3(0,brow,0)+place-nape)*prone*within
 	if lamp:
 		lamp.visible = within>0

@@ -833,11 +833,12 @@ func _process(dt: float):
 		mission.glance(at,-cam.global_basis.z,dt)
 	ui.count()
 
-# How much larger than ordinary people a runner is. Bastion is a troll.
+# The size of a runner next to ordinary people. Kessel is a dwarf, Bastion a
+# troll.
 func stature(id: int) -> float:
 	if mission.training or not mission.state.people.has(id):
 		return 1.0
-	return Size.TROLL if mission.state.people[id].get("role",0)==Figure.GIANT else 1.0
+	return Figure.BUILD.get(mission.state.people[id].get("role",0),1.0)
 
 # A place on the body, on every computer the same. Both heights are those of
 # ordinary people, on their feet and ducked. The eyes are at 1.65 and 1.0.

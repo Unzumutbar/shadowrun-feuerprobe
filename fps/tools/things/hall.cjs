@@ -2,7 +2,7 @@
 // with a line of light, lamps of glass rods, a compass rose in the floor and a
 // revolving door that nobody turns tonight.
 const {oval}=require("./kit.cjs");
-const {N,cut,ribbon,line}=require("./neon.cjs");
+const {N,cut,ribbon,line,holo}=require("./neon.cjs");
 const {C}=require("./seats.cjs");
 const {sin,cos,PI}=Math,TAU=PI*2;
 const BLACK="2a2733",WARM="ffc878";
@@ -43,6 +43,31 @@ module.exports={things:{
 		for(const [step,off,long,wide,y] of [[8,0.5,1.05,0.20,0.0128],[4,0.5,1.42,0.24,0.0134],[4,0,1.76,0.28,0.0140]])for(let i=0;i<step;i++){const m=TAU*(i+off)/step-PI/2,far=step===4&&!off&&i===0?long+0.02:long,at=(r,a)=>[cos(m+a)*r,sin(m+a)*r],tip=at(far,0),mid=[0,0];
 			t.as("gold","e0b061");flat(t,y,[mid,at(wide*1.25,-0.72),tip]);t.as("marble","d9ccb4");flat(t,y,[mid,at(wide*1.25,0.72),tip])}
 		t.as("marble",BLACK);flat(t,0.0146,oval(0.20,0.20,{n:28}).map(([x,,z])=>[x,z]));t.as("gold","e0b061");band(t,0.0150,0.17,0.03,28);flat(t,0.0150,[[-0.05,0.10],[0.05,0.10],[0,-0.14]])},
+	// A gate that looks through whoever comes in from the street: two piers of
+	// lacquer, a stepped head with a fan of brass, and sensors on the inside. Both
+	// fronts are the same. The words on the head belong to entrance.gd.
+	scan_arch:t=>{const w=1.5,h=2.66,b=0.46,d=0.72,X=w/2+b/2;t.reach=0.3;
+		t.as("gloss",N.BLACK).box(0,0.012,0,w+b*2+0.30,0.024,d+0.46,{r:0.006});for(const s of [-1,1]){t.as("gold",C.BRASS).box(0,0.026,s*(d/2+0.20),w+b*2+0.26,0.006,0.022,{r:0});line(t,0,0.0265,s*(d/2-0.05),w-0.10,0.005,0.020,N.CYAN)}
+		// Where to stand.
+		t.as("gold",C.BRASS);band(t,0.0275,0.40,0.018,40);for(const k of [-1,1])flat(t,0.0277,oval(0.050,0.135,{n:18}).map(([x,,z])=>[x+k*0.115,z]));
+		for(const k of [-1,1]){t.as("marble",BLACK).box(k*X,0.30,0,b+0.08,0.58,d+0.08,{r:0.018});t.as("gold",C.BRASS).box(k*X,0.61,0,b+0.10,0.035,d+0.10,{r:0.008});t.as("gloss",N.BLACK).box(k*X,(0.62+h)/2,0,b,h-0.62,d,{r:0.022});
+			for(const s of [-1,1]){t.as("gold",C.BRASS);for(const x of [-0.165,-0.095,0.095,0.165])t.rod([k*X+x,0.64,s*(d/2+0.002)],[k*X+x,h-0.02,s*(d/2+0.002)],0.012,{seg:6});line(t,k*X,(0.64+h)/2,s*(d/2+0.003),0.040,h-0.80,0.012,WARM)}
+			// Rows of eyes from the ankles to the crown of the head.
+			const x=k*w/2;t.as("plain",N.INK).box(x-k*0.004,1.50,0,0.016,1.94,d*0.66,{r:0});t.as("gold",C.BRASS);for(const s of [-1,1])t.box(x-k*0.008,1.50,s*d*0.34,0.020,1.98,0.018,{r:0.004});
+			for(const z of [-0.15,0.15])line(t,x-k*0.014,1.50,z,0.006,1.86,0.014,N.CYAN);for(let i=0;i<12;i++){t.as("chrome",N.CHROME).at(x-k*0.012,0.62+i*0.16,0,{roll:k*90},q=>q.cyl(0,0,0,0.034,0.010,{seg:12,b:0.002}));t.as("signal",N.CYAN).box(x-k*0.024,0.62+i*0.16,0,0.004,0.026,0.026,{r:0})}}
+		const W=w+b*2;for(const [y,wide,high,deep,kind] of [[h+0.02,W+0.10,0.045,d+0.12,"gold"],[h+0.225,W+0.02,0.37,d+0.04,"gloss"],[h+0.43,W+0.10,0.045,d+0.12,"gold"],[h+0.51,1.76,0.12,d-0.06,"gloss"],[h+0.585,1.80,0.030,d-0.02,"gold"],[h+0.655,1.12,0.11,d-0.20,"gloss"],[h+0.725,1.16,0.030,d-0.16,"gold"]])t.as(kind,kind==="gold"?C.BRASS:N.BLACK).box(0,y,0,wide,high,deep,{r:0.010});
+		// Light falls out of the head onto whoever stands below it.
+		t.as("light",N.ICE).box(0,h-0.006,0,w-0.10,0.012,0.09,{r:0});for(const s of [-1,1]){line(t,0,h+0.062,s*(d/2+0.022),W-0.10,0.014,0.006,WARM);line(t,0,h+0.388,s*(d/2+0.022),W-0.10,0.014,0.006,WARM)}
+		for(let i=0;i<9;i++){const a=PI*(0.09+0.82*i/8),r=i%2?0.40:0.56;t.as("gold",i===4?"e8b765":C.BRASS).at(0,h+0.72,0,{},q=>q.prism([[cos(a-0.10)*0.09,sin(a-0.10)*0.09],[cos(a+0.10)*0.09,sin(a+0.10)*0.09],[cos(a+0.055)*r,sin(a+0.055)*r],[cos(a-0.055)*r,sin(a-0.055)*r]],0.10-0.012*Math.abs(i-4),{r:0.006}))}
+		// A curtain of light on either side, brightest where it leaves the pier.
+		t.glass(q=>{q.as("light",N.CYAN);for(const k of [-1,1])for(const z of [-0.15,0.15])q.sheet(1,1,(u,v)=>[k*(w/2-0.02-v*0.62),0.56+u*1.88,z])})},
+	// The desk beside it: marble on a foot of brass, keys below glass and a picture
+	// in the air of whoever stands in the gate.
+	scan_desk:t=>{const w=1.02,h=1.10,d=0.52;t.as("gloss",N.BLACK).box(0,0.04,0,w-0.16,0.08,d-0.06,{r:0.012});t.as("gold",C.BRASS).box(0,0.092,0,w-0.20,0.024,d-0.10,{r:0.006});t.as("marble",BLACK).box(0,0.58,0,w-0.26,0.96,d-0.16,{r:0.014});
+		for(const s of [-1,1]){t.as("gold",C.BRASS);const z=s*(d/2-0.078);for(let i=0;i<9;i++){const a=PI*(0.06+0.88*i/8);t.rod([0,0.30,z],[cos(a)*0.34,0.30+sin(a)*(i%2?0.52:0.66),z],0.009,{seg:5})}t.at(0,0.30,z,{pitch:90},q=>q.cyl(0,-0.012,0,0.070,0.024,{seg:20}));t.box(0,0.285,z,0.72,0.024,0.020,{r:0.004});line(t,0,1.035,s*(d/2-0.074),w-0.32,0.014,0.010,WARM)}
+		t.as("gloss",N.BLACK).box(0,h-0.015,0,w,0.05,d,{r:0.014});t.as("gold",C.BRASS).box(0,h-0.046,0,w+0.02,0.016,d+0.02,{r:0.006});
+		t.at(0,h+0.030,-0.10,{pitch:-72},q=>{q.as("gloss",N.BLACK).prism(cut(0.78,0.26,0.05,[1,1,1,1]),0.024,{r:0.006});q.pic("keys",0,0,0.0130,0.60,0.18);q.as("light",N.CYAN);ribbon(q,cut(0.74,0.22,0.045,[1,1,1,1]),0.005,0.0132,{closed:true})});
+		holo(t,"h_body",0,h+0.56,0.10,0.50,0.86,{from:h+0.012})},
 	// Relief behind the reception: the towers of the city in brass and lacquer,
 	// the tallest of them is this one, and the sun stands behind it.
 	hall_skyline:t=>{t.floor=false;const w=4.7,h=5.5;t.as("marble",BLACK).box(0,h/2,0.02,w,h,0.04,{r:0.008});t.as("gold",C.BRASS);for(const k of [-1,1]){t.box(k*w/2,h/2,0.05,0.07,h+0.07,0.10,{r:0.01});t.box(0,h/2+k*h/2,0.05,w,0.07,0.10,{r:0.01})}

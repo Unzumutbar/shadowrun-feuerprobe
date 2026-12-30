@@ -161,6 +161,8 @@ func update(game,id: int,dt: float):
 	var big: float = 1.0 if fallen or game.crawling(r) or p.get("route","") in TIGHT else game.stature(id)
 	if r.low or r.vault:
 		big = minf(big,Size.STOOP)
+	# Down there everybody sees from the same height, a small body stays small.
+	var bulk: float = minf(big,game.stature(id)) if fallen or game.crawling(r) else big
 	var seat: String = "" if p.is_empty() or not m.veyrath.seated(id) else m.state.flight.via
 	if seat!="":
 		goal = m.veyrath.ride.EYES
@@ -175,7 +177,7 @@ func update(game,id: int,dt: float):
 		goal = lerpf(minf(goal,KNEEL if p.aid!=0 else BENT),goal,blend)
 	var haste := 9 if fallen else (7 if dining else 15)
 	height = ease_to(height,goal*big,haste,dt) if dt>0 else goal*big
-	girth = ease_to(girth,big,haste,dt) if dt>0 else big
+	girth = ease_to(girth,bulk,haste,dt) if dt>0 else bulk
 	land(r,-move.y)
 	tilt = ease_to(tilt,0.42 if fallen else (0.055 if r.slide else (0.075*motion if r.vault else 0.0)),9,dt) if dt>0 else 0.42*float(fallen)
 	var right := Vector3.RIGHT.rotated(Vector3.UP,game.look.x)

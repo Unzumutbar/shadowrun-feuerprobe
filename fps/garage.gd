@@ -45,9 +45,12 @@ func wall(x: float,z: float,x2: float,z2: float,level := Y,doorways := []):
 	var p := Vector3((x+x2)/2,level+1.6,(z+z2)/2)
 	var size := Vector3(absf(x2-x)+0.1,3.2,absf(z2-z)+0.1)
 	var over := (Vector3(x2,0,z2)-Vector3(x,0,z)).normalized()*0.05
+	# Both bands stand out from the front of the wall, but end inside whatever the
+	# wall runs into. Otherwise they would show on the far side of that.
+	var rim := Vector3(0.02,0,0.02)-over.abs()*0.6
 	for foot in s.barrier(Vector3(x,level,z)-over,Vector3(x2,level,z2)+over,3.2,0.1,BLUE,doorways):
-		s.block(s,foot[0]+Vector3.UP*0.3,foot[1]+Vector3(0.02,0.08,0.02),INK)
-	s.block(s,p+Vector3.UP*1.12,Vector3(size.x+0.02,0.04,size.z+0.02),AMBER)
+		s.block(s,foot[0]+Vector3.UP*0.3,foot[1]+rim+Vector3.UP*0.08,INK)
+	s.block(s,p+Vector3.UP*1.12,Vector3(size.x,0.04,size.z)+rim,AMBER)
 
 func core():
 	var h: Array = data.hall
@@ -71,10 +74,11 @@ func core():
 		s.block(s,Vector3(a,3.18,-9.75),Vector3(2.4,0.05,0.13),ICE,true)
 		s.light(Vector3(a,2.7,-9.75),ICE,1.3,5)
 	s.light(Vector3(-2,2.6,-5.5),AMBER,1.5,4)
-	s.sign_at(s,"111\n←  KÜCHE",Vector3(1.6,1.65,z+0.81),0,0.115,ICE)
-	s.sign_at(s,"P2    /    FRACHT    →",Vector3(1.47,1.65,south-0.065),PI,0.18,ICE)
-	# Whoever comes out of the lift faces the wall to the corridor.
-	s.placard(Vector3(end-0.065,1.62,-9.75),-PI/2,Vector2(1.9,0.72),[["111",0.2,AMBER],["←   KÜCHE",0.15,ICE],["PERSONALFLUR   →",0.15,ICE]])
+	# Goods for the depot. They leave a gap beside the dumbwaiter, and behind them
+	# there is room enough for two who do not want to be seen from the lift.
+	for box in [["crate_stack",2.15,south-0.69,90,1.0],["crate_flat",0.92,south-0.6,0,0.8],["crate_tall",3.07,z+0.69,0,1.0]]:
+		var wide: Vector3 = Vector3(1.76*box[4],0.944,1.28*box[4]) if box[0]=="crate_flat" else Vector3(1.216,1.41,1.216)
+		s.things.stand(box[0],Vector3(box[1],0,box[2]),wide,box[3],s.Furniture.PLAIN,Vector3(box[4],1,box[4]))
 	s.placard(Vector3(6.215,1.6,-5.5),-PI/2,Vector2(1.6,0.36),[["EVENTBÜRO   →",0.17,AMBER]])
 
 func service(venue):

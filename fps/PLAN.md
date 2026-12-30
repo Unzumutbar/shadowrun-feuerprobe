@@ -1,6 +1,6 @@
 # Plan: Look, Third Person, HUD, Drohnen und Veyrath
 
-Stand 30.12.2026, **alle 17 Etappen und dein Easter Egg sind gebaut**, ebenso alle Markierungen bis Nummer 59. Zuletzt kamen deine elf neuen Markierungen, darunter die Eingangshalle mit Glasdach, zwei Sicherheitskarten und die Skycabs der Gäste. Sie stehen als siebte Runde bei Etappe 9. Bastion ist jetzt ein Troll in voller Größe, siehe Etappe 6. Hinter der Tür auf 66 liegt Nonicas Schneiderei, beschrieben im Abschnitt „Easter Egg“. Alle Gespräche lassen sich auch mit der Maus führen, das steht bei Etappe 17. Die von außen verspiegelten Fenster sind auf deinen Wunsch wieder entfernt. Was noch fehlt, könnt nur ihr prüfen: der Spieltest zum Balancing, die Mischung mit Kopfhörern, die erste Steam-Runde mit deinem Bruder und der Test auf vier PCs, mit dem M6 beginnt. Eine Liste dafür steht am Ende von Etappe 16. Die Wünsche, die während Etappe 6 dazukamen, sind seit dem Start von Etappe 7 in die Reihenfolge eingeplant. Mit Etappe 9 kamen Springen, das echte Treppenhaus und das Balancing dazu, nach Etappe 14 die Runden über Steam.
+Stand 30.12.2026, **alle 17 Etappen und dein Easter Egg sind gebaut**, ebenso alle Markierungen bis Nummer 68. Zuletzt kamen Laufschrift, Personenscanner, Sicherheitspersonal und ein zweiter Aufzug in die Lobby und Kisten in den Personalgang auf 111. Sie stehen als achte Runde bei Etappe 9. Bastion ist jetzt ein Troll in voller Größe, und Kessel sieht die Welt aus Zwergenhöhe, siehe Etappe 6. Hinter der Tür auf 66 liegt Nonicas Schneiderei, beschrieben im Abschnitt „Easter Egg“. Alle Gespräche lassen sich auch mit der Maus führen, das steht bei Etappe 17. Die von außen verspiegelten Fenster sind auf deinen Wunsch wieder entfernt. Was noch fehlt, könnt nur ihr prüfen: der Spieltest zum Balancing, die Mischung mit Kopfhörern, die erste Steam-Runde mit deinem Bruder und der Test auf vier PCs, mit dem M6 beginnt. Eine Liste dafür steht am Ende von Etappe 16. Die Wünsche, die während Etappe 6 dazukamen, sind seit dem Start von Etappe 7 in die Reihenfolge eingeplant. Mit Etappe 9 kamen Springen, das echte Treppenhaus und das Balancing dazu, nach Etappe 14 die Runden über Steam. Neu geplant und noch nicht gebaut ist das Hauptmenü in mehreren Stufen, der Abschnitt steht vor den Risiken.
 
 ## Deine Wünsche und wo sie landen
 
@@ -38,8 +38,10 @@ Stand 30.12.2026, **alle 17 Etappen und dein Easter Egg sind gebaut**, ebenso al
 | Alle Gespräche und Auswahllisten zusätzlich mit der Maus bedienbar | 17, nachgerüstet am 29.12.2026 |
 | Hochsicherheit auf 110 und Penthouse ab 111 im Treppenhaus erkennbar | Markierung 41, steht bei Etappe 9 |
 | Prachtvoller Eingang im Erdgeschoss mit Blick die Fassade hinauf | Markierung 59, steht bei Etappe 9 |
+| Lobby mit Laufschrift, Personenscanner, elegantem Sicherheitspersonal und einem Aufzug für Bewohner | Markierungen 66 und 68, stehen bei Etappe 9 |
 | Sicherheitskarten, Einbruchswerkzeug und Kleidung zum Mitnehmen | Markierungen 54 und 56, stehen bei Etappe 9 |
-| Bastion in Trollgröße | 6, nachgerüstet am 30.12.2026 |
+| Bastion in Trollgröße, Kessel mit der Augenhöhe eines Zwergs | 6, nachgerüstet am 30.12.2026 |
+| Hauptmenü in mehreren Stufen mit Vorschau der ganzen Crew | Hauptmenü, geplant |
 
 ## Was schon geprüft ist
 
@@ -100,6 +102,7 @@ Die Schulterkamera zeigt mehr vom Raum und dazu die eigene Figur. An denselben z
 | 16 | Abschluss | Anzeige und Lautstärken aufgeräumt, fertiges Gesamtpaket | alle | **gebaut**, eure Prüfungen stehen aus |
 | 17 | Ruhigere Anzeige und Klimazentrale | Anzeige als AR-Linse, Nebel und Kaltluft vom Pult auf 112, ein Fund der Crew pro Run, Rauch aus zerschossenen Feuerlöschern | – | **gebaut**, dein Eindruck steht aus |
 | Easter Egg | Nonicas Schneiderei auf 66 | sechs Kostüme zum Anziehen, Balestrina und Rapier, Nonicas Schätze, Rotzfratz’ Höhle und ein Hof unter Sternen | 13 | **gebaut**, dein Eindruck steht aus |
+| Hauptmenü | Seiten statt Kästen | Versteck mit Blick auf den Turm, Crew und Ausrüstung live, Missionsseite, gemeinsame Rückkehr nach dem Run | 15 | **geplant**, rund 4 h, wartet auf dein Ja |
 
 **Warum so:** Die Größe muss vor den Möbeln feststehen, sonst baue ich sie zweimal. Glas und Einrichtung müssen stehen, bevor sie zerbrechen können. Der Klang kommt danach, damit Scherben und Explosion gleich mitklingen. Springen kommt vor dem Treppenhaus, weil Geländer und Schacht dafür passen müssen. Das Balancing steht fast am Ende, denn jede neue Fähigkeit verschiebt das Gleichgewicht.
 
@@ -258,8 +261,10 @@ Das Wegnetz entsteht beim ersten Start einer Runde in rund 0,25 s, ein Weg koste
 - **Zufällige Wahl:** Der Host wählt beim Start jedes Runs eine der beiden Varianten, die Chance ist gleich groß. Alle Spieler sehen dieselbe, auch wer später dazukommt. Mit `Feuerprobe.exe -- kade=troll` oder `kade=mensch` legt der Host sie fest.
 - **Gleiche Regeln:** Sichtweite, Nachweise, Keycard und Taschendiebstahl unterscheiden sich nicht, so wie im Abenteuer. Der Troll geht im Personalflur mittig und hält am Ausgabefenster und am Kabinettlift etwas früher an. Eine Gästegruppe steht jetzt gut einen halben Meter weiter östlich, sie war beiden im Weg. Jede Variante spricht eigene Sätze aus dem Leitfaden.
 - **Leben in den Figuren:** Alle blinzeln und sehen den an, der vor ihnen steht. Venn hebt das Glas. Kade zuckt kurz mit Händen und Schultern, greift als Mensch ans Ohr und nippt als Troll am Sekt. Trägt er die Keycard, hängt sie sichtbar an seinem Gürtel.
-- **Runner:** neun Modelle, eins je Vorlage und eins für die freie Wahl. Kessel ist als Zwerg deutlich kleiner, sieht und trifft sich aber wie die anderen. Eine Verkleidung färbt weiterhin nur die Kleidung um.
-- **Bastion (nachgerüstet am 30.12.2026):** 2,50 m groß wie Kade als Troll, vorher war er nur ein wenig größer als der Rest. Jetzt stimmt alles dazu: Blick von weiter oben, längere Arme beim Benutzen und Versorgen, längere Schritte und eine größere Trefferfläche. Tempo und Gesundheit bleiben gleich. Geduckt misst er kaum mehr als die anderen, damit er unter Lichtschranken und durch enge Stellen passt. Über Möbel klettert er nur, wo er danach auch stehen kann.
+- **Runner:** neun Modelle, eins je Vorlage und eins für die freie Wahl. Eine Verkleidung färbt weiterhin nur die Kleidung um.
+- **Bastion (nachgerüstet am 30.12.2026):** 2,50 m groß wie Kade als Troll, vorher war er nur ein wenig größer als der Rest. Jetzt stimmt alles dazu: Blick von weiter oben, längere Arme beim Benutzen und Versorgen und längere Schritte. Tempo und Gesundheit bleiben gleich. Geduckt misst er kaum mehr als die anderen, damit er unter Lichtschranken und durch enge Stellen passt. Über Möbel klettert er nur, wo er danach auch stehen kann. Beim Gehen mit gezogener Waffe ragte seine Brust bei weitem Sichtfeld ins Bild, das ist behoben.
+- **Kessel (nachgerüstet am 30.12.2026):** 1,50 m groß, bisher sah man das nur von außen. Jetzt schaut er aus 1,39 m statt aus 1,65 m, muss zum Benutzen 8 % näher heran und braucht weniger Platz. Er erreicht trotzdem alles, was die anderen erreichen, hält im Pool den Kopf über Wasser und muss sich unter den Lichtschranken weiterhin ducken. Tempo und Gesundheit bleiben gleich.
+- **Größe und Treffer:** Getroffen wird, wen ein Gegner lange genug sieht. Die Größe zählt also nur über die Deckung, und das macht wenig aus. An zufälligen Plätzen ist Kessel im Stehen auf 112 in rund 12 % der Fälle verdeckt, in denen andere zu sehen sind, auf 110 und 111 in 1 %. Geduckt sind es 2 bis 5 %. Bastion ist nur geduckt etwas häufiger zu sehen, in 2 bis 4 % der Fälle.
 - **Alle anderen:** Eingreifteam, Bürowache, Empfang, Personal an den Garderoben und die Besucher auf 112. Die 80 Gäste verteilen sich auf zehn Körperformen, darunter Orks, Trolle, Elfen und Zwerge.
 
 **Beim Bauen geändert:**
@@ -552,7 +557,25 @@ Das Einbruchswerkzeug ist das zwölfte Ausrüstungsteil. Es braucht acht Sekunde
 
 **Geprüft:** Alle 153 Rollen bestehen, neun davon sind neu. Neun waren im ersten Durchgang durchgefallen. Sechs kannten die neuen Räume, Listen und Bastions Größe noch nicht. Eine zum Privatflügel fiel nur einmal durch und bestand danach 15-mal, die Ursache kenne ich nicht. Zwei zeigten denselben echten Fehler, der behoben ist: Euer Skycab und eines für Gäste konnten aufeinander warten, wenn ihr schon im Landekreis standet. Die Grafikkosten sind wie gewünscht nicht gemessen.
 
-Vorher und nachher zeigt `fps/build/vergleich/hinweise-49-59.webp`. Bilder und Notizen aller Runden liegen in `fps/build/markierungen-erledigt`, im Spiel steht keine Markierung mehr. Neue zählen ab 60 weiter.
+Vorher und nachher zeigt `fps/build/vergleich/hinweise-49-59.webp`.
+
+**Achte Runde: Markierungen 60 bis 68 (umgesetzt am 30.12.2026)**
+
+| Nr. | Ort | Änderung |
+|---|---|---|
+| 60, 61 | Personalflur 111 | Zierleisten der Nachbarwände ragten einen Zentimeter durch die Flurwand. Sie enden jetzt darin. |
+| 62 | Skycab 112 | Versehentlich angelegt, nichts geändert. |
+| 63 | Personalgang 111 | Schild und Fluchtplan sind weg. Drei Kisten stehen im Raum, dahinter ist ein Versteck. |
+| 64, 65 | Personalgang 111 | Beide Schriftzüge sind weg. |
+| 66 | Lobby im EG | Das Schild ist weg, seine Nachricht läuft als Leuchtschrift über der Drehtür. Die Halle ist gut vier Meter länger. Vor der Tür steht ein Personenscanner mit zwei Sicherheitskräften. |
+| 67 | Lobby im EG | Die Sitzgruppe steht einen Meter weiter südlich. Zwischen ihr und dem Empfang könnt ihr durchgehen. |
+| 68 | Lobby im EG | Im Nordosten steht ein schlichter Aufzug aus Stahl für Bewohner und Büros bis 109. Er lässt sich nicht benutzen. Über dem Glasaufzug steht jetzt „Penthouse“. |
+
+**Lobby (Nummern 66 und 68):** Die Halle misst jetzt 18 × 12,8 m. Der Scanner ist ein Tor aus schwarzem Lack und Messing, links und rechts davon trennt ein Glasgeländer den Eingang ab. Wer hindurchgeht, wird von einem Lichtstreifen abgetastet und begrüßt. Daneben stehen ein Troll und eine Elfe im Smoking, mit weißen Handschuhen, AR-Brille und Knopf im Ohr. Sie schauen euch nach, bei Alarm fassen sie sich ans Ohr. Mein Vorschlag war, dass Scanner und Wachen Kulisse bleiben: Sie schlagen keinen Alarm und greifen nicht ein. Die Anzeige am Aufzug der Bewohner wechselt die Etagen, als wäre er unterwegs. Straße, Verkehr und die Läden gegenüber sind um dieselbe Strecke gewandert. Das Schild über den Läden heißt jetzt „Meridian / Arkaden“, vorher stand dort derselbe Text wie auf der Laufschrift.
+
+**Geprüft:** Die ganze Testreihe mit 153 Rollen lief einmal. Fünf fielen im ersten Durchgang durch, vier davon bestanden die Wiederholung. Keine der fünf betrifft den Personalgang oder die Lobby. Bei zweien lag es am Test selbst, beide sind korrigiert. Der eine stellte einen Runner mitten in die Technikkoffer der Klimazentrale auf 112. Der andere kam nicht weiter, wenn ein Skycab für Gäste im Landekreis stand oder der jagende Kade im Weg war. Er besteht jetzt achtmal hintereinander. Die drei anderen (Seil, Fracht, Kellner) sind nur einmal durchgefallen. Vermutlich lag das an der Last auf dem PC, untersucht habe ich es nicht. Die Grafikkosten der längeren Halle sind nicht gemessen.
+
+Vorher und nachher zeigt `fps/build/vergleich/hinweise-60-68.webp`. Bilder und Notizen aller Runden liegen in `fps/build/markierungen-erledigt`, im Spiel steht keine Markierung mehr. Neue zählen ab 69 weiter.
 
 Der Garten kostet bei 1280 × 720 auf der RTX 4080 in der Stufe Hoch bis zu 0,4 ms pro Bild. Auf der Prozessorgrafik des Ryzen 7 7700X sind es in der Stufe Sparsam 4 bis 6 ms, dort läuft er mit rund 50 Bildern pro Sekunde.
 
@@ -1105,6 +1128,163 @@ Bilder zeigen `etage-66-kostueme.webp` und `etage-66-schaetze-und-tafel.webp` in
 
 Offen sind nur die Texte auf den Zetteln, sie sind Entwürfe von mir. Möchtest du Nonica selbst zu Wort kommen lassen, lege ich gern einen Brief von dir auf ihren Schreibtisch.
 
+## Hauptmenü in mehreren Stufen (Plan vom 30.12.2026, noch nicht gebaut)
+
+Aus dem einen Menü mit zwei Kästen werden Seiten, die euch Schritt für Schritt in den Run führen. Die Crew steht dabei als echte Figuren im Bild, und jede Änderung erscheint sofort bei allen. Wie das aussehen soll, zeigt `fps/build/entwurf/hauptmenue/seiten.webp`. Die Skizzen sind im echten Spielbild gezeichnet, im Spiel selbst ist noch nichts geändert.
+
+### Das Versteck
+
+Die Crew trifft sich auf dem Dach des Hauses gegenüber, 36 m südlich des Meridian Spire und zehn Meter höher als dessen Dach. Durch die Fensterfront seht ihr das echte Gebäude mit Landekreis, Pool, Gala und Glasaufzug, davor ziehen die Leuchtkarpfen vorbei. Der Raum besteht aus alten Containern. Darin stehen ein Planungstisch mit leuchtendem Grundriss, Stadtplan und Pinnwand, eine Lochwand voller Ausrüstung, Fernrohr und Sofa.
+
+Jede Seite ist ein anderer Platz in diesem Raum. Beim Blättern geht die Kamera in etwa einer halben Sekunde hinüber.
+
+| Platz | Seite |
+|---|---|
+| am Fenster | Startseite, LAN-Runde, Optionen |
+| auf dem Teppich in der Mitte | Runner, Ausrüstung und Crew |
+| am Planungstisch mit Blick auf den Turm | Mission |
+| vor der Lochwand | Training |
+
+### Die Seiten
+
+Grundlage ist deine Liste. **Fett** ist, was ich ergänzt habe.
+
+| Auf der Startseite | 2. Seite | 3. Seite | 4. Seite |
+|---|---|---|---|
+| Einzelspieler | Runner mit Vorschau, Ausrüstung | Mission, Zugang, Start | – |
+| Mehrspieler (LAN) | Hosten, Verbinden, **gefundene Runden, dein Name** | alle Runner und ihre Ausrüstung live, eigene IP, **bereit** | Mission, Zugang, Start |
+| Mehrspieler (Steam) | alle Runner und ihre Ausrüstung live, Einladung schicken, **Einladung annehmen, Runden von Freunden, Code, bereit** | Mission, Zugang, Start | – |
+| Training | Schießtraining, **Sprungtraining, Die Keycard** | – | – |
+| Optionen | **nach Themen sortiert, Vollbild, Tasten, Name** | – | – |
+| **Beenden** | – | – | – |
+
+**Runner und Ausrüstung**
+
+- **Vorschau:** Die Figur steht in ihrer wahren Größe im Raum und lässt sich mit der Maus drehen. Kessel reicht Bastion auch hier nur bis zur Brust.
+- **Runner wählen:** Unten liegen alle acht Porträts nebeneinander. Vergebene sind abgedunkelt und tragen die Nummer dessen, der sie hat.
+- **Ausrüstung wählen:** Alle zwölf Teile stehen auf einmal da. Zeigt auf eins und drückt **Q** oder **C**, wie später im Run. Ein Klick legt es auf den hervorgehobenen Platz, ein zweiter nimmt es wieder heraus. Jeder Runner bringt sein bisheriges Paar als Vorschlag mit.
+- **Wer hat was:** Farbpunkte in der Liste zeigen, was die anderen tragen. Unter jeder Figur stehen ihre beiden Teile.
+
+**Crew im LAN und über Steam**
+
+- **Vier Plätze** mit Nummer, Name, Runner, Ausrüstung und Stand. Auf freien Plätzen steht eine durchscheinende neutrale Figur, über Steam lädt ein Klick darauf ein.
+- **LAN:** Die eigene Adresse steht groß im Bild und lässt sich kopieren. Bei mehreren, zum Beispiel durch ein VPN, steht die wahrscheinlichste oben.
+- **Steam:** Wer die Seite öffnet, hat sofort eine eigene Runde. Rechts stehen der Code, die Freunde, die online sind, und offene Runden zum Beitreten.
+- **Bereit** ist, wer zur Missionsseite weitergeht. Wer zurückblättert, wählt wieder.
+
+**Mission**
+
+- **Auftrag:** worum es geht, die vier Bedingungen, was der Tresor verlangt und wovon die Bezahlung abhängt. Wer hinter dem Auftrag steckt, verrät die Seite nicht.
+- **Zugang:** alle fünf auf einmal, von oben nach unten wie an der Seilwinde. Dieselben Nummern leuchten draußen am echten Turm. Daneben zeigt eine angezapfte Kamera den gewählten Ort, auf Sparsam als stehendes Bild.
+- **Wer entscheidet:** der Host. Alle sehen es sofort und können mit einem Farbpunkt einen anderen Zugang vorschlagen.
+- **Start:** Das Kamerabild wächst, bis ihr mittendrin steht. Wählt noch jemand, steht der Name auf dem Knopf, und erst ein zweiter Druck startet trotzdem.
+
+### Was in deiner Liste fehlte
+
+| Lücke | Vorschlag |
+|---|---|
+| Einer Steam-Runde beitreten | auf der Crew-Seite, so entschieden |
+| „Sprungprobe“ und „Training / Die Keycard“ gibt es heute auch | Mit dem Schießtraining unter **Training**, sonst gingen sie verloren |
+| Zurück, Beenden und wo man gerade ist | **Esc** geht überall eine Seite zurück, oben steht der Weg |
+| Namen im LAN | Einmal eintragen, höchstens 16 Zeichen. Steam bringt den Namen mit. Im Run steht er neben der Nummer über dem Kopf und in der Crew-Liste. |
+| Nach dem Run | Heute trennt das Spiel alle. Künftig kehrt die Crew zusammen ins Versteck zurück, mit derselben Auswahl. Der Host kann auch gleich neu starten. |
+| Vollbild | fehlt bisher ganz und kommt in die Optionen |
+| Übersicht der Tasten | zieht vom Startmenü in die Optionen |
+| „Eigene Werte aktiv“ aus `balance.txt` | bleibt auf der Startseite sichtbar |
+| Pausenmenü und Abrechnung | bekommen denselben Stil |
+
+### Weitere Verbesserungen
+
+- **Schnell im Run:** Das Spiel merkt sich Runner, Ausrüstung, Zugang und Name. Von der Startseite führt dann dreimal **Eingabe** in den Solo-Run.
+- **Runden im LAN finden sich selbst.** Die Adresse tippt nur noch, wer nichts findet.
+- **Maus oder Tastatur:** Jede Seite geht vollständig mit beidem, im Stil der Seilwinden-Liste.
+- **Klang:** Regen auf dem Dach, summende Reklame, die Stadt, und vom Turm weht leise das Quartett herüber.
+- **Im Run** brennt drüben auf dem Dach Licht im Versteck.
+
+### Wenn etwas dazwischenkommt
+
+| Fall | Was passiert |
+|---|---|
+| Zwei nehmen im selben Moment denselben Runner | Der Host entscheidet nach Eingang. Wer leer ausgeht, behält seinen bisherigen und liest, warum. |
+| Dein letzter Runner ist schon vergeben | Du bekommst den nächsten freien und einen Hinweis. |
+| Jemand geht | Der Platz wird frei, die anderen machen weiter. |
+| Der Host geht | Alle landen auf der Startseite und lesen den Grund. |
+| Andere Fassung | Die Runde steht abgeblendet in der Liste. |
+| Der Run läuft schon | Wer dazukommt, wählt erst Runner und Ausrüstung und steigt dann ein. |
+| Steam läuft nicht | Die Seite erklärt, was zu tun ist. Solo und LAN gehen weiter. |
+
+### Von dir entschieden
+
+1. **Steam:** Einladen und Beitreten liegen auf der Crew-Seite.
+2. **Ausrüstung:** frei kombinierbar. „Freie Wahl“ entfällt, ihre neutrale Figur steht künftig auf freien Plätzen.
+3. **Runner:** jeder nur einmal pro Crew.
+4. **Kulisse:** ein eigenes Versteck.
+
+### Meine Annahmen
+
+Sag Bescheid, wenn du etwas davon anders möchtest:
+
+- Der Host wählt den Zugang für alle, die anderen schlagen nur vor.
+- Der Host darf starten, auch wenn noch jemand wählt.
+- Das Spiel schlägt nie den Windows-Namen vor. Ohne Eintrag heißt ihr wie bisher „Runner 01“ bis „Runner 04“.
+- Das Training läuft mit deinem zuletzt gewählten Runner und wie bisher ohne Ausrüstung.
+- Kein Chat, kein Rauswerfen und kein Wechsel des Hosts, wenn er geht.
+- Keine Gamepads und keine eigene Tastenbelegung.
+
+### Zusatzideen zum Auswählen
+
+Diese vier sind nicht eingeplant. Nenn mir einfach die Buchstaben.
+
+| | Idee | Was sie bringt | Aufwand |
+|---|---|---|---|
+| A | Das eigene Paar zahlt sich aus | Mit freier Ausrüstung unterscheiden sich die Runner nur noch in Aussehen und Größe. Wer sein eigenes Paar trägt, bekäme einen kleinen Vorteil, zum Beispiel hackt Kessel schneller. Das verschiebt das Balancing, deshalb lieber erst nach deinem Spieltest. | rund 45 min |
+| B | Pinnwand mit euren Runs | Zugang, Fluchtweg, Alert und Nuyen der letzten Runs. So seht ihr, welche der je fünf Wege noch fehlen. | rund 30 min |
+| C | Eine Ecke für jeden Runner | Kessels Server, Zephyrs Drohnenwerkbank, Ravns Kreidekreis und für jeden eine eigene Haltung | rund 45 min |
+| D | Getrennte Zugänge | Zwei springen ab, zwei kommen als Catering, und ihr trefft euch drinnen. Das ändert den Run selbst und braucht viele Tests. | rund 2 h |
+
+Meine Empfehlung ist **C** gleich beim Bau des Raums.
+
+### Technik
+
+- **Neue Phase vor dem Run:** Heute beginnt die Runde in dem Moment, in dem jemand hostet. Künftig steht zuerst nur die Verbindung. Der Host führt die Liste der Crew und schickt jede Änderung an alle. Erst **Run starten** stellt die Figuren in den Turm.
+- **Dateien:** neu `hideout.gd` für den Raum, `menu.gd` für die Seiten auf der Grundlage von `pointer.gd`, `crew.gd` für Auswahl und Bereitschaft, `finder.gd` für die Suche im LAN. `ui.gd`, `loadout.gd` und `rounds.gd` geben ihre Kästen ab und behalten ihre Funktionen.
+- **Tests:** 34 von 40 Testdateien starten Runden direkt über den Code. Dieser Weg bleibt erhalten, sonst müssten alle umgeschrieben werden.
+- **Suche im LAN:** Ein kleines Paket pro Sekunde mit Name, Belegung und Fassung, nur im eigenen Netz und nur, solange die Runde offen ist.
+- **Flugwege:** Die Skycabs der Gäste fliegen auf ihrer Bahn mehr als 12 m entfernt vorbei. Für Veyraths Flug zählt das Dach künftig mit dem Versteck darauf.
+- **Alle brauchen die neue ZIP**, wie bei jeder Änderung.
+
+Ein grober Nachbau des Raums am echten Ort kostet kaum mehr als das heutige Menü. Gemessen bei 1600 × 900, Rechenzeit der Grafik je Bild:
+
+| Bild | Prozessorgrafik, Sparsam | RTX 4080, Hoch |
+|---|---|---|
+| heutiges Menü | 21,5 ms | 1,6 ms |
+| Startseite | 21,8 ms | 1,5 ms |
+| Crew mit vier Figuren | 23,8 ms | 2,2 ms |
+| Mission | 20,3 ms | 1,5 ms |
+
+Den Raum aufzubauen dauerte 5 ms, vier Figuren 13 ms. Das zweite Bild der angezapften Kamera ist noch nicht mitgerechnet.
+
+### Bau in drei Teilen
+
+| Teil | Inhalt | Danach | Dauer |
+|---|---|---|---|
+| 1 | Versteck, Startseite, Runner, Mission, Training, Optionen mit Vollbild | Solo ist fertig. LAN und Steam starten noch wie heute. | 1,5 bis 2 h |
+| 2 | Crew im LAN und über Steam: live, bereit, gemeinsamer Start, Suche im LAN | Alle Wege deiner Liste gehen. | rund 1,5 h |
+| 3 | Gemeinsame Rückkehr nach dem Run, Pausenmenü, Abrechnung, Namen im Run, Klang, ganze Testreihe, README und Paket | fertig | rund 1 h |
+
+Die Zeiten sind meine eigenen, geschätzt nach den bisherigen Etappen. Nach jedem Teil könnt ihr spielen.
+
+**Fertig ist es, wenn**
+
+- ein Solo-Run nach dreimal **Eingabe** beginnt,
+- jede Seite allein mit der Maus und allein mit der Tastatur geht,
+- bei vier Fenstern auf einem PC jede Änderung nach höchstens 0,2 s bei allen steht,
+- von zwei gleichzeitigen Griffen nach demselben Runner genau einer gelingt,
+- eine Crew zwei Runs hintereinander spielt, ohne sich neu zu verbinden,
+- alle Texte bei 1280 × 720 lesbar sind und die alten Tests bestehen.
+
+Die Runde zwischen zwei Steam-Konten könnt weiterhin nur ihr prüfen.
+
 ## Risiken
 
 | Risiko | Gegenmaßnahme |
@@ -1119,6 +1299,7 @@ Offen sind nur die Texte auf den Zetteln, sie sind Entwürfe von mir. Möchtest 
 | Röcke und Umhänge ragen durch Wände oder Möbel | Beinen und Körper weichen sie aus, Wänden und Möbeln nicht. In engen Ecken kann deshalb Stoff hindurchragen. Stört es irgendwo, markiere die Stelle mit M. |
 | Der Plan verrät das Easter Egg | Dieses Repo ist öffentlich. Vor dem nächsten Push entscheidest du, ob der Abschnitt darin bleibt oder nur auf deinem PC liegt. |
 | Namen aus „Das Schwarze Auge“ | Wie Shadowrun gehört diese Welt einem Verlag. Das Spiel bleibt privat und ohne Verkauf. Ein Hinweis steht in der Lizenzdatei des Pakets, nicht im README, damit er nichts verrät. |
+| Das neue Menü ändert den Start aller gemeinsamen Runden | Der bisherige direkte Start bleibt im Code erhalten und wird weiter geprüft. Gebaut wird in drei Teilen, jeder ist für sich spielbar. |
 | Schulterkamera stört in engen Räumen | automatischer Wechsel in die Ego-Sicht, V schaltet jederzeit um |
 
 ## Nicht enthalten

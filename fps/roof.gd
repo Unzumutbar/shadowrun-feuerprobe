@@ -84,14 +84,15 @@ static func indoors(at: Vector3) -> bool:
 	return Rect2(6.1,-13.6,19.3,20.2).has_point(spot) or Rect2(26.1,-9.6,12.3,23.7).has_point(spot) or Rect2(-6.9,-13.6,12.3,27.7).has_point(spot)
 
 # Glass that stops everybody. Where nobody can fall, a shot breaks it.
-func pane(pos: Vector3, size: Vector3, frail := false):
-	var body = s.solid(pos,size,DARK)
+func pane(pos: Vector3, size: Vector3, frail := false) -> StaticBody3D:
+	var body: StaticBody3D = s.solid(pos,size,DARK)
 	body.set_meta("stuff",s.Matter.GLASS)
 	if size.y<minf(size.x,size.z):
 		body.set_meta("flat",true)
 	body.get_child(1).material_override = glass if indoors(pos) else outer
 	if frail:
 		s.panes.append({body=body,size=size})
+	return body
 
 # Runners only climb over those with a floor of the building behind them.
 func rail(a: Vector3, b: Vector3, inner := false, high := 4.5):

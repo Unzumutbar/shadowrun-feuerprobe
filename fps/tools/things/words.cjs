@@ -44,7 +44,7 @@ const word=(t,s,size=0.2,{gap=0.3}={})=>{const all=[];let x=0;for(const c of s){
 	t.as("light","a87434");for(const l of all)ribbon(t,put(l),size*0.17,0.004);
 	t.as("gold",C.BRASS);for(const l of all)bar(t,put(l),size*0.085,size*0.1,size*0.17)};
 const chevron=(t,turn,size=0.2)=>{const at=(x,y)=>{const a=turn*PI/180;return [(x*cos(a)-y*sin(a))*size,(x*sin(a)+y*cos(a))*size]},lines=[[at(-0.55,0),at(0.5,0)],[at(0.08,0.42),at(0.5,0),at(0.08,-0.42)]];t.reach=0;t.floor=false;t.as("light","a87434");for(const l of lines)ribbon(t,l,size*0.17,0.004);t.as("gold",C.BRASS);for(const l of lines)bar(t,l,size*0.085,size*0.1,size*0.17)};
-const TITLES={gala:"GALA",foyer:"FOYER",salon:"SALON",terrace:"TERRASSE",garden:"WINTERGARTEN",library:"BIBLIOTHEK",kitchen:"KÜCHE",staff:"PERSONAL",washroom:"WASCHRAUM",desk:"EMPFANG",skycab:"SKYCAB",lounge:"LOUNGE",vip:"VIP LOUNGE",bar:"BAR",cabinet:"KABINETT",suite:"SUITE",study:"ARBEITSZIMMER",house:"VESPERLINE",works:"COLLECTIONS",tower:"MERIDIAN",spire:"MERIDIAN SPIRE"};
+const TITLES={gala:"GALA",foyer:"FOYER",salon:"SALON",terrace:"TERRASSE",garden:"WINTERGARTEN",library:"BIBLIOTHEK",kitchen:"KÜCHE",staff:"PERSONAL",washroom:"WASCHRAUM",desk:"EMPFANG",skycab:"SKYCAB",lounge:"LOUNGE",vip:"VIP LOUNGE",bar:"BAR",cabinet:"KABINETT",suite:"SUITE",study:"ARBEITSZIMMER",house:"VESPERLINE",works:"COLLECTIONS",tower:"MERIDIAN",spire:"MERIDIAN SPIRE",penthouse:"PENTHOUSE"};
 // ---- What the crew brings along
 // A folding frame that stands without a screw in the roof. Its bar carries
 // whatever hangs on it. The runner steps up from +z.

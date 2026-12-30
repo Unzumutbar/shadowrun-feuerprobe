@@ -1,9 +1,15 @@
 extends "res://test/vinsalt.gd"
 
-# Bastion is a troll: 2.50 m tall for everybody who looks at him, with his eyes
-# up there, and still able to go wherever the others go.
-const Costume = preload("res://costumes.gd")
+# Bastion is a troll of 2.50 m, Kessel a dwarf of 1.50 m, for everybody who looks
+# at them. They see from there, and still go and reach wherever the others do.
+const Stairs = preload("res://stairs.gd")
+const Climate = preload("res://climate.gd")
+const Stash = preload("res://stash.gd")
+const Quartet = preload("res://quartet.gd")
+const Locks = preload("res://locks.gd")
+const KESSEL := 3
 const BASTION := 5
+const NAMES := {KESSEL:"Kessel",BASTION:"Bastion"}
 
 func run():
 	var kind := OS.get_cmdline_user_args()[0]
@@ -13,6 +19,7 @@ func run():
 	match kind:
 		"troll":
 			await stature()
+			await dwarf()
 			await barrier()
 			await grip()
 			await seats()
@@ -72,58 +79,176 @@ func stature():
 	verify(troll.eyes<1.45*Size.K,"and folds up when he ducks, eyes at %.2f m"%(troll.eyes/Size.K))
 	game.runners[own].low = false
 
-# Upright he trips a light barrier like everybody else, ducked he passes it.
+func dwarf():
+	await begin(KESSEL)
+	var r: Dictionary = game.runners[own]
+	var here := heights(own)
+	verify(near(game.view.height,1.386*Size.K) and near(here.sight,1.386*Size.K),"Kessel's eyes are at 1.39 m, %.2f m"%(game.view.height/Size.K))
+	verify(near(here.body,1.537*Size.K),"and he needs 1.54 m of room, %.2f m"%(here.body/Size.K))
+	verify(near(r.figure.size,Size.DWARF) and here.sole>-0.01 and here.sole<0.12,"his own body fits in between, soles at %.2f m"%here.sole)
+	r.low = true
+	await ticks(40)
+	verify(near(game.view.height,0.84*Size.K) and near(heights(own).body,game.DUCKED*Size.DWARF),"ducked he is smaller than anybody, %.2f m"%(heights(own).body/Size.K))
+	r.low = false
+	await ticks(40)
+	verify(not r.low and near(heights(own).body,1.537*Size.K),"and stands up again")
+	await begin(KESSEL,1)
+	here = heights(own)
+	verify(game.view.outside and here.eyes>1.3*Size.K and here.eyes<1.45*Size.K,"from outside they are where he looks from, %.2f m"%(here.eyes/Size.K))
+	# On the ground of the pool the water reaches up to his neck.
+	put(Vector3(m_pool().x,3.42,m_pool().y))
+	await ticks(60)
+	var over: float = game.cam.global_position.y-4.44
+	await begin(KESSEL)
+	put(Vector3(m_pool().x,3.42,m_pool().y))
+	await ticks(60)
+	verify(absf(pos().y-3.42)<0.03 and minf(over,game.cam.global_position.y-4.44)>0.05,"in the pool he keeps his head above water, %.2f m"%(game.cam.global_position.y-4.44))
+
+# The middle of the deep water.
+func m_pool() -> Vector2:
+	var water = game.mission.upper.water
+	var best := Vector2.ZERO
+	var most := 0.0
+	for x in range(1,20):
+		for z in range(1,12):
+			var at := Vector2(water.area.position.x+water.area.size.x*x/20,water.area.position.y+water.area.size.y*z/12)
+			var room := minf(minf(at.x-water.area.position.x,water.area.end.x-at.x),minf(at.y-water.area.position.y,water.area.end.y-at.y))
+			if water.depth(Vector3(at.x,3.45,at.y))>0.9 and room>most:
+				most = room
+				best = at
+	return best
+
+# Upright both trip a light barrier like everybody else, ducked they pass it.
 func barrier():
-	await begin(BASTION)
-	var m = game.mission
-	m.state.sensor_time = 0.0
-	for low in [true,false]:
-		var x: float = m.scene.plan.run.beams[0]
-		put(Vector3(x+0.9,-4,8.5))
-		await ticks(4)
-		await path([[x-0.9,8.5]],low)
-		verify(m.state.tripped!=low,"below the light barrier" if low else "and into it on his feet")
+	for role in NAMES:
+		await begin(role)
+		var m = game.mission
+		m.state.sensor_time = 0.0
+		for low in [true,false]:
+			var x: float = m.scene.plan.run.beams[0]
+			put(Vector3(x+0.9,-4,8.5))
+			await ticks(4)
+			await path([[x-0.9,8.5]],low)
+			verify(m.state.tripped!=low,NAMES[role]+(" gets below the light barrier" if low else " trips it on his feet"))
 
-# Whatever others reach he reaches as well.
-func grip():
-	await begin(BASTION)
+# Everything in the building that somebody can use, and where it is.
+func things(m) -> Dictionary:
+	var plant = m.maintenance.scene
+	var garage = m.delivery.garage
+	var list := {badge=m.BADGE,loop=m.TERMINAL,guard=m.GUARD,card=m.state.card+Vector3.UP*0.07,venn=m.gala.venn_at(m.state),case=m.state.bag,
+		loot=m.venue.loot+Vector3.UP*0.12,reader=m.venue.reader,service=m.venue.service,suite=m.upper.reader,book=m.upper.desk,air=Climate.PANEL,stash=Stash.HAND,
+		control=garage.control,cart=garage.cart.position+Vector3.UP*1.12,porter=garage.counter,van=garage.van,power=plant.switch_at,
+		store=Locks.READER,permit=Locks.DOCK,music=Quartet.CONSOLE+Vector3.UP*0.9,study=m.wing.reader+Vector3.BACK*0.2,inside=m.wing.reader+Vector3.FORWARD*0.2,
+		library=m.wing.lock+Vector3.RIGHT*0.23,shelf=m.wing.lock+Vector3.LEFT*0.23,hatch=m.jump.roof.hatch,ladder=m.jump.roof.ladder}
+	for level in [-4,0]:
+		list["shaft %d"%level] = plant.shaft+Vector3.UP*(level+1.48)
+	for level in [-4,8]:
+		for x in [-3.97,-3.66]:
+			list["fire door %d %.0f"%[level,x*100]] = Vector3(x,level+1.3,Stairs.DOOR)
+	for level in Stairs.WAYS:
+		list["rope %d"%level] = Vector3(-6.0,level+0.95,game.mission.hoist.RAIL)
+	var rows := {locker=m.wardrobe.lockers,duct=plant.mouths,plate=m.lights.plates.map(func(p): return p.at+p.way*0.05),
+		clothes=range(1,Costumes.KEYS.size()).map(Costumes.chest),relic=range(Relics.PIECES.size()).map(Relics.eye),chair=range(12).map(Feast.back),
+		talk=range(m.gala.GROUPS.size()).map(func(i): return m.gala.routes[i*m.gala.SIZE].get_point_position(0)+Size.UP*1.52)}
+	for key in rows:
+		for i in rows[key].size():
+			list["%s %d"%[key,i]] = rows[key][i]
+	for key in m.special.anchors:
+		list["anchor "+key] = m.special.anchors[key]+Vector3.UP*1.42
+	for key in m.dispatch.panels:
+		list["panel "+key] = m.dispatch.panels[key]
+	for key in m.ops.targets:
+		list["target "+key] = m.ops.targets[key]
+	for name in m.transit.cabs:
+		var cab = m.transit.cabs[name]
+		for stop in cab.stops.size():
+			if cab.has_door(stop):
+				list["cab %s %d"%[name,stop]] = cab.doorway(stop)+Vector3.UP*1.35
+	return list
+
+# How often every action is offered around its thing, from wherever there is
+# room to stand or at least to duck.
+func reach(role: int) -> Dictionary:
+	await begin(role)
 	var m = game.mission
-	var tried := {}
-	for i in m.wardrobe.lockers.size():
-		var locker: Vector3 = m.wardrobe.lockers[i]
-		tried["locker %d"%i] = [locker,"wardrobe",[1.0,1.4]]
-	tried["guard"] = [m.GUARD,"guard",[1.0,1.5]]
-	for key in tried:
-		var target: Vector3 = tried[key][0]
-		var found := false
-		for far in tried[key][2]:
+	var r: Dictionary = game.runners[own]
+	var space: PhysicsDirectSpaceState3D = game.get_world_3d().direct_space_state
+	var room := PhysicsShapeQueryParameters3D.new()
+	room.shape = CapsuleShape3D.new()
+	room.shape.radius = game.RADIUS-0.01
+	room.collision_mask = 1
+	var big: float = game.stature(own)
+	var sizes := [game.TALL*big,game.DUCKED*minf(big,Size.STOOP)]
+	var list := things(m)
+	var found := {}
+	m.state.vacant = true
+	for key in list:
+		var target: Vector3 = list[key]
+		found[key] = {}
+		m.state.carrier = own if key=="van" else 0
+		m.state.unlocked = key in ["case","loot"]
+		m.state.lid = 1.0 if m.state.unlocked else 0.0
+		var level := LOFT if absf(target.y-LOFT-1.2)<1.3 else floorf((target.y+0.05)/4)*4
+		for far in [0.4,0.6,0.8,1.0,1.2,1.4,1.6,1.8]:
 			for i in 16:
-				var at: Vector3 = target+Vector3.FORWARD.rotated(Vector3.UP,TAU*i/16)*far
-				at.y = roundf(target.y/4)*4 if target.y> -20 else -480.0
-				if key=="guard" and at.x<3.9:
+				var at: Vector3 = Vector3(target.x,level,target.z)+Vector3.FORWARD.rotated(Vector3.UP,TAU*i/16)*far
+				var ground := space.intersect_ray(PhysicsRayQueryParameters3D.create(at+Vector3.UP*0.4,at+Vector3.DOWN*0.4,1))
+				if ground.is_empty():
 					continue
-				put(at)
+				at.y = ground.position.y+0.01
+				var fits := func(high: float):
+					room.shape.height = high
+					room.transform.origin = at+Vector3.UP*(high/2+0.03)
+					return space.intersect_shape(room,1).is_empty()
+				r.low = not fits.call(sizes[0])
+				if r.low and not fits.call(sizes[1]):
+					continue
+				r.body.position = at
 				turn_to(target)
-				if m.focus(own,game.runners[own].aim)==tried[key][1]:
-					found = true
-		verify(found,key+" is within reach")
-	var plate: Vector3 = m.lights.plates[0].at
-	put(plate+m.lights.plates[0].way*0.8+Vector3.DOWN*(plate.y-roundf((plate.y-1)/4)*4))
-	turn_to(plate)
-	verify(m.lights.aimed(m,own,game.runners[own].aim)==0,"so is a light switch")
+				var action: String = m.focus(own,r.aim)
+				if action!="":
+					found[key][action] = found[key].get(action,0)+1
+	return found
 
-# At the long table and in the seats of the van he takes the same chair.
+# Whatever others reach they reach as well.
+func grip():
+	var usual := await reach(1)
+	var idle := usual.keys().filter(func(key): return usual[key].is_empty())
+	verify(idle.size()<8,"%d things to use, out of reach or not in use now: %s"%[usual.size(),idle])
+	for role in NAMES:
+		var there := await reach(role)
+		var lost := []
+		var least := 1.0
+		var tight := ""
+		for key in usual:
+			if usual[key].is_empty():
+				continue
+			var most: String = usual[key].keys().reduce(func(a,b): return b if usual[key][b]>usual[key][a] else a)
+			var share: float = float(there[key].get(most,0))/usual[key][most]
+			if share==0:
+				lost.append([key,most])
+			if share<least:
+				least = share
+				tight = key
+		verify(lost.is_empty(),"%s reaches them all, the hardest is %s with %d %% of the places"%[NAMES[role],tight,roundi(least*100)]+(str(lost) if not lost.is_empty() else ""))
+
+# At the long table both take the same chair and lift the same glass.
 func seats():
-	await begin(BASTION)
+	for role in NAMES:
+		await dine(role)
+
+func dine(role: int):
+	await begin(role)
 	var m = game.mission
 	var w = m.state
 	approach(4,Feast.aside(4))
 	await ticks(3)
 	game.send_action("seat")
-	verify(await within(9,func(): return m.feast.since>=Feast.LIFT+0.3),"he takes a seat and raises his glass")
+	verify(await within(9,func(): return m.feast.since>=Feast.LIFT+0.3),NAMES[role]+" takes a seat and raises his glass")
 	await ticks(20)
 	var high: float = (game.view.eye.y-FLOOR)/Size.K
-	verify(high>1.35 and high<1.5,"his eyes stay above those of the others, %.2f m"%high)
+	var usual: float = Feast.EYES/Size.K
+	verify(high>usual+0.1 and high<1.5 if role==BASTION else high<usual-0.05 and high>1.0,"his eyes stay %s those of the others, %.2f m"%["above" if role==BASTION else "below",high])
 	var hand: Vector3 = game.runners[own].figure.arms[1][2].global_position
 	verify(hand.distance_to(m.feast.hand(own)[1])<0.1,"the hand holds it, %.2f m beside"%hand.distance_to(m.feast.hand(own)[1]))
 	await within(12,func(): return w.feast.toast==Feast.TOLD)
@@ -153,7 +278,7 @@ func holes():
 
 func both(hosting: bool):
 	game.ui.entry.selected = 0
-	game.ui.loadout.choose(1 if hosting else BASTION)
+	game.ui.loadout.choose(KESSEL if hosting else BASTION)
 	game.start("host" if hosting else "join")
 	game.manual = true
 	verify(await wait_for(func(): return game.connected and game.runners.size()==2,16),"two runners")
@@ -161,7 +286,8 @@ func both(hosting: bool):
 	var m = game.mission
 	var other: int = game.runners.keys().filter(func(id): return id!=own)[0]
 	var giant: int = other if hosting else own
-	verify(await wait_for(func(): return m.state.people[giant].role==BASTION and near(game.stature(giant),Size.TROLL),6),"both know who is the troll")
+	var small: int = own if hosting else other
+	verify(await wait_for(func(): return near(game.stature(giant),Size.TROLL) and near(game.stature(small),Size.DWARF),6),"both know who is the troll and who the dwarf")
 	if hosting:
 		m.state.people.values().all(func(p): p.grace = 999.0; return true)
 		put(Vector3(20.0,0,-1.0))
@@ -172,9 +298,11 @@ func both(hosting: bool):
 	verify(near(there.body,2.49*Size.K) and near(there.sight,2.24*Size.K),"as tall here as there")
 	if hosting:
 		verify(there.eyes>2.2*Size.K,"from here his eyes are at %.2f m"%(there.eyes/Size.K))
-		verify(near(heights(own).body,game.TALL),"the host keeps the usual size")
+		verify(near(game.view.height,1.386*Size.K),"and Kessel sees them from 1.39 m")
 	else:
 		verify(near(game.view.height,2.24*Size.K),"his own view agrees")
+		var least := heights(small)
+		verify(near(least.body,1.537*Size.K) and least.eyes>1.25*Size.K and least.eyes<1.5*Size.K,"and Kessel is as small here as there, eyes at %.2f m"%(least.eyes/Size.K))
 	# He walks ahead of the host and nobody corrects him.
 	if not hosting:
 		var r: Dictionary = game.runners[own]

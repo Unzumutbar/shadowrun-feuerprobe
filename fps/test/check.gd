@@ -358,7 +358,9 @@ func mission_solo():
 func walk_to(x: float, z: float):
 	var r = game.runners[own]
 	var destination := Vector3(x,0,z)
+	var from: Vector3 = r.body.position
 	var stalled := 0
+	var again := 4
 	for tick in 1800:
 		if own==1 and not game.mission.training:
 			if 1 in [game.mission.state.team.target,game.mission.state.kade.target]:
@@ -376,15 +378,30 @@ func walk_to(x: float, z: float):
 		await physics_frame
 		stalled = stalled+1 if before.distance_to(r.body.position)<0.002 else 0
 		if stalled>100:
-			break
+			if again==0 or own!=1 or not hunted():
+				break
+			# Whoever hunts the crew stands in the way, or has pushed the runner
+			# behind a railing. Once more from where this leg begins.
+			again -= 1
+			stalled = 0
+			game.place(r,from)
 	r.axis = Vector2.ZERO
 	verify(false,"path blocked at %s towards %s %s"%[r.body.position,destination,neighbours()])
+
+func hunted() -> bool:
+	var w: Dictionary = game.mission.state
+	var here: Vector3 = game.runners[own].body.position
+	return w.get("kade",{}).get("duty",0)>0 or w.get("team",{}).get("crew",[]).any(func(g): return g.has("at") and g.at.distance_to(here)<3.0)
 
 # Who is in the way?
 func neighbours() -> String:
 	var here: Vector3 = game.runners[own].body.position
 	var list := touched(game.runners[own].body)
 	var w: Dictionary = game.mission.state
+	var p: Dictionary = w.get("people",{}).get(own,{})
+	for key in ["down","shock","hold","transit","injury","cells","health"]:
+		if p.get(key,0)>0:
+			list.append("%s %.1f"%[key,p[key]])
 	for g in w.get("team",{}).get("crew",[])+[w.get("kade",{})]:
 		if g.has("at") and g.at.distance_to(here)<3:
 			list.append(g)
@@ -1405,6 +1422,7 @@ func to_pad():
 
 func upper_checks():
 	var m = game.mission
+	m.shuttle.off = true # Or one of their cabs may stand on the circle.
 	await physics_frame
 	await to_lobby()
 	choose("book",Vector2(PI,0),"bluff")
@@ -1418,6 +1436,9 @@ func upper_checks():
 	for i in 3:
 		await physics_frame
 	verify(not m.state.booked and not m.upper.cab.visible,"lockdown cancels skycab")
+	# From here on it is about floors and railings. Whoever hunts the crew now
+	# would shoot the runner down every few times.
+	m.state.people[1].grace = 9999.0
 	await route([[1.6,8.5],[1.6,13.67],[4.5,13.67],[4.5,7.68]])
 	verify(absf(game.runners[1].body.position.y-4)<0.05,"return to lobby during lockdown")
 	await pool_walk()
@@ -1592,8 +1613,10 @@ func full_runs(entries := ["quiet","loud","roof"]):
 		var me = game.runners[1]
 		var north := Vector2.ZERO
 		if entry!="loud":
-			# Here it is about the way. Drones have a test of their own.
+			# Here it is about the way. Drones and the cabs of the guests have tests
+			# of their own.
 			m.state.docks_shut = 9999.0
+			m.shuttle.off = true
 		await physics_frame
 		if entry in ["quiet","loud"]:
 			verify(me.body.position.distance_to(Vector3(-1.6,0,-1.05))<0.05,"service spawn after scene change")
@@ -1699,9 +1722,7 @@ func full_runs(entries := ["quiet","loud","roof"]):
 			choose("book",Vector2(PI,0),"bluff")
 			verify(m.state.booked and m.state.arrival>0,"Venn booking confirmed")
 			await to_pad()
-			for i in 100:
-				await physics_frame
-			verify(m.state.arrival==0 and m.upper.cab.visible,"skycab ready for boarding")
+			verify(await wait_for(func(): return m.state.arrival==0 and m.upper.cab.visible,20),"skycab ready for boarding")
 			choose("skyexit",Vector2.ZERO,"bluff")
 			verify(await within(20,func(): return m.state.done) and m.state.extraction=="Skycab" and m.state.escaped==1,"sky cab extraction")
 		else:

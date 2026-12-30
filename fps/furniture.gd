@@ -11,7 +11,7 @@ const PLAIN := Color("b7ada0")
 const FLAT := ["rug_","bathmat","notebook","glass_wine","rune_circle","tag_","ad_","neon_","sign_","escape","poster_","roster",
 	"pinboard","stripes","strip","clock","tv","sconce","pic_","relief_","deco_","plaque_","cocktail","flute",
 	"g_cover","g_clover","g_moss","g_grass","g_pebbles","g_orchid","g_shroom","g_lily","g_ivy","g_vine","g_bridge","g_sun",
-	"g_fern","g_reed","g_wall","g_rock_","g_lamp","word_","aro_","hall_panel","hall_dial","hall_skyline","hall_lamp",
+	"g_fern","g_reed","g_wall","g_rock_","g_lamp","word_","aro_","hall_panel","hall_dial","hall_skyline","hall_lamp","scan_",
 	"n_lantern","n_roofs","n_tower","n_spire","n_ivy","n_roses","n_rail","n_rug","n_mat","n_litter","n_feet","n_hanging","n_sign",
 	"n_worldmap","n_starchart","n_portrait","n_papers","n_yarns","n_tools","n_ribbons","n_ringlight","n_cartwheel","n_bell","n_book","n_cutter",
 	"n_wanted","n_belzora","n_heroes","n_slip","n_card","n_shot"]

@@ -11,7 +11,7 @@ const GARAGE := 2
 const VACANT := 3
 const AREAS := [
 	AABB(Vector3(-7.4,-4.3,-19.7),Vector3(46.4,15.9,36.6)),
-	AABB(Vector3(-13.8,-444.3,-8.6),Vector3(18.6,3.4,36.9)),
+	AABB(Vector3(-13.8,-444.3,-8.6),Vector3(18.6,3.4,41.1)),
 	AABB(Vector3(-7.4,-480.3,-19.7),Vector3(46.4,3.5,34.4)),
 	AABB(Vector3(-4.0,-180.3,-18.0),Vector3(23.0,6.4,15.4))
 ]

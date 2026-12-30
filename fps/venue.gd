@@ -53,9 +53,9 @@ func line(x: float,z: float,x2: float,z2: float,y: float,colour: String,doorways
 
 # Somebody who works or celebrates here, see tools/people. The dye is for the
 # guests, whose clothes, skin and hair are grey.
-func person(kind: String, at: Vector3, angle: float, habit := "", dye := {}, stationary := true) -> Person:
+func person(kind: String, at: Vector3, angle: float, habit := "", dye := {}, stationary := true, grow := 1.0) -> Person:
 	if stationary:
-		var base := s.solid(at+Size.UP*0.9,Vector3(0.44,1.8,0.34)*Size.K,INK) as StaticBody3D
+		var base := s.solid(at+Size.UP*0.9*grow,Vector3(0.44,1.8,0.34)*Size.K*grow,INK) as StaticBody3D
 		base.visible = false
 		base.collision_layer = 2|s.VEIL
 	var f := Person.new()
@@ -64,6 +64,7 @@ func person(kind: String, at: Vector3, angle: float, habit := "", dye := {}, sta
 		f.add_to_group("people")
 	f.position = at
 	f.rotation.y = angle
+	f.scale *= grow
 	f.wear(s,kind)
 	f.habit = habit
 	f.paint("key",0.35 if stationary else 0.8)

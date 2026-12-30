@@ -259,6 +259,7 @@ func draw():
 		shuttle.draw(self)
 		quartet.draw(self)
 		siren.draw(self)
+		hall.draw(self)
 		city.update(game)
 		gear.draw(self)
 		locks.draw(self)

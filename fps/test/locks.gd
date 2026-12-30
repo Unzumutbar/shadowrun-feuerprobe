@@ -8,6 +8,7 @@ const Locks = preload("res://locks.gd")
 const Shuttle = preload("res://shuttle.gd")
 const Entrance = preload("res://entrance.gd")
 const OUTSIDE := Vector3(-1.5,0,-5.4)
+const NICHE := Vector3(-5.0,4,-1.8) # In front of the cases in the climate centre.
 const NOOK := Vector3(-2.1,0,-2.9)
 var m
 var w: Dictionary
@@ -267,7 +268,7 @@ func clothes():
 	press("pantry_lift")
 	verify(p.bundle==2 and w.laundry.is_empty(),"taken out there")
 	# Put on where nobody looks.
-	stand(Vector3(-5.0,4,-3.4),Vector3(-6,5,-3.4))
+	stand(NICHE,Vector3(-6,5,-1.8))
 	verify(not m.wardrobe.exposed(m,1),"nobody looks here")
 	p.outfit = 1
 	press("dress")
@@ -442,9 +443,19 @@ func foyer():
 	stand(Vector3(-4.5,y,23.6),Vector3(-4.5,y+3,15))
 	await ticks(60)
 	verify(gap("supply")==0,"and shuts again")
+	# Through the scanner to the revolving door and back. Only one gate leads there.
+	verify(m.hall.sweep>5 and m.hall.words[0].text.begins_with("BITTE"),"the scanner waits")
+	await route([[-4.5,27.6],[-4.5,30.7]])
+	verify(m.hall.sweep<4 and m.hall.guards.size()==2,"it has looked at whoever came through: %.1f s ago"%m.hall.sweep)
+	await route([[-4.5,27.6]])
+	for x in [-12.0,-8.0,-2.0,3.0]:
+		verify(r.body.test_move(Transform3D(Basis.IDENTITY,Vector3(x,y+0.03,Entrance.SCAN-0.6)),Vector3(0,0,1.2)),"no way around it at %.1f"%x)
 	# Out on the street nobody gets.
 	for x in [-12.0,-8.0,-4.5,-1.0,3.0]:
-		verify(r.body.test_move(Transform3D(Basis.IDENTITY,Vector3(x,y+0.03,26.9)),Vector3(0,0,2.5)),"closed towards the street at %.1f"%x)
+		verify(r.body.test_move(Transform3D(Basis.IDENTITY,Vector3(x,y+0.03,Entrance.SOUTH-1.2)),Vector3(0,0,2.5)),"closed towards the street at %.1f"%x)
+	# The lift of the residents is only there to be looked at.
+	verify(Entrance.storey(1)=="23" and Entrance.storey(12.5).begins_with("↑") and Entrance.storey(16.0*Entrance.CALLS.size()+1)=="23","it goes its rounds: %s"%Entrance.storey(12.5))
+	verify(r.body.test_move(Transform3D(Basis.IDENTITY,Vector3(Entrance.HOME,y+0.03,Entrance.NORTH+0.6)),Vector3(0,0,-0.6)),"and stays shut")
 	var trip: Dictionary = m.paths.route(Vector3(-8,y,22),Vector3(-1.45,y,-5.0))
 	verify(trip.points.size()>1 and trip.points[-1].distance_to(Vector3(-1.45,y,-5.0))<1.5,"guards find the way from the hall to the stairs")
 	# Everybody in here stands on the floor.
@@ -504,13 +515,13 @@ func host_side():
 	press("kitchen_lift")
 	press("bundle")
 	verify(await wait_for(func(): return w.people[guest].bundle==3,9),"the guest takes the clothes out of the lift")
-	stand(Vector3(-5.0,4,-3.0),Vector3(-6,5,-3),guest)
+	stand(NICHE,Vector3(-6,5,-1.8),guest)
 	verify(await wait_for(func(): return w.people[guest].outfit==3,9),"and puts them on")
 	stand(Vector3(12.4,4,4.6),Vector3(-1.2,9,8.5))
 	w.shuttle.next = 6.0
 	verify(await wait_for(func(): return w.shuttle.clock==Shuttle.STAND,30),"a cab lands")
 	verify(await wait_for(func(): return game.runners.size()==1,20),"the guest leaves")
-	verify(w.passes[Locks.TECH].by==0 and w.passes[Locks.TECH].at.distance_to(Vector3(-5,4,-3))<1.0,"the card stays behind: %s"%w.passes[Locks.TECH].at)
+	verify(w.passes[Locks.TECH].by==0 and w.passes[Locks.TECH].at.distance_to(NICHE)<1.0,"the card stays behind: %s"%w.passes[Locks.TECH].at)
 
 func turn(look: Vector2):
 	game.look = look
@@ -537,7 +548,7 @@ func guest_side():
 	verify(await wait_for(func(): return m.dispatch.sets.pantry_lift.visible,9),"folded clothes arrive")
 	game.send_action("pantry_lift")
 	verify(await wait_for(func(): return m.state.people[own].bundle==3),"in the bag")
-	await at_place(Vector3(-5.0,4,-3.0),Vector3(-6,5,-3),"behind the climate centre")
+	await at_place(NICHE,Vector3(-6,5,-1.8),"behind the climate centre")
 	game.send_action("dress")
 	verify(await wait_for(func(): return m.state.people[own].outfit==3,6),"dressed like a guest")
 	verify(await wait_for(func(): return m.shuttle.cab.visible,20),"a cab comes into sight")

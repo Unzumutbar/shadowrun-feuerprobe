@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Entrance = preload("res://entrance.gd")
 const DARK := "101c2c"
 const BRASS := "d39356"
 const GOLD := "ffbf63"
@@ -157,7 +158,7 @@ func shaft(venue):
 	for side in [-1,1]:
 		s.block(sky,Vector3(venue.exit.x+side*1.79,-220,16.56),Vector3(0.16,448,0.21),STEEL)
 		s.block(sky,Vector3(39.1,-218.4,side*12.7),Vector3(0.32,454.2,0.4),BRASS)
-		s.block(sky,Vector3(100,GROUND+0.01,34+side*4),Vector3(450,0.05,0.16),GOLD,true)
+		s.block(sky,Vector3(100,GROUND+0.01,Entrance.ROAD+side*4),Vector3(450,0.05,0.16),GOLD,true)
 		s.block(sky,Vector3(49+side*4,GROUND+0.01,0),Vector3(0.16,0.05,360),TEAL,true)
 	for lit in [true,false]:
 		var rings := []
@@ -175,6 +176,9 @@ func shaft(venue):
 		var street := Node3D.new()
 		sky.add_child(street)
 		street.position = stations[name][0]
+		if name=="glass":
+			# Across the road in front of the entrance hall.
+			street.position.z = Entrance.ROAD-16
 		if name=="gondola":
 			street.rotation.y = PI/2
 		for i in range(-4,5):
@@ -190,7 +194,7 @@ func shaft(venue):
 			s.block(street,Vector3(x,3.2,21.1),Vector3(7.15,0.28,1.9),DARK)
 			s.block(street,Vector3(x,3.22,20.12),Vector3(7.05,0.08,0.09),"f2749d",true)
 		s.block(street,Vector3(0,5.87,21.72),Vector3(13.45,2.12,0.2),DARK)
-		s.sign_at(street,"VESPERLINE    /    GALA" if name=="glass" else "MERIDIAN    /    SERVICE",Vector3(0,5.87,21.59),PI,0.86,GOLD)
+		s.sign_at(street,"MERIDIAN    /    ARKADEN" if name=="glass" else "MERIDIAN    /    SERVICE",Vector3(0,5.87,21.59),PI,0.86,GOLD)
 		# In the south they stand in front of the entrance hall. In the east the van
 		# passes between them and the shops.
 		var kerb := 11.0 if name=="glass" else 3.9

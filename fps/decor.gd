@@ -16,7 +16,7 @@ const HANGING := {
 		["cable_tray",4.1,3.05,-12.4,90],["cable_tray",4.1,3.05,-9.99,90],["cable_tray",4.1,3.05,-7.58,90],["cable_tray",4.1,3.05,-5.17,90],
 		["clock",-2.6,2.35,-11.55,180],["plaque_menu",-6.0,1.55,-11.55,180],
 		["extinguisher",-2.4,0.55,-11.55,180],["sign_fire",-2.4,1.5,-11.55,180],
-		["sign_helmet",3.7,1.6,-7.2,-90],["poster_safety",3.7,1.5,-3.0,-90],["escape111",3.3,1.5,-11.45,0],
+		["sign_helmet",3.7,1.6,-7.2,-90],["poster_safety",3.7,1.5,-3.0,-90],
 		["pic_wave",-2.69,1.6,2.9,90,1.3],["pinboard",2.8,1.5,3.93,180],["clock",2.2,2.35,3.93,180],
 		# Gala, salon and foyer: reliefs and lamps in black and gold.
 		["relief_rays",30.1,1.65,6.95,180,1.25],["relief_wave",34.0,1.65,6.95,180,1.25],

@@ -2,28 +2,37 @@ extends RefCounted
 
 # The entrance hall on the ground floor. A vault of glass leans against the
 # tower, so whoever stands below looks up the whole facade, along the rails of
-# the glass lift. Street door, compass rose and glass lift lie on one line. The
-# lobby lift comes up in a block of marble in the east, the corridor of the
-# staff ends behind a door of its own beside the glass lift.
+# the glass lift. Street door, scanner, compass rose and glass lift lie on one
+# line. The lobby lift comes up in a block of marble in the east, the corridor of
+# the staff ends behind a door of its own beside the glass lift. That one only
+# goes to the penthouse, whoever lives below it takes the plain lift in the corner.
 const Size = preload("res://size.gd")
 const Supply = preload("res://supply.gd")
+const Ticker = preload("res://ticker.gd")
 const Y := -444.0
 const WEST := -13.5
 const EAST := 4.5
 const NORTH := 19.41
-const SOUTH := 28.0
+const SOUTH := 32.18
 const AXIS := -4.5
 const EAVES := 5.6 # Here the vault begins,
 const CROWN := 9.0 # and this is its highest point.
 const DIAL := 23.63 # On one line with the door of the lobby lift.
 const PARTS := 10 # Panes from wall to wall.
-const BAYS := [19.52,21.6,23.7,25.8,27.88] # Ribs of the vault.
+const BAYS := [19.52,21.6,23.7,25.8,27.9,30.0,32.06] # Ribs of the vault.
 const CLEAR := [-6.4,-2.6] # Between these the north wall is glass from the floor.
 const SHELF := 3.6 # Above it all of the north wall is.
 const LIFT := [-5.3,-3.7,2.1] # Door of the glass lift, see transit.gd.
 const BLOCK := [21.93,25.33,3.75] # The marble around the lobby lift.
 const DRUM := 1.12 # Radius of the revolving door,
 const LINTEL := 2.62 # and its height.
+const SCAN := 29.2 # Here everybody from the street goes through the scanner,
+const PASS := 0.6 # half as wide as its opening.
+const POST := 0.97 # From its middle to the outside of the piers.
+const LOOK := 1.5 # For so long it looks at somebody, in seconds.
+const HOME := 1.95 # Middle of the lift for the residents.
+const ROAD := SOUTH+6.0 # Middle of the road in front of the hall.
+const GIANT := 1.3 # The guard at the scanner is a troll.
 const WALL := "2c2c48"
 const FLOOR := "343d55"
 const INK := "101b2c"
@@ -34,10 +43,25 @@ const CARPET := "8a2342"
 const STAFF := "8fa3b8"
 const WARN := "ffb954"
 const ICE := "55f4db"
+const STEEL := "3a4c62"
+# What the band above the street door says.
+const NEWS := [["GESCHLOSSENE GESELLSCHAFT","ffb648"],["  ·  ","7a4a1e"],["VESPERLINE","ff7fc0"],["  ·  ","7a4a1e"],["GALA AUF 111","ffb648"],["  ·  ","7a4a1e"],
+	["EINLASS NUR ÜBER DIE VIP-VORFAHRT, P2","5ff0e2"],["  ·  ","7a4a1e"]]
+# Where the lift of the residents stops, one after the other, and for how long it
+# goes and waits. Nobody ever sees it on the ground floor.
+const CALLS := [23,58,17,104,81,33,12,95,46,28,74,5,61,39,103,54]
+const RIDE := [7.0,9.0]
 var s
 var roof
 var things
 var gates := {} # The door of the staff, see paths.gd.
+var staff := [] # Everybody in here who turns the head to a runner.
+var guards := []
+var beam: MeshInstance3D # Light that runs down whoever stands in the scanner.
+var words := [] # On both fronts of the scanner.
+var sweep := 9.0 # Seconds since somebody has stepped into it.
+var scanned := {} # Who stands in it right now.
+var level: Label3D # Where the lift of the residents is.
 
 func _init(stage,top,venue):
 	s = stage
@@ -48,7 +72,9 @@ func _init(stage,top,venue):
 	north()
 	south()
 	block()
+	residents()
 	ground()
+	scanner()
 	furnish()
 	people(venue)
 	lamps()
@@ -109,7 +135,7 @@ func shell():
 			else:
 				things.put("hall_pier",at(x-k*0.08,0,clampf(z,NORTH+0.28,SOUTH-0.3)),-90*k,s.Furniture.PLAIN,Vector3(0.96,1,1))
 				things.hull(at(x-k*0.2,EAVES/2,clampf(z,NORTH+0.28,SOUTH-0.3)),Vector3(0.3,EAVES,0.46))
-	for z in [(BAYS[0]+BAYS[1])/2+0.05,(BAYS[3]+BAYS[4])/2-0.05]:
+	for z in [(BAYS[0]+BAYS[1])/2+0.05,(BAYS[3]+BAYS[4])/2,(BAYS[4]+BAYS[5])/2,(BAYS[5]+BAYS[6])/2-0.05]:
 		things.put("hall_panel",at(WEST,0.12,z),90,s.Furniture.PLAIN,Vector3(0.94,1.04,1))
 		things.put("hall_panel",at(EAST,0.12,z),-90,s.Furniture.PLAIN,Vector3(0.94,1.04,1))
 
@@ -191,7 +217,7 @@ func north():
 	bar(at(AXIS,EAVES,NORTH),Vector3(EAST-WEST,0.05,0.07))
 	# Slabs of marble beside the board of the tenants.
 	Supply.directory(s,at(-9.95,1.78,NORTH+0.10),0)
-	for entry in [[-12.45,0.74],[-7.3,0.80],[0.32,0.74],[1.95,0.74],[3.55,0.70]]:
+	for entry in [[-12.45,0.74],[-7.3,0.80],[0.32,0.74],[3.55,0.70]]:
 		things.put("hall_panel",at(entry[0],0.10,NORTH+0.06),0,s.Furniture.PLAIN,Vector3(entry[1],0.70,1))
 	stairs()
 
@@ -260,6 +286,15 @@ func south():
 			roof.rod(s,heart+Vector3(cos(a),sin(a),0)*ring[0],heart+Vector3(cos(b),sin(b),0)*ring[0],ring[1],BRASS)
 	things.put("hall_door",at(AXIS,0,SOUTH),0)
 	things.hull(at(AXIS,1.35,SOUTH),Vector3(1.9,2.7,1.9))
+	# Above the door, from one mullion to the other, and high enough to be read over
+	# the scanner. Seen from the street it says the same.
+	var band := at(AXIS,4.18,SOUTH-0.13)
+	bar(band,Vector3(6.89,0.76,0.12),BLACK)
+	for k in [-1,1]:
+		bar(band+Vector3(0,k*0.365,0),Vector3(6.89,0.04,0.17))
+		bar(band+Vector3(k*3.42,0,0),Vector3(0.05,0.76,0.17))
+	for back in [0,1]:
+		Ticker.band(s,band+Vector3(0,0,-0.0615 if back==0 else 0.0615),PI if back==0 else 0.0,Vector2(6.76,0.66),NEWS)
 
 # The lobby lift stands free in the hall.
 func block():
@@ -283,6 +318,107 @@ func block():
 		things.put("palm",at(spot[0],high,spot[1]),spot[3],s.Furniture.PLAIN,Vector3.ONE*spot[2])
 	for spot in [[0.5,23.62],[2.2,22.5],[2.2,24.9],[3.75,24.4]]:
 		things.put("bush",at(spot[0],high,spot[1]),spot[0]*90,s.Furniture.PLAIN,Vector3.ONE*0.74)
+
+# Steel instead of brass, a number instead of a name. Nobody takes it tonight.
+func residents():
+	var front := NORTH+0.06
+	var wide := 1.12
+	var high := 2.1
+	bar(at(HOME,1.78,front+0.02),Vector3(1.96,3.36,0.04),STEEL)
+	for k in [-1,1]:
+		bar(at(HOME+k*0.97,1.78,front+0.045),Vector3(0.03,3.36,0.02),STAFF)
+		bar(at(HOME+k*(wide/2+0.05),high/2+0.02,front+0.07),Vector3(0.10,high+0.04,0.10),INK)
+		bar(at(HOME+k*wide/4,high/2,front+0.05),Vector3(wide/2-0.008,high,0.02),"74889c")
+		bar(at(HOME+k*wide/4,0.17,front+0.062),Vector3(wide/2-0.05,0.26,0.008),"5a6d82")
+		for x in [-0.19,0.19]:
+			bar(at(HOME+k*wide/4+x,high/2+0.12,front+0.061),Vector3(0.012,high-0.42,0.006),"8b9fb2")
+	bar(at(HOME,high+0.05,front+0.07),Vector3(wide+0.20,0.10,0.10),INK)
+	bar(at(HOME,0.006,front+0.42),Vector3(1.32,0.012,0.68),"1b2331")
+	bar(at(HOME,0.008,front+0.05),Vector3(wide,0.016,0.10),STAFF)
+	# Number of the storey, and who lives there.
+	bar(at(HOME,2.52,front+0.05),Vector3(1.32,0.62,0.05),INK)
+	level = s.sign_at(s,"",at(HOME,2.64,front+0.079),0,0.19,WARN)
+	s.sign_at(s,"WOHNUNGEN  ·  BÜROS",at(HOME,2.43,front+0.079),0,0.075,"efede4")
+	s.sign_at(s,"1 – 109",at(HOME,2.32,front+0.079),0,0.075,"efede4")
+	# Without a card it does not even listen.
+	var reader := at(HOME+0.80,1.16,front+0.055)
+	bar(reader,Vector3(0.20,0.34,0.04),INK)
+	bar(reader+Vector3(0,0.10,0.022),Vector3(0.12,0.02,0.008),"fb6053",true)
+	bar(reader+Vector3(0,-0.03,0.022),Vector3(0.13,0.13,0.006),"26364a")
+	s.sign_at(s,"NUR MIT\nKARTE",reader+Vector3(0,-0.03,0.027),0,0.032,STAFF)
+	bar(reader+Vector3(0,-0.135,0.022),Vector3(0.05,0.03,0.008),STAFF)
+
+# How high the lift of the residents is, and which way it goes.
+static func storey(time: float) -> String:
+	var turn: float = RIDE[0]+RIDE[1]
+	var i := floori(time/turn)
+	var from: int = CALLS[posmod(i,CALLS.size())]
+	var to: int = CALLS[posmod(i+1,CALLS.size())]
+	var share := (time-i*turn-RIDE[1])/RIDE[0]
+	if share<=0:
+		return str(from)
+	return ("↑  " if to>from else "↓  ")+str(roundi(lerpf(from,to,smoothstep(0,1,share))))
+
+# ---- At the street door
+
+# Low glass on both sides of the gate. Whoever comes in walks through the light.
+func scanner():
+	things.put("scan_arch",at(AXIS,0,SCAN),0)
+	for k in [-1,1]:
+		things.hull(at(AXIS+k*0.785,1.07,SCAN),Vector3(0.37,2.14,0.58))
+		# From the pier to the wall.
+		var near := POST+0.03
+		var far: float = EAST-AXIS-0.14
+		var from := at(AXIS+k*near,0,SCAN)
+		var to := at(AXIS+k*far,0,SCAN)
+		var mid := (from+to)/2
+		var sheet: StaticBody3D = roof.pane(mid+Vector3.UP*0.50,Vector3(far-near,0.80,0.035))
+		sheet.get_child(1).material_override = roof.glass # No rain runs down in here.
+		bar(mid+Vector3.UP*0.94,Vector3(far-near,0.05,0.09))
+		bar(mid+Vector3.UP*0.05,Vector3(far-near,0.10,0.12),BLACK)
+		bar(mid+Vector3.UP*0.112,Vector3(far-near,0.012,0.05),GOLD,true)
+		for i in 6:
+			bar(from.lerp(to,i/5.0)+Vector3.UP*0.48,Vector3(0.06,0.96,0.08))
+	things.hull(at(AXIS,2.42,SCAN),Vector3(1.94,0.58,0.58))
+	for back in [0,1]:
+		words.append(s.sign_at(s,"",at(AXIS,2.309,SCAN+(0.306 if back==0 else -0.306)),PI*back,0.10,GOLD))
+	beam = s.block(s,at(AXIS,1.0,SCAN),Vector3(1.17,0.012,0.44),ICE,true)
+	beam.hide()
+	s.light(at(AXIS,1.9,SCAN),"bff6ff",1.0,3.4,true)
+	things.stand("scan_desk",at(-3.02,0,28.32),Vector3(0.44,0.88,0.82),90)
+	# The way in from the revolving door.
+	for k in [-1,1]:
+		things.stand("rope",at(AXIS+k*1.0,0,30.36),Vector3(0.12,0.8,1.16),90,s.Furniture.PLAIN,Vector3(0.86,1,1))
+
+# Everybody sees this for himself, nothing of it changes the round.
+func draw(m):
+	level.text = storey(Time.get_ticks_msec()*0.001)
+	for who in staff:
+		who.watch(m,3.6)
+	if m.state.alarm:
+		# A finger at the ear, somebody upstairs is talking.
+		for i in guards.size():
+			guards[i].reach(1,Vector3([0.215,0.158][i],1.605,-0.080),Vector3(-0.30,0.92,0.16),Vector3(-0.9,-0.25,-0.1),0.15,Vector3(0.8,-0.9,-0.3))
+	sweep += m.game.get_physics_process_delta_time()
+	for id in m.game.runners:
+		var spot: Vector3 = m.game.runners[id].body.global_position
+		var under := absf(spot.y-Y)<0.6 and absf(spot.x-AXIS)<PASS+0.1 and absf(spot.z-SCAN)<0.34
+		if under and not scanned.get(id,false):
+			sweep = 0.0
+			m.game.sound.at("hack_ok",at(AXIS,1.6,SCAN),-17)
+		scanned[id] = under
+	# Down and up again once, then a friendly word.
+	beam.visible = sweep<LOOK
+	beam.position.y = Y+0.14+1.80*(0.5+0.5*cos(sweep/LOOK*TAU))
+	var line := "BITTE EINZELN EINTRETEN"
+	if sweep<LOOK:
+		line = "EINEN MOMENT"
+	elif sweep<LOOK*3:
+		line = "WILLKOMMEN"
+	for sign: Label3D in words:
+		if sign.text!=line:
+			sign.text = line
+			sign.modulate = Color(ICE if sweep<LOOK*3 else GOLD)
 
 # ---- What lies on the floor
 
@@ -319,10 +455,10 @@ func furnish():
 	things.stand("reception",at(-10.6,0,DIAL),Vector3(1.0,1.06,2.9),90,plain,Vector3(0.72,1,1))
 	s.solid(at(-10.045,0.59,DIAL),Vector3(0.03,0.36,1.7),BLACK)
 	things.word("desk",at(-10.028,0.59,DIAL),90,1.3)
-	for z in [20.1,27.25]:
-		things.stand("pot_fig",at(-12.75,0,z),Vector3(0.5,0.6,0.5),z*40,plain,Vector3.ONE*1.25)
-	# In front of the street.
-	var mid := at(-9.0,0,26.05)
+	for spot in [[-12.75,20.1],[-12.75,28.5],[-12.75,31.45],[3.75,31.45]]:
+		things.stand("pot_fig",at(spot[0],0,spot[1]),Vector3(0.5,0.6,0.5),spot[1]*40,plain,Vector3.ONE*1.25)
+	# Between the reception and the balustrade.
+	var mid := at(-9.0,0,27.06)
 	things.put("rug_round",mid+Vector3.UP*0.004,0,plain,Vector3(0.86,1,0.86))
 	things.put("sofa_round",mid,0,Color("7a2a4c"))
 	for i in 7:
@@ -339,44 +475,44 @@ func furnish():
 	things.put("flowers",at(2.2,0.36,27.05))
 	things.stand("floor_lamp",at(0.42,0,25.72),Vector3(0.26,1.3,0.26),40,Color("ffcb78"))
 	things.stand("pot_fig",at(4.02,0,27.3),Vector3(0.5,0.6,0.5),70,plain,Vector3.ONE*1.15)
-	var bench := at(2.0,0,19.86)
-	things.stand("bar_console",bench,Vector3(1.52,0.75,0.42))
+	# Opposite the lift of the residents.
+	var bench := at(2.25,0,BLOCK[0]-0.34)
+	things.stand("bar_console",bench,Vector3(1.52,0.75,0.42),180)
 	things.put("flowers",bench+Vector3(-0.5,0.744,0))
-	things.put("table_lamp",bench+Vector3(0.5,0.744,0),0,Color("ffcb78"))
-	things.stand("bell_cart",at(3.75,0,21.3),Vector3(1.02,1.0,0.56),4)
+	things.put("table_lamp",bench+Vector3(0.5,0.744,0),180,Color("ffcb78"))
 	things.stand("pot_fig",at(4.02,0,19.95),Vector3(0.5,0.6,0.5),10,plain,Vector3.ONE*1.15)
-	# Nobody comes in from the street tonight.
-	things.stand("rope",at(AXIS,0,26.36),Vector3(1.5,0.8,0.12),0,plain,Vector3(1.12,1,1))
-	var board := at(AXIS+1.62,0,26.36)
-	bar(board+Vector3.UP*0.02,Vector3(0.34,0.04,0.3),BLACK)
-	bar(board+Vector3.UP*0.45,Vector3(0.04,0.86,0.04))
-	s.placard(board+Vector3(0,1.02,0),PI,Vector2(0.92,0.5),[["GESCHLOSSENE GESELLSCHAFT",0.052,GOLD],["Vesperline · Gala auf 111",0.045,"efede4"],["Einlass nur über die VIP-Vorfahrt, P2",0.036,"efede4"]])
-	things.hull(board+Vector3.UP*0.62,Vector3(0.3,1.24,0.12))
+	# Luggage waits at the door to the street.
+	things.stand("bell_cart",at(-8.3,0,31.2),Vector3(1.02,1.0,0.56),-4)
 
 func people(venue):
-	venue.person("portier",at(-11.75,0,DIAL),-PI/2,"front")
-	venue.person("service_b",at(-6.95,0,20.25),PI,"front",{coat="7a2342"})
-	venue.person("dandy",at(-3.05,0,26.95),PI*0.86,"glass",{coat="3a5a8a",skin="c89a78",hair="2a2430"})
-	venue.person("elfin",at(-7.15,0,26.75),PI*0.95,"glass",{coat="a8763a",skin="8a5f48",hair="16121e"})
+	staff = [venue.person("portier",at(-11.75,0,DIAL),-PI/2,"front"),
+		venue.person("service_b",at(-6.95,0,20.25),PI,"front",{coat="7a2342"}),
+		venue.person("dandy",at(-1.9,0,26.5),-PI*0.72,"glass",{coat="3a5a8a",skin="c89a78",hair="2a2430"}),
+		venue.person("elfin",at(-1.05,0,27.15),PI*0.27,"glass",{coat="a8763a",skin="8a5f48",hair="16121e"})]
+	# Security that belongs to a house like this: one keeps an eye on the hall, the
+	# other one reads what the scanner sees.
+	guards = [venue.person("garde_a",at(-6.35,0,28.2),-0.22,"front",{},true,GIANT),venue.person("garde_b",at(-2.42,0,28.34),PI/2,"front")]
+	staff.append_array(guards)
 
 # Lamps of this hall leave the turn of the coloured ones alone.
 func lamps():
 	for k in [-1,1]:
 		var x: float = AXIS+k*4.7
-		things.put("hall_lamp",at(x,height(x)-0.22,BAYS[2]),k*15)
-		s.light(at(x,4.6,BAYS[2]),"ffcf94",2.9,8.5,true)
+		for z in [BAYS[2],BAYS[4]+0.4]:
+			things.put("hall_lamp",at(x,height(x)-0.22,z),k*15)
+			s.light(at(x,4.6,z),"ffcf94",2.9,8.5,true)
 	s.light(at(AXIS,2.35,20.9),"ffcf94",1.5,4.8,true)
 	s.light(at(-12.0,3.0,DIAL),"ffb870",1.7,4.6,true)
 	s.light(at(-1.0,2.9,DIAL),"ffcf94",1.4,4.2,true)
 	s.light(at(2.2,2.2,26.6),"ffb870",1.2,3.8,true)
 	s.light(at(2.2,2.4,20.9),"ffb870",1.2,3.8,true)
-	s.light(at(AXIS,2.4,29.4),"5fd8ff",1.7,7.0,true)
+	s.light(at(AXIS,2.4,SOUTH+1.4),"5fd8ff",1.7,7.0,true)
 
 # ---- Outside
 
 func street():
 	var sky = roof.sky
-	var lid := at(AXIS,2.84,29.05)
+	var lid := at(AXIS,2.84,SOUTH+1.05)
 	s.block(sky,lid,Vector3(5.2,0.12,2.1),BLACK)
 	for k in [-1,1]:
 		s.block(sky,lid+Vector3(k*2.6,0,0),Vector3(0.05,0.16,2.14),BRASS)
@@ -387,12 +523,12 @@ func street():
 	for y in [0.07,0.77]:
 		s.block(sky,lid+Vector3(0,y,0.86),Vector3(4.66,0.035,0.18),BRASS)
 	things.word("tower",lid+Vector3(0,0.42,0.935),0,2.9)
-	s.block(sky,at(AXIS,-0.02,29.2),Vector3(2.1,0.03,1.9),CARPET)
+	s.block(sky,at(AXIS,-0.02,SOUTH+1.2),Vector3(2.1,0.03,1.9),CARPET)
 	for k in [-1,1]:
-		s.block(sky,at(AXIS+k*1.03,-0.015,29.2),Vector3(0.04,0.03,1.9),GOLD,true)
-	things.put("limousine",at(-12.4,-0.05,29.3),90,Color("1c2434"))
-	for spot in [[0.6,28.9],[3.3,28.9]]:
-		things.put("olive",at(spot[0],-0.05,spot[1]),spot[0]*70)
+		s.block(sky,at(AXIS+k*1.03,-0.015,SOUTH+1.2),Vector3(0.04,0.03,1.9),GOLD,true)
+	things.put("limousine",at(-12.4,-0.05,SOUTH+1.3),90,Color("1c2434"))
+	for x in [0.6,3.3]:
+		things.put("olive",at(x,-0.05,SOUTH+0.9),x*70)
 
 # The tower as one sees it from below: pillars of brass between the windows, and
 # floodlights at its foot.
@@ -407,6 +543,16 @@ func facade():
 	var wide := 46.0/bays
 	for i in bays+1:
 		var x := left+i*wide
+		if i==2:
+			# Here the lift of the residents runs up to 109, in a shaft of steel on the
+			# front of the tower. A low wing leads from the hall to it.
+			parts.append([Transform3D(Basis.from_scale(Vector3(2.1,436,0.8)),Vector3(HOME,-226,14.9)),steel])
+			for k in [-1,1]:
+				parts.append([Transform3D(Basis.from_scale(Vector3(0.12,436,0.9)),Vector3(HOME+k*1.07,-226,14.95)),brass])
+			parts.append([Transform3D(Basis.from_scale(Vector3(2.4,6.3,4.4)),Vector3(HOME,Y+3.15,17.15)),steel])
+			for y in [4.3,6.3]:
+				parts.append([Transform3D(Basis.from_scale(Vector3(2.5,0.12,4.5)),Vector3(HOME,Y+y,17.15)),brass])
+			continue
 		var main := i%2==0
 		var deep := 0.42 if main else 0.26
 		parts.append([Transform3D(Basis.from_scale(Vector3(0.34 if main else 0.22,436,deep)),Vector3(clampf(x,left+0.17,left+45.83),-226,14.5+deep/2)),brass if main else steel])
@@ -421,6 +567,8 @@ func facade():
 				if dice.randf()>(0.72 if busy>0.62 else 0.13):
 					continue
 				var x := left+(i+0.5)*wide+(k-1)*1.32
+				if absf(x-HOME)<1.6:
+					continue
 				parts.append([Transform3D(Basis.from_scale(Vector3(0.94,1.9,0.05)),Vector3(x,y,14.53)),cold if busy>0.88 else warm])
 	s.pile(roof.sky,parts,s.ROOM)
 	for x in [-6.0,1.4,8.8]:

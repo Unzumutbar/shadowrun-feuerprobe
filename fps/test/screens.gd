@@ -700,7 +700,7 @@ func cargo_shots():
 		["study",Vector3(27.8,0,8.34),-2.1,-0.1],
 		["stairwell",Vector3(27.65,4,9.42),PI,-0.59],
 		["staffroof",Vector3(0.55,8,-3.96),1.24,0],
-		["core",Vector3(3.35,0,-9.6),1.55,-0.02]
+		["core",Vector3(1.35,0,-9.75),1.55,-0.02]
 	]:
 		player.body.position = spot[1]
 		game.look = Vector2(spot[2],spot[3])

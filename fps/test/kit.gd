@@ -82,7 +82,7 @@ func scout():
 
 func point(m,key: String):
 	var r = game.runners[1]
-	var delta: Vector3 = m.gear.targets[key]-(r.body.position+Vector3.UP*game.EYE)
+	var delta: Vector3 = m.gear.targets[key]-game.eyes(own)
 	r.aim = Vector2(atan2(-delta.x,-delta.z),asin(delta.normalized().y))
 	choose("device",r.aim)
 	verify(m.state.people[1].device==key,"linked "+key)
@@ -183,6 +183,10 @@ func coop(hosting: bool):
 		game.look = SOUTH
 		game.runners[id].aim = SOUTH
 		verify(await wait_for(func(): return game.runners[id].body.position.distance_to(START)<0.1 and m.state.people[id].role==3),"client sees own kit")
+		# A dwarf looks up to the door.
+		var way: Vector3 = game.eyes(id).direction_to(m.gear.targets.door)
+		game.look = Vector2(atan2(-way.x,-way.z),asin(way.y))
+		game.runners[id].aim = game.look
 		game.send_action("kit_q")
 		verify(await wait_for(func(): return m.focus(id,game.gaze)=="device"),"client deck online")
 		game.send_action("device")

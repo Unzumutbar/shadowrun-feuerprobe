@@ -69,7 +69,7 @@ func layout(top) -> Dictionary:
 			fronts=[west,{side=Vector3.LEFT,reach=0.1,edge=0.1}],
 			look={wall="35455c",floor="712e44",trim="d59c5b",leaf="50627a",lamp="61f6ed",light="ffe9c8"}},
 		CAB:{title="Glasaufzug",names=["EG","111"],size=Vector2(3.42,2.7),width=1.6,tall=2.95,shell="glass",
-			stops=scene.stations.glass,fronts=[{side=Vector3.BACK,reach=0.07,edge=0.08,wall=0.08},{side=Vector3.FORWARD,reach=0.07,edge=0.12}],
+			stops=scene.stations.glass,fronts=[{side=Vector3.BACK,reach=0.07,edge=0.08,wall=0.08,word="penthouse"},{side=Vector3.FORWARD,reach=0.07,edge=0.12}],
 			look={floor="384d64",trim="54f8eb",leaf="glass",landing="5c7383",glass=top.outer}},
 		RIG:{title="Gondel",names=["EG","110","Dach"],size=Vector2(2.7,3.42),width=1.3,tall=1.1,shell="open",
 			stops=scene.stations.gondola,fronts=[null,{side=Vector3.LEFT,reach=0.42,edge=0.47},{side=Vector3.LEFT,reach=0.44,edge=0.47,high=1.04,bare=true}],

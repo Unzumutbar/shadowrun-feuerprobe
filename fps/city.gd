@@ -5,6 +5,7 @@ extends RefCounted
 # Everything moves in its shader, so the whole city takes a few draw calls.
 const Size = preload("res://size.gd")
 const Furniture = preload("res://furniture.gd")
+const Entrance = preload("res://entrance.gd")
 const AREA := AABB(Vector3(-330,-460,-330),Vector3(690,560,660))
 const HOME := Rect2(-7.25,-19.5,46,34) # The own tower.
 const CENTER := Vector3(15.75,0,-2.5)
@@ -15,7 +16,7 @@ const GAP := 15.0 # Lanes keep away from the own windows.
 const NEARBY := 65.0
 const CARPS := [{ring=42.0,high=3.4,pace=3.6,off=0.0,long=15.0,hue="ff6a2e"},{ring=39.5,high=9.6,pace=-3.0,off=2.6,long=11.0,hue="27e6ff"}]
 const STREET := -444.0
-const LANES := [[32.0,1.0,11.0],[36.0,-1.0,9.0]] # In front of the entrance hall: z, direction and pace.
+const LANES := [[Entrance.ROAD-2.0,1.0,11.0],[Entrance.ROAD+2.0,-1.0,9.0]] # In front of the entrance hall: z, direction and pace.
 const BOARDS := ["board_aura","board_koi","board_sky","board_ramen","board_eye","board_synth","board_oni","board_cola"]
 var s
 var sky: Node3D
