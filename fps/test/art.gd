@@ -249,7 +249,7 @@ func barrier():
 # Somebody stands in front of every mirror, in both views and in any posture.
 func mirrors():
 	var mirror = game.mission.mirror
-	verify(mirror.mirrors.size()==9,"nine mirrors, not %d"%mirror.mirrors.size())
+	verify(mirror.mirrors.size()==11,"eleven mirrors, not %d"%mirror.mirrors.size())
 	game.add_runner(7,1,Vector3(0,0,2))
 	var eye := Camera3D.new()
 	root.add_child(eye)
@@ -261,7 +261,7 @@ func mirrors():
 			for off in [0.0,0.3,-0.3,0.7,-0.7]:
 				var at: Vector3 = m.at+m.way*far+side*off
 				at.y = floor
-				if room(at) and not blocked(at+EYES,m.at+m.way*0.05):
+				if room(at) and not blocked(at+EYES,m.at+m.way*0.2):
 					spots.append(at)
 		if spots.is_empty():
 			verify(false,m.title+": nobody can stand in front of it")

@@ -1,9 +1,10 @@
 extends RefCounted
 
-enum Item { EMPTY, CONTACT, MASK, DECK, SCOUT, SHIELD, LURE, SENSE, ASTRAL, MEDKIT, SMOKE, CHARGE }
+enum Item { EMPTY, CONTACT, MASK, DECK, SCOUT, SHIELD, LURE, SENSE, ASTRAL, MEDKIT, SMOKE, CHARGE, PICKS }
+const BUNDLE := -1 # A set of clothes in the bag, see wardrobe.gd.
 const Balance = preload("res://balance.gd")
 const Size = preload("res://size.gd")
-const GEAR := ["Leer","Kontakt","Tarnmaske","Cyberdeck","Mikrodrohne","Schutzfeld","Locksender","Gefahrensinn","Astralsicht","Medkit","Rauchgranate","Sprengladung"]
+const GEAR := ["Leer","Kontakt","Tarnmaske","Cyberdeck","Mikrodrohne","Schutzfeld","Locksender","Gefahrensinn","Astralsicht","Medkit","Rauchgranate","Sprengladung","Einbruchswerkzeug"]
 const TIPS := [
 	"Kein Gegenstand. Alle regulären Wege bleiben offen.",
 	"Ein Kontakt bürgt {s} s für dich bei Kade. Keine Irisfreigabe.",
@@ -16,11 +17,12 @@ const TIPS := [
 	"Zeigt {s} s lang Auren und den Watcher. Vorsicht vor der Manabarriere.",
 	"Versorgt sofort: Partner, verletzte Gäste oder dich selbst. Hilft auch am Boden.",
 	"Fliegt in Blickrichtung. Die Wolke nimmt Wachen, Kameras und Drohnen {s} s die Sicht.",
-	"Eine je Run, zündet nach {fuse} s. Öffnet jede Tür, auch den Tresor. Löst den Lockdown aus."
+	"Eine je Run, zündet nach {fuse} s. Öffnet jede Tür, auch den Tresor. Löst den Lockdown aus.",
+	"Knackt in {s} s lautlos ein Schloss: Leiterschacht, Arbeitszimmer, Suite oder Sensorzentrale."
 ]
 const NAMES := ["Freie Wahl","Velvet","Chamäleon","Kessel","Zephyr","Bastion","Fizz","Stille","Ravn"]
 const ROLES := ["Individuell","Face","Täuschung","Decker","Rigger","Schutz","Ablenkung","Adept","Magie"]
-const PAIRS := [[0,0],[1,2],[2,6],[3,7],[4,3],[5,9],[6,1],[7,9],[8,7]]
+const PAIRS := [[0,0],[1,2],[2,6],[3,7],[4,3],[5,9],[6,1],[7,12],[8,7]]
 
 var panel := PanelContainer.new()
 var buttons := []

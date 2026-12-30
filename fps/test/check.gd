@@ -753,6 +753,17 @@ func dispatch_checks():
 		for i in 245:
 			await physics_frame
 		verify(p.route=="" and r.body.position.distance_to(d.OFFICE)<0.06 and r.body.collision_layer==2,"office exit "+key)
+	# The same ducts lead past the office as well.
+	for key in d.CRAWL:
+		r.body.position = d.slots[key]+(Vector3.LEFT if key=="staff_void" else Vector3.FORWARD)
+		r.aim = Vector2(-PI/2 if key=="staff_void" else PI,0.64)
+		choose(key,r.aim,"divert")
+		var lowest := 9.0
+		for i in 385:
+			await physics_frame
+			if i>70 and i<330:
+				lowest = minf(lowest,r.body.position.y)
+		verify(p.route=="" and r.body.position.distance_to(d.SLOTS[d.beyond(key)])<0.06 and r.body.collision_layer==2 and lowest>1.0,"all the way through from "+key)
 	r.body.position = Vector3(-2.35,m.delivery.Garage.Y,6.12)
 	r.aim = Vector2.ZERO
 	w.catering = true
@@ -1010,7 +1021,7 @@ func catering_entry():
 	await route([[0.5,-4.45],[0.5,-9.75],[-2.2,-9.75]])
 	await ride("freight",2)
 	verify(absf(game.runners[1].body.position.y)<0.02,"P2 to 111 bypasses 110")
-	await route([[4.6,-9.75],[4.6,-0.75]])
+	await route([[-2.1,-9.75],[-2.1,-5.5],[4.6,-5.5],[4.6,-0.75]])
 
 func climb(y: float):
 	choose("shaft",Vector2(PI/2,0),"bluff")
@@ -1024,7 +1035,11 @@ func plant_run():
 	var west := Vector2(PI/2,0)
 	var east := Vector2(-PI/2,0)
 	await physics_frame
-	await route([[4.6,-0.75],[4.6,-9.75],[-2.2,-9.75],[-2.2,-2.5],[-2.8,-2.5]])
+	await route([[4.6,-0.75],[4.6,-5.5],[-1.2,-5.5]])
+	m.locks.take(m,1,m.Locks.TECH)
+	choose("store",Vector2(PI,-0.1))
+	verify(m.state.store_open and m.state.alert==0,"a card opens the way to the shaft")
+	await route([[-2.1,-5.5],[-2.1,-2.5],[-2.8,-2.5]])
 	await climb(-4)
 	await climb(0)
 	await climb(-4)
@@ -1197,7 +1212,7 @@ func annex_checks():
 	await visit([[3.2,5.9],[4.67,5.25],[4.67,-5.5],[1.6,-5.5]],"MATERIALLAGER")
 	await visit([[-2,-5.5],[-2,-9.6],[-0.75,-9.6],[-0.75,-15.5]],"KÜCHE")
 	await visit([[-0.75,-12.63],[4.65,-12.63],[4.65,-0.75],[15.25,-0.75],[15.25,-12],[8,-12]],"SALON NORD")
-	await route([[15.25,-12],[15.25,-0.75],[4.65,-0.75],[4.65,-9.75],[-2.2,-9.75]])
+	await route([[15.25,-12],[15.25,-0.75],[4.65,-0.75],[4.65,-5.5],[-2.1,-5.5],[-2.1,-9.75]])
 	await ride("freight",0)
 	await visit([[-0.75,-9.75],[-0.75,-15.5]],"DROHNENDEPOT")
 	await visit([[4.65,-15.5],[-0.75,-15.5],[-0.75,-8.6],[9.75,-8.6]],"UMKLEIDE")
@@ -1250,7 +1265,7 @@ func private_checks():
 	await ride("private_lift",1)
 	await route([[34.32,10.49],[27.5,10.49],[27.5,8.46]])
 	choose("study",Vector2.ZERO,"bluff")
-	verify(m.state.study and m.state.alert==1,"gallery door logs separate alert")
+	verify(m.state.study and m.state.alert==1,"gallery door logs separate alert, study %s, alert %d, at %s, note %s"%[m.state.study,m.state.alert,game.runners[1].body.position.snappedf(0.01),m.state.people[1].note])
 	await walk_to(27.5,4.7)
 
 func operations_checks():
@@ -1344,14 +1359,16 @@ func plant_team(is_host: bool):
 		game.send_action("bluff")
 		verify(await wait_for(func(): return game.runners[id].body.position.y< -1.0),"climb visible on client")
 
-# The grand stairs climb to the east, the way out to the terrace is a turn of its own.
+# The grand stairs climb to the east. From there it goes back through the lounge
+# to the glass door of the Skycab.
 const UPSTAIRS := [[12.9,-0.75],[12.9,3.3],[20.5,3.3]]
+const ALONG := [[20.5,5.4],[7.0,5.4],[4.5,5.4]]
 
 func to_lobby():
 	await route(UPSTAIRS)
 	verify(absf(game.runners[1].body.position.y-4)<0.05,"walk up the grand stair to 112")
-	await route([[20.5,5.2],[19.25,7.68]])
-	await route([[2.25,7.68],[-1.25,7.12]])
+	await route(ALONG)
+	await route([[1.2,7.0],[-1.25,7.12]])
 
 func upper_team(is_host: bool):
 	var m = game.mission
@@ -1414,7 +1431,7 @@ func upper_checks():
 	verify(m.state.suite_open and absf(game.runners[1].body.position.y-4)<0.05,"VIP circuit and suite access")
 	await route([[23.5,-5.5],[23.5,3.3],[20.5,3.3]])
 	verify(absf(game.runners[1].body.position.y-4)<0.05,"all the way round the atrium without a step outside")
-	await route([[20.5,5.2],[19.25,7.68],[4.5,7.68]])
+	await route(ALONG)
 	game.runners[1].low = true
 	await to_pad()
 
@@ -1422,7 +1439,7 @@ func upper_checks():
 func pool_walk():
 	var r = game.runners[1]
 	var upper = game.mission.upper
-	await route([[11.8,7.68],[11.8,9.9]])
+	await route([[4.5,5.4],[13.25,5.4],[13.25,7.68],[11.8,7.68],[11.8,9.9]])
 	verify(r.body.position.y>4.2,"steps lead up to the rim")
 	await route([[11.8,13.3]])
 	verify(absf(r.body.position.y-3.42)<0.04 and upper.zone(r.body.position)=="INFINITY-POOL","down into deep water, %.2f m of it"%upper.water.depth(r.body.position))
@@ -1448,7 +1465,7 @@ func pool_walk():
 	await route([[16.5,8.7],[15.75,7.68]])
 
 func van_exit():
-	await route([[33.5,5.25],[33.5,-0.75],[4.65,-0.75],[4.65,-9.75],[-2.15,-9.75]])
+	await route([[33.5,5.25],[33.5,-0.75],[4.65,-0.75],[4.65,-5.5],[-2.1,-5.5],[-2.1,-9.75]])
 	await ride("freight",0)
 	verify(game.mission.delivery.in_p2(game.runners[1].body.position),"return to P2 with case")
 	await route([[1.1,-9.75],[1.1,-4.15],[7.25,-4.15],[7.25,3.8]])

@@ -477,7 +477,6 @@ func closed(eye: Vector3) -> bool:
 func draw(world: Dictionary):
 	for name in ORDER:
 		cabs[name].draw(world.cars[name],barred(world,name)!="")
-	scene.update(world)
 
 # Doors that wait for somebody in the way before they can close.
 func jammed(w: Dictionary,name: String,id := 0) -> bool:

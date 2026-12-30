@@ -120,8 +120,6 @@ func zone(pos: Vector3) -> String:
 	return "SAMMLUNG" if pos.z< -2.5 else "SICHERHEIT"
 
 func objective(w: Dictionary,pos: Vector3) -> Array:
-	if Size.on(0,pos) and pos.x< -0.5 and pos.z<(-1.5 if pos.x< -2.75 else -2.1) and pos.z> -8:
-		return ["DEPOT","Steigleiter im Westen nehmen",scene.shaft+Vector3.UP*1.5,"Über den Kernflur zurück zu Fracht und Gala."]
 	if not Size.on(-4,pos):
 		return []
 	if pos.x<5.75:

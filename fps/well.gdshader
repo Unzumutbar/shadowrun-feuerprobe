@@ -11,6 +11,7 @@ uniform float strength = 2.3;
 uniform float eye = 0.0; // Height of the camera.
 uniform float rush = 0.0; // Pace of a ride, from 0 to 1. Nothing may flicker then.
 uniform float outage = 0.0; // 1 while the power is off.
+uniform float cut = 1000.0; // Nothing is drawn above this height.
 uniform sampler2D gaps : source_color, filter_nearest, repeat_disable; // Light below the door of every storey.
 // Real lamps fade out between these distances, the calculated ones fade in.
 const float NEAR = 9.0;
@@ -26,6 +27,9 @@ varying vec3 world;
 void vertex() {
 	kind = INSTANCE_CUSTOM.xyz;
 	world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	if (world.y > cut) {
+		VERTEX = (inverse(MODEL_MATRIX) * vec4(world.x, cut, world.z, 1.0)).xyz;
+	}
 }
 
 float falloff(float d) {

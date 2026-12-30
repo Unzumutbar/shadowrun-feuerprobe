@@ -14,14 +14,17 @@ const NAMES := ["shot","pulse","rifle","dry","mag_out","mag_in","bolt","draw","s
 	"air_server","air_garage","air_city","air_pool","air_brook","air_dive","air_kitchen","air_fire",
 	"wing","claw","gust","growl","hatch","ride_van","ride_cab",
 	"rattle","hook","brake","hoist","bolts","gate","behind_office","behind_home","behind_club","behind_lab","behind_shop","behind_ward",
-	"veyrath_open","veyrath_clean","veyrath_chaos","veyrath_force","veyrath_loot","veyrath_seal"]
+	"veyrath_open","veyrath_clean","veyrath_chaos","veyrath_force","veyrath_loot","veyrath_seal",
+	"step_wood","step_earth","board","creak","cloth","doorbell","balestrina","blade","blade_hit","paper","clink","chair","bells","bell_far",
+	"air_crickets","air_fountain","lute"]
 # How loud a step on every kind of floor is beside one on concrete. In the
 # water nobody walks quietly.
-const FLOORS := {step=0,step_stone=1,step_soft=-6,step_metal=0,step_wet=-2,wade=-1,swim=-1}
+const FLOORS := {step=0,step_stone=1,step_soft=-6,step_metal=0,step_wet=-2,step_wood=-2,step_earth=-4,wade=-1,swim=-1}
 # Boots of the guards on foot, and how far they are heard.
 const BOOTS := {guard=-9,kade=-8,team=-5}
 const EARSHOT := 17.0
 const STRIDE := 0.66
+const LOOSE := 6 # Every sixth board creaks.
 # Running noise of every kind of drone, with its loudness.
 const MOTORS := [["drone_scout",-10],["drone_guardian",-7],["drone_scout",-34],["drone_servo",-12],["drone_tracks",-6]]
 const VARIANTS := 6
@@ -182,6 +185,28 @@ func hum(node: Node3D,kind: int,power: float,share: float):
 	if not p.playing:
 		p.play(randf()*1.9)
 
+# What drives a cab that others ride, loudness and pace from 0 to 1.
+func purr(node: Node3D,key: String,loud: float,pace: float):
+	if quiet or not bank.has(key):
+		return
+	if not node.has_meta("motor"):
+		var p := AudioStreamPlayer3D.new()
+		p.stream = endless(key)
+		p.bus = ROOM
+		p.unit_size = 5.0
+		p.max_distance = 80.0
+		p.attenuation_filter_cutoff_hz = 4000
+		node.add_child(p)
+		node.set_meta("motor",p)
+	var motor_: AudioStreamPlayer3D = node.get_meta("motor")
+	if loud<0.02:
+		motor_.stop()
+		return
+	motor_.volume_db = -7+linear_to_db(loud)
+	motor_.pitch_scale = 0.62+0.42*pace
+	if not motor_.playing:
+		motor_.play(randf())
+
 # Hum of the lift around the own runner. Speed goes from 0 to 1.
 func ride(speed: float):
 	if winch==null:
@@ -251,6 +276,7 @@ func update(game):
 				if r.free and (not r.low or m.depth(r.now)>0):
 					var kind: String = m.floor_at(r.now)
 					play(kind,(-13 if view.pace>Motion.WALK+0.6 else (-27 if r.low else -19))+FLOORS[kind],0.08,STEPS)
+					groan(kind,r.now,true)
 			if r.slide and not sliding:
 				play("slide",-14,0.03,STEPS)
 			sliding = r.slide
@@ -260,14 +286,20 @@ func update(game):
 			continue
 		var fast := Motion.sprinting(r)
 		walked[id] = walked.get(id,0.0)+way
-		if walked[id]>(view.STEP.run if fast else view.STEP.walk):
+		if walked[id]>(view.STEP.run if fast else view.STEP.walk)*lerpf(1,game.stature(id),0.7):
 			walked[id] = 0.0
 			var kind: String = m.floor_at(r.now)
 			at(kind,r.now,(-12 if fast else -18)+FLOORS[kind],0.08,STEPS)
+			groan(kind,r.now,false)
 			if r.crunch:
 				at("crunch",r.now,-5,0.1,STEPS)
 	if not m.state.done:
 		march(m,game.cam.position)
+
+# Some boards of an old floor give way, and it is always the same ones.
+func groan(kind: String,here: Vector3,own: bool):
+	if kind=="step_wood" and posmod(hash(Vector3i((here*Vector3(1.4,1,3.2)).round())),LOOSE)==0:
+		tell("board",here,-17 if own else -14,own)
 
 # Hands and knees on the sheet metal of a ceiling duct.
 func creep(m,id: int,r: Dictionary,own: bool) -> bool:

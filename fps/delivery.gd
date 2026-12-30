@@ -2,8 +2,6 @@ extends RefCounted
 
 const Garage = preload("res://garage.gd")
 const Size = preload("res://size.gd")
-const Supply = preload("res://supply.gd")
-const EG = preload("res://exterior.gd").GROUND
 const PROMPTS := {
 	"cart":"Auftrag 04 lesen, Wagen losschicken",
 	"porter":"Lieferung anmelden",
@@ -16,44 +14,21 @@ var game
 func _init(session,venue,state: Dictionary):
 	game = session
 	garage = Garage.new(game.stage,venue)
-	build_lobby(game.stage)
+	driveway(game.stage)
 	state.merge({catering=false,manifest=false,cart_distance=0.0,delivered=false,registered=false,
 		callback=0.0,special_stop=false,extraction=""})
 
-func build_lobby(s):
+func driveway(s):
 	var plan: Dictionary = s.plan.dispatch
-	# The lobby lift stands behind the VIP drive and east of the lobby.
+	# Two lamps used to hang in the lobby above, see entrance.gd. They still count,
+	# so that all others keep their colours.
+	s.bulbs += 2
+	# The lobby lift stands behind the VIP drive.
 	var v: Array = plan.vip
 	var vip: float = v[1]+v[3]/2
 	garage.wall(v[0],v[1],v[0],v[1]+v[3],Garage.Y,[[vip-0.7,vip+0.7,2.1]])
 	garage.wall(v[0],v[1],v[0]+v[2],v[1])
 	s.block(s,Vector3(31.3,Garage.Y+0.01,vip),Vector3(8.7,0.02,2.1),"712e44")
-	for wall in [[Vector3(1.5,EG+1.87,21.93),Vector3(3,3.75,0.1)],[Vector3(1.5,EG+1.87,25.33),Vector3(3,3.75,0.1)],
-			[Vector3(2.97,EG+1.87,23.63),Vector3(0.1,3.75,3.5)],[Vector3(1.5,EG+3.7,23.63),Vector3(3.04,0.1,3.5)]]:
-		s.solid(wall[0],wall[1],s.INK)
-	var mid := Vector3(-4.5,EG,22.45)
-	s.lay(s.solid(mid-Vector3.UP*0.1,Vector3(9,0.2,6.1),s.STEEL),s.STEEL,s.DAMP)
-	s.solid(mid+Vector3.UP*3.65,Vector3(9,0.2,6.1),s.INK)
-	var north := mid.z-3.05
-	var south := mid.z+3.05
-	s.barrier(Vector3(-8.92,EG,north),Vector3(-8.92,EG,south),3.6,0.16,s.STEEL)
-	s.barrier(Vector3(-9,EG,mid.z-3.04),Vector3(0,EG,mid.z-3.04),3.6,0.12,s.INK,[[-5.3,-3.7,2.1],Supply.GATE])
-	Supply.directory(s,Vector3(-8.81,EG+1.75,22.45))
-	var gate: float = (Supply.GATE[0]+Supply.GATE[1])/2
-	for k in [-1,1]:
-		s.block(s,Vector3(gate+k*0.66,EG+1.12,north+0.1),Vector3(0.1,2.24,0.05),"ffb954")
-	s.block(s,Vector3(gate,EG+2.46,north+0.1),Vector3(1.42,0.44,0.05),s.INK)
-	s.sign_at(s,"TREPPENHAUS",Vector3(gate,EG+2.54,north+0.13),0,0.13,"ffb954")
-	s.sign_at(s,"ALLE EBENEN  ·  PERSONAL",Vector3(gate,EG+2.37,north+0.13),0,0.07,"55f4db")
-	s.solid(mid+Vector3(0,1.8,3.04),Vector3(9,3.6,0.12),s.STEEL)
-	s.barrier(Vector3(-0.06,EG,north),Vector3(-0.06,EG,south),3.6,0.12,s.STEEL,[[22.93,24.33,2.1]])
-	s.block(s,mid+Vector3.UP*0.01,Vector3(2.96,0.02,6.0),"712e44")
-	for x in [-1,1]:
-		s.block(s,mid+Vector3(x*1.48,0.03,0),Vector3(0.04,0.018,6),s.GOLD,true)
-		s.block(s,mid+Vector3(x*1.45,1.7,-2.93),Vector3(0.08,3.4,0.06),s.GOLD,true)
-		s.block(s,mid+Vector3(x*2.7,3.52,0),Vector3(0.19,0.04,5.9),s.GOLD,true)
-		s.light(mid+Vector3(x*2,2.68,0),s.GOLD,2.6,6)
-	s.things.word("tower",mid+Vector3(0,1.9,2.98),180,3.0)
 	# Only the approach from P1 is modelled. Leave the gatehouse aisle flat.
 	var a: Array = plan.ramp
 	var ramp = s.solid(Vector3(a[0]+a[2]/2,Garage.Y+0.05,a[1]+a[3]/2),Vector3(a[2],0.2,a[3]),s.STEEL)

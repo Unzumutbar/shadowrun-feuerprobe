@@ -62,8 +62,8 @@ func core():
 		s.lay(s.solid(mid,span,"293746"),"293746")
 		s.plate(Rect2(area[0],area[1],span.x,span.z),3.3,0.2,INK)
 	wall(x,z,x,-3.5,0,gates)
-	for edge in [[x,z,-1.75,z],[x,-4,-3.25,-4],[-1,-4,-0.5,-4],
-			[-0.5,-4,-0.5,-4.5],[-0.5,-6.5,-0.5,south],[-0.5,south,end,south]]:
+	for edge in [[x,z,-1.75,z],[x,-4,-2.875,-4],[-1.375,-4,-0.5,-4],
+			[-0.5,-2.1,-0.5,-4.5],[-0.5,-6.5,-0.5,south],[-0.5,south,end,south]]:
 		wall(edge[0],edge[1],edge[2],edge[3],0)
 	# The casing of the dumbwaiter fills a gap towards the kitchen.
 	wall(0.25,z,end,z,0,Cargo.niche(s.plan,0))
@@ -71,9 +71,11 @@ func core():
 		s.block(s,Vector3(a,3.18,-9.75),Vector3(2.4,0.05,0.13),ICE,true)
 		s.light(Vector3(a,2.7,-9.75),ICE,1.3,5)
 	s.light(Vector3(-2,2.6,-5.5),AMBER,1.5,4)
-	s.sign_at(s,"111\nPERSONALFLUR  →",Vector3(1.6,1.65,z+0.81),0,0.115,ICE)
+	s.sign_at(s,"111\n←  KÜCHE",Vector3(1.6,1.65,z+0.81),0,0.115,ICE)
 	s.sign_at(s,"P2    /    FRACHT    →",Vector3(1.47,1.65,south-0.065),PI,0.18,ICE)
-	s.placard(Vector3(6.215,1.6,-9.75),-PI/2,Vector2(1.6,0.36),[["EVENTBÜRO   →",0.17,AMBER]])
+	# Whoever comes out of the lift faces the wall to the corridor.
+	s.placard(Vector3(end-0.065,1.62,-9.75),-PI/2,Vector2(1.9,0.72),[["111",0.2,AMBER],["←   KÜCHE",0.15,ICE],["PERSONALFLUR   →",0.15,ICE]])
+	s.placard(Vector3(6.215,1.6,-5.5),-PI/2,Vector2(1.6,0.36),[["EVENTBÜRO   →",0.17,AMBER]])
 
 func service(venue):
 	var r: Array = data.core

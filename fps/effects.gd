@@ -10,6 +10,7 @@ const BRASS := 160
 const LIGHTS := 4
 const HOT := Color("ffcf87")
 const COLD := Color("7dfff0")
+const LEAD := Color(0.62,0.66,0.74) # A ball without powder behind it.
 # Width of a hole with everything around it, by material. Glass cracks widely.
 const HOLE := [0.27,0.22,0.12,0.62,0.27,0.10,0.17]
 # Sound and loudness of a hit, by material.
@@ -378,6 +379,21 @@ func impact(at: Vector3,normal: Vector3,kind: String,live: bool,stuff := Matter.
 			spray(chips[turn("burst",BURSTS)],at,Vector3.UP,Color.WHITE,drop,2.6)
 	if sound:
 		sound.at(NOISE[stuff][0],at,NOISE[stuff][1])
+
+# The point of a blade leaves no hole behind.
+func prick(at: Vector3,normal: Vector3,kind: String,stuff: int):
+	var i := turn("burst",BURSTS)
+	var hard: bool = kind!="wall" or stuff in [Matter.METAL,Matter.STONE,Matter.SCREEN,Matter.GLASS]
+	if hard:
+		fire(sparks[i],at,normal,HOT)
+	else:
+		fire(dust[i],at,normal,Color(Matter.TONES[stuff],0.4))
+	if sound:
+		sound.at("blade_hit" if hard else "stick",at,-13)
+
+# Air that leaves a barrel.
+func exhale(at: Vector3,way: Vector3):
+	fire(dust[turn("burst",BURSTS)],at,way,Color(0.86,0.9,0.96,0.35))
 
 func spray(p: CPUParticles3D,at: Vector3,normal: Vector3,tint: Color,mesh: Mesh,pace: float,fall := -9.8):
 	p.mesh = mesh

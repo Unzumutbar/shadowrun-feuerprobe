@@ -2,6 +2,7 @@ extends RefCounted
 
 # Roof and garden share the world coordinates of 111. No scene changes on descent.
 const Supply = preload("res://supply.gd")
+const Entrance = preload("res://entrance.gd")
 const Garden = preload("res://garden.gd")
 const H := 8.0
 const CYAN := "4cf2e6"
@@ -477,6 +478,7 @@ func update(world: Dictionary, camera: Camera3D, assist: bool):
 	rope.visible = world.lid>0.92
 	var t := Time.get_ticks_msec()*0.001
 	var pos := camera.position
+	var hall := Entrance.inside(pos)
 	var exterior := pos.y> -445 and (pos.x>38.8 or pos.z>16.5) and not Supply.inside(pos)
 	var outside := not sheltered and (pos.y>=H or (pos.y>0 and pos.z< -14 and pos.x<25.75 and (pos.x>3.75 or pos.y>4)) or (pos.y>4 and pos.z>7 and pos.x>5.75 and pos.x<25.75) or exterior)
 	# Every third bolt is close by, the others only light up the clouds.
@@ -491,6 +493,8 @@ func update(world: Dictionary, camera: Camera3D, assist: bool):
 	if not outside:
 		# Inside only rooms with windows notice it.
 		flash *= 0.4 if not sheltered and pos.y> -0.5 and pos.y<H and (pos.x>6.35 or pos.z>7) else 0.0
+	elif hall:
+		flash *= 0.6
 	s.flash = flash
 	s.env.fog_enabled = outside or (not sheltered and pos.y>0 and pos.z< -10)
 	beacon.visible = fmod(t,1.4)<0.82
@@ -499,6 +503,6 @@ func update(world: Dictionary, camera: Camera3D, assist: bool):
 		# From the kitchen, the salon and the conservatory one sees it through
 		# doors and glass.
 		var near := not sheltered and pos.y>0 and pos.y<3.4 and pos.z< -10
-		# It stays out of the glass lift.
-		rain.emitting = (outside or near) and (pos.z<=16.5 or pos.x>4)
+		# It stays out of the glass lift. In the hall it drums on the roof.
+		rain.emitting = (outside or near) and (pos.z<=16.5 or pos.x>4.8 or hall)
 		rain.position = pos+Vector3.UP*6

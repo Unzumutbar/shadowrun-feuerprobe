@@ -353,6 +353,7 @@ func storeys():
 	verify(shut==116,"%d doors of tenants stay shut, %d different answers"%[shut,words.size()])
 	verify(Tenants.LIST.all(func(entry): return entry[0]>=entry[1]) and range(-8,110).all(func(n): return n==0 or not Tenants.at(-444+n*4 if n>0 else -444+n*4).is_empty()),"every storey has a tenant")
 
+# The door of storey 66 gives way. What lies behind it has a test of its own.
 func vacancy():
 	await restart()
 	var m = game.mission
@@ -364,10 +365,8 @@ func vacancy():
 	game.send_action("tenant")
 	verify(w.vacant and w.people[1].note.contains("gibt nach"),"but it gives way")
 	verify(await within(2,func(): return m.stairs.doors[-180].gap==1),"and slides open")
-	await route([[-2.6,-7.32],[5.2,-4.4],[5.2,-10.0],[-2.8,-10.0]])
-	verify(m.zone(w.people[1],pos())=="ETAGE 66" and absf(pos().y+180)<0.01 and w.alert==0,"empty room behind it")
-	verify(m.lights.find(pos()+Vector3.UP)=="vacant" and game.style.zone(pos()+Vector3.UP)=="service" and m.jump.roof.rain==null or not m.jump.roof.rain.emitting,"with light and without rain")
-	await route([[-2.6,-7.32]])
+	await walk_to(-2.6,-7.32)
+	verify(m.zone(w.people[1],pos()).contains("BRIGONETTI") and absf(pos().y+180)<0.02 and w.alert==0,"somebody lives behind it after all")
 	await walk_to(-4.9,-7.32)
 	verify(m.stairs.inside(pos()),"and back into the stairwell")
 	smooth("Storey 66")

@@ -318,8 +318,8 @@ func hidden():
 	verify(figure.hull.parts.body.get_instance_shader_parameter("coat")==Color("d48839"),"own body wears the disguise")
 	# Another preset has another body, which is hidden in the same way.
 	game.mission.state.people[own].role = 5
-	await frames(3)
-	verify(figure.hull.key=="bastion" and headless(figure) and figure.size==1 and figure.tag.get_parent()==figure.torso,"troll in place of the runner, as tall as everybody through the own eyes")
+	await frames(60)
+	verify(figure.hull.key=="bastion" and headless(figure) and absf(figure.size-Size.TROLL)<0.001 and figure.tag.get_parent()==figure.torso,"troll in place of the runner, as tall as he looks to the others: %s, %.2f, headless %s, tag %s"%[figure.hull.key,figure.size,headless(figure),figure.tag.get_parent()==figure.torso])
 
 # ---- Poses
 

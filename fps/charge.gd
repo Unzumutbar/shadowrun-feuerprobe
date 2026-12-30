@@ -7,7 +7,7 @@ const Size = preload("res://size.gd")
 const Combat = preload("res://combat.gd")
 const GRIP := 1.8 # From the eyes to the wall.
 const DOORWAY := 1.7 # Doors closer than this are torn open.
-const TITLES := {vault="Tresortür",office="Bürotür",study="Arbeitszimmer",library="Bibliothek",suite="Suite",sensors="Sensorzentrale",gate="Wartungstür",lounge="Glastür",deck="Glastür",climate="Klimazentrale"}
+const TITLES := {vault="Tresortür",office="Bürotür",study="Arbeitszimmer",library="Bibliothek",suite="Suite",sensors="Sensorzentrale",gate="Wartungstür",lounge="Glastür",climate="Klimazentrale",store="Schachttür"}
 var game
 var s
 var packs := {} # Charges on the wall by number.
@@ -112,6 +112,11 @@ func hurt(m,id: int,at: Vector3):
 		if not w.hurt.has(m.Staff.HURT+i) and pos.distance_to(at)<Balance.charge_harm and m.visible_between(at,pos):
 			w.hurt[m.Staff.HURT+i] = [m.staff.spot(w,i),false]
 			m.notice(id,"Personal verletzt · Versorgung nötig · Das Honorar sinkt.")
+	for i in m.shuttle.actors.size():
+		var pos: Vector3 = m.shuttle.spot(w,i)+Size.UP
+		if m.shuttle.about(w,i) and not w.hurt.has(m.Shuttle.HURT+i) and pos.distance_to(at)<Balance.charge_harm and m.visible_between(at,pos):
+			w.hurt[m.Shuttle.HURT+i] = [m.shuttle.spot(w,i),false]
+			m.notice(id,"Gast verletzt · Versorgung nötig · Das Honorar sinkt.")
 
 # ---- Display
 

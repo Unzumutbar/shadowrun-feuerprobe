@@ -26,6 +26,7 @@ const Matter = preload("res://matter.gd")
 const ROOM = preload("res://room.gdshader")
 const TOON = preload("res://toon.gdshader")
 const SOFT = preload("res://soft.gdshader")
+const COSTUME = preload("res://costume.gdshader")
 const CROWD = preload("res://crowd.gdshader")
 # Fixed furnishing is drawn together in stretches of this length.
 const CELL := 12.0
@@ -76,6 +77,15 @@ func toon(hex: String, metal := false) -> ShaderMaterial:
 # The people from tools/model.cjs, they bring their colours along.
 func soft() -> ShaderMaterial:
 	return mix("ffffff","",0.0,SOFT)
+
+# The same with brocade and embroidery, for the costumes from Vinsalt.
+func woven() -> ShaderMaterial:
+	if not palette.has("woven"):
+		var m := ShaderMaterial.new()
+		m.shader = COSTUME
+		m.set_shader_parameter("pictures",load("res://model/clothes.webp"))
+		enlist("woven",m)
+	return palette.woven
 
 func mix(hex: String, trait_name: String, amount: float, shader: Shader) -> ShaderMaterial:
 	var key := hex+trait_name+str(amount)+shader.resource_path
@@ -582,9 +592,7 @@ func office(full := false):
 	var win: Array = plan.window
 	var west := [[p[1]+p[3],win[1]],[win[1]+win[3],4.5 if full else south]]
 	if full:
-		var core: Array = plan.garage.hall
-		var lift: float = core[1]+core[3]/2 # The way to the goods lift, as wide as the doors beside it.
-		west.append_array([[north,-13.5],[-11.75,lift-1.025],[lift+1.025,-6.5],[-4.5,p[1]],[6,south]])
+		west.append_array([[north,-13.5],[-11.75,-6.5],[-4.5,p[1]],[6,south]])
 	else:
 		west.append([north,p[1]])
 	for edge in west:

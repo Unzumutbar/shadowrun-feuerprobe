@@ -35,6 +35,18 @@ static var gun_damage := 24.0
 static var gun_head := 2.5 # Times the damage.
 static var gun_spoil := 0.02 # Seconds of aim that a guard loses for every point of damage.
 
+# ---- The two weapons from storey 66. Nobody hears them, and nobody knows about
+# it before somebody finds whom they have hit.
+static var ball_count := 12 # There are no others.
+static var ball_pause := 0.9 # The lever pumps new air.
+static var ball_range := 32.0 # [40]
+static var ball_damage := 60.0 # A head counts as for live rounds.
+static var blade_pause := 0.6
+static var blade_range := 1.8 # [2.25] From the eyes.
+static var blade_damage := 40.0
+static var blade_back := 3.0 # Times the damage from behind.
+static var kade_cry := 4.0 # Hit but on his feet, Kade calls for help after this time.
+
 # ---- Hits against the crew
 static var crew_limp := 4.0 # A second hit within this time puts a runner down.
 static var crew_down := 40.0 # Until a runner gets up without help,
@@ -104,10 +116,10 @@ static var deck_loop := 15.0 # Camera in the office.
 static var deck_beams := 20.0 # Light barriers on 110.
 
 # ---- Equipment: nothing, contact, mask, cyberdeck, micro drone, shield, lure,
-# danger sense, astral sight, medkit, smoke, charge
-static var gear_lasts: Array[float] = [0.0,35.0,12.0,16.0,20.0,12.0,10.0,15.0,15.0,0.0,12.0,0.0]
-static var gear_rest: Array[float] = [0.0,70.0,36.0,32.0,42.0,38.0,38.0,30.0,30.0,20.0,34.0,0.0] # Until it can be used again.
-static var gear_mass: Array[int] = [0,1,1,2,2,2,1,1,1,1,1,2] # More than two slow a runner down.
+# danger sense, astral sight, medkit, smoke, charge, picks
+static var gear_lasts: Array[float] = [0.0,35.0,12.0,16.0,20.0,12.0,10.0,15.0,15.0,0.0,12.0,0.0,8.0]
+static var gear_rest: Array[float] = [0.0,70.0,36.0,32.0,42.0,38.0,38.0,30.0,30.0,20.0,34.0,0.0,0.0] # Until it can be used again.
+static var gear_mass: Array[int] = [0,1,1,2,2,2,1,1,1,1,1,2,1] # More than two slow a runner down.
 static var gear_shield := 5.0 # [6]
 static var gear_leash := 18.0 # [23] Of the micro drone.
 static var smoke_radius := 3.4 # [4]

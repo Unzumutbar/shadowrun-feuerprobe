@@ -92,7 +92,7 @@ func focus(m,id: int,pos: Vector3,aim: Vector2) -> String:
 	if not m.nearby(id,rail,1.6,aim):
 		return ""
 	# Beside a door the straighter look decides.
-	var eye: Vector3 = pos+Vector3.UP*game.EYE
+	var eye: Vector3 = game.part(id,1.65,1.65)
 	var beam := Vector3.FORWARD.rotated(Vector3.RIGHT,aim.y).rotated(Vector3.UP,aim.x)
 	var share := beam.dot((rail-eye).normalized())
 	return "hoist" if share>0.72 and share>beam.dot((Vector3(-3.97,level+1.25,Stairs.DOOR)-eye).normalized()) else ""

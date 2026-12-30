@@ -5,11 +5,12 @@ extends Node
 # loudness was measured, the levels here say how much of it is wanted.
 const Size = preload("res://size.gd")
 const Quartet = preload("res://quartet.gd")
+const Vinsalt = preload("res://vinsalt.gd")
 const PATH := "res://sound/"
 const MUSIC := "Musik"
 const STAGE := "Buehne"
 const AROUND := "Umgebung"
-const LOOPS := ["air_crowd","air_vent","air_glass","air_rain","air_wind","air_server","air_garage","air_city","air_dive","air_kitchen"]
+const LOOPS := ["air_crowd","air_vent","air_glass","air_rain","air_wind","air_server","air_garage","air_city","air_dive","air_kitchen","air_crickets"]
 # Loops of every kind of place in dB, then its echo: size, damping and share.
 const PLACES := {
 	gala={air_crowd=-17,air_vent=-25,air_glass=-29,echo=[0.72,0.50,0.17]},
@@ -30,16 +31,30 @@ const PLACES := {
 	sky={air_wind=-3,air_rain=-19,air_city=-18,echo=[0.10,0.90,0.0]},
 	garage={air_garage=-11,air_vent=-24,echo=[0.88,0.30,0.30]},
 	cellar={air_vent=-20,air_garage=-22,echo=[0.36,0.55,0.12]},
-	street={air_city=-10,air_rain=-26,air_vent=-26,echo=[0.68,0.45,0.18]},
-	vacant={air_wind=-25,air_vent=-36,echo=[0.62,0.30,0.30]},
+	street={air_rain=-19,air_city=-19,air_glass=-31,air_vent=-28,echo=[0.78,0.40,0.22]},
+	tailor={air_crickets=-33,air_wind=-40,echo=[0.34,0.80,0.09]},
+	lair={air_wind=-34,echo=[0.42,0.85,0.14]},
+	yard={air_crickets=-14,air_wind=-30,echo=[0.45,0.70,0.07]},
 	stairs={air_vent=-22,air_wind=-34,echo=[0.76,0.25,0.29]},
 	cab={air_vent=-21,echo=[0.18,0.60,0.10]},
 	dive={air_dive=-2,echo=[0.30,0.95,0.0]}
 }
+# Storey 66 lies somewhere else. No siren, no loudspeaker and no music of a chase
+# gets there, but its own fires, a fountain and somebody with a lute. Each of
+# them has its place, loudness, size and reach, and then what the walls leave of
+# it in dB, room by room.
+const ABROAD := {shop="tailor",work="tailor",stairs="tailor",room="tailor",burrow="lair",den="lair",yard="yard"}
+const VILLAGE := [
+	["air_fire",Vector3(1.1,3.95,-4.9),-11,1.7,9,{room=0,stairs=-8,shop=-19,burrow=-9}],
+	["air_fire",Vector3(-0.4,3.75,-15.3),-9,1.9,9,{den=0,burrow=-4,room=-22}],
+	["air_fountain",Vector3(17.7,0.6,-9.35),-10,2.4,26,{yard=0,shop=-10,stairs=-15,work=-17}],
+	["lute",Vinsalt.WINDOW,-8,3.6,40,{yard=0,shop=-9,work=-10,stairs=-13,room=-14}]
+]
 const ROOMS := {gala="gala",foyer="foyer",salon="salon",garden="garden",library="study",study="study",kitchen="kitchen",
 	tanks="plant",ups="server",server="server",sensors="server",shop="plant",prep="vault",fans="plant",water="plant",climate="plant",works="plant",
 	passage="ring",corridor="ring",ring="ring",core="ring",vault="vault",dock="server",lounge="lounge",lobby="lounge",suite="suite",
-	lockers="cellar",guards="cellar",drivers="cellar",boxes="cellar",refuse="cellar",control="server",depot="plant",garage="garage",street="street",supply="cellar",vacant="vacant"}
+	lockers="cellar",guards="cellar",drivers="cellar",boxes="cellar",refuse="cellar",control="server",depot="plant",garage="garage",street="street",supply="cellar",
+	tailor="tailor",sewing="tailor",attic="tailor",lair="lair",yard="yard"}
 # How much of the thunder comes in, in dB.
 const OPEN := {terrace=0,roof=0,sky=0,garden=-7,gala=-13,foyer=-14,salon=-12,study=-12,lounge=-10,suite=-11,street=-10,kitchen=-18,service=-22,stairs=-22}
 const GUSH := -13.0 # The vents, while they fill a room with fog.
@@ -72,6 +87,9 @@ var danger := 0.0
 var drums := 0.0
 var bend := 1.0 # Pitch of the music. An alarm drags it down.
 var near := 1.0 # How close is the hall? 1 inside, 0 far behind walls.
+var homes := [] # The loudspeakers of storey 66,
+var heard := [0.0,0.0,0.0,0.0] # and how much of each gets through right now.
+var chime := 30.0 # Seconds until the next far bell.
 var queue := [] # Lines that wait for their turn: seconds left and name.
 var caption := ""
 var shown := 0.0
@@ -154,9 +172,9 @@ func voice(key: String,to: String) -> AudioStreamPlayer:
 	return p
 
 # A sound that stays where it is, like a fire.
-func source(key: String,at: Vector3,loud: float,unit: float,reach: float):
+func source(key: String,at: Vector3,loud: float,unit: float,reach: float) -> AudioStreamPlayer3D:
 	if quiet or not sound.bank.has(key):
-		return
+		return null
 	var p := AudioStreamPlayer3D.new()
 	p.stream = sound.endless(key)
 	p.bus = AROUND
@@ -167,6 +185,32 @@ func source(key: String,at: Vector3,loud: float,unit: float,reach: float):
 	add_child(p)
 	p.play(randf()*4)
 	spots.append(p)
+	return p
+
+func village(m,eye: Vector3,dt: float):
+	var here := Vinsalt.place(eye)
+	if here=="" and heard.max()<=0:
+		return
+	if homes.is_empty() and not quiet:
+		for entry in VILLAGE:
+			homes.append(source(entry[0],entry[1]+Vector3.UP*Vinsalt.Y,entry[2],entry[3],entry[4]))
+	for i in VILLAGE.size():
+		var rooms: Dictionary = VILLAGE[i][5]
+		heard[i] = move_toward(lerpf(heard[i],db_to_linear(rooms[here]) if rooms.has(here) else 0.0,1-exp(-5*dt)),0,0.0002)
+		if quiet:
+			continue
+		var p: AudioStreamPlayer3D = homes[i]
+		if heard[i]<0.001:
+			p.stop()
+			continue
+		p.volume_db = VILLAGE[i][2]+linear_to_db(heard[i])
+		if not p.playing:
+			# Whoever comes later hears the same tune as the others.
+			p.play(fposmod(m.gala.shown,p.stream.get_length()))
+	chime -= dt
+	if here!="" and chime<=0 and m.feast.since<0:
+		chime = randf_range(60,120)
+		sound.at("bell_far",Vinsalt.BELFRY+Vector3.UP*Vinsalt.Y,-13 if here=="yard" else -21,0.0)
 
 func mix(song: float,around: float):
 	if quiet:
@@ -207,6 +251,9 @@ func reset():
 	for p in spots:
 		p.queue_free()
 	spots.clear()
+	homes.clear()
+	heard.fill(0.0)
+	chime = 30.0
 	for key in level:
 		level[key] = 0.0
 	if quiet:
@@ -233,6 +280,8 @@ func where(m,eye: Vector3) -> String:
 		return "terrace" if r.car=="gondola" else "cab"
 	if not m.training and m.stairs.inside(eye):
 		return "stairs"
+	if not m.training and Vinsalt.inside(eye):
+		return ABROAD.get(Vinsalt.place(eye),place if place in ABROAD.values() else "tailor")
 	var key: String = m.lights.find(eye)
 	if key!="":
 		return ROOMS.get(key,"service")
@@ -271,6 +320,7 @@ func update(m,dt: float):
 	rooms(w,dt,not m.training and m.climate.blowing(place))
 	if m.training:
 		return
+	village(m,eye,dt)
 	songs(m,w,dt)
 	alarms(m,w,eye,dt)
 	storm(m,dt)
@@ -311,11 +361,14 @@ func songs(m,w: Dictionary,dt: float):
 	# Outside the hall only the unrest is heard, after an alarm the drums join.
 	var hot: bool = w.alarm and not w.done and not m.response.practice
 	var want := 0.0
+	var away := place in ABROAD.values()
+	if away:
+		hot = false
 	if hot:
 		want = 1.0
-	elif not w.done and near<0.9 and not w.band.off:
+	elif not w.done and near<0.9 and not w.band.off and not away:
 		want = 0.45*clampf((Quartet.tension(m)-0.3)/0.7,0,1)
-	danger = move_toward(danger,want,dt*(0.5 if want>danger else 0.12))
+	danger = move_toward(danger,want,dt*(0.5 if want>danger or away else 0.12))
 	drums = move_toward(drums,1.0 if hot and hunted(m,w) else (0.4 if hot else 0.0),dt*0.35)
 	if quiet:
 		return
@@ -368,9 +421,10 @@ func alarms(m,w: Dictionary,eye: Vector3,dt: float):
 		line[0] -= dt
 	if not queue.is_empty() and queue[0][0]<=0 and caption=="" and wail<=0:
 		var key: String = queue.pop_front()[1]
-		caption = LINES[key]
-		shown = SPOKEN[key]
-		sound.play(key,-15,0.0)
+		if not place in ABROAD.values():
+			caption = LINES[key]
+			shown = SPOKEN[key]
+			sound.play(key,-15,0.0)
 
 # Three loud calls, then the siren only reminds. It waits while somebody speaks,
 # and nobody speaks while it calls.

@@ -54,7 +54,8 @@ func switches():
 	for key in lights.rooms:
 		lamps += lights.rooms[key].lamps.size()
 	verify(lamps>150,"%d lamps belong to %d rooms"%[lamps,lights.rooms.size()])
-	var unlit: Array = lights.rooms.keys().filter(func(key): return lights.rooms[key].lamps.is_empty() and key!="street")
+	# Candles belong to no switch.
+	var unlit: Array = lights.rooms.keys().filter(func(key): return lights.rooms[key].lamps.is_empty() and key!="street" and not lights.rooms[key].get("own",false))
 	verify(unlit.is_empty(),"every room has a lamp"+str(unlit))
 	var hidden := []
 	for plate in lights.plates:

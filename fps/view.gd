@@ -6,6 +6,7 @@ extends RefCounted
 const Size = preload("res://size.gd")
 const Motion = preload("res://motion.gd")
 const Posture = preload("res://posture.gd")
+const Vinsalt = preload("res://vinsalt.gd")
 const Item = preload("res://loadout.gd").Item
 const FOV := 83.0
 const RUSH := 6.0
@@ -53,6 +54,8 @@ const FAR := 45.0
 const SWERVE := Vector2(0.55,0.55)
 # Ways without room for a camera outside.
 const INSIDE := ["crate","kitchen_lift","pantry_lift","staff_void","store_void","shaft","duct","P2","hoist"]
+# In here nobody can stay as tall as they are.
+const TIGHT := ["crate","kitchen_lift","pantry_lift","staff_void","store_void","duct"]
 const FLIGHT := ["ready","free","glide","edge","winch"]
 var field := FOV
 var motion := 1.0 # Share of bobbing, leaning and shaking from the settings.
@@ -60,6 +63,7 @@ var third := false # Over the shoulder, as chosen by the player.
 var side := 1.0 # 1 for the right shoulder, -1 for the left one.
 var offset := Vector3.ZERO # Rest of a corrected prediction, fades out.
 var height := 1.65*Size.K
+var girth := 1.0 # How much larger than ordinary people the runner is right now.
 var tilt := 0.0
 var lean := 0.0
 var zoom := FOV
@@ -103,6 +107,7 @@ func _init():
 func reset():
 	offset = Vector3.ZERO
 	height = 1.65*Size.K
+	girth = 1.0
 	tilt = 0.0
 	lean = 0.0
 	zoom = field
@@ -148,25 +153,36 @@ func update(game,id: int,dt: float):
 	settle(dt)
 	# Physics runs at 60 Hz. Fill the frames in between on faster screens.
 	feet = r.was.lerp(r.now,Engine.get_physics_interpolation_fraction())+offset
-	var move: Vector3 = (r.now-r.was-r.drift)*Engine.physics_ticks_per_second/Engine.time_scale if r.free else Vector3.ZERO
+	var move: Vector3 = (r.now-r.was-r.drift)*Engine.physics_ticks_per_second/Engine.time_scale if r.free or game.strolls(id) else Vector3.ZERO
 	var way := Motion.flat(move)
 	pace = ease_to(pace,way.length(),14,dt)
 	# Over an obstacle the head stays as low as the rest of the body.
-	var goal: float = PRONE if fallen else (LOW if r.low or r.vault else game.EYE)
+	var goal: float = PRONE if fallen else (Vinsalt.EYES if game.crawling(r) else (LOW if r.low or r.vault else game.EYE))
+	var big: float = 1.0 if fallen or game.crawling(r) or p.get("route","") in TIGHT else game.stature(id)
+	if r.low or r.vault:
+		big = minf(big,Size.STOOP)
 	var seat: String = "" if p.is_empty() or not m.veyrath.seated(id) else m.state.flight.via
 	if seat!="":
 		goal = m.veyrath.ride.EYES
+		big = 1.0
+	var dining: bool = p.get("phase","")==m.Feast.PHASE if not p.is_empty() else false
+	if dining and m.feast.sits(id):
+		# The chair is as high as ever, only the back is longer.
+		var seated: float = m.Feast.BENCH*Size.K
+		goal = (seated+(m.Feast.EYES-seated)*big)/big
 	if not p.is_empty() and not fallen and m.rescue.occupied(p):
 		# From outside everybody sees the figure bend down instead.
 		goal = lerpf(minf(goal,KNEEL if p.aid!=0 else BENT),goal,blend)
-	height = ease_to(height,goal,9 if fallen else 15,dt) if dt>0 else goal
+	var haste := 9 if fallen else (7 if dining else 15)
+	height = ease_to(height,goal*big,haste,dt) if dt>0 else goal*big
+	girth = ease_to(girth,big,haste,dt) if dt>0 else big
 	land(r,-move.y)
 	tilt = ease_to(tilt,0.42 if fallen else (0.055 if r.slide else (0.075*motion if r.vault else 0.0)),9,dt) if dt>0 else 0.42*float(fallen)
 	var right := Vector3.RIGHT.rotated(Vector3.UP,game.look.x)
 	lean = ease_to(lean,-way.dot(right)*0.0032*motion,10,dt)
 	var turn := Basis.from_euler(Vector3(game.look.y,game.look.x,0))
 	# The wish of the player counts wherever there is room for it.
-	var wanted: bool = third and not flying and p.get("route","") not in INSIDE and seat not in INSIDE
+	var wanted: bool = third and not flying and p.get("route","") not in INSIDE and seat not in INSIDE and Vinsalt.tight(r.now)<2
 	if flying:
 		blend = 0.0
 	if wanted or blend>0:
@@ -241,6 +257,7 @@ func embody(game,id: int,r: Dictionary,move: Vector3,flying: bool,dt: float):
 	figure.rotation.y = yaw
 	figure.within = 0.0 if flying else 1-smoothstep(0,0.4,blend)
 	figure.brow = height/Size.K
+	figure.own_size = girth
 	figure.tread = stride
 	figure.length = length
 	Posture.apply(game,id,r,yaw,dt)
@@ -288,11 +305,11 @@ func measure(game,r: Dictionary,p: Dictionary,turn: Basis,dt: float):
 	var riding: bool = not p.is_empty() and game.mission.veyrath.outside(p)
 	var aloft: bool = p.get("phase","") in FLIGHT or p.get("route","")=="basejump" or riding
 	var aiming := smoothstep(0,1,game.weapon.focus)
-	var wanted: float = (RIDE if riding else ALOFT) if aloft else lerpf(BACK,CLOSE,aiming)
+	var wanted: float = (RIDE if riding else ALOFT) if aloft else lerpf(BACK,CLOSE,aiming)*girth
 	# Start inside of the runner, where no wall can be.
-	var start := Vector3.UP*minf(height,(game.DUCKED if r.low else game.TALL)-HULL)
+	var start := Vector3.UP*minf(height,(game.DUCKED if r.low else game.TALL)*girth-HULL)
 	var up := Vector3.UP*(height+(OVER if riding else lerpf(0.55,0.1,smoothstep(PRONE,game.EYE,height))*Size.K))-start
-	var right := Vector3.RIGHT.rotated(Vector3.UP,game.look.x)*(OUT if aloft else lerpf(SIDE,WIDE,aiming))
+	var right := Vector3.RIGHT.rotated(Vector3.UP,game.look.x)*(OUT if aloft else lerpf(SIDE,WIDE,aiming)*girth)
 	var most := maxf(wanted,LEAVE)
 	# Walls are found before the runner gets there, to leave time for a turn.
 	var speed: Vector3 = (r.now-r.was-r.drift)*Engine.physics_ticks_per_second/Engine.time_scale if r.free and dt>0 else Vector3.ZERO
@@ -366,7 +383,7 @@ func sight(game,r: Dictionary,p: Dictionary,dt: float):
 	var w = game.weapon
 	var armed: bool = w.usable and w.drawn()
 	if armed:
-		point = m.combat.trace(m,from,ahead,w.live,true).point
+		point = m.combat.trace(m,from,ahead,w.kind(),true).point
 	else:
 		var query := PhysicsRayQueryParameters3D.create(from,from+ahead*FAR,1)
 		point = m.scene.get_world_3d().direct_space_state.intersect_ray(query).get("position",query.to)
@@ -381,7 +398,7 @@ func sight(game,r: Dictionary,p: Dictionary,dt: float):
 		goal.x *= smoothstep(0.25,0.9,Motion.flat(way).length())
 	swerve = swerve.lerp(goal,1-exp(-14*dt)) if dt>0 else goal
 	if armed and way.length()>0.4:
-		var hit: Dictionary = m.combat.trace(m,eye,way.normalized(),w.live,true)
+		var hit: Dictionary = m.combat.trace(m,eye,way.normalized(),w.kind(),true)
 		if hit.kind!="" and hit.distance<way.length()-0.3:
 			snag = hit.point
 
@@ -414,7 +431,8 @@ func walk(r: Dictionary,dt: float) -> Vector2:
 		return Vector2.ZERO
 	var before := floori(stride)
 	var run := smoothstep(Motion.WALK,Motion.SPRINT,pace)
-	length = STEP.low if r.low else lerpf(STEP.walk,STEP.run,run)
+	# Long legs need fewer steps.
+	length = (STEP.low if r.low else lerpf(STEP.walk,STEP.run,run))*lerpf(1,girth,0.7)
 	if not flying:
 		stride += pace*dt/length
 	if floori(stride)!=before:

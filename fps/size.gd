@@ -7,6 +7,10 @@ extends RefCounted
 # ordinary size and multiplied with K, places in the building never are.
 const K := 0.8
 const UP := Vector3.UP*K
+# A troll is 2.50 m tall. Ducked he folds up almost as far as everybody else, or
+# no light barrier would let him pass.
+const TROLL := 1.36
+const STOOP := 1.08
 
 # On this floor of the building, also in the middle of a jump or on a table.
 static func on(level: float,pos: Vector3) -> bool:

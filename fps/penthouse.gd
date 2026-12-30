@@ -2,6 +2,7 @@ extends RefCounted
 
 const Pool = preload("res://pool.gd")
 const Cargo = preload("res://cargo.gd")
+const Shuttle = preload("res://shuttle.gd")
 const H := 4.0
 const GOLD := "edb767"
 const ICE := "54f1dc"
@@ -28,6 +29,7 @@ var cab := Node3D.new()
 var pool: Rect2
 var water: Pool
 var sign_panel: Label3D
+var headline: Label3D
 
 func _init(stage,top,gala):
 	s = stage
@@ -143,17 +145,14 @@ func partition(x: float,z: float,u: float,v: float,glass := false,frail := false
 		s.block(s,Vector3(mid.x,h+0.09,mid.z),Vector3(size.x+0.045,0.022,size.z+0.045),BRASS,true)
 
 # What the wall leaves above a door, and the frame around that.
-func lintel(a: Vector3,b: Vector3,glass := false,tint := FRAME):
+func lintel(a: Vector3,b: Vector3,tint := FRAME):
 	var along := (b-a).normalized()
 	var long := a.distance_to(b)
 	var mid := (a+b)/2
 	var over := along.cross(Vector3.UP).abs()
 	var at := mid+Vector3.UP*(TALL+3.76)/2
 	var size := along.abs()*(long-0.06)+over*0.06+Vector3.UP*(3.76-TALL)
-	if glass:
-		roof.pane(at,size)
-	else:
-		s.solid(at,size,BLUE)
+	s.solid(at,size,BLUE)
 	s.block(s,mid+Vector3.UP*3.53,along.abs()*(long-0.1)+over*0.1+Vector3.UP*0.12,BLACK)
 	s.block(s,mid+Vector3.UP*3.62,along.abs()*(long-0.1)+over*0.105+Vector3.UP*0.022,BRASS,true)
 	casing(s,a,b,tint)
@@ -182,12 +181,12 @@ func leaf(foot: Vector3,wide: float,open: String) -> StaticBody3D:
 	return body
 
 # Between the Skycab and all other guests. An eye above the door sees who comes.
-func gate(from: float,to: float,open: String,glass: bool) -> StaticBody3D:
+func gate(from: float,to: float,open: String) -> StaticBody3D:
 	var mid := Vector3(5.75,H,(from+to)/2)
 	var body := leaf(mid,to-from,open)
 	for y in [-0.24,-0.18]:
 		s.block(body,Vector3(0,y,0),Vector3(0.044,0.012,to-from-0.12),GOLD,true)
-	lintel(Vector3(5.75,H,from),Vector3(5.75,H,to),glass)
+	lintel(Vector3(5.75,H,from),Vector3(5.75,H,to))
 	watch(mid)
 	return body
 
@@ -275,7 +274,7 @@ func works() -> StaticBody3D:
 			s.block(body,Vector3(0,0.475,half+side*0.35),Vector3(0.0465,1.11,0.02),BLACK)
 	for side in [-1,1]:
 		s.sign_at(body,"112",Vector3(side*0.026,0.5,-side*0.47),side*PI/2,0.34,"8fa6c0")
-	lintel(foot-Vector3.BACK,foot+Vector3.BACK,false,STAFF)
+	lintel(foot-Vector3.BACK,foot+Vector3.BACK,STAFF)
 	watch(foot)
 	board(foot,0,1.5,[[1,"KLIMAZENTRALE","112   ·   NUR PERSONAL"],[-1,"SERVICE","112   ·   LOUNGE IM NORDEN"]])
 	return body
@@ -295,11 +294,12 @@ func interior():
 	for edge in [[5.75,-14,25.75,-14],[25.75,-10,38.75,-10],[38.75,-10,38.75,14.5],
 			[25.75,14.5,38.75,14.5],[-7.25,3.5,-7.25,14.5],[-7.25,14.5,5.75,14.5]]:
 		partition(edge[0],edge[1],edge[2],edge[3],true)
-	for edge in [[25.75,7,25.75,14.5],[5.75,6.25,5.75,7],[5.75,8.5,5.75,14.5],
+	for edge in [[25.75,7,25.75,14.5],[5.75,6.25,5.75,14.5],
 			[5.75,7,11.75,7],[14.75,7,17.75,7],[20.75,7,25.75,7]]:
 		partition(edge[0],edge[1],edge[2],edge[3],true,true)
-	gates.lounge = gate(4.5,6.25,"lounge_open",false)
-	gates.deck = gate(7,8.5,"deck_open",true)
+	# The only door between the Skycab and all other guests. The terrace lies
+	# behind glass from there.
+	gates.lounge = gate(4.5,6.25,"lounge_open")
 	gates.climate = works()
 	# The stairs to the roof leave the glass beside them open at the top.
 	s.solid(Vector3(5.75,7.88,10.75),Vector3(0.1,0.24,4.5),BLACK)
@@ -348,7 +348,7 @@ func interior():
 func passage():
 	var north := Vector3(3.45,H,-9.5)
 	gates.pantry = flap(north,1.5)
-	lintel(north-Vector3.RIGHT*0.75,north+Vector3.RIGHT*0.75,false,STAFF)
+	lintel(north-Vector3.RIGHT*0.75,north+Vector3.RIGHT*0.75,STAFF)
 	watch(north,PI/2)
 	board(north,PI/2,1.4,[[1,"SERVICE","112   ·   KLIMAZENTRALE"],[-1,"PANTRY","112   ·   BAR UND LOUNGE"]])
 	var south := Vector3(3.6,H,3.5)
@@ -378,7 +378,6 @@ func pantry():
 		things.put("glass_wine",Vector3(8.0+0.09*(i%3),5.12,-13.0+0.1*floorf(i/3.0)))
 	for x in [6.5,7.3,8.1,8.9]:
 		things.stand("barstool",Vector3(x,4,-12.2),Vector3(0.3,0.76,0.3),180)
-	things.stand("fridge",Vector3(5.28,4,-9.92),Vector3(0.8,1.62,0.76),180)
 	s.things.word("bar",Vector3(7.65,7.1,-13.97),0,1.8)
 
 func suite():
@@ -435,7 +434,8 @@ func terrace():
 	for side in [-1,1]:
 		sofa(Vector3(mid.x+side*6.95,4,13.4),"5a8f9a","sofa_teak")
 		s.things.stand("olive",Vector3(mid.x+side*9.25,4,11.5),Vector3(0.96,0.66,0.96),side*40)
-	s.things.word("skycab",Vector3(5.78,5.6,9.7),90,1.3,"left")
+	# Beside the way into the lounge, there is no other one from here.
+	s.things.word("skycab",Vector3(10.35,5.6,7.03),0,1.2,"right")
 
 func skycab():
 	var a: Array = plan.desk
@@ -444,11 +444,16 @@ func skycab():
 	s.block(s,p+Vector3(0,0.06,-0.555),Vector3(2.7,0.36,0.03),BLACK)
 	s.things.word("skycab",p+Vector3(0,0.06,-0.571),180,1.6)
 	venue.person("service_b",Vector3(p.x,4,10.26),0,"front",{coat="3a3f7a"})
-	s.block(s,Vector3(p.x,6.64,10.5),Vector3(3.2,0.56,0.08),BLACK)
-	for x in [-1,1]:
-		s.block(s,Vector3(p.x+x,7.3,10.5),Vector3(0.035,0.87,0.035),BRASS)
-	s.sign_at(s,"",Vector3(p.x,6.64,10.44),PI,0.25,GOLD)
-	sign_panel = s.get_child(-1)
+	# The board of the arrivals, large enough to be read from the door.
+	s.block(s,Vector3(p.x,6.62,10.5),Vector3(3.5,1.0,0.08),BLACK)
+	for y in [6.11,7.13]:
+		s.block(s,Vector3(p.x,y,10.49),Vector3(3.56,0.035,0.11),BRASS)
+	for x in [-1.77,1.77]:
+		s.block(s,Vector3(p.x+x,6.62,10.49),Vector3(0.035,1.05,0.11),BRASS)
+	for x in [-1.2,1.2]:
+		s.block(s,Vector3(p.x+x,7.42,10.5),Vector3(0.035,0.58,0.035),BRASS)
+	headline = s.sign_at(s,"",Vector3(p.x,6.93,10.44),PI,0.15,GOLD)
+	sign_panel = s.sign_at(s,"",Vector3(p.x,6.5,10.44),PI,0.46,GOLD)
 	for x in [-4,1.4]:
 		s.light(Vector3(x,6.85,8.5),ICE,1.88,6)
 		s.block(s,Vector3(x,7.62,8.5),Vector3(0.08,0.06,7.4),ICE,true)
@@ -495,11 +500,9 @@ func waiting():
 	for i in 5:
 		things.put("flute",bar+Vector3(-0.27+0.045*(i%2),0.744,-0.1+0.05*i))
 	venue.person("service_a",Vector3(-1.32,H,4.0),PI,"front",{coat="3a3f7a"})
-	venue.person("diva",Vector3(-2.75,H,4.95),-2.0,"glass",{coat="d0568a",skin="8a5a42",hair="1f1a2a"})
-	venue.person("dandy",Vector3(-2.0,H,5.3),1.15,"glass",{coat="2f7f8a",skin="e0b090",hair="c9a26a"})
+	# Those who wait here belong to shuttle.gd.
 	# Something to look through, in front of the glass.
 	things.stand("telescope",Vector3(-6.45,H,8.75),Vector3(0.36,1.0,0.36),-68)
-	venue.person("elf",Vector3(-5.72,H,8.45),1.93,"glass",{coat="5a4a9a",skin="d8b8a0",hair="e6dcc8"})
 	things.stand("bell_cart",Vector3(1.42,H,9.35),Vector3(0.56,1.0,1.02),84)
 
 func zone(pos: Vector3) -> String:
@@ -523,4 +526,21 @@ func update(world: Dictionary):
 	if cab.visible and not gone:
 		var away := smoothstep(0,7,world.arrival)
 		cab.position = pad+Vector3(-7.48-38*away,1.52+18*away+0.08*sin(t*2),0)
-	sign_panel.text = "LOCKDOWN" if locked else ("07    /    DACH    ↑" if world.booked else "ABFLUG    /    07")
+	var lines := arrivals(world)
+	headline.text = lines[0]
+	sign_panel.text = lines[1]
+	sign_panel.modulate = Color("ff6f5f" if locked or world.alarm and not world.booked else GOLD)
+
+# What the board says: first of all about the cab of the crew, then about the
+# next one with guests.
+static func arrivals(world: Dictionary) -> Array:
+	if world.alert>=6:
+		return ["KEINE   FLÜGE","LOCKDOWN"]
+	if world.booked:
+		return ["SKYCAB   07","DACH    ↑" if world.arrival<=0 else "LANDET   IN   %d   S"%ceili(world.arrival)]
+	if world.alarm:
+		return ["NÄCHSTE   ANKUNFT","VERSCHOBEN"]
+	var g: Dictionary = world.shuttle
+	if g.clock>=Shuttle.LAND and g.clock<Shuttle.LIFT:
+		return ["SKYCAB   12","GELANDET    ↑"]
+	return ["NÄCHSTE   ANKUNFT","%d:%02d"%[floori(ceilf(g.next)/60),ceili(g.next)%60]]

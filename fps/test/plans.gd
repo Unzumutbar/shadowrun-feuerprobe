@@ -95,7 +95,7 @@ func face(aim: Vector2):
 	game.runners[id].aim = aim
 
 func sight(target: Vector3) -> Vector2:
-	var delta: Vector3 = target-(at(id)+Vector3.UP*game.EYE)
+	var delta: Vector3 = target-game.eyes(id)
 	return Vector2(atan2(-delta.x,-delta.z),asin(delta.normalized().y))
 
 func use(action: String,aim: Vector2,answer := ""):
@@ -150,7 +150,7 @@ func guard_in_view() -> int:
 	var best := -1
 	if me().get("down",0.0)>0:
 		return best
-	var eye: Vector3 = at(id)+Vector3.UP*game.EYE
+	var eye: Vector3 = game.eyes(id)
 	for i in m.response.hunters(w):
 		var chest: Vector3 = m.response.position(w,i)+Size.UP*1.35
 		if eye.distance_to(chest)>=Balance.pulse_range-0.3 or not m.visible_between(eye,chest):
@@ -274,7 +274,7 @@ func social_host():
 	crouch(false)
 	await go([[34,5.25]])
 	await ride_up()
-	await go([[33.5,5.25],[33.5,-0.75]]+UPSTAIRS+[[20.5,5.2],[19.25,7.68],[4.5,7.68],[4.5,13.67],[1.65,13.67],[1.65,8.5]])
+	await go([[33.5,5.25],[33.5,-0.75]]+UPSTAIRS+ALONG+[[4.5,13.67],[1.65,13.67],[1.65,8.5]])
 	var pad: Vector3 = game.mission.upper.pad
 	await go([[pad.x+0.6,pad.z]])
 	await until(func(): return world().booked and world().arrival<=0 and at(mate).distance_to(pad)<2.6,"cab and partner on the roof")
@@ -323,7 +323,7 @@ func social_join():
 	crouch(false)
 	await go([[34,5.25]])
 	await ride_up()
-	await go([[33.5,5.25],[33.5,-0.75]]+UPSTAIRS+[[20.5,5.2],[19.25,7.68],[2.25,7.68],[-1.25,7.12]])
+	await go([[33.5,5.25],[33.5,-0.75]]+UPSTAIRS+ALONG+[[1.2,7.0],[-1.25,7.12]])
 	await use("book",SOUTH,"bluff")
 	await until(func(): return world().booked,"client books the cab in Venn's name")
 	var pad: Vector3 = game.mission.upper.pad
@@ -393,7 +393,7 @@ func assault_host():
 	await ride_down()
 	await go([[34,5.25],[34,8.5]])
 	for bullet in 3:
-		await use("fire",WEST)
+		await use("fire",sight(game.mission.drones.middle(world(),0)))
 	await until(func(): return world().drones[0].out and world().alarm,"drone shot, alarm raised")
 	await go([[16.3,8.5],[16.3,0],[20.75,-0.3]])
 	await until(func(): return world().opening>=1,"partner forces the vault")

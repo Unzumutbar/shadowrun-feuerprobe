@@ -236,7 +236,7 @@ func update(world: Dictionary):
 			game.runners[id].rig.visible = p.phase=="glide" or (p.route=="basejump" and p.transit<Posture.OPEN)
 
 func hud(ui, id: int, p: Dictionary, pos: Vector3) -> bool:
-	if p.phase=="" and pos.y<H-0.1:
+	if p.phase in ["",game.mission.Feast.PHASE] and pos.y<H-0.1:
 		return false
 	var world: Dictionary = game.mission.state
 	ui.gauge(("Wind aus WSW · %.1f m/s"%world.get("wind_speed",wind.length())).replace(".",","))

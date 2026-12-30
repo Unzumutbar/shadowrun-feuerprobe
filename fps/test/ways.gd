@@ -10,17 +10,19 @@ const STEP := 0.05
 const AREAS := {
 	"tower":[AABB(Vector3(-7.5,-4,-19.9),Vector3(47.5,12,37)),[-4,0,4,8]],
 	"garage":[AABB(Vector3(-7.5,-480,-19.9),Vector3(47.5,4,35)),[-480]],
-	"lobby":[AABB(Vector3(-9.4,-444,-8.6),Vector3(50,4,34.6)),[-444]],
-	"vacant":[AABB(Vector3(-7.3,-184,-11.2),Vector3(14,8,8)),[-184,-180]]
+	"lobby":[AABB(Vector3(-13.6,-444,-8.6),Vector3(54,4,36.7)),[-444]],
+	"tailor":[AABB(Vector3(-7.3,-184,-18.0),Vector3(25.8,11,15.4)),[-184,-180,-176.6]]
 }
 # Ways that may stay open, from room to room. See PLAN.md, stage 12.
 const KNOWN := [
 	# Through the hatch over the counter.
 	["111 · PERSONALFLUR","111 · EVENTBÜRO"],
 	["111 · EVENTBÜRO","111 · PERSONALFLUR"],
-	# Over the bar and down the shaft of the ladder.
-	["111 · MATERIALLAGER","110 · LÖSCHZENTRALE"],
-	["110 · LÖSCHZENTRALE","110 · LÖSCHZENTRALE"]
+	# Over the bar and down the shaft of the ladder, behind the door of the security.
+	["111 · LEITERSCHACHT","110 · LÖSCHZENTRALE"],
+	["110 · LÖSCHZENTRALE","110 · LÖSCHZENTRALE"],
+	# A jump that is meant to be: loud and with sore feet.
+	["DACH","112 · SKY-TERRASSE"]
 ]
 const HALL := 700 # Spots of a group that has a way out on foot.
 var space: PhysicsDirectSpaceState3D

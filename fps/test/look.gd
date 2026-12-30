@@ -63,7 +63,7 @@ func moods():
 	var places := {
 		service=Vector3(-3,1.6,-1),gala=Vector3(20,1.6,0),private=Vector3(20,1.6,10),garden=Vector3(16,1.6,-14),
 		ring=Vector3(-3,-2.4,0),vault=Vector3(16,-2.4,-8),lounge=Vector3(16,5.6,-3),terrace=Vector3(16,5.6,10),
-		roof=Vector3(16,9.6,0),garage=Vector3(10,-478,0),street=Vector3(0,-442,20)
+		roof=Vector3(16,9.6,0),garage=Vector3(10,-478,0),hall=Vector3(0,-442,20),street=Vector3(0,-442,40)
 	}
 	var wrong := places.keys().filter(func(key): return Looks.zone(places[key])!=key)
 	verify(wrong.is_empty(),"every storey knows its mood "+str(wrong))

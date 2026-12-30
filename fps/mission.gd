@@ -219,11 +219,11 @@ func spot(id: int,action: String,aim: Vector2) -> Vector3:
 	return Vector3.INF
 
 func nearby(id: int, target: Vector3, radius: float, aim: Vector2) -> bool:
-	var pos: Vector3 = game.runners[id].body.position
-	var eye := pos+Size.UP*(1.0 if state.people[id].low else 1.65)
+	var eye: Vector3 = game.eyes(id)
 	var delta := target-eye
 	var direction := Vector3.FORWARD.rotated(Vector3.RIGHT,aim.y).rotated(Vector3.UP,aim.x)
-	return delta.length()<=radius and direction.dot(delta.normalized())>0.48 and visible_between(eye,target)
+	# Whoever looks from further up has longer arms as well.
+	return delta.length()<=radius*(1+game.stature(id))/2 and direction.dot(delta.normalized())>0.48 and visible_between(eye,target)
 
 func focus(id: int, aim: Vector2) -> String:
 	if state.done or not state.people.has(id):
@@ -358,7 +358,7 @@ func step(dt: float):
 	for id in game.runners:
 		var p: Dictionary = state.people[id]
 		var pos: Vector3 = game.runners[id].body.position
-		var eye := pos+Size.UP*(1.0 if p.low else 1.55)
+		var eye: Vector3 = game.part(id,1.55,1.0)
 		# On foot, also in the air. Nobody sees who still hangs in the ceiling.
 		var inside: bool = p.get("transit",0.0)<=0 and Size.on(0,pos) and pos.z>0.04 and pos.z<scene.plan.office[3] and pos.x>-2.75 and pos.x<scene.plan.hall[0]
 		var cause := ""

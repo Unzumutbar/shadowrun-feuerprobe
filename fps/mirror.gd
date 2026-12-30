@@ -257,7 +257,7 @@ func sees(cam: Camera3D,m: Dictionary) -> bool:
 	var spots := [nearest(m,from),m.at]
 	for point in corners(m.node.global_transform,m.size*0.8):
 		spots.append(point)
-	return spots.any(func(p): return space.intersect_ray(PhysicsRayQueryParameters3D.create(from,p+m.way*0.06,1)).is_empty())
+	return spots.any(func(p): return space.intersect_ray(PhysicsRayQueryParameters3D.create(from,p+m.way*m.get("front",0.06),1)).is_empty())
 
 # The mirrored eye looks straight through the pane, which is its near plane.
 static func aim(camera: Camera3D,from: Vector3,pane: Transform3D,tall: float,far: float) -> bool:
@@ -301,7 +301,8 @@ func remember():
 		album[sitter.title] = ImageTexture.create_from_image(lens.get_texture().get_image())
 		sitter = null
 	for m in mirrors:
-		if m.ready:
+		# A room that is only drawn while somebody sees it has to wait for that.
+		if m.ready or (m.get("far",false) and not m.node.visible):
 			continue
 		if album.has(m.title):
 			m.ready = true

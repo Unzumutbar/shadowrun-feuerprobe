@@ -46,10 +46,10 @@ func fits(shape: CapsuleShape3D,at: Vector3) -> bool:
 	return space.intersect_shape(query,1).is_empty()
 
 # Is there room to stand up? Whatever touches the crouching body does not count.
-func headroom(body: CharacterBody3D) -> bool:
+func headroom(body: CharacterBody3D,tall := TALL) -> bool:
 	space = body.get_world_3d().direct_space_state
 	query.exclude = [body.get_rid()]
-	return sweep(body.position,Vector3.UP*(TALL-TUCKED),WORLD)>TALL-TUCKED-0.03
+	return sweep(body.position,Vector3.UP*(tall-TUCKED),WORLD)>tall-TUCKED-0.03
 
 # Direction of the keys. Whoever stands still goes where they look.
 static func heading(r: Dictionary) -> Vector3:

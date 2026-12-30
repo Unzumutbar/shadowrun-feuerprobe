@@ -5,6 +5,7 @@ extends RefCounted
 const Size = preload("res://size.gd")
 const Motion = preload("res://motion.gd")
 const Dispatch = preload("res://dispatch.gd")
+const Vinsalt = preload("res://vinsalt.gd")
 const CLIFF := 14.7 # Seconds left when the crew leaves the southern edge.
 const OPEN := 8.8 # And when the canopies open.
 
@@ -31,6 +32,9 @@ static func apply(game,id: int,r: Dictionary,yaw: float,dt: float):
 	f.held = false
 	f.loading = r.load
 	f.sights = r.ads
+	if not m.training and m.state.people.has(id):
+		# The own hands are ahead of the host.
+		f.take(game.weapon.tool if id==game.multiplayer.get_unique_id() else m.state.people[id].get("tool",0))
 	f.laden = false
 	# Whoever moves a runner knows the floor and tells everybody else.
 	f.loose = r.free and r.air
@@ -58,9 +62,20 @@ static func apply(game,id: int,r: Dictionary,yaw: float,dt: float):
 	var p: Dictionary = w.people[id]
 	var pos: Vector3 = r.body.position
 	f.laden = w.carrier==id
+	f.cheer = 0.0
 	if m.veyrath.seated(id):
 		f.stance = "sit" if m.veyrath.sitting() else ""
 		to = m.veyrath.heading(id)
+	elif m.feast.guests.has(id):
+		var place: int = m.feast.guests[id].at
+		f.stance = "table" if m.feast.sits(id) else ""
+		f.reach = m.Feast.edge(place)
+		f.perch = 0.06 if place<12 else 0.10
+		to = m.feast.heading(id,yaw)
+		if m.feast.cheers(id):
+			var glass: Array = m.feast.hand(id)
+			f.cheer = glass[0]
+			f.cup = glass[1]
 	elif p.down>0 and p.transit<=0 and f.stance!="vault":
 		var by: int = m.rescue.holder(w,id,"drag")
 		if before!="lying":
@@ -92,6 +107,15 @@ static func apply(game,id: int,r: Dictionary,yaw: float,dt: float):
 		f.reach = f.ROPE
 	elif p.phase!="" or p.route!="":
 		to = climb(m,p,f,pos,yaw)
+	elif game.crawling(r):
+		# The body lies along the crawlway, wherever the eyes look.
+		f.stance = "crawl"
+		f.reach = 0.0
+		f.climb = (pos.x-pos.z)/Size.K
+		if before!="crawl":
+			f.rest = yaw
+		f.rest = lerp_angle(f.rest,snappedf(yaw,PI/2) if Vinsalt.tight(pos)==2 else yaw,1-exp(-9*dt))
+		to = f.rest
 	f.turn = wrapf(to-yaw,-PI,PI)
 
 static func top(space: PhysicsDirectSpaceState3D,at: Vector3,up: float,down: float) -> float:
@@ -134,14 +158,13 @@ static func climb(m,p: Dictionary,f,pos: Vector3,yaw: float) -> float:
 		return -PI/2
 	if p.route in Dispatch.CRAWL:
 		# Along the duct, not on the way up into it and down again.
-		var start: Vector3 = Dispatch.SLOTS[p.route]
-		var gone := Vector2(pos.x-start.x,pos.z-start.z).length()
-		if pos.y<0.6 or gone<0.25 or pos.distance_to(Vector3(Dispatch.OFFICE.x,pos.y,Dispatch.OFFICE.z))<0.15:
+		var way := Dispatch.crawled(p,pos)
+		if not way[2]:
 			return yaw
 		f.stance = "crawl"
-		f.climb = gone/Size.K
+		f.climb = way[0]/Size.K
 		f.reach = (Dispatch.RIM-pos.y)/Size.K+0.03
-		return atan2(start.x-Dispatch.OFFICE.x,start.z-Dispatch.OFFICE.z)
+		return way[1]
 	if ladder:
 		at = roof.ladder+Vector3(0,0,0.38)
 	elif p.route=="shaft":

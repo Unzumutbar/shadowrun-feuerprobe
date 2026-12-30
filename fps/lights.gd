@@ -17,13 +17,14 @@ const ROOMS := {
 	"office":{name="Eventbüro",y=0,area=[[-2.75,0,6.5,4]],doors=[[0,0,"office"],[3.75,1.5]],plates=[[-1.1,0.09,0,1]]},
 	"hall":{name="Personalgang",y=0,exit=true,area=[[-7.25,-1.5,4.5,1.5],[-2.75,-2.1,6.5,2.1]],doors=[[0,0,"office"],[-5,0],[3.75,-1.05]],plates=[[1.1,-0.09,0,-1]]},
 	"service":{name="Personalflur",y=0,exit=true,area=[[3.75,-14,2.6,21],[-3.75,-11.5,7.5,3.5],[-3.75,-8,3.25,4]],
-		doors=[[3.75,-1.05],[6.35,-1.05],[5.05,7],[3.75,-12.63],[3.75,-5.5],[3.75,5.25],[3.75,1.5],[-0.75,-11.5],[-0.5,-5.5],[-2.1,-4]],
+		doors=[[3.75,-1.05],[6.35,-1.05],[5.05,7],[3.75,-12.63],[3.75,-5.5],[3.75,5.25],[3.75,1.5],[-0.75,-11.5],[-0.5,-5.5],[-2.125,-4,"store"]],
 		plates=[[6.26,0.4,-1,0],[3.83,-7.4,1,0]]},
 	"staff":{name="Umkleide",y=0,level="bright",area=[[-7.25,0,4.5,7]],doors=[[-5,0]],plates=[[-3.9,0.09,0,1]]},
 	"security":{name="Sicherheitsraum",y=0,area=[[-2.75,4,6.5,3]],doors=[[3.75,5.25]],plates=[[3.67,4.2,-1,0]]},
 	"kitchen":{name="Küche",y=0,level="bright",area=[[-7.25,-19.5,11,8]],doors=[[3.75,-12.63],[-0.75,-11.5],[3.75,-16.7]],
 		plates=[[3.67,-13.75,-1,0],[0.65,-11.57,0,-1]]},
-	"material":{name="Materiallager",y=0,area=[[-0.5,-8,4.25,5.9],[-3.75,-4,3.25,1.9],[-3.75,-2.1,1,0.6]],doors=[[3.75,-5.5],[-0.5,-5.5],[-2.1,-4]],plates=[[3.67,-4.15,-1,0]]},
+	"material":{name="Materiallager",y=0,area=[[-0.5,-8,4.25,5.9]],doors=[[3.75,-5.5],[-0.5,-5.5]],plates=[[3.67,-4.15,-1,0]]},
+	"shaft":{name="Leiterschacht",y=0,area=[[-3.75,-4,3.25,1.9],[-3.75,-2.1,1,0.6]],doors=[[-2.125,-4,"store"]],plates=[[-0.57,-3.7,-1,0]]},
 	"salon":{name="Salon Nord",y=0,area=[[6.35,-14,19.4,4]],doors=[[15.25,-10],[17,-14]],plates=[[13.7,-10.07,0,-1]]},
 	"garden":{name="Wintergarten",y=0,level="dim",area=[[25.75,-19.5,13,9.5]],doors=[[31.55,-10],[25.75,-17]],plates=[[30.1,-10.07,0,-1]]},
 	"library":{name="Bibliothek",y=0,area=[[13.75,7,12,7.5]],doors=[[19.25,7],[25.75,10.4,"library"]],plates=[[17.4,7.07,0,1]]},
@@ -53,7 +54,7 @@ const ROOMS := {
 	"lounge":{name="Lounge",y=4,exit=true,area=[[5.75,-14,20,21]],doors=[[5.75,-10.75],[25.75,-5.5,"suite"],[13.25,7],[19.25,7]],
 		plates=[[5.8,-9.1,1,0]]},
 	"suite":{name="Suite",y=4,area=[[25.75,-10,13,24.5]],doors=[[25.75,-5.5,"suite"]],plates=[[25.81,-4.1,1,0]]},
-	"lobby":{name="Skycab-Lobby",y=4,exit=true,area=[[-7.25,3.5,13,11]],doors=[[3.6,3.5,"lobby"],[5.75,5.4],[5.75,7.75]],plates=[[2.2,3.56,0,1]]},
+	"lobby":{name="Skycab-Lobby",y=4,exit=true,area=[[-7.25,3.5,13,11]],doors=[[3.6,3.5,"lobby"],[5.75,5.4]],plates=[[2.2,3.56,0,1]]},
 	"works":{name="Wartung",y=4,area=[[-7.25,-14,13,17.5]],doors=[[5.75,-10.75],[3.6,3.5,"lobby"]],plates=[[5.69,-7.1,-1,0]]},
 	"lockers":{name="Umkleide",y=-480,level="bright",area=[[3.75,-11.5,7,5]],doors=[[3.75,-8.6],[9.75,-6.5]],plates=[[8.7,-6.57,0,-1]]},
 	"guards":{name="Wachbüro",y=-480,area=[[10.75,-11.5,6,5]],doors=[[14,-6.5]],plates=[[12.9,-6.57,0,-1]]},
@@ -63,10 +64,14 @@ const ROOMS := {
 	"boxes":{name="Kistenlager",y=-480,area=[[-7.25,-1.5,3.5,8]],doors=[[-3.75,2.5]],plates=[[-3.82,1.1,-1,0]]},
 	"refuse":{name="Müllraum",y=-480,area=[[-7.25,6.5,3.5,8]],doors=[[-3.75,10.5]],plates=[[-3.82,9.1,-1,0]]},
 	"garage":{name="Tiefgarage",y=-480,exit=true,area=[[-3.75,-19.5,42.5,34]],doors=[],plates=[]},
-	"supply":{name="Versorgungsgang",y=-444,exit=true,area=[[-3.7,-8.4,3.15,2.2],[-2.35,-6.2,1.8,25.55]],doors=[[-1.45,19.41]],
+	"supply":{name="Versorgungsgang",y=-444,exit=true,area=[[-3.7,-8.4,3.15,2.2],[-2.35,-6.2,1.8,25.55]],doors=[[-1.45,19.41,"supply"]],
 		plates=[[-3.69,-6.42,1,0],[-0.56,18.6,-1,0]]},
-	"vacant":{name="Etage 66",y=-180,area=[[-3.65,-10.8,9.65,7.2]],doors=[],plates=[[-3.64,-6.42,1,0]]},
-	"street":{name="Lobby",y=-444,own=true,level="bright",area=[[-9,17,12.5,13]],doors=[],plates=[]}
+	"tailor":{name="Schneiderei",y=-180,own=true,level="dim",area=[[-3.75,-10.75,8.3,7.85]],doors=[],plates=[]},
+	"sewing":{name="Werkstatt",y=-180,own=true,level="dim",area=[[-3.65,-17.6,8.0,6.85]],doors=[],plates=[]},
+	"attic":{name="Nonicas Zimmer",y=-176.6,own=true,level="dim",area=[[-3.65,-10.75,8.0,7.85]],doors=[],plates=[]},
+	"lair":{name="Rotzfratz' Bau",y=-176.6,own=true,level="dim",area=[[-3.7,-17.6,6.6,6.85]],doors=[],plates=[]},
+	"yard":{name="Hinterhof",y=-180,own=true,level="dim",area=[[4.55,-17.8,14.2,14.9]],doors=[],plates=[]},
+	"street":{name="Lobby",y=-444,own=true,level="bright",area=[[-13.6,17,18.2,13.5]],doors=[],plates=[]}
 }
 # Whoever is on patrol on 111 turns these back on in passing.
 const TENDED := ["gala","foyer","service","hall"]
@@ -232,8 +237,7 @@ func level(w: Dictionary,pos: Vector3) -> float:
 # The switch that a runner looks at. Needs a steadier aim than anything else,
 # so it never gets in the way of a door or a console next to it.
 func aimed(m,id: int,aim: Vector2) -> int:
-	var pos: Vector3 = game.runners[id].body.position
-	var eye := pos+Size.UP*(1.0 if m.state.people[id].low else 1.65)
+	var eye: Vector3 = game.eyes(id)
 	var beam := Vector3.FORWARD.rotated(Vector3.RIGHT,aim.y).rotated(Vector3.UP,aim.x)
 	for i in plates.size():
 		var target: Vector3 = plates[i].at+plates[i].way*0.05

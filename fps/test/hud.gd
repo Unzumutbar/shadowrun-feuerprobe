@@ -77,7 +77,7 @@ func sentences():
 	verify(hud.tall(longest,25,hud.CARD,hud.thin)<=2*hud.tall("X",25,hud.CARD,hud.thin)+1,"longest order fits into two lines: "+longest)
 	var lost := []
 	for action in ["card","case","venn","kade","maintenance","shaft","power","duct","fire_door","roof_door","study","library",
-			"dispatch","cart","porter","van","suite","book","skyexit","hatch","ladder","loot","reader","service","badge","loop","guard"]+m.special.anchors.keys()+m.dispatch.panels.keys()+m.ops.targets.keys():
+			"dispatch","cart","porter","van","suite","book","skyexit","hatch","ladder","loot","reader","service","badge","loop","guard","store","belt"]+m.special.anchors.keys()+m.dispatch.panels.keys()+m.ops.targets.keys():
 		if not m.spot(1,action,Vector2.ZERO).is_finite():
 			lost.append(action)
 	verify(lost.is_empty(),"every action has a place for its hint"+str(lost))

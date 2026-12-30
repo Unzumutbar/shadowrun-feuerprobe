@@ -11,7 +11,8 @@ const DEVICES := {
 	"camera":["Bürokamera", "Schleife %s s", 1.5, 0],
 	"door":["Bürotür", "Öffnen", 1.2, 0],
 	"freight":["Frachtsteuerung", "Sonderhalt 110", 2.4, 1],
-	"laser":["Sensorik 110", "Laserpause %s s", 2.0, 1]
+	"laser":["Sensorik 110", "Laserpause %s s", 2.0, 1],
+	"store":["Schachttür", "Öffnen", 3.0, 0]
 }
 # What the deck does to a drone, and how long the connection takes.
 const HACKS := ["","Blenden","Abschalten","Übernehmen"]
@@ -24,7 +25,7 @@ var drones := {}
 var hull := SphereShape3D.new()
 
 func _init(m):
-	targets = {camera=m.sensor,door=Vector3(0,1.3,0),freight=m.delivery.garage.control,laser=m.ops.targets.beams}
+	targets = {camera=m.sensor,door=Vector3(0,1.3,0),freight=m.delivery.garage.control,laser=m.ops.targets.beams,store=m.locks.READER}
 	hull.radius = 0.13*Size.K
 	m.state.watcher_time = 0.0
 
@@ -271,6 +272,9 @@ func interact(m,id: int,action: String,aim: Vector2) -> bool:
 				# There is only one of them in the bag.
 				p.kit[slot] = 0
 				p.mass = maxi(1,p.mass-Balance.gear_mass[item])
+		Item.PICKS:
+			m.locks.begin(m,id,aim)
+			return true
 		Item.DECK,Item.SCOUT,Item.SENSE,Item.ASTRAL:
 			p.view = item
 			p.remaining = duration
@@ -323,7 +327,7 @@ func target_at(m,id: int,aim: Vector2) -> String:
 	return key
 
 func eyes(m,id: int) -> Vector3:
-	return m.game.runners[id].body.position+Size.UP*(1.0 if m.state.people[id].low else 1.65)
+	return m.game.eyes(id)
 
 # Place of a drone that the deck can reach from here.
 func within(m,eye: Vector3,which: int,reach: float) -> Vector3:
@@ -339,7 +343,7 @@ func unavailable(m,key: String) -> String:
 		return "Notstrom · Gerät offline"
 	if key=="freight" and w.alert>=6:
 		return "Lockdown · Fracht gesperrt"
-	if (key=="door" and m.game.target_open) or (key=="camera" and w.loop>0) or (key=="laser" and w.sensor_time>0) or (key=="freight" and w.special_stop):
+	if (key=="door" and m.game.target_open) or (key=="camera" and w.loop>0) or (key=="laser" and w.sensor_time>0) or (key=="freight" and w.special_stop) or (key=="store" and w.store_open):
 		return "Bereits aktiv"
 	return ""
 
@@ -367,6 +371,7 @@ func program(m,id: int,p: Dictionary,dt: float):
 		"door": m.game.set_door(true)
 		"laser": m.state.sensor_time = Balance.deck_beams
 		"freight": m.state.special_stop = true
+		"store": m.locks.unlock(m,id,key,"")
 	var alert: int = DEVICES[key][3]
 	m.escalate(alert)
 	m.notice(id,DEVICES[key][0]+" · "+effect(key)+(" · +1 Alert" if alert else ""))
@@ -451,7 +456,9 @@ func hud(m,ui,id: int):
 		slots.append([["Q","C"][i],item,timer,p.cool[i]])
 	if p.pocket>0:
 		slots.append(["T",p.pocket,0.0,0.0])
-	var cover: String = m.Wardrobe.NAMES[p.outfit]
+	if p.bundle>0:
+		slots.append(["U",Kits.BUNDLE,0.0,0.0,m.Wardrobe.NAMES[p.bundle]+"-Set"])
+	var cover: String = m.Wardrobe.title(p)
 	if p.outfit!=0:
 		cover += " · Nachweis %s"%("dabei" if m.Wardrobe.proof(w,p) else "fehlt")
 	ui.tools(Kits.NAMES[p.role].to_upper(),cover if p.outfit!=0 else "",slots,"Koffer" if w.carrier==id else ("Keycard" if w.owner==id else ""))

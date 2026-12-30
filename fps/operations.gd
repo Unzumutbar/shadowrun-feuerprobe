@@ -155,8 +155,8 @@ func answer(m,id: int,key: String,first: bool):
 				for peer in w.people:
 					m.notice(peer,"Drohnendocks für %s Minuten gesperrt. Zugriff im Host protokolliert."%Balance.say(Balance.drone_shut/60))
 		"access110":
-			if first and not (w.work_order or p.badge):
-				m.notice(id,"Dienstausweis oder Wartungsauftrag fehlt. Freigabe am Server im Westen.")
+			if first and not (w.work_order or p.badge or m.Locks.holds(w,id,m.Locks.TECH)):
+				m.notice(id,"Dienstausweis, Technikkarte oder Wartungsauftrag fehlt. Freigabe am Server im Westen.")
 			elif not w.sensor_open:
 				w.sensor_open = true
 				if not first:

@@ -789,7 +789,7 @@ func ride_shots():
 		["stairs_scanner",Vector3(-6.63,-442,-3.9),0.1,0.0],
 		["stairs_lobby",Vector3(-1.9,-444,23.4),0.05,0.0],
 		["supply",Vector3(-1.45,-444,-6.6),PI,-0.1],
-		["vacant",Vector3(-2.8,-180,-4.6),-1.0,-0.05],
+		["tailor",Vector3(-2.8,-180,-7.4),-1.6,-0.05],
 		["stairs_p2",Vector3(-2.4,-480,-7.32),PI/2,-0.02],
 		["lobby_east",Vector3(-3.4,-444,23.63),-PI/2,-0.02],
 		["spiral_up",Vector3(29.3,0,12.8),1.75,0.3],

@@ -30,7 +30,7 @@ float runs(vec2 p, float wide, float seed) {
 
 void fragment() {
 	float rain = 0.0;
-	if (wet > 0.5 && world.y > -8.0) {
+	if (wet > 0.5 && (world.y > -8.0 || world.y < -420.0)) {
 		if (abs(facing.y) < 0.6) {
 			vec2 p = vec2(abs(facing.x) > abs(facing.z) ? world.z : world.x, world.y);
 			float near = smoothstep(0.012, 0.003, fwidth(p.x) + fwidth(p.y));

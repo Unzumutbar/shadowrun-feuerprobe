@@ -9,6 +9,7 @@ var loadout = preload("res://loadout.gd").new()
 var rounds := preload("res://rounds.gd").new()
 var scan := preload("res://scan.gd").new()
 var hud := preload("res://hud.gd").new()
+var paper := preload("res://paper.gd").new() # What the lens says on storey 66, and Nonica's notes.
 var panel := PanelContainer.new()
 var column := VBoxContainer.new()
 var address := LineEdit.new()
@@ -128,7 +129,7 @@ func count():
 func build(game):
 	add_child(scan)
 	scan.build(hud)
-	for layer in [hud,reticle]:
+	for layer in [hud,reticle,paper]:
 		layer.game = game
 		add_child(layer)
 	add_child(panel)
@@ -224,6 +225,7 @@ func menu(in_game: bool, message: String):
 	hud.visible = false
 	hud.picker.reset()
 	hud.answers.reset()
+	paper.reset()
 	reticle.visible = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
@@ -251,7 +253,7 @@ func run_hud(mission, id: int, look: Vector2, runners: Dictionary):
 	hud.place(mission.zone(p,pos))
 	if game.blocked_time>0:
 		hud.hint("Durchgang belegt","","",Vector3(0,1.2,0),hud.WATCH)
-	elif game.can_use(pos,look):
+	elif game.can_use(pos,look,game.stature(id)):
 		hud.hint("Tür schließen" if game.target_open else "Tür öffnen","F","",Vector3(0,1.2,0))
 	if world.loop>0:
 		hud.fact("Kamera überbrückt",hud.CALM,world.loop)

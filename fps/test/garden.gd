@@ -208,11 +208,11 @@ func letters():
 				loose.append("%s %s %s"%[piece.kind,at.snappedf(0.01),"nothing" if hit.is_empty() else "%.3f"%(hit.position-at).dot(front)])
 	verify(count>25 and loose.is_empty(),"%d words lie flat on their wall %s"%[count,loose.slice(0,8)])
 
-# Boards that nobody can touch are only drawn: above two stairs, on the desk of
-# the Skycab and in the lobby.
+# Boards that nobody can touch are only drawn: above two stairs and on the desk
+# of the Skycab.
 func on_board(at: Vector3) -> bool:
 	return [AABB(Vector3(13.68,2.76,2.0),Vector3(0.08,0.42,2.6)),AABB(Vector3(3.25,6.76,8.43),Vector3(2.5,0.42,0.08)),
-		AABB(Vector3(-2.6,4.41,8.47),Vector3(2.7,0.36,0.04)),AABB(Vector3(-8.84,-443.53,20.7),Vector3(0.06,2.56,3.5))].any(func(board): return board.grow(0.012).has_point(at))
+		AABB(Vector3(-2.6,4.41,8.47),Vector3(2.7,0.36,0.04))].any(func(board): return board.grow(0.012).has_point(at))
 
 # Every light barrier ends at a wall that stays where it is.
 func barriers():
@@ -376,8 +376,7 @@ func plants():
 # The doors on 112 that need no key open early enough for whoever runs.
 func doors():
 	var r = game.runners[1]
-	for way in [["lounge",Vector3(11.6,4,5.4),PI/2],["lounge",Vector3(1.0,4,5.4),-PI/2],["deck",Vector3(10.4,4,7.75),PI/2],["deck",Vector3(1.4,4,7.6),-PI/2],
-			["climate",Vector3(5.2,4,-5.5),PI/2],["climate",Vector3(-1.4,4,-5.5),-PI/2],
+	for way in [["lounge",Vector3(11.6,4,5.4),PI/2],["lounge",Vector3(1.0,4,5.4),-PI/2],["climate",Vector3(5.2,4,-5.5),PI/2],["climate",Vector3(-1.4,4,-5.5),-PI/2],
 			["pantry",Vector3(3.45,4,-6.4),0.0],["lobby",Vector3(3.6,4,0.4),PI],["lobby",Vector3(3.6,4,6.7),0.0]]:
 		var line: Vector3 = m.paths.DOORS[way[0]][0]
 		var forth := Vector3.FORWARD.rotated(Vector3.UP,way[2])
@@ -415,11 +414,11 @@ func doors():
 		await physics_frame
 	r.axis = Vector2.ZERO
 	verify(r.body.position.x>5.9,"no way from the lounge straight into the service passage")
-	m.state.deck_open = true
+	m.state.lounge_open = true
 	for i in 40:
 		await physics_frame
-	verify(m.paths.ajar("deck")==1 and m.paths.leaves.deck.collision_layer==0,"a broken one stays open")
-	m.state.deck_open = false
+	verify(m.paths.ajar("lounge")==1 and m.paths.leaves.lounge.collision_layer==0,"a broken one stays open")
+	m.state.lounge_open = false
 
 # Nothing is left below the stairs that somebody could get caught at.
 func below_stairs():

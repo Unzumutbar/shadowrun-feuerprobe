@@ -214,8 +214,10 @@ func answer(m,id: int,key: String,first: bool):
 		if key=="study":
 			m.escalate(1)
 			m.notice(id,"Galerietür geöffnet. Alarmkontakt · +1 Alert")
+	elif not first and key=="study" and m.Locks.holds(w,id,m.Locks.CHIEF) and not w[key]:
+		m.locks.unlock(m,id,key,m.Locks.NAMES[m.Locks.CHIEF])
 
-func hud(ui,p: Dictionary,action: String):
+func hud(ui,p: Dictionary,action: String,more: Array):
 	if action not in PROMPTS:
 		return
 	if action!=p.choice:
@@ -223,4 +225,4 @@ func hud(ui,p: Dictionary,action: String):
 	elif action=="library":
 		ui.ask("MECHANISCHES SCHLOSS","",[["1","Leise öffnen"],["3","Zurück"]])
 	else:
-		ui.ask("PRIVATER LESER","",[["1","Öffnen (+1 Alert)"],["3","Zurück"]])
+		ui.ask("PRIVATER LESER","",[["1","Öffnen (+1 Alert)"]]+more+[["3","Zurück"]])

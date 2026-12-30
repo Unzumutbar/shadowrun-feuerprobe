@@ -71,7 +71,7 @@ func _init(s,place,w: Dictionary):
 	venue = place
 	become(cast())
 	w.kade = {kind=kind,at=patrol.get_point_position(0),yaw=PI,clock=0.0,hold=0.0,distracted=0.0,cooldown=0.0,
-		duty=Duty.ROUND,target=0,aim=0.0,hunt=false,stun=0.0,worn=0,mend=0.0,found=0.0,out=false,health=full}
+		duty=Duty.ROUND,target=0,aim=0.0,hunt=false,stun=0.0,worn=0,mend=0.0,found=0.0,out=false,hush=false,cry=0.0,foe=0,health=full}
 	actor.position = w.kade.at
 	beam = s.block(s,Vector3.ZERO,Vector3(0.012,0.012,1),"ff4b3a",true)
 	beam.visible = false
@@ -181,6 +181,9 @@ func step(m,dt: float):
 	if k.out or k.stun>0:
 		k.target = 0
 		k.aim = 0.0
+		k.cry = 0.0
+	elif k.cry>0:
+		gasp(m,dt)
 	else:
 		match k.duty:
 			Duty.ROUND: move(m,dt)
@@ -213,8 +216,8 @@ func question(m,dt: float):
 		var delta: Vector3 = pos-k.at
 		var seen: bool = k.distracted<=0 and p.down<=0 and p.phase=="" and p.vehicle=="" and p.transit<=0 and Size.on(0,pos) and forward.dot(delta.normalized())>0.48 and delta.length()<Senses.reach(Balance.sight_kade,Senses.visibility(m,id))
 		if seen:
-			seen = m.seen_between(k.at+HEAD,pos+Size.UP*(1.0 if p.low else 1.55))
-		var suspect: bool = p.face or p.seen_coat==p.outfit or w.carrier==id or (p.outfit!=0 and not Wardrobe.proof(w,p))
+			seen = m.seen_between(k.at+HEAD,m.game.part(id,1.55,1.0))
+		var suspect: bool = p.face or p.seen_coat==Wardrobe.look(p) or w.carrier==id or (p.outfit!=0 and not Wardrobe.proof(w,p))
 		if not seen or w.alert<2 or p.clearance>0 or not suspect:
 			p.question = 0.0
 			p.reported = false
@@ -234,7 +237,7 @@ func report(m,id: int,distance: float):
 		return
 	p.reported = true
 	p.question = 0.0
-	p.seen_coat = p.outfit
+	p.seen_coat = Wardrobe.look(p)
 	p.face = p.face or (distance<2.4 and p.mask<=0)
 	m.escalate(1,m.game.runners[id].body.position)
 	m.notice(id,"Kade funkt dein Gesicht durch · +1 Alert" if p.face else "Kade meldet deine Kleidung · +1 Alert")
@@ -396,11 +399,37 @@ func lure(m,pos: Vector3) -> bool:
 	look_at(w,[pos],10.0,false)
 	return true
 
+# Hit without a sound but still on his feet. He turns to whoever it was, and as
+# soon as he has the radio in his hand everybody knows.
+func stagger(m,id: int):
+	var w: Dictionary = m.state
+	var k: Dictionary = w.kade
+	k.foe = id
+	if w.alarm or m.response.practice or k.cry>0:
+		return
+	k.cry = Balance.kade_cry
+	k.distracted = 0.0
+	m.notice(id,"Kade getroffen · Er greift zum Funkgerät")
+
+func gasp(m,dt: float):
+	var w: Dictionary = m.state
+	var k: Dictionary = w.kade
+	if m.game.runners.has(k.foe):
+		Response.face(k,m.game.runners[k.foe].body.position-k.at,dt,6)
+	k.cry = maxf(0,k.cry-dt) if not w.alarm else 0.0
+	if k.cry>0 or w.alarm:
+		return
+	m.escalate(maxi(1,4-w.alert),k.at)
+	announce(m,"Funk · Kade · Ich bin getroffen! · Alarm")
+
 # Shot down. What he had on his belt lies next to him.
 func collapse(m):
 	var w: Dictionary = m.state
 	var k: Dictionary = w.kade
-	k.merge({stun=0.0,hold=0.0,distracted=0.0,target=0,aim=0.0,hunt=false},true)
+	k.merge({stun=0.0,hold=0.0,distracted=0.0,target=0,aim=0.0,hunt=false,cry=0.0},true)
+	if w.passes[m.Locks.CHIEF].worn:
+		var left: Vector3 = k.at+Vector3(-0.75,0.3,0).rotated(Vector3.UP,k.yaw)
+		m.locks.fall(w,m.Locks.CHIEF,m.landing(left if m.visible_between(k.at+Vector3.UP*0.3,left) else k.at+Vector3.UP*0.3))
 	if not w.escorted:
 		return
 	var side: Vector3 = k.at+Vector3(0.75,0.3,0).rotated(Vector3.UP,k.yaw)
@@ -421,7 +450,9 @@ func focus(m,id: int,aim: Vector2) -> String:
 	# While he looks for somebody else he does not feel a hand at his belt.
 	var delta: Vector3 = m.game.runners[id].body.position-k.at
 	var behind: bool = Vector3.BACK.rotated(Vector3.UP,k.yaw).dot(delta.normalized())>0.5
-	return "pickpocket" if w.escorted and delta.length()<1.65 and (k.stun>0 or behind and k.target!=id) else ""
+	if delta.length()>=1.65 or not (k.stun>0 or behind and k.target!=id):
+		return ""
+	return "pickpocket" if w.escorted else ("belt" if w.passes[m.Locks.CHIEF].worn else "")
 
 func interact(m,id: int,key: String,here: String) -> bool:
 	var w: Dictionary = m.state
@@ -429,6 +460,9 @@ func interact(m,id: int,key: String,here: String) -> bool:
 	var k: Dictionary = w.kade
 	if key=="pickpocket" and here==key:
 		m.take(id,"Kade")
+		return true
+	if key=="belt" and here==key:
+		m.locks.take(m,id,m.Locks.CHIEF)
 		return true
 	if here!="kade":
 		return false
@@ -533,10 +567,8 @@ func fight(m,k: Dictionary,dt: float):
 			actor.press(1,Vector3(root.x*0.95,0.11*s,-0.36*s),Vector3(-0.15,-0.6,-0.8),Vector3(-0.9,0,0.3),0.9,Vector3(1,0.2,0.5))
 			actor.press(0,Vector3(-0.12*s,0.60*s,-0.42*s),Vector3(0.75,-0.1,-0.6),Vector3(0,-1,0.1),0.3,Vector3(-1,0.1,0.2))
 	elif k.target!=0 and m.game.runners.has(k.target):
-		var pos: Vector3 = m.game.runners[k.target].body.position
-		var tall: bool = not w.people[k.target].low
-		actor.gaze = pos+Size.UP*(1.62 if tall else 1.0)
-		var line := (actor.to_local(pos+Size.UP*(1.15 if tall else 0.8))-root*Vector3(0.5,1,1)).normalized()
+		actor.gaze = m.game.part(k.target,1.62,1.0)
+		var line := (actor.to_local(m.game.part(k.target,1.15,0.8))-root*Vector3(0.5,1,1)).normalized()
 		line = line.rotated(Vector3.RIGHT,0.16*kick)
 		var at := root*Vector3(0.45 if kind==MAN else 0.8,1,1)+line*arm*(0.80-0.10*kick)
 		actor.press(1,at,line,Vector3(-1,0,0),0.95,Vector3(0.9,-0.8,0.2))
@@ -621,6 +653,8 @@ func hud(m,ui,id: int,action: String):
 	var p: Dictionary = w.people[id]
 	if w.kade.stun>0 and not w.done and w.kade.at.distance_to(m.game.runners[id].body.position)<12:
 		ui.fact("Kade betäubt",ui.CALM,w.kade.stun)
+	if w.kade.cry>0 and w.kade.at.distance_to(m.game.runners[id].body.position)<25:
+		ui.fact("Kade funkt gleich",ui.DANGER,w.kade.cry)
 	if p.question>0:
 		ui.more("Kade fragt nach. Nachweis zeigen oder aus seinem Blick gehen.")
 	elif p.clearance>0:
@@ -637,3 +671,5 @@ func hud(m,ui,id: int,action: String):
 			[["1",answer if proven else "Ohne Beleg bluffen (+1 Alert)"],["2","Funk ablenken"],["3","Zurück"]],w.kade.at+Size.UP*1.25)
 	elif action=="pickpocket":
 		ui.hint("Keycard nehmen" if w.kade.stun>0 else "Keycard unbemerkt nehmen")
+	elif action=="belt":
+		ui.hint(m.Locks.NAMES[m.Locks.CHIEF]+(" nehmen" if w.kade.stun>0 else " unbemerkt nehmen"),"E",m.Locks.USES[m.Locks.CHIEF])

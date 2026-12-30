@@ -3,7 +3,9 @@
 const fs=require("fs"),{V,clamp,step,mesh,body}=require("../entwurf/shape.cjs");
 
 // The alpha of a colour says what a point is made of. The shaders know these values.
-const KIND={plain:0,legs:3,coat:5,skin:7,hair:8,light:10,glass:12,metal:19},CODE=20;
+// art, cut and lace belong to the costumes from Vinsalt: a picture on cloth, one whose
+// clear parts are holes, and one on cloth that lets the skin shine through.
+const KIND={plain:0,legs:3,coat:5,skin:7,hair:8,light:10,glass:12,art:14,cut:15,lace:16,metal:19},CODE=20;
 const kind=(c,k)=>[c[0],c[1],c[2],KIND[k]/CODE];
 // Polished metal and everything else in the drafts: 0.95 and less.
 const code=a=>Math.round(clamp(a,0,1)*CODE);
@@ -85,7 +87,7 @@ function build(figure,level=0){
 	raw.forEach(([q,m],i)=>{
 		const used=[...new Set(m.pos.flatMap(p=>spread(q,p).map(e=>e[0])))],K=6+used.length,T=new Float32Array(m.pos.length*K),sort=m.col.map(c=>code(c[3]));
 		m.pos.forEach((p,j)=>{const c=m.col[j];const n=m.nor[j],g=(sort[j]===KIND.metal?0.0022:0.0009)*(q.gloss||1);for(let k=0;k<3;k++){T[j*K+k]=c[k]*0.004*(q.tone||1);T[j*K+3+k]=n[k]*g}for(const [b,w] of spread(q,p))T[j*K+6+used.indexOf(b)]=w*0.035});
-		const full=m.idx.length/3,s=part((q.crisp?crisp:x=>x)(simplify(m,Math.max(24,Math.min(full,q.tris?Math.round(q.tris*(level?budget/[].concat(figure.budget)[0]:1)):Math.round((budget-(level?fixed*budget/[].concat(figure.budget)[0]:fixed))*size[i]/sum))),T,K,sort)));
+		const full=m.idx.length/3,done=q.finish||(x=>x),s=done(part((q.crisp?crisp:x=>x)(simplify(m,Math.max(24,Math.min(full,q.tris?Math.round(q.tris*(level?budget/[].concat(figure.budget)[0]:1)):Math.round((budget-(level?fixed*budget/[].concat(figure.budget)[0]:fixed))*size[i]/sum))),T,K,sort))));
 		const g=groups[q.group]=groups[q.group]||{pos:[],nor:[],col:[],bone:[],idx:[]},base=g.pos.length;
 		s.pos.forEach((p,j)=>{g.pos.push(p);g.nor.push(s.nor[j]);g.col.push(s.col[j]);const w=spread(q,p),t=w.reduce((a,e)=>a+e[1],0);g.bone.push(w.map(e=>[e[0],e[1]/t]));if(figure.trace)(g.trace=g.trace||[]).push(q.trace?q.trace(p):[0,0])});
 		for(const x of s.idx)g.idx.push(x+base);

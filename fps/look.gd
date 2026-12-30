@@ -4,7 +4,8 @@ extends Node
 # from the nearest lamps and a mood for every storey. Three levels of detail
 # reach from graphics inside the processor to a card for games.
 const Supply = preload("res://supply.gd")
-const Vacant = preload("res://vacant.gd")
+const Entrance = preload("res://entrance.gd")
+const Vinsalt = preload("res://vinsalt.gd")
 enum { SAVING, MEDIUM, HIGH }
 const LEVELS := [
 	{scale=0.7,coarse=3.0,msaa=Viewport.MSAA_DISABLED,smooth=true,shadows=0,atlas=0,soft=RenderingServer.SHADOW_QUALITY_HARD,ssao=false,ssr=false},
@@ -39,7 +40,11 @@ const MOODS := {
 	roof=["8a94e2",0.28,"191a46","f4f5ff",MAGENTA],
 	garage=["8fa6cc",0.22,"0f1c36","f6faff",ORANGE],
 	street=["909fe0",0.24,"171c44","f6f8ff",MAGENTA],
-	stairs=["c8aa92",0.22,"281c16","fff7ec",GOLD]
+	hall=["a890c4",0.25,"221a40","fff4ea",GOLD],
+	stairs=["c8aa92",0.22,"281c16","fff7ec",GOLD],
+	atelier=["a99cb4",0.24,"241627","fff6ea",GOLD],
+	cave=["9490a4",0.30,"211a24","fff6ec",ORANGE],
+	court=["7f8fd0",0.30,"141b44","f2f4ff",GOLD]
 }
 var ink := MeshInstance3D.new()
 var brush := ShaderMaterial.new()
@@ -58,8 +63,10 @@ static func zone(at: Vector3) -> String:
 	if at.y< -470:
 		return "garage"
 	if at.y< -8:
-		# The way to the lobby and the empty storey lie inside of the tower.
-		return "service" if Supply.inside(at) or Vacant.inside(at) else "street"
+		# The way to the lobby lies inside of the tower. Storey 66 lies elsewhere.
+		if Vinsalt.inside(at):
+			return Vinsalt.mood(at)
+		return "service" if Supply.inside(at) else ("hall" if Entrance.inside(at) else "street")
 	if at.y< -0.4:
 		return "vault" if at.x>7.75 and at.z< -3 else "ring"
 	if at.y<3.7:

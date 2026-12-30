@@ -25,6 +25,7 @@ var bow := 0.0
 var crouch := 0.0
 var kneel := 0.0 # On one knee, a fist on the floor.
 var fell := 0.0 # Flat on the back.
+var perched := 0.0 # On a seat, its top is 0.48 above the feet.
 var thick := 0.16 # Then the hips are this high above the floor.
 # Wrist, fingers, palm and elbow of both hands as if the person stood upright,
 # how far the fingers are bent, and how much of it is reached.
@@ -71,7 +72,8 @@ func _physics_process(dt: float):
 	if not from.is_finite() or from.distance_to(global_position)>1:
 		from = global_position
 		heading = yaw
-	var ahead := (from-global_position).dot(global_basis.z.normalized())/(lag*scale.x)
+	# Nobody walks on a seat, however fast it goes.
+	var ahead := (from-global_position).dot(global_basis.z.normalized())/(lag*scale.x) if perched<0.5 else 0.0
 	var turned := wrapf(yaw-heading,-PI,PI)
 	from = global_position
 	heading = yaw
@@ -172,6 +174,10 @@ func act(dt: float,speed := 0.0,turned := 0.0):
 			ankles[i] = ankles[i].interpolate_with(Transform3D(Basis.from_euler(Vector3(1.2,0.4-0.8*i,0)),Vector3(foot.x*1.6,0.09*size,-legs*0.95)),flat)
 		wanted = lerpf(lerpf(wanted,rest.pelvis.y-0.42*size,low),thick*size,flat)
 		pelvis = pelvis.slerp(Basis(Vector3.RIGHT,-0.12),low).slerp(Basis(Vector3.RIGHT,PI/2-0.05),flat)
+	if perched>0:
+		for i in 2:
+			ankles[i] = ankles[i].interpolate_with(Transform3D(Basis.IDENTITY,rest["foot"+SIDES[i]]+Vector3(0,0,-0.40)*size),perched)
+		wanted = lerpf(wanted,0.48+0.10*size,perched)
 	for i in 2:
 		var root: Vector3 = hips+pelvis*(rest["thigh"+SIDES[i]]-rest.pelvis)
 		var gap: Vector3 = ankles[i].origin-root

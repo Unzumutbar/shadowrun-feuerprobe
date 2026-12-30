@@ -1,4 +1,4 @@
-param([string]$Godot = "$PSScriptRoot\..\..\.godot-tools\Godot_v4.8-stable_win64_console.exe", [switch]$Quick, [switch]$SquadOnly, [switch]$MatrixOnly, [switch]$CrewOnly, [switch]$KitOnly, [switch]$GalaOnly, [switch]$RescueOnly, [switch]$PlansOnly, [switch]$FeelOnly, [switch]$RidesOnly, [switch]$LookOnly, [switch]$ShoulderOnly, [switch]$BodyOnly, [switch]$StealthOnly, [switch]$HudOnly, [switch]$DronesOnly, [switch]$CastOnly, [switch]$ArtOnly, [switch]$WreckOnly, [switch]$MarkerOnly, [switch]$MoodOnly, [switch]$VeyrathOnly, [switch]$HopOnly, [switch]$GardenOnly, [switch]$ChiefOnly, [switch]$BalanceOnly, [switch]$SteamOnly, [switch]$LastingOnly, [switch]$ClimateOnly)
+param([string]$Godot = "$PSScriptRoot\..\..\.godot-tools\Godot_v4.8-stable_win64_console.exe", [switch]$Quick, [switch]$SquadOnly, [switch]$MatrixOnly, [switch]$CrewOnly, [switch]$KitOnly, [switch]$GalaOnly, [switch]$RescueOnly, [switch]$PlansOnly, [switch]$FeelOnly, [switch]$RidesOnly, [switch]$LookOnly, [switch]$ShoulderOnly, [switch]$BodyOnly, [switch]$StealthOnly, [switch]$HudOnly, [switch]$DronesOnly, [switch]$CastOnly, [switch]$ArtOnly, [switch]$WreckOnly, [switch]$MarkerOnly, [switch]$MoodOnly, [switch]$VeyrathOnly, [switch]$HopOnly, [switch]$GardenOnly, [switch]$ChiefOnly, [switch]$BalanceOnly, [switch]$SteamOnly, [switch]$LastingOnly, [switch]$ClimateOnly, [switch]$VinsaltOnly, [switch]$LocksOnly)
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path "$PSScriptRoot\..").Path
 $engine = (Get-Command $Godot).Source
@@ -10,7 +10,7 @@ $logs = New-Item "$root\build\checks" -ItemType Directory -Force
 $long = @(
     'assaulthost assaultjoin', 'socialhost socialjoin', 'solo', 'squadhost squad1 squad2 squad3', 'cargo',
     'ways', 'waysbroken', 'roam1', 'roam2', 'roam3', 'roam4', 'flockhost flock1 flock2 flock3', 'casthost cast1 cast2 cast3',
-    'descent', 'ropehost rope1 rope2 rope3', 'ridehost ridejoin', 'cargohost cargojoin', 'wreckhost wreckjoin wrecklatejoin', 'moodhost moodjoin moodlatejoin', 'climatehost climatejoin climatelatejoin', 'chiefhost chiefjoin chieflatejoin', 'outagehost outagejoin', 'righost rigjoin', 'skyhost skyjoin', 'upper', 'plant',
+    'descent', 'ropehost rope1 rope2 rope3', 'ridehost ridejoin', 'cargohost cargojoin', 'wreckhost wreckjoin wrecklatejoin', 'moodhost moodjoin moodlatejoin', 'climatehost climatejoin climatelatejoin', 'chiefhost chiefjoin chieflatejoin', 'feasthost feastajoin feastbjoin feastcjoin', 'tailorhost tailorajoin tailorbjoin tailorlatejoin', 'outagehost outagejoin', 'righost rigjoin', 'skyhost skyjoin', 'upper', 'plant',
     'flug_lift', 'flug_rig', 'flug_cab', 'flug_jump', 'flug_van',
     'host join', 'rig', 'tour', 'special', 'crew', 'ride', 'guest', 'camera', 'rescuehost rescuejoin', 'specialhost specialjoin'
 )
@@ -20,7 +20,8 @@ $short = @(
     'flughost flugjoin',
     'annex', 'ops', 'wing', 'crate', 'feel', 'galahost galajoin', 'stealth', 'rescue', 'feelhost feeljoin', 'matrix',
     'planthost plantjoin', 'crewhost crewjoin', 'kithost kitjoin', 'kit', 'hud', 'talk', 'gala', 'look', 'cast', 'art', 'wreck', 'marker',
-    'mood', 'sound', 'chief', 'garden', 'house', 'balance', 'balancehost balancejoin', 'steam', 'steamhost steamjoin', 'lasting', 'climate'
+    'mood', 'sound', 'chief', 'garden', 'house', 'balance', 'balancehost balancejoin', 'steam', 'steamhost steamjoin', 'lasting', 'climate', 'vinsalt', 'costumes', 'relics', 'feast', 'hush',
+    'troll', 'trollhost trolljoin', 'locks', 'lockshost locksjoin', 'clothes', 'skycabs', 'foyer'
 )
 $groups = if ($Quick) { $short } else { $long + $short }
 # These roles are not part of check.gd.
@@ -28,7 +29,8 @@ $scripts = [ordered]@{
     '^matrix' = 'matrix'; '^crew' = 'crew'; '^kit' = 'kit'; '^gala' = 'gala'; '^rescue' = 'rescue'; '^feel' = 'feel'; '^look' = 'look'
     '^(ride|climb|crate)' = 'ride'; '^(rope|storeys|descent)' = 'hoist'; '^(social|outage|assault)' = 'plans'; '^(shoulder|camera|tour)' = 'shoulder'; '^body' = 'body'
     '^stealth' = 'stealth'; '^hud' = 'hud'; '^talk' = 'talk'; '^(drones|hunt|roam|flock)' = 'drones'; '^cast' = 'cast'; '^art' = 'art'
-    '^wreck' = 'wreck'; '^marker' = 'marker'; '^hop' = 'hop'; '^ways' = 'ways'; '^(mood|sound)' = 'mood'; '^flug' = 'veyrath'; '^(garden|house)' = 'garden'; '^chief' = 'chief'; '^balance' = 'balance'; '^steam' = 'steam'; '^lasting' = 'lasting'; '^climate' = 'climate'
+    '^wreck' = 'wreck'; '^marker' = 'marker'; '^hop' = 'hop'; '^ways' = 'ways'; '^(mood|sound)' = 'mood'; '^flug' = 'veyrath'; '^(garden|house)' = 'garden'; '^chief' = 'chief'; '^balance' = 'balance'; '^steam' = 'steam'; '^lasting' = 'lasting'; '^climate' = 'climate'; '^(vinsalt|costumes|relics|feast|hush|tailor)' = 'vinsalt'
+    '^troll' = 'troll'; '^(locks|clothes|skycabs|foyer)' = 'locks'
 }
 $only = @(
     if ($SquadOnly) { 'squad' }
@@ -41,7 +43,7 @@ $only = @(
     if ($RidesOnly) { 'ride'; 'climb'; 'crate'; 'rope'; 'storeys'; 'descent' }
     if ($LookOnly) { 'look' }
     if ($ShoulderOnly) { 'shoulder'; 'camera'; 'tour' }
-    if ($BodyOnly) { 'body' }
+    if ($BodyOnly) { 'body'; 'troll' }
     if ($StealthOnly) { 'stealth' }
     if ($HudOnly) { 'hud'; 'talk' }
     if ($DronesOnly) { 'drones'; 'hunt'; 'roam'; 'flock' }
@@ -58,6 +60,8 @@ $only = @(
     if ($SteamOnly) { 'steam' }
     if ($LastingOnly) { 'lasting' }
     if ($ClimateOnly) { 'climate' }
+    if ($VinsaltOnly) { 'vinsalt'; 'costumes'; 'relics'; 'feast'; 'hush'; 'tailor' }
+    if ($LocksOnly) { 'locks'; 'clothes'; 'skycabs'; 'foyer' }
     if ($PlansOnly) { 'social'; 'outage'; 'assault' }
 )
 if ($only) {

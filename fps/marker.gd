@@ -156,7 +156,7 @@ func aim(thorough := true) -> Dictionary:
 	var wreck = game.mission.get("wreck")
 	var pieces: Array = game.stage.things.pieces
 	for i in pieces.size():
-		if wreck==null or pieces[i].place.origin.distance_to(eye)>reach+8:
+		if wreck==null or (pieces[i].place.origin.distance_to(eye)>reach+8 and not pieces[i].kind.begins_with(wreck.HOUSE)):
 			continue
 		var exact: Array = wreck.touch(i,eye,beam,reach)
 		if not exact.is_empty():

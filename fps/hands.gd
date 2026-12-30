@@ -6,6 +6,8 @@ const Balance = preload("res://balance.gd")
 const Motion = preload("res://motion.gd")
 const Wardrobe = preload("res://wardrobe.gd")
 const Figure = preload("res://figure.gd")
+const Furniture = preload("res://furniture.gd")
+const RELIC = preload("res://relic.gdshader")
 const FIELD := 60.0
 const PULSE := "61f6ed"
 const LIVE := "ff9a47"
@@ -22,7 +24,27 @@ const RELOAD := [Vector3(0.1,-0.062,-0.41),Vector3(0.3,0.2,-0.6)]
 const MUZZLE := Vector3(0,0.008,-0.43)
 const PORT := Vector3(0.03,0.02,-0.04)
 const COUNTER := Vector3(0,0.012,0.0942)
+# The same postures for what comes from Nonica's room: resting, aiming, running,
+# sliding, put away and over an obstacle. Then its muzzle.
+const BORROWED := {
+	2:[[Vector3(0.122,-0.098,-0.47),Vector3(0.045,0.085,0.0)],[Vector3(0.0,-0.088,-0.41),Vector3(0.10,0.0,0.0)],[Vector3(0.11,-0.15,-0.42),Vector3(0.62,0.35,0.1)],
+		[Vector3(0.10,-0.10,-0.46),Vector3(0.06,0.12,0.42)],[Vector3(0.15,-0.42,-0.26),Vector3(-0.9,0.25,0.1)],[Vector3(0.15,-0.22,-0.32),Vector3(-0.2,0.45,-0.5)],Vector3(0,0,-0.295)],
+	3:[[Vector3(0.185,-0.175,-0.43),Vector3(0.155,0.165,-0.22)],[Vector3(0.185,-0.175,-0.43),Vector3(0.155,0.165,-0.22)],[Vector3(0.18,-0.21,-0.36),Vector3(0.95,0.30,-0.1)],
+		[Vector3(0.17,-0.16,-0.42),Vector3(0.20,0.30,0.35)],[Vector3(0.24,-0.50,-0.30),Vector3(-0.5,0.5,0.1)],[Vector3(0.20,-0.24,-0.38),Vector3(0.5,0.6,-0.4)],Vector3(0,0,-1.03)]
+}
+# A stab goes straight ahead, a cut from the upper right to the lower left.
+const THRUST := [Vector3(0.128,-0.124,-0.80),Vector3(0.124,0.126,0.16)]
+# The left hand below the Balestrina, at the ball of its lever, and its elbow.
+const BELOW := Vector3(0.0035,-0.088,-0.060)
+const LEVER := Vector3(-0.020,0.080,0.106)
+const ELBOW := Vector3(-0.34,-0.32,0.42)
+const RAISED := [Vector3(0.250,-0.045,-0.40),Vector3(0.62,-0.75,-0.95)]
+const DRAWN := [Vector3(-0.150,-0.185,-0.50),Vector3(-0.06,1.02,0.55)]
 var gun := Node3D.new()
+var loans := {} # The borrowed weapons with the hands that hold them.
+var helper: Node3D # Left hand at the Balestrina,
+var fore: Node3D # and its arm.
+var shown := 0
 var support := Node3D.new()
 var clip := Node3D.new()
 var bolt: MeshInstance3D
@@ -193,6 +215,72 @@ func build():
 	flare.scale = Vector3.ONE*0.0001
 	hide()
 
+# All weapons side by side, so far behind the camera.
+func rack(far: float):
+	if loans.is_empty():
+		lend()
+	gun.position = Vector3(0,0,far)
+	for kind in loans:
+		loans[kind].position = Vector3(kind-2.5,0,far)
+		loans[kind].show()
+	show()
+
+# What Nonica lends out, with a hand at its grip. Built when the menu shows it to
+# the driver, otherwise when somebody takes the first one.
+func lend():
+	const DARK := "28323f"
+	const GLOVE := "343f50"
+	const PLATE := "6d8098"
+	var paint := ShaderMaterial.new()
+	paint.shader = RELIC
+	paint.set_shader_parameter("pictures",load("res://model/vinsalt.webp"))
+	paint.set_shader_parameter("field",FIELD)
+	for kind in BORROWED:
+		loans[kind] = Node3D.new()
+		add_child(loans[kind])
+		place(loans[kind],Vector3.ZERO,Furniture.fetch("n_balestrina" if kind==2 else "n_rapier"),paint)
+		loans[kind].hide()
+	# Right hand around the bend of the grip, one finger at the trigger.
+	var bow: Node3D = loans[2]
+	part(bow,Vector3(0.012,-0.058,0.1555),Vector3(0.052,0.082,0.028),GLOVE)
+	part(bow,Vector3(0.029,-0.058,0.124),Vector3(0.016,0.078,0.052),GLOVE)
+	part(bow,Vector3(0.0378,-0.050,0.130),Vector3(0.004,0.050,0.036),PLATE)
+	part(bow,Vector3(0.012,-0.052,0.1705),Vector3(0.040,0.050,0.004),PLATE)
+	for i in 3:
+		part(bow,Vector3(0.002,-0.050-0.0205*i,0.100-0.002*i),Vector3(0.056,0.0178,0.014),GLOVE)
+		part(bow,Vector3(-0.0285,-0.050-0.0205*i,0.119-0.002*i),Vector3(0.013,0.0178,0.044),GLOVE)
+	limb(bow,Vector3(0.026,-0.034,0.108),Vector3(0.013,-0.060,0.034),0.0145,GLOVE)
+	part(bow,Vector3(0.004,-0.064,0.028),Vector3(0.022,0.013,0.013),GLOVE)
+	limb(bow,Vector3(0.010,-0.002,0.156),Vector3(-0.026,-0.016,0.096),0.018,GLOVE)
+	limb(bow,Vector3(0.014,-0.070,0.162),Vector3(0.040,-0.120,0.250),0.060,GLOVE)
+	limb(bow,Vector3(0.036,-0.113,0.238),Vector3(0.043,-0.126,0.260),0.078,PLATE)
+	sleeves.append(limb(bow,Vector3(0.040,-0.120,0.250),Vector3(0.18,-0.30,0.54),0.074,DARK))
+	# The left one below the box. After every shot it pulls the lever, and its
+	# arm follows from an elbow that stays where it is.
+	helper = Node3D.new()
+	bow.add_child(helper)
+	part(helper,Vector3.ZERO,Vector3(0.062,0.028,0.082),GLOVE)
+	part(helper,Vector3(0,-0.0155,0.004),Vector3(0.044,0.004,0.054),PLATE)
+	for i in 4:
+		part(helper,Vector3(0.037,0.018,-0.031+0.0205*i),Vector3(0.013,0.046,0.0178),GLOVE)
+	part(helper,Vector3(-0.0385,0.018,0.000),Vector3(0.015,0.044,0.030),GLOVE)
+	fore = Node3D.new()
+	bow.add_child(fore)
+	limb(fore,Vector3(0,0,-0.012),Vector3(0,0,0.078),0.056,GLOVE)
+	limb(fore,Vector3(0,0,0.066),Vector3(0,0,0.090),0.076,PLATE)
+	sleeves.append(limb(fore,Vector3(0,0,0.080),Vector3(0,0,0.46),0.071,DARK))
+	# A fist around the grip of the rapier, the thumb towards its cross.
+	var sword: Node3D = loans[3]
+	part(sword,Vector3(0.021,-0.003,0.000),Vector3(0.030,0.066,0.084),GLOVE)
+	part(sword,Vector3(0.002,-0.028,0.000),Vector3(0.040,0.016,0.082),GLOVE)
+	for i in 4:
+		part(sword,Vector3(-0.0195,-0.004,-0.031+0.0208*i),Vector3(0.014,0.046,0.0178),GLOVE)
+	part(sword,Vector3(0.002,0.0275,-0.018),Vector3(0.018,0.013,0.058),PLATE,0,0.12)
+	sleeves.append(limb(sword,Vector3(0.026,-0.020,0.078),Vector3(0.13,-0.20,0.50),0.074,DARK))
+	limb(sword,Vector3(0.022,-0.010,0.036),Vector3(0.034,-0.034,0.112),0.062,GLOVE)
+	limb(sword,Vector3(0.032,-0.030,0.100),Vector3(0.037,-0.038,0.124),0.08,PLATE)
+	coat = ""
+
 func shine() -> StandardMaterial3D:
 	var image := GradientTexture2D.new()
 	image.width = 64
@@ -232,12 +320,15 @@ func fire(live: bool):
 # Where a point of the weapon appears in the world. The own field of view
 # shifts it on the screen, and tracers have to start at the visible muzzle.
 func appear(cam: Camera3D,local: Vector3) -> Vector3:
-	var p := cam.global_transform.affine_inverse()*gun.global_transform*local
+	var p: Vector3 = cam.global_transform.affine_inverse()*held().global_transform*local
 	var ratio := tan(deg_to_rad(cam.fov)*0.5)/tan(deg_to_rad(FIELD)*0.5)
 	return cam.global_transform*Vector3(p.x*ratio,p.y*ratio,p.z)
 
 func muzzle(cam: Camera3D) -> Vector3:
-	return appear(cam,MUZZLE)
+	return appear(cam,BORROWED[shown][6] if shown>0 else MUZZLE)
+
+func held() -> Node3D:
+	return loans[shown] if shown>0 else gun
 
 func port(cam: Camera3D) -> Vector3:
 	return appear(cam,PORT)
@@ -253,6 +344,8 @@ func update(game,w,dt: float):
 		return
 	var r: Dictionary = game.runners[game.multiplayer.get_unique_id()]
 	var view = game.view
+	if w.tool!=shown:
+		change(w.tool)
 	tint(LIVE if w.live else PULSE)
 	counter.text = "%02d"%(w.rounds if w.live else floori(w.cells))
 	var share: float = float(w.rounds)/Balance.gun_rounds if w.live else w.cells/Balance.pulse_cells
@@ -284,15 +377,20 @@ func update(game,w,dt: float):
 	breath += dt
 	var steady: float = 1-0.85*w.focus
 	var sights := smoothstep(0,1,w.focus)
-	var pose := blend(HIP,SLIDE,smoothstep(0,1,slide)*(1-sights))
-	pose = blend(pose,RUN,smoothstep(0,1,run)*(1-sights))
-	pose = blend(pose,SIGHT,sights)
-	pose = blend(pose,VAULT,smoothstep(0,1,vault))
+	var all: Array = BORROWED[shown] if shown>0 else [HIP,SIGHT,RUN,SLIDE,AWAY,VAULT]
+	var pose := blend(all[0],all[3],smoothstep(0,1,slide)*(1-sights))
+	pose = blend(pose,all[2],smoothstep(0,1,run)*(1-sights))
+	pose = blend(pose,all[1],sights)
+	pose = blend(pose,all[5],smoothstep(0,1,vault))
 	hold(w,dt)
 	if w.reload>0:
 		var u: float = 1-w.reload/w.span
 		pose = blend(pose,RELOAD,smoothstep(0,0.14,u)*(1-smoothstep(0.84,1,u)))
-	pose = blend(AWAY,pose,smoothstep(0,1,w.ready))
+	if shown==2:
+		pose = pump(pose,w)
+	elif shown==3:
+		pose = stroke(pose,w)
+	pose = blend(all[4],pose,smoothstep(0,1,w.ready))
 	var at: Vector3 = pose[0]
 	var angle: Vector3 = pose[1]
 	var step: float = clampf(view.pace/Motion.WALK,0,1.5)*steady
@@ -306,9 +404,40 @@ func update(game,w,dt: float):
 	angle += Vector3(-lag.y*0.9,-lag.x*0.95,-lag.x*0.8)*steady
 	angle += Vector3(sin(breath*1.3)*0.003,cos(breath*0.9)*0.003,-side*0.011+cos(view.stride*PI)*0.012*step)*steady
 	angle += Vector3(recoil.x*(0.35 if w.focus>0.5 else 1.0),0,recoil.y*0.5+sin(w.twist*PI)*0.5)
-	gun.position = at
-	gun.rotation = angle
+	held().position = at
+	held().rotation = angle
 	bolt.position.z = 0.0+maxf(0,flare_time)*0.9+(0.032 if w.live and w.rounds==0 and w.reload<=0 else 0.0)
+
+# Another weapon in the hands.
+func change(what: int):
+	if what>0 and loans.is_empty():
+		lend()
+	shown = what
+	gun.visible = shown==0
+	for kind in loans:
+		loans[kind].visible = kind==shown
+
+# After a shot the left hand goes up to the lever and pulls it, the weapon tilts
+# towards it.
+func pump(pose: Array,w) -> Array:
+	var u := clampf(1-w.wait/Balance.ball_pause,0,1)
+	var there := smoothstep(0.16,0.34,u)*(1-smoothstep(0.72,0.92,u))
+	var pull := smoothstep(0.38,0.52,u)*(1-smoothstep(0.52,0.68,u))
+	helper.position = BELOW.lerp(LEVER,there)+Vector3(-0.07,0,0)*sin(PI*there)+Vector3(0,-0.006,0.018)*pull+Vector3(-0.12,-0.3,0.12)*smoothstep(0,1,vault)
+	helper.rotation = Vector3(-0.35*pull,0,-1.35*there)
+	fore.position = helper.transform*Vector3(-0.012,-0.006,0.036)
+	fore.basis = Basis.looking_at(fore.position-ELBOW,Vector3.UP)
+	return [pose[0]+Vector3(-0.030,-0.030,0.0)*there+Vector3(0,-0.004,0.014)*pull,pose[1]+Vector3(0.10,0.06,-0.16)*there+Vector3(0.12,0,0)*pull]
+
+# Forward fast and back calmly, two stabs and then a cut.
+func stroke(pose: Array,w) -> Array:
+	var u: float = w.lunge/Balance.blade_pause
+	if u>=1:
+		return pose
+	if w.strokes%3!=0:
+		return blend(pose,THRUST,smoothstep(0,0.17,u)*(1-smoothstep(0.30,0.95,u)))
+	pose = blend(pose,RAISED,smoothstep(0,0.10,u)*(1-smoothstep(0.10,0.30,u)))
+	return blend(pose,DRAWN,smoothstep(0.10,0.30,u)*(1-smoothstep(0.42,1.0,u)))
 
 # Left hand and magazine during a reload.
 func hold(w,_dt: float):
@@ -334,7 +463,8 @@ func dress(game):
 	var m = game.mission
 	var p: Dictionary = m.state.people.get(game.multiplayer.get_unique_id(),{})
 	var outfit: int = p.get("outfit",0)
-	var tint: String = Wardrobe.COLORS[outfit] if outfit>0 else Figure.SLEEVES[p.get("role",0)]
+	var suit: int = p.get("suit",0)
+	var tint: String = Wardrobe.Costumes.SLEEVES[suit] if suit>0 else (Wardrobe.COLORS[outfit] if outfit>0 else Figure.SLEEVES[p.get("role",0)])
 	if tint!=coat:
 		coat = tint
 		for sleeve in sleeves:

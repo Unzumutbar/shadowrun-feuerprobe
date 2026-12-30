@@ -11,22 +11,30 @@ const PLAIN := Color("b7ada0")
 const FLAT := ["rug_","bathmat","notebook","glass_wine","rune_circle","tag_","ad_","neon_","sign_","escape","poster_","roster",
 	"pinboard","stripes","strip","clock","tv","sconce","pic_","relief_","deco_","plaque_","cocktail","flute",
 	"g_cover","g_clover","g_moss","g_grass","g_pebbles","g_orchid","g_shroom","g_lily","g_ivy","g_vine","g_bridge","g_sun",
-	"g_fern","g_reed","g_wall","g_rock_","g_lamp","word_","aro_"]
+	"g_fern","g_reed","g_wall","g_rock_","g_lamp","word_","aro_","hall_panel","hall_dial","hall_skyline","hall_lamp",
+	"n_lantern","n_roofs","n_tower","n_spire","n_ivy","n_roses","n_rail","n_rug","n_mat","n_litter","n_feet","n_hanging","n_sign",
+	"n_worldmap","n_starchart","n_portrait","n_papers","n_yarns","n_tools","n_ribbons","n_ringlight","n_cartwheel","n_bell","n_book","n_cutter",
+	"n_wanted","n_belzora","n_heroes","n_slip","n_card","n_shot"]
 # Nobody sees these from the other end of the building.
 const SMALL := {bottle=22.0,glass_wine=16.0,notebook=18.0,fruit=26.0,vase=34.0,flowers=34.0,towel_dispenser=30.0,
 	sign_volt=30.0,sign_laser=30.0,sign_cold=30.0,sign_gas=30.0,sign_helmet=30.0,sign_stop=30.0,sign_fire=30.0,
 	escape110=30.0,escape111=30.0,escapeP2=30.0,clock=34.0,bathmat=26.0,extinguisher=30.0,extinguisher_plate=30.0,stash_box=24.0,coffee_machine=30.0,beer_tap=26.0,
 	cocktail=20.0,shaker=20.0,flute=16.0,g_cover=24.0,g_clover=24.0,g_moss=22.0,g_grass=22.0,g_pebbles=18.0,g_shroom=22.0,g_orchid=24.0}
 static var shapes := {}
+static var opened := [] # Files of shapes that have been read.
 var stage
 var wares := ShaderMaterial.new()
 var panes := ShaderMaterial.new()
+var house := [ShaderMaterial.new(),ShaderMaterial.new()] # The same for the tailor, with pictures of its own.
 var heaps := {} # Kind and stretch, with the places of its pieces.
 var pieces := [] # Everything that stands around: kind, place, dye, node and number.
 
 static func fetch(kind: String) -> Mesh:
-	if shapes.is_empty():
-		var scene: Node = load("res://model/things.glb").instantiate()
+	# The house of the tailor on storey 66 has a file of its own.
+	var file := "vinsalt" if kind.begins_with("n_") else "things"
+	if file not in opened:
+		opened.append(file)
+		var scene: Node = load("res://model/%s.glb"%file).instantiate()
 		for part in scene.find_children("*","MeshInstance3D",true,false):
 			shapes[String(part.name)] = part.mesh
 		scene.free()
@@ -37,21 +45,25 @@ static func fetch(kind: String) -> Mesh:
 func setup(s):
 	stage = s
 	s.add_child(self)
-	wares.shader = THING
-	panes.shader = GLASS
-	for paint in [wares,panes]:
-		paint.set_shader_parameter("pictures",load("res://model/pictures.svg"))
+	for pair in [[wares,panes],house]:
+		pair[0].shader = THING
+		pair[1].shader = GLASS
+		for paint in pair:
+			paint.set_shader_parameter("pictures",load("res://model/pictures.svg" if pair[0]==wares else "res://model/vinsalt.webp"))
 	if s.plan.has("roof"):
 		var bower: Array = s.plan.roof.garden
 		wares.set_shader_parameter("bower",Vector4(bower[0],bower[1],bower[0]+bower[2],bower[1]+bower[3]))
 	s.enlist("wares",wares)
 	s.enlist("panes",panes)
+	s.enlist("house wares",house[0])
+	s.enlist("house panes",house[1])
 
 # The shape with the paint of this building.
 func shape(kind: String) -> Mesh:
 	var mesh := fetch(kind)
+	var paints: Array = house if kind.begins_with("n_") else [wares,panes]
 	for i in mesh.get_surface_count():
-		mesh.surface_set_material(i,panes if mesh.surface_get_name(i)=="Glas" else wares)
+		mesh.surface_set_material(i,paints[1 if mesh.surface_get_name(i)=="Glas" else 0])
 	return mesh
 
 # Stands at its place, its front turned by so many degrees from the south.

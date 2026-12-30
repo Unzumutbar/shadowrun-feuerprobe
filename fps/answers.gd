@@ -3,7 +3,7 @@ extends "res://pointer.gd"
 # The answers of a conversation or a decision, below the middle of the lens. One
 # clicks on them or presses their key. The runner may still walk, and whoever
 # walks away ends the talk. Somebody who moves stays in view meanwhile.
-const KEYS := {KEY_1:"bluff",KEY_2:"divert",KEY_3:"cancel",KEY_4:"next_stop",KEY_O:"open_case"}
+const KEYS := {KEY_1:"bluff",KEY_2:"divert",KEY_3:"cancel",KEY_4:"next_stop",KEY_5:"bundle",KEY_O:"open_case"}
 const ROW := 33.0
 const PAUSE := 0.2 # Seconds in which a click still belongs to the time before,
 const AGAIN := 0.5 # and E to the one that asked, until somebody points at a row.
@@ -69,7 +69,7 @@ func step(way: int):
 
 # The answer that belongs to this key.
 func answer(key: int) -> int:
-	if key>=KEY_KP_1 and key<=KEY_KP_4:
+	if key>=KEY_KP_1 and key<=KEY_KP_5:
 		key += KEY_1-KEY_KP_1
 	var options: Array = hud.sheet.ask.options
 	for i in options.size():

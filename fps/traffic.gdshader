@@ -4,6 +4,7 @@ render_mode unshaded, shadows_disabled;
 // flies, how long the lane is and which paint it has.
 const vec3 PAINT[7] = {vec3(0.10, 0.12, 0.20), vec3(0.30, 0.05, 0.10), vec3(0.42, 0.30, 0.06), vec3(0.04, 0.22, 0.26), vec3(0.20, 0.08, 0.30), vec3(0.34, 0.36, 0.42), vec3(0.05, 0.10, 0.30)};
 const vec3 NEON[7] = {vec3(0.1, 0.9, 1.0), vec3(1.0, 0.2, 0.55), vec3(1.0, 0.7, 0.2), vec3(0.2, 1.0, 0.7), vec3(0.7, 0.4, 1.0), vec3(0.1, 0.9, 1.0), vec3(1.0, 0.25, 0.6)};
+uniform float sway = 1.0;
 varying vec3 own;
 varying vec3 body;
 
@@ -17,8 +18,8 @@ void vertex() {
 	// Nobody appears out of thin air, not even far away.
 	VERTEX *= smoothstep(0.0, 0.015, share) * smoothstep(1.0, 0.985, share);
 	VERTEX.z -= share * INSTANCE_CUSTOM.z;
-	VERTEX.y += 0.4 * sin(TIME * 0.7 + INSTANCE_CUSTOM.x * 61.0);
-	VERTEX.x += 0.6 * sin(TIME * 0.31 + INSTANCE_CUSTOM.x * 97.0);
+	VERTEX.y += sway * 0.4 * sin(TIME * 0.7 + INSTANCE_CUSTOM.x * 61.0);
+	VERTEX.x += sway * 0.6 * sin(TIME * 0.31 + INSTANCE_CUSTOM.x * 97.0);
 }
 
 void fragment() {

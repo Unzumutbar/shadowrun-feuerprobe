@@ -54,7 +54,7 @@ func _init(s,w: Dictionary):
 	sight.visible = false
 	w.team = {eta=0.0,at=0.0,way=1,target=0,aim=0.0,edge=0.0,hunt=false,crew=[]}
 	for i in 2:
-		w.team.crew.append({at=Vector3.ZERO,yaw=0.0,stun=0.0,worn=0,mend=0.0,found=0.0,out=false,health=Balance.team_health[0]})
+		w.team.crew.append({at=Vector3.ZERO,yaw=0.0,stun=0.0,worn=0,mend=0.0,found=0.0,out=false,hush=false,health=Balance.team_health[0]})
 	place(w,beat.get_point_position(0))
 	# eta: -1 idle, above zero on the way, zero on site.
 	w.team.eta = -1.0
@@ -82,6 +82,7 @@ func rehearse(m,id: int):
 	practice = true
 	m.gala.count = 0
 	m.staff.dismiss(m)
+	m.shuttle.dismiss()
 	w.band.off = true
 	w.alarm = true
 	place(w,RANGE+Vector3.RIGHT*13,PI/2)
@@ -161,7 +162,7 @@ func sees(m,i: int,id: int) -> bool:
 	var ahead: bool = Vector3.FORWARD.rotated(Vector3.UP,member(w,i).yaw).dot(delta.normalized())>0.35
 	if not ahead and (p.low or distance>2.5):
 		return false
-	return m.seen_between(at+EYE,pos+Size.UP*(1.0 if p.low else 1.4))
+	return m.seen_between(at+EYE,m.game.part(id,1.4,1.0))
 
 func find(m) -> int:
 	var w: Dictionary = m.state
@@ -396,18 +397,23 @@ func hear(m,pos: Vector3):
 	if t.eta==0 and t.crew.any(func(guard): return guard.at.distance_to(pos)<Balance.team_ears):
 		t.edge = Balance.team_edge
 
-# A bullet spoils the aim. Suppressing fire buys time for the crew.
-func wound(m,id: int,i: int,damage: float) -> bool:
+# A bullet spoils the aim. Suppressing fire buys time for the crew. Without a
+# sound only the one who was hit knows about it.
+func wound(m,id: int,i: int,damage: float,quiet := false) -> bool:
 	var guard: Dictionary = member(m.state,i)
 	var trigger: Dictionary = guard if i==CHIEF else m.state.team
 	guard.health = maxf(0,guard.health-damage)
 	trigger.aim = maxf(0,trigger.aim-damage*Balance.gun_spoil)
 	if guard.health>0:
+		if quiet:
+			m.tip(m.game.runners[id].body.position)
+			if i==CHIEF:
+				chief.stagger(m,id)
 		return false
-	strike(m,id,i,true)
+	strike(m,id,i,true,quiet)
 	return true
 
-func strike(m,id: int,i: int,lethal: bool):
+func strike(m,id: int,i: int,lethal: bool,quiet := false):
 	var w: Dictionary = m.state
 	var guard: Dictionary = member(w,i)
 	var name := "Kade" if i==CHIEF else "Sicherheitskraft"
@@ -417,10 +423,15 @@ func strike(m,id: int,i: int,lethal: bool):
 	elif lethal:
 		guard.out = true
 		w.hurt[Rescue.GUARDS+i] = [position(w,i),false]
-		m.escalate(2,position(w,i))
+		if quiet:
+			# Until somebody finds the body, see finders.gd.
+			guard.hush = true
+			guard.found = 0.0
+		else:
+			m.escalate(2,position(w,i))
 		if i==CHIEF:
 			chief.collapse(m)
-		m.notice(id,name+" schwer verletzt · +2 Alert · Versorgung nötig")
+		m.notice(id,name+" schwer verletzt · "+("Niemand hat es gehört" if quiet else "+2 Alert")+" · Versorgung nötig")
 	else:
 		m.notice(id,Combat.daze(name,guard,Balance.pulse_kade if i==CHIEF else Balance.pulse_guard))
 

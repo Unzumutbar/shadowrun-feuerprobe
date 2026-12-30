@@ -15,6 +15,9 @@ const FRAIL := {bottle=[8,0.03],glass_wine=[6,0.02],cocktail=[6,0.02],flute=[5,0
 const BOTTLE := "extinguisher" # Under pressure. It fills the place with smoke.
 # Glass that carries people or keeps them from falling only gets cracks.
 const TOUGH := ["skycab","pool_bar"]
+# The house of the tailor consists of a few large shapes. One hole in a window
+# must not break all others.
+const HOUSE := "n_"
 # A light close to these goes out together with them.
 const LAMPS := {table_lamp=1.3,bankers_lamp=1.3,floor_lamp=1.3,sconce=1.0,sconce_bar=1.0}
 const CLEAR := "bfeef2"
@@ -249,7 +252,7 @@ func touch(index: int,eye: Vector3,beam: Vector3,reach: float) -> Array:
 		var normal: Vector3 = (back.basis.transposed()*hit.normal).normalized()
 		if normal.dot(beam)>0:
 			normal = -normal
-		var breaks: bool = not gone and piece.kind not in TOUGH and (FRAIL.has(piece.kind) or stuff in [Matter.GLASS,Matter.SCREEN])
+		var breaks: bool = not gone and piece.kind not in TOUGH and not piece.kind.begins_with(HOUSE) and (FRAIL.has(piece.kind) or stuff in [Matter.GLASS,Matter.SCREEN])
 		return [distance,normal,stuff,index if breaks else -1,null]
 	return []
 
@@ -322,7 +325,7 @@ func centre(index: int) -> Vector3:
 
 # Does it have a lamp or a screen that can fail?
 func lit(kind: String) -> bool:
-	if kind in TOUGH:
+	if kind in TOUGH or kind.begins_with(HOUSE):
 		return false
 	var form := mould(kind)
 	if not form.has("lit"):

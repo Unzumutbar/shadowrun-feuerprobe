@@ -15,7 +15,6 @@ var s
 var roof
 var stations := {}
 var lock: StaticBody3D
-var road_lights := []
 var trolley: Node3D
 var ropes: Node3D
 
@@ -167,9 +166,6 @@ func shaft(venue):
 			if (j%4!=0)==lit:
 				rings.append_array(roof.ring(GROUND+j*16,46.12,34.12,0.1))
 		s.batch(sky,rings,TEAL if lit else GOLD,true)
-	for i in 28:
-		var light = s.block(sky,Vector3(0,GROUND,34),Vector3(2.9,0.28,0.62),TEAL if i%2 else "ef636a",true)
-		road_lights.append(light)
 	for k in [-1,1]:
 		s.block(sky,Vector3(venue.exit.x+k*1.9,GROUND+2.25,17.45),Vector3(0.22,4.5,3.7),BRASS)
 	s.block(sky,Vector3(venue.exit.x,GROUND-0.25,18),Vector3(9,0.42,6),STEEL)
@@ -195,11 +191,13 @@ func shaft(venue):
 			s.block(street,Vector3(x,3.22,20.12),Vector3(7.05,0.08,0.09),"f2749d",true)
 		s.block(street,Vector3(0,5.87,21.72),Vector3(13.45,2.12,0.2),DARK)
 		s.sign_at(street,"VESPERLINE    /    GALA" if name=="glass" else "MERIDIAN    /    SERVICE",Vector3(0,5.87,21.59),PI,0.86,GOLD)
-		# In the east the van passes between these posts and the shops.
-		var kerb := 8.0 if name=="glass" else 3.9
+		# In the south they stand in front of the entrance hall. In the east the van
+		# passes between them and the shops.
+		var kerb := 11.0 if name=="glass" else 3.9
 		for k in [-1,1]:
 			s.block(street,Vector3(3.95*k,3.5,kerb),Vector3(0.38,7.0,0.46),STEEL)
-			s.block(street,Vector3(3.95*k,3.5,kerb-0.25),Vector3(0.065,6.6,0.09),TEAL,true)
+			for side in ([-1,1] if name=="glass" else [-1]):
+				s.block(street,Vector3(3.95*k,3.5,kerb+0.25*side),Vector3(0.065,6.6,0.09),TEAL,true)
 	venue.person("portier",Vector3(-2,0,13.13),0,"front")
 	s.things.word("desk",Vector3(-2,0.84,12.138),180,0.85)
 	s.things.word("gala",Vector3(0.5,2.5,7.05),0,1.9,"right")
@@ -240,13 +238,6 @@ func corridor(venue,a: Dictionary):
 	for k in [-1,1]:
 		s.sign_at(lock,"WARTUNG    /    110",Vector3(0,0.27,k*0.07),0 if k>0 else PI,0.175,GOLD)
 		s.block(lock,Vector3(0,-0.04,k*0.07),Vector3(1.95,0.05,0.03),GOLD,true)
-
-func update(world: Dictionary):
-	var t := Time.get_ticks_msec()*0.001
-	for i in road_lights.size():
-		var lamp = road_lights[i]
-		var along := fposmod(t*14.0+i*13,170)-85
-		lamp.position = Vector3(along if i%2 else -along,GROUND+0.42,32 if i%2 else 36)
 
 func seat(name: String,slot: int) -> Vector3:
 	var across := [-0.46,0.46,-0.46,0.46]

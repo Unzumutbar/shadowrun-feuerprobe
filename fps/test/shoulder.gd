@@ -291,6 +291,7 @@ func inside():
 	game.set_physics_process(false)
 	game.set_process(false)
 	var ok := true
+	p.target = HALL
 	for route in game.view.INSIDE:
 		p.route = route
 		for i in 20:

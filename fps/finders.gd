@@ -1,9 +1,10 @@
 extends RefCounted
 
 # Whoever of the security comes across a stunned colleague reports it, and
-# before an alarm that is the alarm. Drones that the cyberdeck has switched off
-# look as if nothing had happened, and a service drone on the floor is only a
-# mess.
+# before an alarm that is the alarm. Somebody who was hit without a sound lies
+# there just as quietly, but bleeding, and that upsets guests as well. Drones
+# that the cyberdeck has switched off look as if nothing had happened, and a
+# service drone on the floor is only a mess.
 const Balance = preload("res://balance.gd")
 const Drones = preload("res://drones.gd")
 const Size = preload("res://size.gd")
@@ -34,15 +35,16 @@ func step(m,dt: float):
 			w.find_at = body[2]
 	wait = 0.0
 
-# Everybody whom a pulse has knocked out: name, state and place.
+# Everybody whom a pulse has knocked out or a quiet weapon has hit: name, state
+# and place.
 func bodies(m) -> Array:
 	var w: Dictionary = m.state
 	var list := []
 	if m.response.on_site(w):
 		for guard in w.team.crew:
-			if guard.stun>0 and not guard.out:
+			if (guard.stun>0 and not guard.out) or guard.hush:
 				list.append(["Sicherheitskraft",guard,guard.at+Size.UP*0.35])
-	if w.kade.stun>0 and not w.kade.out:
+	if (w.kade.stun>0 and not w.kade.out) or w.kade.hush:
 		list.append(["Kade",w.kade,w.kade.at+Size.UP*0.6])
 	for id in w.drones:
 		var d: Dictionary = w.drones[id]
@@ -69,14 +71,31 @@ func eyes(m) -> Array:
 	return list
 
 func noticed(m,body: Array) -> bool:
-	return eyes(m).any(func(eye): return eye.distance_to(body[2])<Balance.find_range and m.seen_between(eye,body[2]))
+	var list := eyes(m)
+	if body[1].get("hush",false):
+		list.append_array(guests(m))
+	return list.any(func(eye): return eye.distance_to(body[2])<Balance.find_range and m.seen_between(eye,body[2]))
+
+# Groups that still chat on the gala, and whoever waits for a Skycab.
+func guests(m) -> Array:
+	var w: Dictionary = m.state
+	if w.gala.evac>=0 or m.gala.count==0:
+		return []
+	return m.shuttle.eyes(w)+range(m.gala.GROUPS.size()).filter(func(i): return not m.gala.away(w,i)).map(func(i): return m.gala.GROUPS[i]+Size.UP*1.5)
 
 func report(m,body: Array):
 	var w: Dictionary = m.state
-	var line: String = body[0]+" betäubt gefunden"
+	var hurt: bool = body[1].get("hush",false)
+	var line: String = body[0]+(" schwer verletzt gefunden" if hurt else " betäubt gefunden")
+	if hurt:
+		body[1].hush = false
 	if not w.alarm:
-		m.escalate(maxi(1,4-w.alert),body[2])
+		m.escalate(maxi(2 if hurt else 1,4-w.alert),body[2])
 		line += " · Alarm"
+	elif hurt:
+		# The same as if everybody had heard it.
+		m.escalate(2,body[2])
+		line += " · +2 Alert"
 	elif w.alert<5 and m.drones.raised<=0:
 		# Like the scouts. Nobody orders a lockdown because of a headache.
 		m.escalate(1,body[2])
@@ -91,4 +110,4 @@ func report(m,body: Array):
 func hud(m,ui):
 	var w: Dictionary = m.state
 	if w.find>0 and not w.done:
-		ui.fact("Betäubter wird entdeckt",ui.DANGER,(1-w.find)*Balance.find_time)
+		ui.fact("Verletzter wird entdeckt" if w.kade.hush or w.team.crew.any(func(guard): return guard.hush) else "Betäubter wird entdeckt",ui.DANGER,(1-w.find)*Balance.find_time)

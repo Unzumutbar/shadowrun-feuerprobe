@@ -20,6 +20,7 @@ const Combat = preload("res://combat.gd")
 const Look = preload("res://look.gd")
 const Balance = preload("res://balance.gd")
 const Online = preload("res://steam.gd")
+const Vinsalt = preload("res://vinsalt.gd")
 var mission: Mission
 const PORT := 20801
 const SPAWNS := [-1.6,1.6,-3.3,2.85]
@@ -113,24 +114,51 @@ func _ready():
 	await warm_up()
 	pick_level()
 
-# Show every effect once behind the menu camera. The driver then prepares its
-# shaders here and not at the first shot.
+# Show every effect and every weapon once behind the menu camera, where a tiny
+# one looks at them. The driver then prepares its shaders here and not at the
+# first shot. After that the tiny camera has a look around on storey 66, which
+# has a sky, lamps and shapes of its own.
 func warm_up():
 	if DisplayServer.get_name()=="headless":
 		return
-	effects.warm(cam.position+cam.global_basis.z*4,stage)
-	mission.veyrath.warm(cam.position+cam.global_basis.z*4)
-	weapon.hands.gun.position = Vector3(0,0,4)
-	weapon.hands.show()
+	var first = mission
+	var behind := cam.position+cam.global_basis.z*4
+	effects.warm(behind,stage)
+	mission.veyrath.warm(behind)
+	weapon.hands.rack(4)
+	var view := SubViewport.new()
+	view.size = Vector2i(128,72)
+	view.msaa_3d = get_viewport().msaa_3d
+	view.screen_space_aa = get_viewport().screen_space_aa
+	view.positional_shadow_atlas_size = get_viewport().positional_shadow_atlas_size
+	view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(view)
+	var lens := Camera3D.new()
+	lens.fov = 100
+	lens.cull_mask = 0xFFFFF^Stage.MATT
+	view.add_child(lens)
+	lens.global_transform = cam.global_transform*Transform3D(Basis(Vector3.UP,PI),Vector3.ZERO)
 	for i in 4:
 		await get_tree().process_frame
+	weapon.hands.change(weapon.hands.shown)
 	# Whoever was that quick already plays another mission.
 	if mode.is_empty():
 		mission.veyrath.warm(Vector3.INF)
 		weapon.hands.hide()
 		effects.reset()
+		for sight in first.vinsalt.SIGHTS:
+			first.vinsalt.display(true)
+			lens.look_at_from_position(sight[0]+Vector3.UP*Vinsalt.Y,sight[1]+Vector3.UP*Vinsalt.Y)
+			for i in 2:
+				await get_tree().process_frame
+			if mission!=first or not mode.is_empty():
+				break
+	view.queue_free()
+	if mission==first and mode.is_empty():
+		first.vinsalt.display(false)
+		first.costumes.ready()
 		# Guards and drones have to know the ways. Later missions take this over.
-		mission.paths.survey()
+		first.paths.survey()
 
 # The first start picks the level of detail that suits this PC. Whoever plays
 # or chooses sooner is not disturbed, the next start then measures again.
@@ -246,6 +274,7 @@ func furnish():
 	stage.things.finish()
 	if not mission.training:
 		mission.wreck.gather(mission)
+		mission.vinsalt.settle()
 	style.enter(stage)
 	effects.enter(stage)
 	effects.waters = [] if mission.training else [mission.upper.water,mission.jump.roof.greens]
@@ -524,7 +553,7 @@ func _unhandled_input(event: InputEvent):
 			MOUSE_BUTTON_RIGHT: weapon.aiming = event.pressed
 			MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN:
 				if event.pressed:
-					weapon.switch(self)
+					weapon.switch(self,1 if event.button_index==MOUSE_BUTTON_WHEEL_DOWN else -1)
 	if event is InputEventKey and event.physical_keycode==KEY_M and not event.echo:
 		if not event.pressed:
 			marker.release()
@@ -571,10 +600,10 @@ func _unhandled_input(event: InputEvent):
 			prefer()
 		elif connected and event.physical_keycode==KEY_F:
 			use_door()
-		elif connected and event.physical_keycode in [KEY_E,KEY_1,KEY_2,KEY_3,KEY_4,KEY_G,KEY_O]:
+		elif connected and event.physical_keycode in [KEY_E,KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_G,KEY_O,KEY_U]:
 			var key: int = event.physical_keycode
-			if key==KEY_G:
-				send_action("drop_case")
+			if key in [KEY_G,KEY_U]:
+				send_action("drop_case" if key==KEY_G else "dress")
 			else:
 				send_action(ui.hud.Answers.KEYS.get(key,mission.focus(multiplayer.get_unique_id(),gaze)))
 
@@ -586,6 +615,8 @@ func face(at: Vector3,dt: float):
 	look.y = clampf(look.y,-1.52,1.45)
 
 func send_action(action: String):
+	if action=="relic" and not mission.training and mission.relics.read(mission):
+		return
 	if mode=="join":
 		interact.rpc_id(1,action,gaze)
 	else:
@@ -597,40 +628,41 @@ func interact(action: String, aim: Vector2):
 		mission.act(multiplayer.get_remote_sender_id(),action,aim)
 
 # Own shot. The host settles it at once, a client reports what it has seen.
-func fire(lethal: bool, eye: Vector3, beam: Vector3, claim: int):
+func fire(with: int, eye: Vector3, beam: Vector3, claim: int):
 	if mode=="join":
-		trigger.rpc_id(1,lethal,eye,beam,claim)
+		trigger.rpc_id(1,with,eye,beam,claim)
 	else:
-		mission.combat.shoot(mission,1,lethal,eye,beam,claim)
+		mission.combat.shoot(mission,1,with,eye,beam,claim)
 
 # Weapons have a channel of their own and never wait for mission updates.
 @rpc("any_peer","call_remote","reliable",2)
-func trigger(lethal: bool, eye: Vector3, beam: Vector3, claim: int):
-	if mode=="host" and eye.is_finite() and beam.is_finite() and beam.length_squared()>0.5:
-		mission.combat.answer(mission,multiplayer.get_remote_sender_id(),lethal,eye,beam.normalized(),claim)
+func trigger(with: int, eye: Vector3, beam: Vector3, claim: int):
+	if mode=="host" and with>=0 and with<=Combat.BLADE and eye.is_finite() and beam.is_finite() and beam.length_squared()>0.5:
+		mission.combat.answer(mission,multiplayer.get_remote_sender_id(),with,eye,beam.normalized(),claim)
 
 # Result of an accepted shot, from the host to everyone. The shooter has
 # already seen the flight of the bullet and only needs the confirmation.
-func report_shot(id: int, lethal: bool, hit: Dictionary):
+func report_shot(id: int, with: int, hit: Dictionary):
 	var target := Vector3i(Combat.KINDS.find(hit.kind),hit.index,int(hit.head)+2*int(hit.out)+4*hit.stuff)
-	shot_seen(id,lethal,hit.point,hit.normal,target)
+	shot_seen(id,with,hit.point,hit.normal,target)
 	if mode!="host":
 		return
 	for peer in multiplayer.get_peers():
 		if peer==id:
-			shot_scored.rpc_id(peer,id,lethal,hit.point,hit.normal,target)
+			shot_scored.rpc_id(peer,id,with,hit.point,hit.normal,target)
 		else:
-			shot_seen.rpc_id(peer,id,lethal,hit.point,hit.normal,target)
+			shot_seen.rpc_id(peer,id,with,hit.point,hit.normal,target)
 
 @rpc("authority","call_remote","reliable",2)
-func shot_scored(id: int, lethal: bool, point: Vector3, normal: Vector3, target: Vector3i):
-	shot_seen(id,lethal,point,normal,target)
+func shot_scored(id: int, with: int, point: Vector3, normal: Vector3, target: Vector3i):
+	shot_seen(id,with,point,normal,target)
 
 @rpc("authority","call_remote","unreliable",2)
-func shot_seen(id: int, lethal: bool, point: Vector3, normal: Vector3, target: Vector3i):
+func shot_seen(id: int, with: int, point: Vector3, normal: Vector3, target: Vector3i):
 	if not runners.has(id) or mission==null or mission.training:
 		return
 	var kind: String = Combat.KINDS[target.x]
+	var lethal := with!=Combat.PULSE
 	var out := target.z&2!=0
 	if kind=="guard":
 		if target.y==mission.response.CHIEF:
@@ -645,13 +677,23 @@ func shot_seen(id: int, lethal: bool, point: Vector3, normal: Vector3, target: V
 		return
 	var r: Dictionary = runners[id]
 	r.figure.recoil = 1.0
-	var from: Vector3 = r.figure.muzzle() if r.figure.gun.visible else r.body.position+Size.UP*1.2
+	var from: Vector3 = r.figure.muzzle() if r.figure.gun.visible else part(id,1.2,1.2)
 	var hit := {kind=kind,point=point,normal=normal,body=null,stuff=target.z>>2}
 	if kind=="wall" and lethal:
 		hit.body = holder(point,normal)
-	if lethal and r.figure.gun.visible:
+	if with==Combat.BLADE:
+		r.figure.stab()
+		sound.at("blade",from,-14)
+		if kind!="":
+			effects.prick(point,normal,kind,hit.stuff)
+		return
+	if with==Combat.LIVE and r.figure.gun.visible:
 		effects.casing(r.figure.gun.global_basis.orthonormalized(),r.figure.port(),r.now.y)
-	effects.shot(from,hit,lethal)
+	effects.shot(from,hit,lethal,effects.LEAD if with==Combat.BALL else effects.HOT)
+	if with==Combat.BALL:
+		effects.exhale(from,from.direction_to(point))
+		sound.at("balestrina",from,-14)
+		return
 	effects.flash(from,lethal)
 	sound.at("shot" if lethal else "pulse",from,2 if lethal else -4)
 
@@ -693,7 +735,7 @@ func wounded(id: int, from: Vector3):
 # through the eye.
 func struck(id: int, from: Vector3) -> Dictionary:
 	var own := id==multiplayer.get_unique_id() and not view.outside
-	var to: Vector3 = runners[id].body.position+Size.UP*(0.8 if runners[id].low else 1.2)
+	var to := part(id,1.2,0.8)
 	if own:
 		to = cam.position.move_toward(from,1.3)+cam.global_basis*Vector3(randf_range(-0.3,0.3),-0.2,0)
 	return {kind="" if own else "guard",point=to,normal=to.direction_to(from),body=null}
@@ -781,6 +823,7 @@ func _process(dt: float):
 	if not mode.is_empty() and not (ui.panel.visible and mode=="solo"):
 		if connected and not mission.training:
 			mission.veyrath.sway(dt)
+			mission.feast.sway(dt)
 		follow(dt)
 	if mission:
 		# The mood belongs to the place of the runner, the camera may be next door.
@@ -790,13 +833,28 @@ func _process(dt: float):
 		mission.glance(at,-cam.global_basis.z,dt)
 	ui.count()
 
-func can_use(pos: Vector3, aim: Vector2) -> bool:
+# How much larger than ordinary people a runner is. Bastion is a troll.
+func stature(id: int) -> float:
+	if mission.training or not mission.state.people.has(id):
+		return 1.0
+	return Size.TROLL if mission.state.people[id].get("role",0)==Figure.GIANT else 1.0
+
+# A place on the body, on every computer the same. Both heights are those of
+# ordinary people, on their feet and ducked. The eyes are at 1.65 and 1.0.
+func part(id: int, standing: float, ducked: float) -> Vector3:
+	var big := stature(id)
+	return runners[id].body.position+Size.UP*(ducked*minf(big,Size.STOOP) if runners[id].low else standing*big)
+
+func eyes(id: int) -> Vector3:
+	return part(id,1.65,1.0)
+
+func can_use(pos: Vector3, aim: Vector2, big := 1.0) -> bool:
 	# Aim at the portal or reader, even when the leaf is hidden inside its pocket.
 	var ray := Vector3.FORWARD.rotated(Vector3.RIGHT,aim.y).rotated(Vector3.UP,aim.x)
 	if absf(ray.z)<0.01:
 		return false
 	var reach := -pos.z/ray.z
-	var hit := pos+Vector3.UP*EYE+ray*reach
+	var hit := pos+Vector3.UP*EYE*big+ray*reach
 	return reach>=0 and reach<=2.4 and absf(hit.x)<=stage.half+0.32 and hit.y>0 and hit.y<2.36
 
 func use_door():
@@ -817,7 +875,7 @@ func operate(id: int, open: bool, aim: Vector2):
 		var p = mission.state.people[id]
 		if p.down>0 or p.transit>0 or p.changing>0 or mission.gear.busy(p):
 			return
-	if not can_use(runners[id].body.position,aim):
+	if not can_use(runners[id].body.position,aim,stature(id)):
 		return
 	if not open and occupied():
 		obstruction(id)
@@ -1038,6 +1096,10 @@ func chase(r: Dictionary):
 		r.body.position = r.body.position.lerp(goal,1.0/r.left)
 		r.left -= 1
 
+# Around a chair of the long table people walk, though nobody steers them.
+func strolls(id: int) -> bool:
+	return not mission.training and mission.feast.strolls(id)
+
 # Climbs, falls and first aid move a runner along a fixed path. Passengers
 # of a lift stay on their own feet.
 func scripted(id: int, r: Dictionary, dt: float) -> bool:
@@ -1060,12 +1122,19 @@ func walk(id: int, r: Dictionary, pace: float, dt: float):
 		body.velocity = Vector3.ZERO
 		Motion.rest(r)
 	Motion.listen(r)
+	# Through the hole in the tailor's wall there is only one way to move.
+	var tight := Vinsalt.tight(body.position)
+	if tight==2:
+		r.low = true
+	if tight>0 and r.low:
+		pace *= Vinsalt.SLOWLY
 	# A capsule keeps its height with fewer digits, so leave some air here.
-	if not r.low and r.over.is_empty() and body.get_child(0).shape.height<TALL-0.01 and not hurdle.headroom(body):
+	var high := TALL*stature(id)
+	if not r.low and r.over.is_empty() and body.get_child(0).shape.height<high-0.01 and not hurdle.headroom(body,high):
 		# Nobody stands up into a shelf or a beam.
 		r.low = true
 	var off := Motion.slip(r)
-	var force := spring(id,r,pace) if off==Vector3.ZERO else 0.0
+	var force := spring(id,r,pace) if off==Vector3.ZERO and tight<2 else 0.0
 	if force>0 and r.over.is_empty() and r.car=="" and (r.up or (r.press>0 and r.edge>0)):
 		r.over = hurdle.find(r,force<Motion.LEAP)
 		if not r.over.is_empty():
@@ -1114,6 +1183,10 @@ func walk(id: int, r: Dictionary, pace: float, dt: float):
 		body.velocity.y = minf(0,body.velocity.y)
 	Motion.touch(r,before.y-body.position.y,wet)
 	settle(id,r)
+
+# On all fours, in front of the crawlway on 66 or inside of it.
+static func crawling(r: Dictionary) -> bool:
+	return r.low and Vinsalt.tight(r.body.position)>0
 
 # Speed of a jump, or 0 where nobody can jump.
 func spring(id: int, r: Dictionary, pace: float) -> float:
@@ -1235,6 +1308,8 @@ func _physics_process(dt: float):
 	if not mission.training:
 		mission.hoist.carry(mission,dt,mode!="join")
 		mission.hoist.settle()
+		mission.feast.carry(mission,dt,mode!="join")
+		mission.feast.settle()
 		mission.veyrath.carry(dt,mode!="join")
 		mission.veyrath.settle()
 	for id in runners:
@@ -1245,13 +1320,14 @@ func _physics_process(dt: float):
 			r.was = r.now
 			r.body.reset_physics_interpolation()
 		var capsule: CollisionShape3D = r.body.get_child(0)
-		var height := DUCKED if r.low or r.vault else TALL
+		var big := stature(id)
+		var height := Vinsalt.LOW if crawling(r) else (DUCKED*(minf(big,Size.STOOP) if r.low else 1.0) if r.low or r.vault else TALL*big)
 		if capsule.shape.height!=height:
 			capsule.shape.height = height
 			capsule.position.y = height/2
 		# The view takes care of the own figure.
 		if r!=me:
-			var way: Vector3 = (r.now-r.was-r.drift)*60 if r.free else Vector3.ZERO
+			var way: Vector3 = (r.now-r.was-r.drift)*60 if r.free or strolls(id) else Vector3.ZERO
 			Posture.apply(self,id,r,r.body.rotation.y,dt)
 			r.figure.pose(dt,way.rotated(Vector3.UP,-r.body.rotation.y),r.low,r.aim.y,r.armed,Motion.sprinting(r),r.slide)
 	sound.update(self)

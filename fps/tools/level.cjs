@@ -62,7 +62,7 @@ const data = {
     ramp:local(room(garage,'Rampe')),vip:local(room(garage,'VIP-|Lobby-|aufzug'))},
   annex:{
     staff:local(room(gala,'Umkleide')), security:local(room(gala,'Sicherheitsraum')),
-    kitchen:local(room(gala,'Küche')), material:local(room(gala,'Materiallager')),
+    kitchen:local(room(gala,'Küche')), material:local(room(gala,'Materiallager')), shaft:[-3.75,-4,3.25,2.5],
     lockers:local(room(garage,'Umkleide')), office:local(room(garage,'Sicherheits-|büro Garage')),
     depot:local(room(garage,'Lieferdrohnen-Depot')), lounge:local(room(garage,'Fahrer-|Lounge')),
     boxes:local(room(garage,'Kisten-|lager')), refuse:local(room(garage,'Müll-|raum'))
@@ -148,7 +148,9 @@ data.annex.security = [-2.75,4,6.5,3];
 data.table[1] = 1.65;
 data.hall[2] = 2.6;
 data.bay = [-2.75,-2.1,6.5,0.6];
-data.annex.material[3] = 5.9;
+// The store ends at the corridor to the goods lift. What the plan shows as its
+// western half is that corridor and the locked room of the ladder shaft.
+data.annex.material = [-0.5,-8,4.25,5.9];
 data.passage = [3.55,-1.9,0.4,1.7];
 // The dumbwaiter hides behind the west wall of the pantry and the south wall of
 // the kitchen. Its hatches lie flush in both, see cargo.gd.

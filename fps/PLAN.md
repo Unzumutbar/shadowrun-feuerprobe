@@ -1,6 +1,6 @@
 # Plan: Look, Third Person, HUD, Drohnen und Veyrath
 
-Stand 29.12.2026, **alle 17 Etappen sind gebaut**, ebenso alle Markierungen bis Nummer 48. Zuletzt kamen Wände und Türen im Personalflur und auf 112, und alle Gespräche lassen sich jetzt auch mit der Maus führen. Die Gespräche stehen bei Etappe 17, die Markierungen als sechste Runde bei Etappe 9. Die von außen verspiegelten Fenster sind auf deinen Wunsch wieder entfernt. Was noch fehlt, könnt nur ihr prüfen: der Spieltest zum Balancing, die Mischung mit Kopfhörern, die erste Steam-Runde mit deinem Bruder und der Test auf vier PCs, mit dem M6 beginnt. Eine Liste dafür steht am Ende von Etappe 16. Die Wünsche, die während Etappe 6 dazukamen, sind seit dem Start von Etappe 7 in die Reihenfolge eingeplant. Mit Etappe 9 kamen Springen, das echte Treppenhaus und das Balancing dazu, nach Etappe 14 die Runden über Steam.
+Stand 30.12.2026, **alle 17 Etappen und dein Easter Egg sind gebaut**, ebenso alle Markierungen bis Nummer 59. Zuletzt kamen deine elf neuen Markierungen, darunter die Eingangshalle mit Glasdach, zwei Sicherheitskarten und die Skycabs der Gäste. Sie stehen als siebte Runde bei Etappe 9. Bastion ist jetzt ein Troll in voller Größe, siehe Etappe 6. Hinter der Tür auf 66 liegt Nonicas Schneiderei, beschrieben im Abschnitt „Easter Egg“. Alle Gespräche lassen sich auch mit der Maus führen, das steht bei Etappe 17. Die von außen verspiegelten Fenster sind auf deinen Wunsch wieder entfernt. Was noch fehlt, könnt nur ihr prüfen: der Spieltest zum Balancing, die Mischung mit Kopfhörern, die erste Steam-Runde mit deinem Bruder und der Test auf vier PCs, mit dem M6 beginnt. Eine Liste dafür steht am Ende von Etappe 16. Die Wünsche, die während Etappe 6 dazukamen, sind seit dem Start von Etappe 7 in die Reihenfolge eingeplant. Mit Etappe 9 kamen Springen, das echte Treppenhaus und das Balancing dazu, nach Etappe 14 die Runden über Steam.
 
 ## Deine Wünsche und wo sie landen
 
@@ -26,6 +26,7 @@ Stand 29.12.2026, **alle 17 Etappen sind gebaut**, ebenso alle Markierungen bis 
 | Veyrath erscheint je nach Fluchtweg | 11 |
 | Springen | 12 |
 | Treppenhaus über alle Etagen, mit Abkürzung, angedeuteten Türen und einem Easter Egg | 13 |
+| Easter Egg auf 66: Nonicas Schneiderei in Vinsalt mit Kostümen zum Anziehen, Schätzen, Rotzfratz’ Höhle und Hinterhof | Easter Egg |
 | Betäubungsimpuls ist zu stark, Balancing | 14 |
 | Multiplayer über Steam mit dem Trick über „Spacewar“ | 15 |
 | Kade greift bei Alarm ein | Markierung 29, steht bei Etappe 9 |
@@ -36,6 +37,9 @@ Stand 29.12.2026, **alle 17 Etappen sind gebaut**, ebenso alle Markierungen bis 
 | Alle Stopps der Seilwinde auf einen Blick, mit Maus und Tastatur wählbar | 13, nachgerüstet am 29.12.2026 |
 | Alle Gespräche und Auswahllisten zusätzlich mit der Maus bedienbar | 17, nachgerüstet am 29.12.2026 |
 | Hochsicherheit auf 110 und Penthouse ab 111 im Treppenhaus erkennbar | Markierung 41, steht bei Etappe 9 |
+| Prachtvoller Eingang im Erdgeschoss mit Blick die Fassade hinauf | Markierung 59, steht bei Etappe 9 |
+| Sicherheitskarten, Einbruchswerkzeug und Kleidung zum Mitnehmen | Markierungen 54 und 56, stehen bei Etappe 9 |
+| Bastion in Trollgröße | 6, nachgerüstet am 30.12.2026 |
 
 ## Was schon geprüft ist
 
@@ -69,7 +73,7 @@ Die Schulterkamera zeigt mehr vom Raum und dazu die eigene Figur. An denselben z
 
 1. **Stil, entschieden am 28.12.2026:** Mit dem Start von Etappe 1 gilt der gezeichnete Neon-Look wie in den Porträts. Ein realistischer Look bräuchte fremde Modelle und Texturen und deutlich mehr Grafikleistung.
 2. **Kade, entschieden am 28.12.2026:** Es gibt ihn als Mensch und als Troll, und jeder Run wählt zufällig eine der beiden Varianten. Der Mensch ist deutlich bulliger als im ersten Entwurf. Beide Entwürfe sind abgenommen, das Bild dazu ist `fps/tools/entwurf/kade_varianten.webp`.
-3. **Easter Egg, Etage entschieden am 29.12.2026:** Es ist die 66. Der Raum ist gebaut und leer, **sein Inhalt ist noch offen**.
+3. **Easter Egg, entschieden am 29. und 30.12.2026:** Es liegt auf Etage 66 und wird die Schneiderei deiner DSA-Heldin Nonica Brigonetti in Vinsalt. Diese Räume sehen mit Absicht nicht nach Cyberpunk aus. Gebaut sind sie seit dem 30.12.2026.
 4. **Anzeige, entschieden am 29.12.2026:** Du willst alle neun Vorschläge aus Etappe 17.
 5. **Leerer Raum auf 112, entschieden am 29.12.2026:** eine Kombination aus Klimazentrale und Versteck der Crew.
 6. **Verspiegelte Außenfenster, entschieden am 29.12.2026:** Nein. Sie waren gebaut, haben dir aber nicht gefallen. Die Fenster bleiben von beiden Seiten klar.
@@ -95,10 +99,11 @@ Die Schulterkamera zeigt mehr vom Raum und dazu die eigene Figur. An denselben z
 | 15 | Multiplayer über Steam | Runden übers Internet mit Freundesliste, Einladung oder Code | – | **gebaut**, der Test zwischen zwei Konten steht aus |
 | 16 | Abschluss | Anzeige und Lautstärken aufgeräumt, fertiges Gesamtpaket | alle | **gebaut**, eure Prüfungen stehen aus |
 | 17 | Ruhigere Anzeige und Klimazentrale | Anzeige als AR-Linse, Nebel und Kaltluft vom Pult auf 112, ein Fund der Crew pro Run, Rauch aus zerschossenen Feuerlöschern | – | **gebaut**, dein Eindruck steht aus |
+| Easter Egg | Nonicas Schneiderei auf 66 | sechs Kostüme zum Anziehen, Balestrina und Rapier, Nonicas Schätze, Rotzfratz’ Höhle und ein Hof unter Sternen | 13 | **gebaut**, dein Eindruck steht aus |
 
 **Warum so:** Die Größe muss vor den Möbeln feststehen, sonst baue ich sie zweimal. Glas und Einrichtung müssen stehen, bevor sie zerbrechen können. Der Klang kommt danach, damit Scherben und Explosion gleich mitklingen. Springen kommt vor dem Treppenhaus, weil Geländer und Schacht dafür passen müssen. Das Balancing steht fast am Ende, denn jede neue Fähigkeit verschiebt das Gleichgewicht.
 
-Der Aufwand ist meine reine Arbeitszeit: Etappe 1 brauchte knapp eine Stunde, Etappe 2 gut eine, Etappe 3 eine Dreiviertelstunde, Etappe 4 knapp eine Stunde, Etappe 5 anderthalb, Etappe 6 gut anderthalb, Etappe 7 gut eine halbe, Etappe 8 samt Pool rund zwei, Etappe 9 samt Markierungen eine, Etappe 10 rund anderthalb, Etappe 11 samt Markierungen knapp zwei, Etappe 12 eine gute, Etappe 13 eineinviertel, Etappe 14 und Etappe 15 je gut eine, Etappe 16 rund eine, Etappe 17 knapp anderthalb. Geschätzt waren für die ersten vierzehn 14 bis 22 Stunden, gebraucht habe ich dafür rund siebzehn.
+Der Aufwand ist meine reine Arbeitszeit: Etappe 1 brauchte knapp eine Stunde, Etappe 2 gut eine, Etappe 3 eine Dreiviertelstunde, Etappe 4 knapp eine Stunde, Etappe 5 anderthalb, Etappe 6 gut anderthalb, Etappe 7 gut eine halbe, Etappe 8 samt Pool rund zwei, Etappe 9 samt Markierungen eine, Etappe 10 rund anderthalb, Etappe 11 samt Markierungen knapp zwei, Etappe 12 eine gute, Etappe 13 eineinviertel, Etappe 14 und Etappe 15 je gut eine, Etappe 16 rund eine, Etappe 17 knapp anderthalb, das Easter Egg gut vier. Geschätzt waren für die ersten vierzehn 14 bis 22 Stunden, gebraucht habe ich dafür rund siebzehn.
 
 Jede Etappe endet gleich: automatische Tests bestanden, Bilder zur Ansicht, neue EXE, README ergänzt. Dann spielst du sie an, bevor die nächste beginnt. Beim Bauen laufen nur die Tests, die zur Änderung gehören, die ganze Reihe einmal am Ende.
 
@@ -253,7 +258,8 @@ Das Wegnetz entsteht beim ersten Start einer Runde in rund 0,25 s, ein Weg koste
 - **Zufällige Wahl:** Der Host wählt beim Start jedes Runs eine der beiden Varianten, die Chance ist gleich groß. Alle Spieler sehen dieselbe, auch wer später dazukommt. Mit `Feuerprobe.exe -- kade=troll` oder `kade=mensch` legt der Host sie fest.
 - **Gleiche Regeln:** Sichtweite, Nachweise, Keycard und Taschendiebstahl unterscheiden sich nicht, so wie im Abenteuer. Der Troll geht im Personalflur mittig und hält am Ausgabefenster und am Kabinettlift etwas früher an. Eine Gästegruppe steht jetzt gut einen halben Meter weiter östlich, sie war beiden im Weg. Jede Variante spricht eigene Sätze aus dem Leitfaden.
 - **Leben in den Figuren:** Alle blinzeln und sehen den an, der vor ihnen steht. Venn hebt das Glas. Kade zuckt kurz mit Händen und Schultern, greift als Mensch ans Ohr und nippt als Troll am Sekt. Trägt er die Keycard, hängt sie sichtbar an seinem Gürtel.
-- **Runner:** neun Modelle, eins je Vorlage und eins für die freie Wahl. Kessel ist als Zwerg deutlich kleiner, Bastion als Troll größer. Augenhöhe, Tempo und Trefferfläche bleiben für alle gleich. Eine Verkleidung färbt weiterhin nur die Kleidung um.
+- **Runner:** neun Modelle, eins je Vorlage und eins für die freie Wahl. Kessel ist als Zwerg deutlich kleiner, sieht und trifft sich aber wie die anderen. Eine Verkleidung färbt weiterhin nur die Kleidung um.
+- **Bastion (nachgerüstet am 30.12.2026):** 2,50 m groß wie Kade als Troll, vorher war er nur ein wenig größer als der Rest. Jetzt stimmt alles dazu: Blick von weiter oben, längere Arme beim Benutzen und Versorgen, längere Schritte und eine größere Trefferfläche. Tempo und Gesundheit bleiben gleich. Geduckt misst er kaum mehr als die anderen, damit er unter Lichtschranken und durch enge Stellen passt. Über Möbel klettert er nur, wo er danach auch stehen kann.
 - **Alle anderen:** Eingreifteam, Bürowache, Empfang, Personal an den Garderoben und die Besucher auf 112. Die 80 Gäste verteilen sich auf zehn Körperformen, darunter Orks, Trolle, Elfen und Zwerge.
 
 **Beim Bauen geändert:**
@@ -513,7 +519,40 @@ Vorher und nachher zeigt `fps/build/vergleich/hinweise-33-43.webp`.
 
 Beide Türen öffnen sich von selbst. Von der Lounge zur Klimazentrale geht es jetzt durch die Pantry neben der Bar oder durch die Lobby des Skycabs.
 
-Vorher und nachher zeigt `fps/build/vergleich/hinweise-44-48.webp`. Bilder und Notizen aller Runden liegen in `fps/build/markierungen-erledigt`, im Spiel steht keine Markierung mehr. Neue zählen ab 49 weiter.
+Vorher und nachher zeigt `fps/build/vergleich/hinweise-44-48.webp`.
+
+**Siebte Runde: Markierungen 49 bis 59 (umgesetzt am 30.12.2026)**
+
+| Nr. | Ort | Änderung |
+|---|---|---|
+| 49 | Sky-Terrasse 112 | Die Tür zum Skycab ist weg, dort steht jetzt eine durchgehende Glasfront. Von der Terrasse geht es durch die Lounge. |
+| 50 | Skycab 112 | Alle drei bis sechs Minuten landet Skycab 12 auf dem Dach. Drei Gäste steigen aus und gehen in die Lounge, drei andere fliegen ab. Die Tafel in der Lobby zählt bis zur nächsten Ankunft. |
+| 51 | Pantry 112 | Der Kühlschrank ist weg. |
+| 52 | Personalflur 111 | Der Durchgang zur Fracht ist zugemauert. |
+| 53 | Materiallager 111 | Eine Wand trennt das Lager vom Raum mit dem Leiterschacht. |
+| 54 | Materiallager 111 | Vor dem Leiterschacht steht eine zweiflügelige Sicherheitstür mit Kartenleser, siehe unten. |
+| 55 | Deckenschacht 111 | Er führt wahlweise ins Eventbüro oder bis zum anderen Einstieg, also zwischen Umkleide und Materiallager. |
+| 56 | Umkleiden, Speiseaufzug | Ein Kleidungsset lässt sich mitnehmen, verschicken und mit **U** unterwegs anziehen. Jeder trägt höchstens eines. |
+| 57 | Salon Nord 111 | Die Öffnung hat einen Sturz und einen Rahmen aus Messing. |
+| 58 | Poolbar 112 | Die Fliesenwand des Beckens endet vor der Bar. |
+| 59 | Lobby im EG | Eine neue Eingangshalle, 18 × 8,6 m groß und bis zu 9 m hoch. |
+
+**Sicherheitstür und Karten (Nummer 54):** Die Tür öffnet sich mit einer der beiden Karten, mit Einbruchswerkzeug, Cyberdeck oder Sprengladung. Wer von 110 heraufkommt, braucht nichts davon. Einmal offen, bleibt sie offen.
+
+| | Technikkarte | Direktionskarte |
+|---|---|---|
+| Wo | Halter „Ausweise“ im Sicherheitsraum auf 111 | an Kades Gürtel, von hinten zu nehmen, solange er abgelenkt oder betäubt ist |
+| Öffnet | Leiterschacht und Sensorzentrale | Leiterschacht, Arbeitszimmer und Suite, dort ohne Alert-Punkt |
+
+Das Einbruchswerkzeug ist das zwölfte Ausrüstungsteil. Es braucht acht Sekunden, zu zweit vier, und erhöht den Alert nicht. Stille bringt es mit, dafür kein Medkit mehr. Dauer und Fundorte sind Vorschläge von mir. Eine dritte Karte oder ein anderer Fundort sind schnell ergänzt.
+
+**Eingangshalle (Nummer 59):** Durch ein gewölbtes Glasdach schaut ihr die beleuchtete Fassade hinauf bis in die Wolken. Dazu kommen Marmor, Messing und Kronleuchter, eine Drehtür zur Straße mit Vordach, Limousine und Verkehr, ein Empfang mit Personal, Sofas und im Boden eine Windrose. Der Glasaufzug steht im Norden, seine Türen und Fahrzeiten sind unverändert. Der Versorgungsgang endet hinter einer Tür für das Personal.
+
+**Folgen für die Wege:** Frachtaufzug, Personaltreppe und Leiterschacht erreicht ihr auf 111 nur noch durch das Materiallager oder die Küche. Bei Alarm und nach eurer eigenen Buchung landen keine Skycabs für Gäste mehr. Eines, das gerade anfliegt, dreht über dem Landekreis ab.
+
+**Geprüft:** Alle 153 Rollen bestehen, neun davon sind neu. Neun waren im ersten Durchgang durchgefallen. Sechs kannten die neuen Räume, Listen und Bastions Größe noch nicht. Eine zum Privatflügel fiel nur einmal durch und bestand danach 15-mal, die Ursache kenne ich nicht. Zwei zeigten denselben echten Fehler, der behoben ist: Euer Skycab und eines für Gäste konnten aufeinander warten, wenn ihr schon im Landekreis standet. Die Grafikkosten sind wie gewünscht nicht gemessen.
+
+Vorher und nachher zeigt `fps/build/vergleich/hinweise-49-59.webp`. Bilder und Notizen aller Runden liegen in `fps/build/markierungen-erledigt`, im Spiel steht keine Markierung mehr. Neue zählen ab 60 weiter.
 
 Der Garten kostet bei 1280 × 720 auf der RTX 4080 in der Stufe Hoch bis zu 0,4 ms pro Bild. Auf der Prozessorgrafik des Ryzen 7 7700X sind es in der Stufe Sparsam 4 bis 6 ms, dort läuft er mit rund 50 Bildern pro Sekunde.
 
@@ -681,7 +720,7 @@ Die Grafikkosten haben sich an sechs vollen Orten nicht verändert: 1,4 bis 2,3 
 
 - **Länge:** alle 122 Stockwerke vom Dach bis P2 in einem Schacht, ohne Nahtstelle. In der Mitte ist er offen, ihr seht bis nach unten.
 - **Türen:** Jede Etage hat eine. Sechs gehören wie bisher zum Spiel. Die übrigen tragen Nummer und Mieter, von der Klinik im 91. bis zum Tanzkeller im 25. Durch den Spalt fällt Licht, dahinter ist etwas zu hören. **E** drückt die Klinke, 116 bleiben zu und antworten mit einem Satz.
-- **Easter Egg:** Die Tür auf **Etage 66** gibt nach. Dahinter liegt ein leerer, beleuchteter Raum von 12 mal 9 m. Was hineinkommt, entscheidest du.
+- **Easter Egg:** Die Tür auf **Etage 66** gibt nach. Dahinter lag zuerst ein leerer, beleuchteter Raum, inzwischen ist es Nonicas Schneiderei, siehe „Easter Egg“.
 - **Seilwinde:** Vier Seile hängen im Treppenauge, für jeden Runner eines. Am Geländer öffnet **E** eine Liste mit allen Stopps, ein Klick oder eine Ziffer genügt. Unterwegs hält **E** auf der nächsten Etage, **S** bremst.
 - **Erdgeschoss:** Ein Versorgungsgang von 32 m verbindet Treppenhaus und Lobby. Seine Tür liegt in der Nordwand neben dem Glasaufzug. Wo früher die Treppe war, hängt jetzt eine Tafel mit allen Mietern.
 - **Verfolger:** Das Eingreifteam läuft jede Stufe selbst. Es braucht 2,4 Sekunden je Stockwerk, so lange wie ihr im Gehen.
@@ -941,6 +980,131 @@ Von außen spiegelten die Fenster die Stadt, von innen blieben sie klar. Das hat
 | Automatische Tests | Vor dem Rückbau bestanden alle 131 Rollen. Danach habe ich nur die betroffenen wiederholt, sie bestehen: `house`, `art`, `wreck`, `look` und `hud`. Die Rolle `front` gibt es nicht mehr, Gondelkran und Treppenhauszonen prüft jetzt `house`. Es sind also wieder 130. |
 | Fertiges Paket | `Feuerprobe.zip` mit 89 MB, startet entpackt auf beiden Grafikeinheiten. Für Runden zu mehreren brauchen alle diese neue Fassung. |
 
+## Easter Egg · Nonicas Schneiderei auf Etage 66 (gebaut am 30.12.2026, dein Eindruck steht aus)
+
+Dein Easter Egg ist eine Hommage an deine DSA-Heldin **Nonica Brigonetti**, die jetzt im Ruhestand ist. Hinter der Tür auf 66 liegt kein Stück Seattle, sondern ihre Schneiderei in Vinsalt: Holz, Putz, Samt und Kerzenlicht, angelehnt an die italienische und französische Renaissance. Kein Neon, keine Bildschirme, keine AR-Schilder. Der gezeichnete Strich bleibt, damit es zum Spiel gehört. Grundlage waren deine 20 Vorlagen in `fps/easteregg`.
+
+### Räume
+
+| Raum | Größe | Was ihr dort findet |
+|---|---|---|
+| Verkaufsraum | 8,0 × 6,4 m | Hier landet ihr vom Treppenhaus aus: Tresen mit Elle, Waage und Musterbuch, Regale voller Stoffballen, Schaupuppen, Podest mit Spiegel, Butzenscheiben, Kerzenleuchter. Schon von der Tür aus seht ihr durch den Raum bis in den Hof. |
+| Werkraum | 8,0 × 6,7 m | Durch einen offenen Türrahmen. Zuschneidetisch mit Scheren, Kreide und Schnittmustern, Webstuhl, Spinnrad, Nähplatz am Fenster, Garnrollen, Stickrahmen, Bügelofen, Hutformen. An der Nordwand stehen die Puppen mit den Kleidern von **Alrik** und **Valjeri**, daneben hängen ihre Porträts, dazwischen ein großer Spiegel. |
+| Nonicas Privatzimmer | 8,0 × 6,4 m | Die Treppe hinauf und durch eine Holztür, direkt unter dem Dach. Drei Kleiderständer, Vitrine, Kamin, Bett und ein Fenster zum Hof. Für die Abenteurerin Karten, Seil, Laterne und Reisetruhe, für die Hexe Besen, Kessel und Kräuter, für die Hochstaplerin Schminktisch, Perücken, Siegel und falsche Papiere. |
+| Kriechgang | knapp 4 m lang, 0,7 m hoch | In einer Nische hinter einem Wandbehang. Nur kleine, schmutzige Fußspuren auf den Dielen verraten ihn. Hinein geht es nur auf allen vieren, eine Biegung verdeckt das Ende. |
+| Rotzfratz’ Höhle | rund 6 × 4 m | Wild und ursprünglich: Lehm, Wurzeln, Felle, Knochen, Feuerstelle, Handabdrücke und Jagdszenen an den Wänden, Pilze, Trommel, Totem. Dazwischen glänzender Kleinkram, der in der Schneiderei gewiss längst vermisst wird. |
+| Hinterhof | 13,5 × 13,0 m | Nach deinem Bild „Das letzte Fest“: lange, gedeckte Tafel mit 14 Plätzen und brennenden Kerzen, Weinlaube, Brunnen, Zitronenbaum, Kletterrosen, Bank, erleuchtete Fenster und dahinter die Türme von Vinsalt. Sternenhimmel, kein Regen. |
+
+### Kostüme
+
+| Kostüm | Wo | Daran erkennt man es | Auf dem Kopf |
+|---|---|---|---|
+| Alrik | Werkraum | blauschwarzer Brokat, halber Umhang mit weißem Phönix, rote Herzen in Dornenranken, auf dem Rücken ein A aus gekreuzten Säbeln | – |
+| Valjeri | Werkraum | weinrotes Kleid mit Goldstickerei, schwarze Spitzenärmel, langer Umhang mit dreiköpfigem goldenem Drachen | – |
+| Nonica, Abenteurerin | Privatzimmer | geschnürtes Leder, grünes Hemd, Schulterplatten, Gürteltaschen | brauner Fedora |
+| Nonica, Hexe | Privatzimmer | geflicktes Leder, Mantel aus Federn und Fell, zerrissene violette Röcke | Stirnreif mit drei Hörnern |
+| Nonica, „La Fenice Stellare“ | Privatzimmer | mitternachtsblaues Kleid mit goldenen Federn, Kapuzenumhang | weißgoldene Halbmaske mit Flügeln |
+| Rotzfratz | Höhle | Fellumhang, Ketten aus Holz und Zähnen, geflicktes Leder | bemalter Wildschweinschädel |
+
+- **Anziehen:** **E** vor der Puppe, dann zwei Sekunden stillhalten wie an der Garderobe. Danach ist die Puppe leer. Zurückhängen geht genauso, dann tragt ihr wieder eure eigene Kleidung.
+- **Für jeden Runner:** Jeder behält seinen eigenen Kopf, das Kostüm passt sich der Statur an, auch bei Kessel und Bastion. Haare, die aus Hut oder Schädel ragen würden, verschwinden darunter.
+- **Für alle sichtbar:** auf den Bildschirmen der anderen, in der Schulterkamera, im Spiegel und beim Blick nach unten am eigenen Körper.
+- **Stoff:** Röcke und Umhänge haben eigene Gelenke. Sie geben den Beinen nach und schwingen nach. Drache, Phönix, Säbel und Ranken liegen als feine Zeichnung auf dem Stoff.
+- **Jedes nur einmal:** Sechs Kostüme reichen für vier Runner.
+- **Auf der Gala** geltet ihr damit als extravagante Gäste, mit denselben Regeln wie in der Gästekleidung: Fragt Kade nach, braucht ihr Dr. Venns Freigabe. Eine Verkleidung als Service oder Technik legt ihr dafür ab. Hat er ein Kostüm gemeldet, hilft ein anderes. Einige Gäste lassen eine Bemerkung dazu fallen.
+
+### Schätze und Erinnerungen
+
+An jedem Stück hängt ein kleiner Zettel in Nonicas Handschrift. **E** zeigt ihn groß, als Papier und nicht als AR-Tafel. Die Zettel der beiden Waffen lest ihr beim Ausleihen. Alle Sätze sind Entwürfe von mir, ändere sie, wie du magst. Sie stehen in `relics.gd` unter `PIECES`.
+
+| Stück | Wo | Zettel (Entwurf) |
+|---|---|---|
+| Nonicas Steckbrief | neben dem Kamin | „Hundert Dukaten. Ich war beleidigt. Inzwischen ist er erloschen und hängt hier ganz gut.“ |
+| Falscher Steckbrief von Belzora | gleich daneben | „Kein Wort davon ist wahr. Belzora ist trotzdem stolz darauf.“ |
+| Porträt ihrer Eule Velora | über dem Bett | „Velora. Hat alles gesehen und nichts verraten.“ |
+| Schild „Helden verboten“ | am Treppenabsatz neben der Holztür | „Aus Jasbidari. Das Dorf hatte genug von Glücksrittern und Abenteurern, die bringen ja nur Chaos. Da ist etwas dran.“ |
+| Balestrina | Halter am Schreibtisch | „Leise, höflich und sehr überzeugend. Bitte zurückbringen.“ |
+| Rapier | über dem Kamin | „Für Gespräche, die sich nicht vermeiden lassen.“ |
+| Amulett des Wahnsinns | verschlossenes Glas in der Vitrine | „Nicht umhängen. Auch nicht ganz kurz. Es hat genug Ärger gemacht.“ |
+| Würfelschlüssel aus Bismut | Vitrine | „Einer der Schlüssel zum Quell der Wünsche. Die anderen sucht bitte selbst.“ |
+| Magische Handschuhe | Vitrine, auf zwei Holzhänden | „Sie zeigen euch, was ihr sehen wollt. Traut keinem davon.“ |
+| Ouos Dolch | Vitrine | „Heilig. Kein Brotmesser, Rotzfratz!“ |
+| Vogelmaske aus Maraskan | Vitrine | „Von innen ist sie noch unbequemer, als sie aussieht.“ |
+
+### Balestrina und Rapier
+
+Beide könnt ihr mitnehmen, jede Waffe gibt es einmal pro Run. Sie kommen zu eurer Waffe dazu, **X** oder das Mausrad wechselt auch zu ihnen. Vor ihrem Halter lassen sie sich zurückgeben.
+
+| | Balestrina | Rapier |
+|---|---|---|
+| Angriff | ein Schuss, danach spannt der Hebel neu, 0,9 s | Stich oder Hieb auf gut zwei Meter, 0,6 s |
+| Vorrat | zwölf Kugeln, Nachschub gibt es nicht | – |
+| Geräusch | nur ein Luftstoß, löst keinen Alarm aus | keines |
+| Eingreifteam | zwei Treffer oder ein Kopftreffer | ein Stich von hinten, sonst drei |
+| Kade | drei bis vier Treffer | vier bis sechs Stiche, von hinten zählt jeder dreifach |
+| Danach | Der Getroffene ist schwer verletzt wie bei scharfer Munition. Der Alert steigt aber erst, wenn ihn jemand findet. | ebenso |
+
+**Kade fällt nicht beim ersten Treffer.** Er greift dann zum Funkgerät, und vier Sekunden später ist Alarm. Ein Impuls oder schnelle weitere Treffer verhindern den Funkspruch.
+
+Alle Werte stehen in `balance.gd` und lassen sich in `balance.txt` ändern: `ball_count`, `ball_pause`, `ball_range`, `ball_damage`, `blade_pause`, `blade_range`, `blade_damage` und `blade_back`.
+
+### Das letzte Fest
+
+Die Tafel ist gedeckt und leer wie auf deinem Bild. Mit **E** setzt ihr euch auf einen der 14 Plätze, jede Bewegungstaste lässt euch wieder aufstehen. Sitzen alle Runner, hebt ihr gemeinsam die Gläser, und über den Dächern läuten die Glocken von Vinsalt. Spielst du allein, genügt es, dass du sitzt.
+
+Den Trinkspruch hast du selbst geschrieben: „Auf Nonica Brigonetti! Auf dass ihr Stern auf ewig an Phex' Seite strahlt!“ Er steht in `feast.gd` unter `WORDS`.
+
+### Stimmung
+
+- **Linse:** Auf 66 zieht sich die AR-Linse zurück. Zielmarken und Zeichen verblassen, Hinweise stehen in schlichter Schrift auf Papier. Verletzungen, Fristen und Alarm bleiben sichtbar, **Tab** holt den Rest für einen Moment zurück.
+- **Licht:** Kerzen, Laternen und Feuer. Ein Stromausfall im Turm ändert hier nichts.
+- **Klang:** Türglocke, knarrende Dielen, Kaminfeuer, Brunnen, Grillen, ferne Glocken und aus einem offenen Fenster leise eine Laute. Sirenen und Durchsagen bleiben draußen.
+- **Verfolger:** Wer sie mitbringt, hat sie auch dort. Sie finden die Treppe hinauf, in den Kriechgang passen sie nicht. Rotzfratz’ Höhle ist also ein echtes Versteck.
+- **Geheim:** Die Tür sieht von außen aus wie jede andere. Etagenliste, Schilder und README nennen die 66 nicht.
+
+### So passt es in den Turm
+
+Der Turm ist zwischen 110 und der Lobby innen hohl. Auf Höhe der 66 sind 46 × 34 m frei, die Schneiderei braucht 22 × 15 m und ein zweites Stockwerk. Kein Aufzug kreuzt diesen Bereich.
+
+Der Hof hat einen eigenen Himmel. Solange eure Kamera auf 66 ist, zeichnet das Spiel Vinsalt statt Seattle, mit Dächern und Türmen in richtiger Entfernung. Ihr geht jeden Meter selbst, nirgends springt das Bild.
+
+Neu für das Spiel ist das Kriechen aus eigener Kraft. Bisher zog euch der Deckenhohlraum automatisch weiter. Hier geht ihr in den Gang hinein, kriecht im eigenen Tempo und könnt umkehren.
+
+### Ergebnis
+
+| Bedingung | Ergebnis |
+|---|---|
+| Vom Treppenhaus bis in Höhle und Hof führt ein Weg ohne Sprung im Bild | Ja. Der Test geht ihn Schritt für Schritt hin und zurück. |
+| In die Höhle kommt man nur durch den Kriechgang, auch nicht mit Springen | Ja. Das prüft der Wegetest, der alle Sprünge durchrechnet. |
+| Jedes Möbel und jeder Schatz ist auf einen Blick zu erkennen, nichts erinnert an Cyberpunk | In allen Bildern ja. Ob es für dich passt, siehst du im Spiel. |
+| Alle neun Runner tragen alle sechs Kostüme, ohne dass Haare oder Beine herausragen | Ja. 54 Anproben in fünf Haltungen, dazu Bilder beim Laufen, Ducken, Kriechen, Klettern, am Seil und am Boden. |
+| Vier Bildschirme zeigen dieselben Kostüme, Puppen, Waffen und Kugeln, auch nach einem späteren Beitritt | Ja. Geht jemand mit der Balestrina aus der Runde, liegt sie wieder auf ihrem Halter. |
+| Die Balestrina löst keinen Alarm aus, scharfe Munition weiterhin schon | Ja |
+| An der Tafel sitzen alle vier auf eigenen Plätzen, und der Trinkspruch erscheint bei allen zugleich | Ja, höchstens 0,04 s auseinander |
+| Im Hof sind Sterne zu sehen, kein Regen und keine Stadt. Von Gondel und Aufzügen aus ist nichts zu bemerken. | Ja. In allen sechs Kabinen wird das Haus auf keiner Höhe gezeichnet. |
+| Der Hof kostet in Sparsam höchstens so viel wie die Gala | Ja. Auf der Prozessorgrafik 23 bis 26 ms, die Gala 33 bis 37 ms. Auf der RTX 4080 in Hoch bei 2560 × 1440 braucht die ganze Etage 2,6 bis 4,7 ms, die Gala bis 4,8 ms. |
+| Der Start dauert nicht spürbar länger | 0,1 bis 0,5 s mehr als beim vorigen Paket. Nur der allererste Start nach dem Entpacken braucht auf der Prozessorgrafik einmalig gut 20 s, das war vorher genauso. |
+| Nichts stockt beim ersten Mal | Zuerst doch: Auf der Prozessorgrafik stand das Bild beim ersten Griff zur Balestrina 0,8 s still und beim ersten Schuss 0,7 s. Jetzt bereitet das Spiel beides im Hauptmenü vor. Seitdem brauchte kein Bild länger als 0,08 s. |
+| Alle automatischen Tests bestanden | Ja, alle 144 Rollen mit dem endgültigen Stand, 13 davon sind neu. Im ersten Durchgang waren sieben durchgefallen. Vier zeigten echte Fehler, die behoben sind: Eine unsichtbare Dachkante ragte auf 67 ins Treppenhaus, der Standspiegel im Laden blieb blind, das Haus galt schon beim Start als sichtbar, und zwei leere Teile blieben im Speicher liegen. Zwei Prüfungen kannten die neuen Räume noch nicht, einmal stürzte Godot beim Start ab, wie schon am 29.12. Beim letzten Durchgang rechneten nebenher andere Programme. Drei Gruppen zu mehreren kamen dabei aus dem Takt und bestanden im zweiten Anlauf. |
+| Fertiges Paket | `Feuerprobe.zip` mit 139 statt 89 MB, vor allem durch das Haus und 44 neue Klänge. Keine deiner Vorlagen steckt darin. Für Runden zu mehreren brauchen alle diese neue Fassung. |
+| Jemand hat die neuen Klänge angehört | **offen.** Ich habe sie nur berechnet und eingemessen. |
+| **Fühlt es sich nach Nonica an?** | **offen, das entscheidest du** |
+
+Gebraucht habe ich gut vier Stunden, geschätzt waren vier bis fünf.
+
+Dateien: neu `vinsalt.gd` für Räume, Licht und Himmel, `costumes.gd` und `drape.gd` für Kostüme und Stoff, `relics.gd`, `feast.gd`, `paper.gd`, die Shader `costume`, `relic` und `stars`, `soft.gdshaderinc`, die Modelle `vinsalt`, `alrik`, `valjeri`, `abenteuer`, `hexe`, `fenice`, `rotzfratz` und `nobody`, vier Bildbögen, 44 Klänge, Baupläne in `tools/vinsalt` und `tools/people` und `test/vinsalt.gd`. Dafür entfällt `vacant.gd`. Geändert unter anderem `figure.gd`, `model.gd`, `wardrobe.gd`, `weapon.gd`, `hands.gd`, `combat.gd`, `kade.gd`, `main.gd`, `run.gd`, `hud.gd`, `reticle.gd`, `mirror.gd`, `look.gd`, `lights.gd`, `paths.gd`, `air.gd`, `sound.gd` und `balance.gd`.
+
+Bilder zeigen `etage-66-kostueme.webp` und `etage-66-schaetze-und-tafel.webp` in `fps/build/vergleich`.
+
+### Von dir entschieden am 30.12.2026
+
+1. **Kostüme:** Auf der Gala geltet ihr damit als Gäste.
+2. **Balestrina und Rapier:** stark, aber knapp, mit den Werten aus der Tabelle oben.
+3. **Deine Bilder:** Porträts und Steckbriefe sind verkleinert und im gezeichneten Look im Spiel. Die Originale bleiben auf deinem PC. `fps/easteregg` wird weder eingecheckt noch ins Paket gepackt.
+4. **Festtafel:** Hinsetzen und anstoßen.
+
+Offen sind nur die Texte auf den Zetteln, sie sind Entwürfe von mir. Möchtest du Nonica selbst zu Wort kommen lassen, lege ich gern einen Brief von dir auf ihren Schreibtisch.
+
 ## Risiken
 
 | Risiko | Gegenmaßnahme |
@@ -952,6 +1116,9 @@ Von außen spiegelten die Fenster die Stadt, von innen blieben sie klar. Das hat
 | Springen öffnet ungewollte Abkürzungen | Ein Test vergleicht alle erreichbaren Orte vorher und nachher und läuft jetzt immer mit. Zwei neue Wege warten auf deine Entscheidung, siehe Etappe 12. |
 | Steam zwischen zwei Konten ist ungetestet | Anmeldung, Raum und Übertragung laufen auf einem PC mit der echten Bibliothek. Klappt der Beitritt bei euch nicht, reicht mir der Satz, den das Spiel dann zeigt. Das LAN bleibt als Ausweg. |
 | Die Kennung 480 gehört Valve | nur für private Runden, vor einer Veröffentlichung eine eigene |
+| Röcke und Umhänge ragen durch Wände oder Möbel | Beinen und Körper weichen sie aus, Wänden und Möbeln nicht. In engen Ecken kann deshalb Stoff hindurchragen. Stört es irgendwo, markiere die Stelle mit M. |
+| Der Plan verrät das Easter Egg | Dieses Repo ist öffentlich. Vor dem nächsten Push entscheidest du, ob der Abschnitt darin bleibt oder nur auf deinem PC liegt. |
+| Namen aus „Das Schwarze Auge“ | Wie Shadowrun gehört diese Welt einem Verlag. Das Spiel bleibt privat und ohne Verkauf. Ein Hinweis steht in der Lizenzdatei des Pakets, nicht im README, damit er nichts verrät. |
 | Schulterkamera stört in engen Räumen | automatischer Wechsel in die Ego-Sicht, V schaltet jederzeit um |
 
 ## Nicht enthalten

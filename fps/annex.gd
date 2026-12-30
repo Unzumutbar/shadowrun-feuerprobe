@@ -2,6 +2,7 @@ extends RefCounted
 
 # Furnish the rooms flanking the main routes. The two levels share a service core.
 const Size = preload("res://size.gd")
+const Penthouse = preload("res://penthouse.gd")
 const DARK := "112031"
 const BLUE := "42556a"
 const TEAL := "58efdf"
@@ -10,7 +11,8 @@ const LABELS := {
 	"staff":["UMKLEIDE","Garderobe im Süden, Deckenluke im Osten"],
 	"security":["SICHERHEITSRAUM","Ostausgang zum Personalflur"],
 	"kitchen":["KÜCHE","Drohnen im Westen, Speiseaufzug im Südosten"],
-	"material":["MATERIALLAGER","Deckenluke zum Büro, Steigleiter im Südwesten"],
+	"material":["MATERIALLAGER","Deckenluke zu Eventbüro und Umkleide, Fracht im Westen"],
+	"shaft":["LEITERSCHACHT","Die Steigleiter führt auf 110",Vector3.INF,"Von innen öffnet sich die Sicherheitstür von selbst."],
 	"lockers":["UMKLEIDE","Garderobe im Norden, Fracht im Westen"],
 	"office":["WACHBÜRO","Nach Süden zur Fahrgasse"],
 	"depot":["DROHNENDEPOT","Drohnenschacht im Südwesten, Fracht im Süden"],
@@ -25,9 +27,9 @@ func _init(stage,venue,garage):
 	s = stage
 	for key in LABELS:
 		var r: Array = s.plan.annex[key]
-		var y: float = 0 if key in ["staff","security","kitchen","material"] else garage.Y
+		var y: float = 0 if key in ["staff","security","kitchen","material","shaft"] else garage.Y
 		rooms[key] = AABB(Vector3(r[0],y-0.2,r[1]),Vector3(r[2],2.8,r[3]))
-		if y==0 and key!="material":
+		if y==0 and key not in ["material","shaft"]:
 			venue.slab(r[0],r[1],r[0]+r[2],r[1]+r[3],0,"2b3c4d")
 		var mid := Vector3(r[0]+r[2]/2,y+0.03,r[1]+r[3]/2)
 		s.light(mid+Vector3.UP*2.52,TEAL if key in ["depot","security","office"] else AMBER,1.7,6)
@@ -51,7 +53,7 @@ func _init(stage,venue,garage):
 			s.things.word("salon",at+Vector3.BACK*0.07,0,1.4)
 		else:
 			s.sign_at(s,a[3],at+Vector3.BACK*0.08,0,0.15,AMBER)
-	for a in [[3.75,0,-12.63,"KÜCHE"],[3.75,0,-9.75,"FRACHT"],[3.75,0,-5.5,"DEPOT"],[3.75,0,5.25,"SEC"],
+	for a in [[3.75,0,-12.63,"KÜCHE"],[3.75,0,-5.5,"DEPOT   ·   FRACHT"],[3.75,0,5.25,"SEC"],
 			[-3.75,garage.Y,2.5,"LAGER"],[-3.75,garage.Y,10.5,"ABFALL"],[26.75,garage.Y,12,"LOUNGE"]]:
 		var at := Vector3(a[0],a[1]+2.79,a[2])
 		s.solid(at,Vector3(0.14,0.82,2.05),DARK)
@@ -59,7 +61,7 @@ func _init(stage,venue,garage):
 			s.things.word("lounge",at+Vector3.RIGHT*0.07,90,1.3)
 		else:
 			s.sign_at(s,a[3],at+Vector3.RIGHT*0.08,PI/2,0.14,AMBER)
-		if a[3]=="FRACHT":
+		if a[2]==-5.5:
 			s.sign_at(s,"PERSONALFLUR",at+Vector3.LEFT*0.08,-PI/2,0.14,AMBER)
 	staff_floor()
 	basement(garage.Y)
@@ -160,6 +162,9 @@ func washroom():
 	s.things.stand("pouf",Vector3(9.72,0,-10.55),Vector3(0.52,0.35,0.52),0,Color("7a2f52"))
 	s.things.put("deco_fan",Vector3(9.4,1.72,-10.05),180,s.Furniture.PLAIN,Vector3.ONE*0.86)
 	s.things.word("washroom",Vector3(10.3,1.98,-13.38),90,0.62)
+	# The way in has a frame like the doors of the guests on 112.
+	s.solid(Vector3(10.25,(Penthouse.TALL+3.2)/2,-12.04),Vector3(0.1,3.2-Penthouse.TALL,1.68),BLUE)
+	Penthouse.casing(s,Vector3(10.25,0,-12.88),Vector3(10.25,0,-11.2))
 	for sign in [["plaque_ladies",-13.56],["plaque_gents",-13.2]]:
 		s.things.put(sign[0],Vector3(10.31,1.62,sign[1]),90)
 

@@ -127,6 +127,20 @@ const LOOPS = {
   air_dive:()=>{ const s = new Air('dive',10), a = s.wave(1), b = s.wave(3,.3); s.noise(t=>1+.25*a(t),150).noise(t=>.20+.10*b(t),420,'band',1.4); for (let k=0;k<26;k++) { const at = s.between(0,10), hz = s.between(140,420), life = s.between(.03,.07), g = s.roll(); let turn = 0; s.grain(at,life*6,t=>{ turn += hz*(1+4*t)/RATE; return .5*g*sin(TAU*turn)*exp(-t/life)*min(1,t/.004); }); } return s.done(); },
   air_kitchen:()=>{ const s = new Air('kitchen',11), a = s.wave(2), b = s.wave(5,.1); s.noise(t=>.30+.10*a(t)+.05*b(t),5200,'band',.6).noise(.5,300).tone(99,.16,[1,.4,.2]); for (let k=0;k<90;k++) s.drop(s.between(0,11),s.between(3000,7000),.0012,.5*s.roll()**2); for (let k=0;k<9;k++) { const at = s.between(0,11), hz = s.between(1300,2900); for (const m of [1,1.52,2.41,3.17]) s.drop(at,min(9500,hz*m),.045/m,.42/m); } return s.hall([.019,.037,.061],.3,3000).done(); },
   air_fire:()=>{ const s = new Air('fire',9), a = s.wave(2), b = s.wave(5,.3); s.noise(t=>.6+.15*a(t)+.1*b(t),240).noise(t=>.06+.02*b(t),2400,'band',.7); for (let k=0;k<75;k++) { const at = s.between(0,9), g = s.roll()**3; s.drop(at,s.between(900,4200),s.between(.0008,.004),1.6*g); } return s.done(); },
+  // ---- Vinsalt. A warm night: two dozen crickets, each with its own beat.
+  air_crickets:()=>{ const s = new Air('crickets',12), a = s.wave(1), b = s.wave(3,.4);
+    for (let k=0;k<13;k++) { const calls = floor(s.between(15,25)), hz = s.between(3900,4900), far = s.between(.12,1)**1.7, off = s.between(0,12), beats = 3+floor(s.roll()*2), gap = s.between(.030,.037);
+      for (let i=0;i<calls;i++) { if (s.roll()<.07) continue; const at = off+i*12/calls+s.between(-.012,.012);
+        for (let j=0;j<beats;j++) s.grain((at+j*gap+12)%12,.024,t=>.5*far*(.7+.1*j)*sin(PI*t/.024)**2*(sin(TAU*hz*t)+.18*sin(TAU*hz*2*t))); } }
+    // One that never stops, somewhere in the ivy, and the air itself.
+    const hum = round(2780*12); s.grain(0,12,t=>.055*(.6+.4*a(t))*sin(TAU*hum*t/12)*(.5+.5*sin(TAU*round(46*12)*t/12)));
+    return s.noise(t=>.045+.02*b(t),420).done(.06); },
+  // One jet into a basin of stone.
+  air_fountain:()=>{ const s = new Air('fountain',10), a = s.wave(4), b = s.wave(9,.3), c = s.wave(2,.6);
+    s.noise(t=>.26+.04*a(t)+.03*b(t),1500,'band',.5).noise(t=>.13+.03*b(t),3600,'band',.6).noise(t=>.16+.03*c(t),420,'band',.9);
+    for (let k=0;k<330;k++) { const at = s.between(0,10), hz = s.between(520,1900), life = s.between(.006,.02), g = s.roll()**2; let turn = 0; s.grain(at,life*6,t=>{ turn += hz*(1+11*t)/RATE; return .42*g*sin(TAU*turn)*exp(-t/life)*min(1,t/.0012); }); }
+    return s.hall([.017,.031,.053],.22,2600).done(); },
+  lute,
   // ---- Behind the doors of the tenants. All of it has lost its treble on the
   // way through the wall.
   behind_office:()=>{ const s = new Air('office',12);
@@ -167,6 +181,50 @@ const LOOPS = {
     return s.hall([.053,.107,.181,.263,.389],.5,800).done(); }
 };
 
+// ---- Somebody practises behind an open window. A slow dance in D over the old
+// bass of the passamezzo, sixteen bars and a pause to breathe. Every string is
+// double, plucked near the bridge, and loses its treble first.
+const BEAT = .78;
+// Bass and three inner voices of every bar. A second bass comes on the third beat.
+const CHORDS = {d:[50,57,62,65],c:[48,55,60,64],a:[45,52,57,61],f:[53,57,60,65],g:[43,50,55,58],D:[50,57,62,66]};
+const BARS = ['d','c','d','a','f','c','d a','D','f','c','g','a','d','c','d a','D'];
+// Beats and pitches of the tune, bar by bar.
+const TUNE = [
+  [[2,74],[1,76],[1,77]],[[1.5,76],[.5,74],[2,72]],[[1,69],[1,74],[.5,77],[.5,76],[1,74]],[[2,73],[2,69]],
+  [[1,72],[1,77],[1.5,81],[.5,79]],[[1,79],[.5,76],[.5,77],[2,79]],[[.5,77],[.5,76],[1,74],[1,73],[1,76]],[[4,74]],
+  [[1,81],[.5,79],[.5,77],[1,76],[1,77]],[[1.5,79],[.5,77],[2,76]],[[1,74],[1,70],[1,67],[1,70]],[[1,69],[.5,71],[.5,73],[2,76]],
+  [[.5,77],[.5,76],[.5,77],[.5,79],[1,81],[1,77]],[[1,76],[1,72],[1,67],[.5,72],[.5,74]],[[.5,76],[.5,77],[1,76],[1,73],[.5,71],[.5,73]],[[.33,74],[.33,76],[3.34,74]]
+];
+function lute() {
+  const s = new Air('lute',BEAT*4*BARS.length+3.2);
+  const pluck = (at,note,gain,life)=>{
+    for (const course of [-1,1]) {
+      const hz = 440*2**((note-69+course*.018+s.between(-.008,.008))/12), over = [];
+      for (let h=1;h<=14&&h*hz<9000;h++) over.push([h*hz*(1+.00006*h*h),sin(PI*h*.21)/h**1.15,life/(1+.24*(h-1))*(220/hz)**.35,s.roll()*.5]);
+      const from = at+(course>0 ? .004 : 0)+s.between(0,.003);
+      for (const [f,g,l,off] of over) if (abs(g)>.004) s.grain(from,min(3.2,l*5),t=>gain*g*sin(TAU*(f*t+off))*exp(-t/l)*min(1,t/.0012));
+    }
+    // The fingertip on the string.
+    s.grain(at,.02,t=>gain*.10*(s.roll()*2-1)*exp(-t/.003));
+  };
+  BARS.forEach((bar,i)=>{
+    const [first,second] = bar.split(' '), one = CHORDS[first], two = CHORDS[second||first], at = i*4*BEAT, loose = ()=>s.between(-.014,.014);
+    const last = i%8===7;
+    pluck(at+max(0,loose()),one[0],.62,1.3);
+    if (last) { one.slice(1).forEach((n,k)=>pluck(at+.05*(k+1),n,.40,1.5)); }
+    else {
+      pluck(at+BEAT+loose(),one[1],.30,.9); pluck(at+BEAT*1.5+loose(),one[2],.24,.8);
+      pluck(at+BEAT*2+loose(),second ? two[0] : one[3]-12,.40,1.0); pluck(at+BEAT*3+loose(),two[2],.28,.8); if (i%2) pluck(at+BEAT*3.5+loose(),two[3],.22,.7);
+    }
+    let beat = 0;
+    for (const [long,note] of TUNE[i]) { pluck(at+beat*BEAT+max(0,loose())+.012,note,.52+.08*(beat===0),.75+.35*min(2,long)); beat += long; }
+  });
+  // The room behind the window, and the way across the yard.
+  const y = s.hall([.029,.053,.083,.131,.197],.30,2400).data, a = 1-exp(-TAU*4200/RATE); let low = 0;
+  for (let k=0;k<2;k++) for (let i=0;i<y.length;i++) { low += a*(y[i]-low); y[i] = low; }
+  return s.done(.075);
+}
+
 // Whatever comes through a wall keeps only its lower half.
 function muffled(samples,cut) {
   const a = 1-exp(-TAU*cut/RATE);
@@ -186,6 +244,37 @@ function thunder(name,length,crack,dull) {
   let sum = 0; for (const v of s.data) sum = max(sum,abs(v));
   const n = round(length*RATE);
   return s.data.slice(0,n).map((v,i)=>.92*tanh(1.6*v/sum)/tanh(1.6)*min(1,(n-i)/(.3*RATE)));
+}
+
+// Bronze from far above the roofs. Below the note one hears hums the octave, and
+// a minor third gives a bell its earnest voice.
+const CHIME = [[.5,.55,6.5],[1,.8,3.6],[1.19,.62,2.7],[1.5,.26,2.0],[2,.72,1.7],[2.52,.24,1.0],[2.67,.2,.9],[3.01,.24,.75],[4.03,.16,.5],[5.2,.1,.3]];
+function strike(s,at,hz,gain) {
+  for (const [m,g,life] of CHIME) for (const [by,part] of [[1,.7],[1.0021+.0006*m,.3]]) {
+    const off = s.roll();
+    s.grain(at,min(s.length-at,life*4.6),t=>gain*g*part*sin(TAU*(hz*m*by*t+off))*exp(-t/life)*min(1,t/.003));
+  }
+  s.grain(at,.05,t=>gain*.35*(s.roll()*2-1)*exp(-t/.008));
+}
+// All of them ring, each one in its own swing, and stop one after the other.
+function bells() {
+  const s = new Air('bells',21), n = s.n;
+  for (const [hz,first,swing,count,gain] of [[146.8,0,1.93,8,1],[196,1.05,1.61,8,.8],[246.9,2.2,1.37,8,.62],[293.7,3.1,1.19,8,.5]])
+    for (let k=0;k<count;k++) strike(s,first+k*swing*s.between(.985,1.015),hz,gain*s.between(.8,1)*(k===0 ? .7 : 1));
+  return distant(s,n);
+}
+function toll(name,hz,times) {
+  const s = new Air(name,8+2.4*(times-1));
+  for (let k=0;k<times;k++) strike(s,k*2.4,hz,1);
+  return distant(s,s.n);
+}
+// Houses and hills answer late, and the way through the air costs the treble.
+function distant(s,n) {
+  const dry = s.data.slice(), a = 1-exp(-TAU*2100/RATE);
+  for (const [late,g] of [[.047,.3],[.113,.26],[.211,.22],[.367,.2],[.59,.15],[.83,.1]]) { let y = 0; const shift = round(late*RATE); for (let i=shift;i<n;i++) { y += a*(dry[i-shift]-y); s.data[i] += g*y; } }
+  let y = 0, top = 0;
+  for (let i=0;i<n;i++) { y += .55*(s.data[i]-y); s.data[i] = y; top = max(top,abs(y)); }
+  return s.data.map((v,i)=>.9*tanh(1.3*v/top)/tanh(1.3)*min(1,(n-i)/(2.5*RATE)));
 }
 
 function panic(name) {
@@ -223,6 +312,7 @@ function compose() {
   files.thunder_far_1 = thunder('far1',6.0,false,260); files.thunder_far_2 = thunder('far2',6.6,false,210); files.thunder_far_3 = thunder('far3',5.4,false,320);
   files.panic_1 = panic('panic1'); files.panic_2 = panic('panic22');
   files.siren_1 = siren();
+  files.bells_1 = bells(); files.bell_far_1 = toll('far1',146.8,2); files.bell_far_2 = toll('far2',196,3);
   return {rate:RATE,files};
 }
 module.exports = {compose,LOOPS};

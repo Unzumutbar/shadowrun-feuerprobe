@@ -52,7 +52,9 @@ func basin():
 	for k in [-1,1]:
 		tiled(Vector3(mid.x+k*(area.size.x/2-0.01),y,mid.y),Vector3(0.02,tall,area.size.y))
 		s.block(s,Vector3(mid.x+k*(area.size.x/2-0.025),DECK+0.05,mid.y+0.9),Vector3(0.012,0.03,area.size.y-2.2),ICE,true)
-	tiled(Vector3(mid.x,y,area.position.y+0.01),Vector3(area.size.x,tall,0.02))
+	# Below the counters it ends. Whoever stands in the bar has a floor there.
+	for part in [[area.position.x,bar.position.x+0.2],[bar.end.x-0.2,area.end.x]]:
+		tiled(Vector3((part[0]+part[1])/2,y,area.position.y+0.01),Vector3(part[1]-part[0],tall,0.02))
 
 func rim(top):
 	var mid := area.get_center()

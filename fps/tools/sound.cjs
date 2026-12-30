@@ -127,6 +127,16 @@ function gunshot(s,weight) {
   return s.ring(0.062,0.035,[1650,2900],0.007);
 }
 
+// Wood that rubs on wood sticks and slips: clicks in quick succession, each one
+// rings in the same two or three hollow tones.
+function creaking(s,at,long,from,to,tones,gain) {
+  for (let t=0;t<long;t+=s.vary(1/(from+(to-from)*t/long),0.14)) {
+    const k = t/long;
+    s.ring(at+t,gain*Math.sin(Math.PI*k)**0.6*(0.45+0.55*s.random()),tones.map(f=>f*(1+0.07*k)),0.0065);
+  }
+  return s;
+}
+
 const SOUNDS = {
   shot: [4,0.46,s=>gunshot(s,1)],
   rifle: [2,0.75,s=>gunshot(s,1.55)],
@@ -495,6 +505,58 @@ const SOUNDS = {
     return s;
   }],
   // Runs as long as the cabin moves. All tones fit into its two seconds.
+  // ---- Storey 66. Old boards give way and answer with a hollow knock, clay
+  // swallows the step and crumbles.
+  step_wood: [5,0.32,s=>s.sweep(0,0.13,0.75,s.vary(185,0.09),90,0.014,hit(0.001,0.028),1.3).ring(0,0.4,[318,545,905].map(f=>s.vary(f,0.09)),0.017)
+    .noise(0,0.08,0.62,hit(0.0008,0.012),s.vary(980,0.15),'low',0.8).sweep(s.vary(0.055,0.2),0.07,0.26,s.vary(260,0.1),150,0.01,hit(0.001,0.014)).noise(0.03,0.13,0.08,bow(0.12),1500,'band',0.8)],
+  step_earth: [4,0.24,s=>{
+    s.sweep(0,0.11,0.75,s.vary(138,0.1),68,0.013,hit(0.002,0.024)).noise(0,0.11,0.85,hit(0.002,0.019),s.vary(500,0.15),'low',0.7);
+    for (let k=0;k<7;k++) s.noise(0.02+0.13*s.random(),0.02,0.22*s.random(),hit(0.0006,0.004),1500+2400*s.random(),'band',1.2);
+    return s;
+  }],
+  board: [4,0.7,s=>creaking(s,0,s.vary(0.42,0.2),s.vary(34,0.2),s.vary(74,0.2),[s.vary(262,0.12),s.vary(498,0.1),s.vary(790,0.1)],0.6).noise(0,0.5,0.05,bow(0.5),700,'band',0.8)],
+  creak: [3,1.5,s=>{
+    creaking(s,0,s.vary(0.95,0.1),s.vary(30,0.15),s.vary(112,0.15),[s.vary(410,0.08),s.vary(846,0.08),s.vary(1390,0.08)],0.6);
+    return s.noise(0,1.1,0.07,bow(1.1),950,'band',0.8).sweep(1.02,0.14,0.35,150,82,0.014,hit(0.001,0.024)).echo([0.019,0.037],0.16,1500);
+  }],
+  // A heavy hanging is pushed aside, a coat goes over the shoulders.
+  cloth: [3,0.9,s=>{
+    s.noise(0,0.72,0.9,bow(s.vary(0.68,0.1)),slide(620,s.vary(1700,0.1),0.22),'band',0.7);
+    for (let k=0;k<5;k++) s.noise(0.08+0.5*s.random(),0.12,0.4*s.random(),hit(0.012,0.028),500+900*s.random(),'low',0.8);
+    return s;
+  }],
+  // A small brass bell on a spring above the door.
+  doorbell: [1,2.6,s=>{
+    let at = 0, loud = 1;
+    for (let k=0;k<9;k++) { s.ring(at,0.6*loud,[2217,4480,6240,8890].map(f=>f*(1+0.002*(k%2))),0.30).tick(at,0.12*loud); at += s.vary(0.105+0.012*k,0.16); loud *= k%2 ? 0.86 : 0.62; }
+    return s.echo([0.023,0.041,0.067],0.12,3600);
+  }],
+  // Trigger, string and a ball that is already gone.
+  balestrina: [3,0.4,s=>s.tick(0,0.35).ring(0,0.5,[s.vary(430,0.06),s.vary(985,0.06),1720],0.014).sweep(0.004,0.22,0.6,s.vary(236,0.05),s.vary(128,0.05),0.02,hit(0.001,0.045),1.7)
+    .noise(0.004,0.14,0.4,hit(0.003,0.03),slide(2600,700,0.03),'band',0.8).ring(0.012,0.12,[2480,3350],0.02)],
+  // Air first, then only a trace of steel.
+  blade: [3,0.4,s=>s.noise(0,0.28,1.0,bow(s.vary(0.24,0.1)),slide(850,s.vary(3900,0.1),0.09),'band',1.0).ring(0.05,0.07,[3120,5230,7100],0.055)],
+  blade_hit: [3,0.6,s=>s.tick(0,0.8).ring(0,0.65,[s.vary(1840,0.05),s.vary(3460,0.05),5290,7080],0.075).sweep(0,0.08,0.5,s.vary(320,0.1),160,0.01,hit(0.0006,0.016)).noise(0,0.05,0.5,hit(0.0005,0.008),2200,'low',0.8)],
+  paper: [3,0.6,s=>{
+    s.noise(0,0.42,0.16,bow(0.42),3300,'band',0.6);
+    for (let k=0;k<34;k++) { const at = 0.42*s.random(); s.noise(at,0.03,0.75*s.random()**2*(0.3+bow(0.42)(at)),hit(0.0006,0.004),2200+4200*s.random(),'band',1.1); }
+    return s;
+  }],
+  // Glasses meet, never all at once.
+  clink: [3,1.9,s=>{
+    for (let k=0;k<4;k++) {
+      const at = k===0 ? 0 : 0.05+0.32*s.random(), hz = s.vary(2350,0.16), loud = k===0 ? 1 : 0.35+0.5*s.random();
+      s.ring(at,0.5*loud,[hz,hz*2.32,hz*3.86],0.24).ring(at,0.22*loud,[hz*1.006],0.3).tick(at,0.16*loud,0.0006);
+    }
+    return s.echo([0.031,0.059],0.08,3800);
+  }],
+  // Four wooden legs on stone.
+  chair: [3,0.75,s=>{
+    let rough = 0;
+    s.noise(0,0.46,0.9,t=>{ rough += 0.02*((s.random()*2-1)*7-rough); return bow(0.46)(t)*(0.55+0.45*Math.sin(2*Math.PI*(38+26*t)*t)+0.5*rough); },slide(420,s.vary(760,0.12),0.2),'band',1.3);
+    creaking(s,0.03,0.36,46,88,[s.vary(560,0.1),s.vary(1120,0.1)],0.22);
+    return s.sweep(0.47,0.12,0.7,s.vary(215,0.08),110,0.012,hit(0.0008,0.022),1.3).ring(0.47,0.2,[640,1080],0.012).echo([0.027,0.049],0.12,1700);
+  }],
   lift_hum: [1,2.5,s=>{
     s.noise(0,2.5,0.5,()=>1,230,'low',0.8).noise(0,2.5,0.12,()=>1,1100,'band',0.7).loop(0.5);
     for (const [f,g] of [[52,0.4],[104.5,0.3],[156,0.16],[209,0.1],[313.5,0.05]])

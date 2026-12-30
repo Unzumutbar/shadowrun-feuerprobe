@@ -35,5 +35,5 @@ Gut zu wissen
 Tasten
 WASD Laufen, Shift Sprint, Strg Schleichen, Leertaste Springen
 Linke Maustaste Feuern, rechte Zielen, X Modus, E Bedienen, F Tür
-Q und C Ausrüstung, T Fund aus dem Versteck der Crew
+Q und C Ausrüstung, T Fund aus dem Versteck der Crew, U Kleidung
 V Ansicht, B Schulter, Tab Details, Esc Menü

@@ -26,14 +26,12 @@ func _init(stage,venue):
 
 func build_core(venue,h: Array):
 	# A recessed ladder behind a safety rail. It leads from the stores on 111 down
-	# to 110 and ends below the ceiling.
+	# to 110 and ends below the ceiling. The door in front of it is in locks.gd.
 	var x: float = h[0]+h[2]
 	var z: float = h[1]+h[3]/2
 	shaft = Vector3(x+0.12,0,z)
 	venue.slab(x,-4,-0.5,-2.1,0,"293746")
 	venue.slab(x,-2.1,-2.75,-1.5,0,"293746")
-	s.solid(Vector3(-2.1,2.77,-4),Vector3(2.4,0.8,0.16),DARK)
-	s.sign_at(s,"DEPOT    /    SCHACHT",Vector3(-2.1,2.73,-4.1),PI,0.16,AMBER)
 	s.sign_at(s,"↓    SCHACHT    110",Vector3(-1.85,1.8,-2.18),PI,0.15,AMBER)
 	s.things.stand("crate_art",Vector3(-1,0,-2.76),Vector3(0.85,1.08,1.14),90,s.Furniture.PLAIN,Vector3(0.97,0.96,0.74))
 	s.solid(Vector3(x-2.52,-0.365,z),Vector3(1.96,7.49,h[3]),DARK)

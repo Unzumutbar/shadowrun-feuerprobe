@@ -15,6 +15,7 @@ const Hands = preload("res://hands.gd")
 const Lens = preload("res://lens.gd")
 const Picker = preload("res://picker.gd")
 const Answers = preload("res://answers.gd")
+const Vinsalt = preload("res://vinsalt.gd")
 const ICE := Color("8ff5e2")
 const AMBER := Color("ffb35c")
 const RED := Color("ff6256")
@@ -40,11 +41,14 @@ const BRIEF := 3.0 # The name of a room or a higher alert.
 const SURE := 0.5 # Whoever only runs through a room gets no order for it.
 const LEARN := 70.0 # Seconds a key is explained, unless somebody uses it sooner.
 const TAP := 0.35 # Whoever holds Tab longer only wants a short look.
+const RETREAT := 1.5 # How fast the lens steps back at the tailor's door.
 var game
 var open := false # Tab: everything at once.
 var pressed := 0.0 # Seconds since Tab went down.
 var glass := Lens.new()
 var still := Control.new() # Drawn again when something has changed.
+var belt := Control.new() # Gear and weapon, in both lower corners.
+var signs := Control.new() # Goals, team mates and ways out, right where they are.
 var head := Control.new() # Place and order, they fade.
 var bell := Control.new() # The alert.
 var eye := Control.new() # Only there while somebody sneaks, so it fades on its own.
@@ -81,6 +85,10 @@ var floats := {} # Where every mark in the room is drawn right now.
 var picker := Picker.new() # Stops of the rope winch, for pointer and keys.
 var answers := Answers.new() # The same for every conversation and decision.
 var over := 0.0 # Seconds the result has been on the lens.
+# On storey 66 the lens has nothing to say. Goals, signs and gear fade, hints
+# come on paper instead, see paper.gd. Injuries, deadlines and an alarm stay, and
+# Tab still brings all of it back.
+var retreat := 0.0
 
 # A technical typeface, as on a display in a cockpit. Windows brings it along,
 # other systems answer with something close to it.
@@ -112,9 +120,11 @@ func _init():
 	resized.connect(func():
 		for layer in layers:
 			layer.size = size)
-	for layer in [still,head,bell,eye,live]:
+	for layer in [signs,still,belt,head,bell,eye,live]:
 		wear(layer)
+	signs.draw.connect(places)
 	still.draw.connect(compose)
+	belt.draw.connect(girdle)
 	head.draw.connect(card)
 	bell.draw.connect(clock)
 	eye.draw.connect(sneak)
@@ -150,6 +160,7 @@ func reset():
 	lines = 0
 	for layer in [head,bell,eye]:
 		layer.modulate.a = 0.0
+	retreat = 0.0
 	glass.reset()
 	picker.reset()
 	answers.reset()
@@ -176,7 +187,7 @@ func fresh(key: String) -> bool:
 
 func clear():
 	sheet = {place="",order=[],keep=false,more=[],facts=[],gauges=[],hint={},ask={},pick={},say="",busy={},tools={},result={},
-		load="",crew=[],afoot=false,sneak={},gun={},stage=0,alert=0,watch=[],marks=[],flee=false,thought={},offer=[],step=[]}
+		load="",crew=[],away=false,afoot=false,sneak={},gun={},stage=0,alert=0,watch=[],marks=[],flee=false,thought={},offer=[],step=[]}
 
 # Room or part of the building.
 func place(text: String):
@@ -263,6 +274,7 @@ func gather(m,id: int,action: String,aim: Vector2):
 	var p: Dictionary = w.people[id]
 	var r: Dictionary = game.runners[id]
 	var pos: Vector3 = r.body.position
+	sheet.away = not m.training and Vinsalt.inside(pos)
 	var now: int = w.get("alert",0)
 	if w.alarm:
 		now = maxi(now,4)
@@ -290,7 +302,14 @@ func gather(m,id: int,action: String,aim: Vector2):
 	point_out(m,id,w)
 	var gun = game.weapon
 	if gun.ready>0.05 and gun.usable:
-		sheet.gun = {near=not game.view.outside,live=gun.live,rounds=gun.rounds,cells=snappedf(gun.cells,0.05),load=snappedf(1-gun.reload/gun.span,0.05) if gun.reload>0 else -1.0}
+		sheet.gun = {near=not game.view.outside,live=gun.live,rounds=gun.rounds,cells=snappedf(gun.cells,0.05),load=snappedf(1-gun.reload/gun.span,0.05) if gun.reload>0 else -1.0,
+			tool=gun.tool,balls=gun.balls,next=follower(gun)}
+
+# What the X key brings.
+static func follower(gun) -> String:
+	var ways: Array = [0,1]+gun.owned
+	var next: int = ways[(ways.find(gun.kind())+1)%ways.size()]
+	return ["Impuls","scharf","Balestrina","Rapier"][next]
 
 # Everything that floats at its own place.
 func point_out(m,id: int,w: Dictionary):
@@ -307,7 +326,7 @@ func point_out(m,id: int,w: Dictionary):
 		sheet.marks.append({kind="goal",at=goal,tint=GOLD,name=name})
 	for i in sheet.crew.size():
 		var row: Dictionary = sheet.crew[i]
-		sheet.marks.append({kind="mate",at=game.runners[row.id].body.position,tint=Color(game.TINTS[row.slot]),slot=row.slot+1,word=row.word if row.tone!=CALM else "",tone=row.tone})
+		sheet.marks.append({kind="mate",at=game.runners[row.id].body.position,high=Size.UP*2.05*game.stature(row.id),tint=Color(game.TINTS[row.slot]),slot=row.slot+1,word=row.word if row.tone!=CALM else "",tone=row.tone})
 	for charge in w.get("charges",[]):
 		sheet.marks.append({kind="charge",at=charge.at,tint=RED,left=charge.left})
 	sheet.flee = m.fleeing()
@@ -317,10 +336,12 @@ func point_out(m,id: int,w: Dictionary):
 # The lens hangs on the same net as everything else. A power cut, a stun, every
 # hack and a voice that speaks into the mind disturb it for a moment.
 func disturb(w: Dictionary,p: Dictionary):
-	var now := {dark=w.get("blackout",0.0)>0,shock=p.get("shock",0.0)>0,view=p.get("view",0),drone=p.get("drone",-1),loop=w.loop>0,voice=sheet.thought.get("text","")}
+	var now := {away=sheet.away,dark=w.get("blackout",0.0)>0,shock=p.get("shock",0.0)>0,view=p.get("view",0),drone=p.get("drone",-1),loop=w.loop>0,voice=sheet.thought.get("text","")}
 	var before: Dictionary = had.get("lens",now)
-	if now.dark!=before.dark:
+	if now.dark!=before.dark and not sheet.away:
 		glass.jolt(0.9)
+	if now.away!=before.away:
+		glass.jolt(0.45)
 	if now.shock and not before.shock:
 		glass.jolt(1.0)
 	if now.view!=before.view or now.drone!=before.drone:
@@ -403,11 +424,12 @@ func herald(dt: float):
 func study(dt: float):
 	var gun: Dictionary = sheet.gun
 	if not gun.is_empty():
-		if had.get("gun",gun.live)!=gun.live:
+		if had.get("gun",gun.live)!=gun.live or had.get("tool",gun.get("tool",0))!=gun.get("tool",0):
 			learn("X",LEARN)
 		if gun.load>=0:
 			learn("R",LEARN)
 		had.gun = gun.live
+		had.tool = gun.get("tool",0)
 		for key in ["X","R"]:
 			learn(key,dt)
 	var cargo: String = sheet.tools.get("cargo","")
@@ -435,12 +457,13 @@ func commit(dt := 1.0/60):
 	study(dt)
 	var clock: Array = sheet.facts.map(func(row): return [row[0],row[1],ceili(row[2])])
 	var slots: Array = sheet.tools.get("slots",[]).map(func(slot): return [slot[0],slot[1],ceili(slot[2]*4),ceili(slot[3]*2)])
-	var now := hash([size,glass.plain,open,sheet.gauges,clock,sheet.ask,sheet.say,sheet.tools.get("role",""),sheet.tools.get("cover",""),sheet.tools.get("proven",true),
-		sheet.tools.get("cargo",""),slots,sheet.result,sheet.crew,sheet.afoot,sheet.sneak.is_empty(),sheet.gun.get("near",true),sheet.gun.get("live",false),sheet.gun.is_empty(),
+	var now := hash([size,glass.plain,open,quiet(),sheet.gauges,clock,sheet.ask,sheet.say,sheet.tools.get("role",""),sheet.tools.get("cover",""),sheet.tools.get("proven",true),
+		sheet.tools.get("cargo",""),slots,sheet.result,sheet.crew,sheet.afoot,sheet.sneak.is_empty(),sheet.gun.get("near",true),sheet.gun.get("live",false),sheet.gun.get("tool",0),sheet.gun.get("next",""),sheet.gun.get("balls",0),sheet.gun.is_empty(),
 		sheet.alert,sheet.load,keys(),answers.at,answers.hold>0,fresh("Antwort")])
 	if now!=printed:
 		printed = now
 		still.queue_redraw()
+		belt.queue_redraw()
 	if not sheet.sneak.is_empty() and sheet.sneak!=sight:
 		sight = sheet.sneak
 		eye.queue_redraw()
@@ -449,6 +472,8 @@ func _process(dt: float):
 	if game==null or not is_visible_in_tree():
 		return
 	pressed += dt
+	retreat = move_toward(retreat,float(quiet()),dt*RETREAT)
+	jot()
 	answers.follow(dt)
 	glass.settle(dt)
 	fade(dt)
@@ -468,6 +493,24 @@ func _process(dt: float):
 				arcs.erase(key)
 	glow(dt)
 	live.queue_redraw()
+	signs.queue_redraw()
+
+# Is this a place where the lens has no business?
+func quiet() -> bool:
+	return sheet.away and not open and sheet.result.is_empty()
+
+# Everything that has to be said there anyway, on slips of paper.
+func jot():
+	var paper = game.ui.paper
+	if retreat<0.5 or not quiet() or sheet.load!="":
+		return
+	if not sheet.busy.is_empty():
+		var share: float = sheet.busy.share if sheet.busy.share>=0 else 1-sheet.busy.seconds/maxf(0.01,peaks.get(sheet.busy.text,sheet.busy.seconds))
+		paper.pin("busy",{text=sheet.busy.text,share=share})
+	elif not sheet.hint.is_empty() and sheet.ask.is_empty():
+		paper.pin("hint",sheet.hint)
+	if sheet.say!="":
+		paper.pin("say",{text=sheet.say})
 
 # Order, alert and eye come and go.
 func fade(dt: float):
@@ -476,7 +519,7 @@ func fade(dt: float):
 	bulge = maxf(0,bulge-dt)
 	var blank: bool = not sheet.result.is_empty() or sheet.load!=""
 	var want := 2 if not sheet.order.is_empty() and (open or sheet.keep or stay>0) else (1 if (spell>0 or open) and sheet.place!="" else 0)
-	if blank:
+	if blank or quiet():
 		want = 0
 	if want>0:
 		# The distances behind the Tab key change with every step.
@@ -503,8 +546,16 @@ func fade(dt: float):
 		printed_bell = 0
 		panels.erase("ring")
 		panels.erase("stage")
-	eye.modulate.a = move_toward(eye.modulate.a,0.0 if sheet.sneak.is_empty() else 1.0,dt*(3 if sheet.sneak.is_empty() else 6))
+	# Nobody hides from a tailor, only from whoever comes after the crew.
+	var hidden: bool = sheet.sneak.is_empty() or (quiet() and sheet.watch.is_empty() and sheet.stage<2)
+	eye.modulate.a = move_toward(eye.modulate.a,0.0 if hidden else 1.0,dt*(3 if hidden else 6))
 	eye.visible = eye.modulate.a>0
+	signs.modulate.a = 1-smoothstep(0,1,retreat)
+	signs.visible = retreat<1
+	# Gear that works right now has a clock, and clocks stay.
+	var ticking: bool = sheet.tools.get("slots",[]).any(func(slot): return slot[2]>0)
+	belt.modulate.a = 1.0 if ticking else 1-smoothstep(0,1,retreat)
+	belt.visible = belt.modulate.a>0
 
 # The edge glows red from where the danger comes: somebody aims, or has hit.
 func glow(dt: float):
@@ -682,7 +733,7 @@ func clock():
 # ---- The still part
 
 func compose():
-	for name in ["gauge","deadline","list","crew","kit","cargo","gun","sneak","ask","say","result"]:
+	for name in ["gauge","deadline","list","crew","sneak","ask","say","result"]:
 		panels.erase(name)
 	if game==null:
 		return
@@ -697,11 +748,17 @@ func compose():
 	if open:
 		list()
 		crew()
-	kit()
-	gun()
-	if not sheet.sneak.is_empty():
+	if not sheet.sneak.is_empty() and not quiet():
 		panels.sneak = socket()
 	talk()
+
+func girdle():
+	for name in ["kit","cargo","gun"]:
+		panels.erase(name)
+	if game==null or not sheet.result.is_empty() or sheet.load!="":
+		return
+	kit()
+	gun()
 
 # Instruments of a jump, a flight or a ride, in the middle of the upper edge.
 func gauges():
@@ -799,8 +856,8 @@ func kit():
 	var at := Vector2(EDGE+18,size.y-EDGE-38)
 	var rect := Rect2(EDGE-2,at.y-20,0,64)
 	if open:
-		write(still,data.role,Vector2(EDGE,at.y-36),14,ICE,caps)
-		write(still,data.cover,Vector2(EDGE+span(data.role,14,caps)+12,at.y-36),14)
+		write(belt,data.role,Vector2(EDGE,at.y-36),14,ICE,caps)
+		write(belt,data.cover,Vector2(EDGE+span(data.role,14,caps)+12,at.y-36),14)
 		rect = rect.merge(Rect2(EDGE-2,at.y-52,span(data.role,14,caps)+14+span(data.cover,14),20))
 	for slot in data.slots:
 		var item: int = slot[1]
@@ -812,16 +869,17 @@ func kit():
 			share = slot[2]/maxf(slot[2],Balance.gear_lasts[item])
 		elif cool>0:
 			share = 1-cool/maxf(cool,Balance.gear_rest[item])
-		dial(still,at,17,share,tint,3.4 if on else 1.5)
-		still.draw_set_transform(at,0,Vector2.ONE*0.78)
-		symbol(still,item,Vector2.ZERO,tint)
-		still.draw_set_transform(Vector2.ZERO)
-		write(still,slot[0],at+Vector2(0,34),13,tint,caps,0.5)
+		dial(belt,at,17,share,tint,3.4 if on else 1.5)
+		belt.draw_set_transform(at,0,Vector2.ONE*0.78)
+		symbol(belt,item,Vector2.ZERO,tint)
+		belt.draw_set_transform(Vector2.ZERO)
+		write(belt,slot[0],at+Vector2(0,34),13,tint,caps,0.5)
 		if open:
 			var word := "noch %d s"%ceili(slot[2]) if on else ("bereit in %d s"%ceili(cool) if cool>0 else "bereit")
-			write(still,Kits.GEAR[item],at+Vector2(27,-1),15)
-			write(still,word,at+Vector2(27,16),13,tint)
-			at.x += 52+maxf(span(Kits.GEAR[item],15),span("bereit in 99 s",13))
+			var name: String = slot[4] if slot.size()>4 else Kits.GEAR[item]
+			write(belt,name,at+Vector2(27,-1),15)
+			write(belt,word,at+Vector2(27,16),13,tint)
+			at.x += 52+maxf(span(name,15),span("bereit in 99 s",13))
 		else:
 			at.x += 48
 	if data.slots.is_empty() and not open:
@@ -835,24 +893,24 @@ func kit():
 # A case with its handle, or the card. The keys only until somebody knows them.
 func cargo(name: String,at: Vector2):
 	var heavy := name=="Koffer"
-	still.draw_rect(Rect2(at+Vector2(-11,-7),Vector2(22,15)),GOLD,false,1.6)
+	belt.draw_rect(Rect2(at+Vector2(-11,-7),Vector2(22,15)),GOLD,false,1.6)
 	if heavy:
-		still.draw_arc(at+Vector2(0,-7),4.4,PI,TAU,12,GOLD,1.6,true)
+		belt.draw_arc(at+Vector2(0,-7),4.4,PI,TAU,12,GOLD,1.6,true)
 	else:
-		still.draw_rect(Rect2(at+Vector2(-7,-3),Vector2(5,5)),GOLD)
+		belt.draw_rect(Rect2(at+Vector2(-7,-3),Vector2(5,5)),GOLD)
 	var x := at.x+20
 	if open:
-		write(still,name,Vector2(x,at.y+5),15,GOLD,bold)
+		write(belt,name,Vector2(x,at.y+5),15,GOLD,bold)
 		x += span(name,15,bold)+14
 	if heavy and (open or fresh("G")):
 		for pair in [["G","ablegen"],["O","öffnen"]]:
-			x += cap(still,pair[0],Vector2(x,at.y),GOLD)+8
-			write(still,pair[1],Vector2(x,at.y+5),15)
+			x += cap(belt,pair[0],Vector2(x,at.y),GOLD)+8
+			write(belt,pair[1],Vector2(x,at.y+5),15)
 			x += span(pair[1],15)+16
 		x -= 16
 	panels.cargo = Rect2(at.x-13,at.y-14,x-at.x+13,30)
 
-# Eleven small signs out of a few strokes.
+# Small signs out of a few strokes.
 func symbol(on: Control,item: int,c: Vector2,tint: Color):
 	match item:
 		1: # A call
@@ -903,6 +961,15 @@ func symbol(on: Control,item: int,c: Vector2,tint: Color):
 			for i in 3:
 				var way := Vector2.RIGHT.rotated(-0.9+i*0.9)
 				on.draw_line(c+Vector2(6,-9)+way*2.6,c+Vector2(6,-9)+way*6,tint,1.8,true)
+		Kits.BUNDLE: # A shirt
+			on.draw_polyline(PackedVector2Array([c+Vector2(-4,-9),c+Vector2(-11,-5),c+Vector2(-9,1),c+Vector2(-6,0),c+Vector2(-6,10),c+Vector2(6,10),
+				c+Vector2(6,0),c+Vector2(9,1),c+Vector2(11,-5),c+Vector2(4,-9)]),tint,2,true)
+			on.draw_polyline(PackedVector2Array([c+Vector2(-4,-9),c+Vector2(0,-4.5),c+Vector2(4,-9)]),tint,2,true)
+		12: # Two picks, one of them with a hook
+			on.draw_polyline(PackedVector2Array([c+Vector2(-9,10),c+Vector2(6,-7),c+Vector2(9,-6),c+Vector2(8.5,-2.5)]),tint,2.2,true)
+			on.draw_polyline(PackedVector2Array([c+Vector2(9,10),c+Vector2(-6,-7),c+Vector2(-7,-10.5)]),tint,2.2,true)
+			for side in [-1,1]:
+				on.draw_line(c+Vector2(side*9.6,10.6),c+Vector2(side*5.6,6.1),tint,4.2,true)
 
 # The weapon counts for itself. Its keys only stand here until somebody has
 # used them.
@@ -911,22 +978,25 @@ func gun():
 	if data.is_empty():
 		return
 	var keys := []
-	if data.live and (open or fresh("R")):
+	var tool: int = data.get("tool",0)
+	if data.live and tool==0 and (open or fresh("R")):
 		keys.append(["R","nachladen"])
 	if open or fresh("X"):
-		keys.append(["X","Impuls" if data.live else "scharf"])
+		keys.append(["X",data.get("next","Impuls" if data.live else "scharf")])
 	var right := size.x-EDGE
 	var x := right
 	for pair in keys:
 		x -= span(pair[1],15)
-		write(still,pair[1],Vector2(x,size.y-EDGE-7),15,MUTED)
+		write(belt,pair[1],Vector2(x,size.y-EDGE-7),15,MUTED)
 		x -= capped(pair[0])+8
-		cap(still,pair[0],Vector2(x,size.y-EDGE-12),Color(ICE,0.85))
+		cap(belt,pair[0],Vector2(x,size.y-EDGE-12),Color(ICE,0.85))
 		x -= 20
 	var top := size.y-EDGE-26
 	if open:
 		var mode := "Scharf   ·   %d von %d"%[data.rounds,roundi(Balance.gun_rounds)] if data.live else "Impuls bis %d m"%Size.felt(Balance.pulse_range)
-		write(still,mode,Vector2(right,top-10),15,PAPER,face,1)
+		if tool>0:
+			mode = "Balestrina   ·   %d von %d Kugeln"%[data.balls,Balance.ball_count] if tool==2 else "Rapier   ·   von hinten dreifach"
+		write(belt,mode,Vector2(right,top-10),15,PAPER,face,1)
 		x = minf(x+20,right-span(mode,15))-20
 		top -= 28
 	if x<right:
@@ -987,7 +1057,7 @@ func talk():
 	if not sheet.ask.is_empty():
 		answers.draw(still)
 		low = answers.frame().position.y-16
-	if sheet.say!="":
+	if sheet.say!="" and not quiet():
 		var wide := 0.0
 		for part in sheet.say.split("\n"):
 			wide = maxf(wide,span(part,18)+4)
@@ -1026,16 +1096,17 @@ func final():
 # ---- The live part
 
 func follow():
-	for name in ["hint","offer","thought","goal","count","pick"]:
+	for name in ["hint","offer","thought","count","pick"]:
 		panels.erase(name)
 	# The lens always covers the whole view, else it would only bend a part.
 	live.draw_rect(Rect2(Vector2.ZERO,size),Color(0,0,0,0))
 	if game==null or not game.connected or not sheet.result.is_empty() or sheet.load!="":
 		return
-	places()
+	urge()
 	thought()
-	object()
-	busy()
+	if retreat<0.5 or not quiet():
+		object()
+		busy()
 	notice()
 	count()
 	picker.draw(live)
@@ -1085,12 +1156,15 @@ func spot(key: String,at: Vector3,taken: Array) -> Array:
 	taken.append(edge)
 	return [slide.at.lerp(edge,smoothstep(0,1,slide.share)),Vector2.from_angle(slide.turn) if slide.share>0.5 else Vector2.ZERO]
 
-func arrow(p: Vector2,way: Vector2,tint: Color):
+func arrow(p: Vector2,way: Vector2,tint: Color,on := signs):
 	if way!=Vector2.ZERO:
-		stroke(live,[p+way.rotated(-0.5)*17,p+way*23,p+way.rotated(0.5)*17],tint,1.8)
+		stroke(on,[p+way.rotated(-0.5)*17,p+way*23,p+way.rotated(0.5)*17],tint,1.8)
 
 # Goals, team mates, charges and ways out, each one right where it is.
 func places():
+	panels.erase("goal")
+	if game==null or not game.connected or not sheet.result.is_empty() or sheet.load!="":
+		return
 	var taken := []
 	var middle := size*0.5
 	for key in floats:
@@ -1099,11 +1173,14 @@ func places():
 	for mark in sheet.marks:
 		match mark.kind:
 			"goal": goal(mark,taken,middle,focus)
-			"mate": mate(mark,taken)
+			"mate":
+				# Whoever is hurt is worth a sign everywhere, see below.
+				if retreat<=0 or mark.tone==CALM:
+					mate(mark,taken,signs)
 			"charge":
 				var p: Vector2 = spot("charge%.2f"%mark.at.x,mark.at+Vector3.UP*0.4,taken)[0]
-				badge(live,p,DANGER,8)
-				write(live,"%d"%ceili(mark.left),p+Vector2(17,8),22,RED,bold)
+				badge(signs,p,DANGER,8)
+				write(signs,"%d"%ceili(mark.left),p+Vector2(17,8),22,RED,bold)
 			"exit":
 				if (open or sheet.flee) and not mark.goal and not game.cam.is_position_behind(mark.at):
 					way_out(mark,middle)
@@ -1126,44 +1203,52 @@ func goal(mark: Dictionary,taken: Array,middle: Vector2,focus: float):
 		p.y -= clampf(size.y*0.62/maxf(1,away),16,120)
 		p.y = maxf(p.y,EDGE+56)
 		shown *= lerpf(0.35,1,smoothstep(24,90,p.distance_to(middle)))*(1-0.75*focus)
-		live.draw_line(p+Vector2(0,9),foot,Color(GOLD,0.55*shown),1.0,true)
+		signs.draw_line(p+Vector2(0,9),foot,Color(GOLD,0.55*shown),1.0,true)
 	if shown<0.02:
 		return
 	var tint := Color(GOLD,shown)
-	stroke(live,[p+Vector2(0,-7),p+Vector2(7,0),p+Vector2(0,7),p+Vector2(-7,0),p+Vector2(0,-7)],tint,1.7)
-	live.draw_circle(p,1.7,tint,true,-1,true)
+	stroke(signs,[p+Vector2(0,-7),p+Vector2(7,0),p+Vector2(0,7),p+Vector2(-7,0),p+Vector2(0,-7)],tint,1.7)
+	signs.draw_circle(p,1.7,tint,true,-1,true)
 	arrow(p,where[1],tint)
 	var side := 1.0 if p.x>size.x*0.78 else 0.0
 	var from := p+Vector2(-16 if side>0 else 16,-2)
 	var text := far(game.view.eye,mark.at)
-	write(live,mark.name,from,13,tint,caps,side)
-	write(live,text,from+Vector2(0,16),15,Color(PAPER,shown),bold,side)
+	write(signs,mark.name,from,13,tint,caps,side)
+	write(signs,text,from+Vector2(0,16),15,Color(PAPER,shown),bold,side)
 	var rise: float = mark.at.y-game.view.eye.y
 	if absf(rise)>2.4:
-		slope(live,from+Vector2((span(text,15,bold)+9)*(-1 if side>0 else 1),11),rise,Color(PAPER,shown))
+		slope(signs,from+Vector2((span(text,15,bold)+9)*(-1 if side>0 else 1),11),rise,Color(PAPER,shown))
 	var wide := maxf(span(mark.name,13,caps),span(text,15,bold))
 	panels.goal = Rect2(from.x-wide*side,from.y-12,wide,32)
 
+# Where the lens steps back, somebody who needs help still has a sign.
+func urge():
+	if retreat<=0:
+		return
+	for mark in sheet.marks:
+		if mark.kind=="mate" and mark.tone!=CALM:
+			mate(mark,[],live)
+
 # A chevron above the head with the number of the runner. How they are only
 # shows when something is wrong.
-func mate(mark: Dictionary,taken: Array):
-	var where := spot("mate%d"%mark.slot,mark.at+Size.UP*2.05,taken)
+func mate(mark: Dictionary,taken: Array,on: Control):
+	var where := spot("mate%d"%mark.slot,mark.at+mark.high,taken)
 	var p: Vector2 = where[0]
 	var well: bool = mark.word==""
 	var tint: Color = Color(mark.tint,0.9) if well else TONES[mark.tone]
 	if where[1]==Vector2.ZERO:
-		stroke(live,[p+Vector2(-7,-9),p+Vector2(0,-2),p+Vector2(7,-9)],tint,2.0)
+		stroke(on,[p+Vector2(-7,-9),p+Vector2(0,-2),p+Vector2(7,-9)],tint,2.0)
 		p.y -= 14
 	else:
-		arrow(p-Vector2(0,5),where[1],tint)
-	write(live,str(mark.slot),p,16,tint,bold,0.5)
+		arrow(p-Vector2(0,5),where[1],tint,on)
+	write(on,str(mark.slot),p,16,tint,bold,0.5)
 	if well:
 		return
 	var side := 1.0 if p.x>size.x*0.78 else 0.0
 	var k := -1 if side>0 else 1
-	badge(live,p+Vector2(k*20,-5),mark.tone,5.5)
-	write(live,mark.word,p+Vector2(k*34,0),15,tint,face,side)
-	write(live,far(game.view.eye,mark.at),p+Vector2(k*34,17),14,PAPER,bold,side)
+	badge(on,p+Vector2(k*20,-5),mark.tone,5.5)
+	write(on,mark.word,p+Vector2(k*34,0),15,tint,face,side)
+	write(on,far(game.view.eye,mark.at),p+Vector2(k*34,17),14,PAPER,bold,side)
 
 # An open door for every other way out, as soon as somebody has the case.
 func way_out(mark: Dictionary,middle: Vector2):
@@ -1177,10 +1262,10 @@ func way_out(mark: Dictionary,middle: Vector2):
 	if panels.values().any(func(other): return other.intersects(rect)):
 		return
 	var tint := Color(ICE,0.8*lerpf(0.3,1,smoothstep(24,90,p.distance_to(middle))))
-	stroke(live,[p+Vector2(2,-7),p+Vector2(-5,-7),p+Vector2(-5,7),p+Vector2(2,7)],tint,1.6)
-	live.draw_line(p+Vector2(-2,0),p+Vector2(7,0),tint,1.6,true)
-	stroke(live,[p+Vector2(4,-3.5),p+Vector2(7.5,0),p+Vector2(4,3.5)],tint,1.6)
-	write(live,text,p+Vector2(-11 if side>0 else 14,5),13,tint,face,side)
+	stroke(signs,[p+Vector2(2,-7),p+Vector2(-5,-7),p+Vector2(-5,7),p+Vector2(2,7)],tint,1.6)
+	signs.draw_line(p+Vector2(-2,0),p+Vector2(7,0),tint,1.6,true)
+	stroke(signs,[p+Vector2(4,-3.5),p+Vector2(7.5,0),p+Vector2(4,3.5)],tint,1.6)
+	write(signs,text,p+Vector2(-11 if side>0 else 14,5),13,tint,face,side)
 
 # Golden words, each one lights up when it is spoken.
 func thought():
@@ -1320,9 +1405,18 @@ func notice():
 # crosshair. The cells of the pulse are part of the crosshair itself.
 func count():
 	var data: Dictionary = sheet.gun
-	if data.is_empty() or data.near or not data.live or not sheet.busy.is_empty():
+	if data.is_empty() or not sheet.busy.is_empty():
 		return
 	var at := size*0.5+Vector2(38,34)
+	if data.get("tool",0)>0:
+		# Nobody can read it from the Balestrina, so it counts for a moment.
+		var shown: float = clampf(3.0-game.weapon.calm,0,1)
+		if data.tool==2 and shown>0:
+			write(live,str(data.balls),at,18,Color(RED if data.balls<3 else PAPER,shown),bold)
+			panels.count = Rect2(at-Vector2(2,16),Vector2(44,20))
+		return
+	if data.near or not data.live:
+		return
 	if data.load>=0:
 		dial(live,size*0.5,25,data.load,AMBER,2.4)
 		return

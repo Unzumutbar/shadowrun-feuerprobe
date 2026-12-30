@@ -23,6 +23,10 @@ func line(i: int) -> Vector2:
 	var hud = game.ui.hud
 	return hud.Lens.before(hud.answers.places()[i].get_center(),hud.size)
 
+# The place of the answer with this number in the list.
+func numbered(key: String) -> int:
+	return game.ui.hud.sheet.ask.options.map(func(option): return option[0]).find(key)
+
 # Ask at the door to the maintenance corridor.
 func knock(wait := 16):
 	put(DOOR)
@@ -97,11 +101,12 @@ func chained():
 	key(KEY_E)
 	await ticks(16)
 	var before: int = talk.asked
-	point(line(2),MOUSE_BUTTON_LEFT)
+	verify(talk.places().size()==2,"empty hands have nothing to send")
+	point(line(numbered("4")),MOUSE_BUTTON_LEFT)
 	await physics_frame
 	await physics_frame
 	verify(talk.open and talk.asked!=before and m.state.people[1].alternate and talk.hold==0,"another goal, and the next question at once")
-	point(line(1),MOUSE_BUTTON_LEFT)
+	point(line(numbered("4")),MOUSE_BUTTON_LEFT)
 	await ticks(2)
 	verify(talk.open and not m.state.people[1].alternate,"and back")
 

@@ -102,7 +102,7 @@ gear_mass = 1
 	verify(found[1]==[7,8,9,10,11],"lines without sense are named "+str(found[1]))
 	Balance.adopt(found[0])
 	verify(Balance.pulse_cells==3 and is_equal_approx(Balance.pulse_range,12) and Balance.team_aim==[2.6,2.4,2.0,1.8] and Balance.team_health==[90.0,90.0,90.0,90.0] and Balance.gun_rounds==20,"numbers, metres and lists count")
-	verify(Balance.gear_mass==[1,1,1,1,1,1,1,1,1,1,1,1] and Balance.changes.size()==6,"one number fills a list")
+	verify(Balance.gear_mass==[1,1,1,1,1,1,1,1,1,1,1,1,1] and Balance.changes.size()==6,"one number fills a list")
 	Balance.adopt({})
 	verify(Balance.pulse_cells==4 and same(Balance.pulse_range,9.6) and Balance.gun_rounds==30 and Balance.gear_mass[3]==2 and Balance.changes.is_empty(),"everything goes back to normal")
 	var file := FileAccess.open(FILE,FileAccess.WRITE)

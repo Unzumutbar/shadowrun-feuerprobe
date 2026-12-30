@@ -15,6 +15,7 @@ func _initialize():
 		quit(1)
 		return
 	file.store_string("Feuerprobe benutzt die Godot Engine, GodotSteam und die Steamworks-Bibliothek\nvon Valve (steam_api64.dll, Copyright Valve Corporation). Steam ist eine Marke\nder Valve Corporation.\n")
+	file.store_string("\nDieses Spiel ist privates Fan-Material und wird nicht verkauft. Shadowrun ist eine\nMarke von The Topps Company, Das Schwarze Auge erscheint bei Ulisses Spiele. Namen\nund Motive aus beiden Welten gehören ihren Rechteinhabern.\n")
 	file.store_string(RULE+"GODOT ENGINE\n\n"+Engine.get_license_text().strip_edges())
 	file.store_string(RULE+"GODOTSTEAM\n\n"+FileAccess.get_file_as_string("res://addons/godotsteam/license.md").strip_edges())
 	file.store_string(RULE+"BESTANDTEILE DER GODOT ENGINE\n")

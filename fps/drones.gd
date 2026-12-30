@@ -389,7 +389,7 @@ func spots(m,d: Dictionary,id: int) -> float:
 	var flat := Vector2(delta.x,delta.z)
 	if flat.length()>0.7 and Vector2(-sin(d.yaw),-cos(d.yaw)).dot(flat.normalized())<Balance.drone_cone[d.kind]:
 		return 0.0
-	if not suspicious(m,id) or not m.seen_between(eye,pos+Size.UP*(0.8 if m.game.runners[id].low else 1.3)):
+	if not suspicious(m,id) or not m.seen_between(eye,m.game.part(id,1.3,0.8)):
 		return 0.0
 	return share
 

@@ -12,8 +12,22 @@ const GUARD := [0.3,1.86,0.7,1.48]
 # A target may have moved this far on the way from the client to the host.
 const SLACK := 0.8
 const KINDS := ["","wall","guard","guest","drone"]
+# What somebody shoots with. A ball and a blade come from storey 66 and make no
+# noise, see relics.gd. Everywhere else a yes or no says whether it is live.
+enum {PULSE,LIVE,BALL,BLADE}
+const SWING := 0.2 # A blade meets whoever is this close to its line.
 const FLIER := 100 # Claims for drones start here.
 var quota := {}
+
+static func reach_of(kind: int) -> float:
+	return [Balance.pulse_range,Balance.gun_range,Balance.ball_range,Balance.blade_range][kind]
+
+# Points for a hit at the head or from behind.
+static func damage(kind: int,head: bool,behind: bool) -> float:
+	match kind:
+		LIVE: return Balance.gun_damage*(Balance.gun_head if head else 1.0)
+		BALL: return Balance.ball_damage*(Balance.gun_head if head else 1.0)
+	return Balance.blade_damage*(Balance.blade_back if behind else 1.0)
 
 static func direction(aim: Vector2) -> Vector3:
 	return Vector3.FORWARD.rotated(Vector3.RIGHT,aim.y).rotated(Vector3.UP,aim.x)
@@ -62,15 +76,17 @@ func drone(m,which: Array,eye: Vector3,beam: Vector3,reach: float,on_screen: boo
 
 # Whatever stops the shot first. On screen uses the figures as they are drawn.
 # A drone never hits itself.
-func trace(m,eye: Vector3,beam: Vector3,lethal: bool,on_screen := false,shooter := -1) -> Dictionary:
+func trace(m,eye: Vector3,beam: Vector3,with: int,on_screen := false,shooter := -1) -> Dictionary:
 	var w: Dictionary = m.state
-	var reach := Balance.gun_range if lethal else Balance.pulse_range
+	var lethal := with!=PULSE
+	var wide := SWING if with==BLADE else 0.0
+	var reach := reach_of(with)
 	var hit := {kind="",index=-1,head=false,distance=reach,normal=-beam,body=null,stuff=0}
 	hit.merge(m.wreck.probe(eye,beam,reach,lethal),true)
-	var target := guard(m,eye,beam,hit.distance,on_screen,0.0,lethal)
+	var target := guard(m,eye,beam,hit.distance,on_screen,wide,lethal)
 	if target[0]>=0:
 		hit.merge({kind="guard",index=target[0],distance=target[1],head=target[2],normal=-beam,body=null},true)
-	target = drone(m,w.drones.keys().filter(func(id): return id!=shooter),eye,beam,hit.distance,on_screen)
+	target = drone(m,w.drones.keys().filter(func(id): return id!=shooter),eye,beam,hit.distance,on_screen,wide)
 	if target[0]>=0:
 		hit.merge({kind="drone",index=target[0],distance=target[1],head=target[2],normal=-beam,body=null},true)
 	if lethal and absf(eye.y-1.4*Size.K)<1.0:
@@ -81,6 +97,9 @@ func trace(m,eye: Vector3,beam: Vector3,lethal: bool,on_screen := false,shooter 
 		var waiter: Array = m.staff.aimed(m,eye,beam,hit.distance)
 		if waiter[0]>=0:
 			hit.merge({kind="guest",index=waiter[0],distance=waiter[1],head=false,normal=-beam,body=null},true)
+		var flier: Array = m.shuttle.aimed(m,eye,beam,hit.distance)
+		if flier[0]>=0:
+			hit.merge({kind="guest",index=flier[0],distance=flier[1],head=false,normal=-beam,body=null},true)
 	var ward: float = m.veyrath.ward(eye,beam,hit.distance)
 	if ward>=0:
 		hit.merge({kind="wall",index=-1,distance=ward,head=false,normal=-beam,body=null,stuff=m.scene.Matter.METAL},true)
@@ -111,13 +130,17 @@ func concede(m,hit: Dictionary,eye: Vector3,beam: Vector3,reach: float,claimed: 
 	if close[0]==i and m.visible_between(eye,at):
 		hit.merge({kind=kind,index=i,distance=close[1],normal=-beam,point=eye+beam*close[1],body=null},true)
 
-func shoot(m,id: int,lethal: bool,eye: Vector3,beam: Vector3,claimed := -1) -> Dictionary:
+func shoot(m,id: int,with: int,eye: Vector3,beam: Vector3,claimed := -1) -> Dictionary:
 	var w: Dictionary = m.state
 	if not ready(m,id):
 		return {}
 	var p: Dictionary = w.people[id]
 	var pos: Vector3 = m.game.runners[id].body.position
-	if lethal:
+	var lethal := with!=PULSE
+	if with>LIVE:
+		if m.training or not m.relics.spend(m,id,with):
+			return {}
+	elif lethal:
 		if quota.get(id,BURST)<1:
 			return {}
 		quota[id] = quota.get(id,BURST)-1
@@ -127,32 +150,35 @@ func shoot(m,id: int,lethal: bool,eye: Vector3,beam: Vector3,claimed := -1) -> D
 		# The network can push two pulses together. One may come early.
 		p.recoil += Balance.pulse_pause*0.8
 		p.cells = maxf(0,p.cells-1)
-	p.flash = 0.4 if lethal else 0.2
-	var hit := trace(m,eye,beam,lethal)
-	concede(m,hit,eye,beam,Balance.gun_range if lethal else Balance.pulse_range,claimed,lethal)
+	if with<=LIVE:
+		p.flash = 0.4 if lethal else 0.2
+	var hit := trace(m,eye,beam,with)
+	concede(m,hit,eye,beam,reach_of(with),claimed,lethal)
 	if hit.kind in ["guard","drone"] and claimed>=0:
 		hit.head = claimed%2==1
 	hit.out = false
 	m.veyrath.provoke(eye,beam)
-	if lethal and not m.veyrath.aboard(id):
+	if with==LIVE and not m.veyrath.aboard(id):
 		m.response.hear(m,pos)
 		if not m.drones.practising(m):
 			# From now on the drones use live rounds as well.
 			w.gunfire = true
 	# On the way out nobody in the building hears it any more.
-	if (hit.kind!="guard" or lethal) and not m.veyrath.aboard(id):
+	if with<=LIVE and (hit.kind!="guard" or lethal) and not m.veyrath.aboard(id):
 		heard(m,id,pos,lethal)
 	match hit.kind:
 		"guard":
 			p.hostile = 20.0
 			if lethal:
-				hit.out = m.response.wound(m,id,hit.index,Balance.gun_damage*(Balance.gun_head if hit.head else 1.0))
+				var back: Vector3 = Vector3.FORWARD.rotated(Vector3.UP,m.response.member(w,hit.index).yaw)
+				hit.out = m.response.wound(m,id,hit.index,damage(with,hit.head,back.dot(Vector3(beam.x,0,beam.z).normalized())>0.5),with>LIVE)
 			else:
 				m.response.strike(m,id,hit.index,false)
 		"guest":
 			p.hostile = 20.0
-			var waiter: int = hit.index-m.Staff.HURT
-			w.hurt[hit.index] = [m.staff.spot(w,waiter) if waiter>=0 else m.gala.spot(w,hit.index),false]
+			var flier: int = hit.index-m.Shuttle.HURT
+			var waiter: int = hit.index-m.Staff.HURT if flier<0 else -1
+			w.hurt[hit.index] = [m.shuttle.spot(w,flier) if flier>=0 else (m.staff.spot(w,waiter) if waiter>=0 else m.gala.spot(w,hit.index)),false]
 			if not w.alarm:
 				m.escalate(4,pos)
 			m.notice(id,("Personal" if waiter>=0 else "Gast")+" getroffen · Versorgung nötig · Das Honorar sinkt.")
@@ -161,12 +187,12 @@ func shoot(m,id: int,lethal: bool,eye: Vector3,beam: Vector3,claimed := -1) -> D
 			var part: Array = m.drones.armour(w,hit.index,eye,hit.point)
 			var share: float = Balance.drone_weak[w.drones[hit.index].kind] if hit.head else minf(1,part[0])
 			if lethal:
-				hit.out = m.drones.wound(m,id,hit.index,Balance.gun_damage*share)
+				hit.out = m.drones.wound(m,id,hit.index,damage(with,false,false)*share)
 			else:
 				m.drones.jolt(m,id,hit.index,share)
 	for entry in hit.broken:
 		m.wreck.smash(m,entry[0],beam,eye+beam*entry[1],id)
-	m.game.report_shot(id,lethal,hit)
+	m.game.report_shot(id,with,hit)
 	return hit
 
 # The first live shot raises the alarm everywhere, further ones cost nothing.
@@ -180,12 +206,11 @@ func heard(m,id: int,pos: Vector3,lethal: bool):
 		m.notice(id,"Schuss gehört · Alarm")
 
 # A client names its own muzzle and target. Keep both within reason.
-func answer(m,id: int,lethal: bool,eye: Vector3,beam: Vector3,claimed: int):
+func answer(m,id: int,with: int,eye: Vector3,beam: Vector3,claimed: int):
 	if not m.game.runners.has(id):
 		return
-	var r: Dictionary = m.game.runners[id]
-	var own: Vector3 = r.body.position+Size.UP*(1.0 if r.low else 1.65)
-	shoot(m,id,lethal,eye if eye.distance_to(own)<1.6 else own,beam,claimed)
+	var own: Vector3 = m.game.eyes(id)
+	shoot(m,id,with,eye if eye.distance_to(own)<1.6 else own,beam,claimed)
 
 # Everybody gets used to it: each further pulse on the same target lasts shorter,
 # until it has been on its feet for a while. Whoever already lies there for

@@ -1,7 +1,7 @@
 extends RefCounted
 
-# Way for goods and staff on the ground floor. The lobby stands in front of the
-# tower, the stairs in its core, so 26 m of corridor lie in between.
+# Way for goods and staff on the ground floor. The entrance hall stands in front
+# of the tower, the stairs in its core, so 26 m of corridor lie in between.
 const Tenants = preload("res://tenants.gd")
 const Y := -444.0
 const HIGH := 3.2
@@ -11,7 +11,7 @@ const NORTH := -8.40
 const SIDE := -3.70 # West wall of the lock in front of the stairs.
 const TURN := -6.20 # South wall of the lock.
 const END := 19.35 # Here begins the wall of the lobby.
-const GATE := [-2.05,-0.85,2.2] # Doorway into the lobby.
+const GATE := [-2.05,-0.85,2.2] # Door to the hall, see entrance.gd.
 const OPEN := [-7.82,-6.82,2.2] # And to the stairs, as in stairs.gd.
 const FACADE := 14.5 # From here on the corridor stands outside of the tower.
 const WALL := "33465a"
@@ -25,7 +25,7 @@ const COOL := "c3ebff"
 func _init(s,sky: Node3D):
 	var mid := (WEST+EAST)/2
 	var long := END-TURN
-	for floors in [[Vector3((SIDE+EAST)/2,Y-0.1,(NORTH+TURN)/2),Vector3(EAST-SIDE+0.2,0.2,TURN-NORTH)],[Vector3(mid,Y-0.1,(TURN+END+0.12)/2),Vector3(EAST-WEST+0.2,0.2,long+0.12)]]:
+	for floors in [[Vector3((SIDE+EAST)/2,Y-0.1,(NORTH+TURN)/2),Vector3(EAST-SIDE+0.2,0.2,TURN-NORTH)],[Vector3(mid,Y-0.1,(TURN+END+0.05)/2),Vector3(EAST-WEST+0.2,0.2,long+0.05)]]:
 		s.lay(s.solid(floors[0],floors[1],FLOOR),FLOOR,s.DAMP)
 		s.solid(floors[0]+Vector3.UP*(HIGH+0.2),floors[1],INK)
 	s.barrier(Vector3(SIDE-0.05,Y,NORTH-0.1),Vector3(SIDE-0.05,Y,TURN+0.1),HIGH,0.1,WALL,[OPEN])
@@ -46,7 +46,7 @@ func dress(s,mid: float):
 			s.block(s,Vector3(x,Y+HIGH/2,z),Vector3(0.04,HIGH,0.09),INK)
 		s.block(s,Vector3(mid,Y+HIGH-0.05,z),Vector3(EAST-WEST,0.1,0.09),INK)
 	# Two lines on the floor lead the way: amber to the stairs, green to the hall.
-	s.block(s,Vector3(EAST-0.22,Y+0.004,(TURN+END)/2-0.4),Vector3(0.05,0.008,END-TURN+1.5),AMBER,true)
+	s.block(s,Vector3(EAST-0.22,Y+0.004,(TURN+END-1.15)/2),Vector3(0.05,0.008,END-TURN+1.15),AMBER,true)
 	s.block(s,Vector3(WEST+0.24,Y+0.004,(TURN+END)/2),Vector3(0.05,0.008,END-TURN),ICE,true)
 	s.block(s,Vector3((SIDE+EAST)/2-0.1,Y+0.004,-7.32),Vector3(EAST-SIDE-0.35,0.008,0.05),AMBER,true)
 	for i in 6:
@@ -85,20 +85,21 @@ func outside(s,sky: Node3D,mid: float):
 			s.block(sky,Vector3(x+k*0.03,Y+1.5,from+long*(i+0.5)/4),Vector3(0.05,3.0,0.06),"d39356")
 	s.block(sky,Vector3(mid,Y+3.53,z),Vector3(EAST-WEST+0.44,0.09,long),"384d64")
 
-# Who lives where? Hangs in the lobby.
-static func directory(s,at: Vector3):
-	s.block(s,at,Vector3(0.05,2.56,3.5),INK)
+# Who lives where? Hangs in the hall. Without a turn it looks to the south.
+static func directory(s,at: Vector3,yaw: float):
+	var turn := Basis(Vector3.UP,yaw)
+	s.solid(at,Vector3(3.5,2.56,0.05),INK).basis = turn
 	for k in [-1,1]:
-		s.block(s,at+Vector3(0.03,1.27*k,0),Vector3(0.03,0.03,3.5),s.GOLD,true)
-	var face := at+Vector3(0.032,0,0)
-	s.things.word("spire",at+Vector3(0.025,1.08,0),90,1.0)
+		s.block(s,at+turn*Vector3(0,1.27*k,0.03),Vector3(3.5,0.03,0.03),s.GOLD,true).basis = turn
+		s.block(s,at+turn*Vector3(1.76*k,0,0.01),Vector3(0.04,2.60,0.07),"d39356").basis = turn
+	s.things.word("spire",at+turn*Vector3(0,1.08,0.025),rad_to_deg(yaw),1.0)
 	var rows := ["111–112   Vesperline · Gala"]
 	for entry in Tenants.LIST:
 		if entry[1]>0:
 			rows.append(("%d"%entry[0] if entry[0]==entry[1] else "%d–%d"%[entry[1],entry[0]])+"   "+(entry[2] if entry[2]!="13" else ""))
 	var high := ceili(rows.size()/3.0)
 	for i in 3:
-		var column: Label3D = s.sign_at(s,"\n".join(rows.slice(i*high,(i+1)*high)),face+Vector3(0,0.88,1.64-i*1.15),PI/2,0.079,"efede4")
+		var column: Label3D = s.sign_at(s,"\n".join(rows.slice(i*high,(i+1)*high)),at+turn*Vector3(i*1.15-1.64,0.88,0.032),yaw,0.079,"efede4")
 		column.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		column.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 		column.line_spacing = 25

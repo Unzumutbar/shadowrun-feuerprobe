@@ -5,6 +5,7 @@ extends RefCounted
 # its ropes. Seven doors open, all others belong to the tenants.
 const Size = preload("res://size.gd")
 const Tenants = preload("res://tenants.gd")
+const Vinsalt = preload("res://vinsalt.gd")
 const WELL = preload("res://well.gdshader")
 const BLUE := "354c64"
 const INK := "111f31"
@@ -24,7 +25,7 @@ const DOORS := {8:"DACH",4:"112",0:"111",-4:"110",-180:"66",-444:"EG",-480:"P2"}
 const WAYS := [8,4,0,-4,-444,-480]
 const HINTS := {
 	8:"Skycab im Süden",4:"Klimazentrale · Durchgang im Osten",0:"Zum Personalflur nach Osten",
-	-4:"Zum Technikring im Osten",-180:"Leer. Nur der Wind ist eingezogen.",
+	-4:"Zum Technikring im Osten",-180:"Hier riecht es nach Bienenwachs und Lavendel.",
 	-444:"Versorgungsgang zur Lobby im Süden",-480:"Anlieferung und Catering-Van im Südosten"
 }
 const PROMPTS := {"fire_door":"Brandschutztür entriegeln","roof_door":"Dachtür entriegeln"}
@@ -368,24 +369,26 @@ func shutters():
 		for level in numbers:
 			leaves[level] = [node.multimesh,numbers[level],list.slice(numbers[level],numbers[level]+6).map(func(piece): return piece[0])]
 
-func text(line: String,pos: Vector3,angle: float,high: float,tint: String) -> Label3D:
-	var label: Label3D = s.sign_at(s,line,pos,angle,high,tint)
+func text(line: String,pos: Vector3,angle: float,high: float,tint: String,board: Node3D = s) -> Label3D:
+	var label: Label3D = s.sign_at(board,line,pos,angle,high,tint)
 	label.layers = s.SHAFT
 	return label
 
 # Real lamps, readable signs and what is heard behind a door follow the camera.
 func furnish():
 	for i in SLOTS:
-		var slot := {level=99999,lamps=[],signs=[]}
+		var slot := {level=99999,lamps=[],signs=[],board=Node3D.new()}
+		s.add_child(slot.board)
 		for k in 2:
 			var bulb: OmniLight3D = s.lantern(s,Vector3(CORE,0,-7.3 if k==0 else -3.9),WARM,1.35,4.4)
 			bulb.set_meta("own",true)
 			bulb.visible = false
 			slot.lamps.append(bulb)
-		slot.signs = [text("",Vector3(-6.35,1.75,NORTH+0.015),0,0.5,AMBER),text("",Vector3(-5.0,1.75,NORTH+0.015),0,0.17,ICE),
-			text("",Vector3(CORE,3.55,SOUTH-0.015),PI,0.42,AMBER),text("",Vector3(CORE,-0.1,FRONT+0.004),0,0.15,"ffe7c4"),
-			text("",Vector3(-3.916,1.82,DOOR),-PI/2,0.17,AMBER),text("",Vector3(-3.916,1.63,DOOR),-PI/2,0.088,"efede4"),
-			text("",Vector3(-3.916,1.50,DOOR),-PI/2,0.062,ICE)]
+		for line in [[Vector3(-6.35,1.75,NORTH+0.015),0.0,0.5,AMBER],[Vector3(-5.0,1.75,NORTH+0.015),0.0,0.17,ICE],
+				[Vector3(CORE,3.55,SOUTH-0.015),PI,0.42,AMBER],[Vector3(CORE,-0.1,FRONT+0.004),0.0,0.15,"ffe7c4"],
+				[Vector3(-3.916,1.82,DOOR),-PI/2,0.17,AMBER],[Vector3(-3.916,1.63,DOOR),-PI/2,0.088,"efede4"],
+				[Vector3(-3.916,1.50,DOOR),-PI/2,0.062,ICE]]:
+			slot.signs.append(text("",line[0],line[1],line[2],line[3],slot.board))
 		for sign in slot.signs:
 			sign.set_meta("home",sign.position.y)
 		pool.append(slot)
@@ -561,6 +564,10 @@ func entrance(level: int):
 	body.add_child(leaf)
 	var locks := []
 	for side in [1,-1]:
+		if level==VACANT and side>0:
+			# Behind the grey door hangs one of oak.
+			s.things.single(leaf,"n_door_stairs",Vector3(0.04,-1.095,0),90,s.things.PLAIN,Vector3.ONE/Size.K)
+			continue
 		var pieces := [s.block(leaf,Vector3(0.012*side,0,0),Vector3(0.024,2.19,1.0),STONE)]
 		if level==VACANT and side<0:
 			# From the stairs it looks like all the others.
@@ -578,6 +585,9 @@ func entrance(level: int):
 			pieces.append(s.sign_at(leaf,"TREPPE" if side>0 else DOORS[level],Vector3(0.034*side,0.55,0),side*PI/2,0.15,AMBER))
 		for piece in pieces:
 			piece.layers = 1 if side>0 else s.SHAFT
+	doors[level] = {at=at+Vector3(-3.865,0,0),leaf=leaf,hit=hit,gap=0.0,locks=locks,colour="",open=false,sign=null}
+	if level==VACANT:
+		return # The tailor has a frame of her own around it, see vinsalt.gd.
 	var hall := at+Vector3(-3.69,0,0)
 	for k in [-1,1]:
 		s.block(s,hall+Vector3(0.02,1.12,k*0.56),Vector3(0.05,2.24,0.1),AMBER)
@@ -585,8 +595,7 @@ func entrance(level: int):
 	s.block(s,hall+Vector3(0.02,2.52,0),Vector3(0.05,0.36,1.22),INK)
 	s.sign_at(s,"TREPPENHAUS",hall+Vector3(0.05,2.6,0),PI/2,0.12,AMBER)
 	var line := "BRANDSCHUTZ" if level==-4 else ("ALLE EBENEN" if level!=8 else "DIENSTAUSWEIS")
-	doors[level] = {at=at+Vector3(-3.865,0,0),leaf=leaf,hit=hit,gap=0.0,locks=locks,colour="",open=false,
-		sign=s.sign_at(s,line,hall+Vector3(0.05,2.45,0),PI/2,0.09,ICE)}
+	doors[level].sign = s.sign_at(s,line,hall+Vector3(0.05,2.45,0),PI/2,0.09,ICE)
 
 # Outer walls where the stairwell stands in a lit room or in the open.
 func shell():
@@ -720,6 +729,8 @@ func leave(m,id: int,pos: Vector3):
 
 # Nobody sees into the shaft from anywhere else.
 func seen(eye: Vector3) -> bool:
+	if Vinsalt.inside(eye):
+		return doors[VACANT].gap>0 and Vinsalt.place(eye) in ["shop","work","stairs","yard"]
 	return inside(eye) or doors.values().any(func(door): return door.gap>0 and door.at.distance_to(eye)<16)
 
 # Behind the closed doors of the stairs there is nothing else to see.
@@ -746,7 +757,8 @@ func draw(m):
 			door.colour = colour
 			for light in door.locks:
 				light.material_override = s.paint(colour,true)
-			door.sign.modulate = Color(colour)
+			if door.sign:
+				door.sign.modulate = Color(colour)
 			trim.set_instance_color(signals[level],Color(colour).srgb_to_linear())
 	if emergency!=(w.blackout>0):
 		power(w.blackout>0)
@@ -762,6 +774,12 @@ func draw(m):
 	if parts[0].visible!=show:
 		for part in parts:
 			part.visible = show
+	# From the shop one looks through a door. Above the roof of the house in
+	# Vinsalt no tower may stand.
+	var abroad: bool = Vinsalt.inside(eye) and Vinsalt.place(eye)!="shop"
+	well.set_shader_parameter("cut",VACANT+3.0 if abroad else 1000.0)
+	for slot in pool:
+		slot.board.visible = show and (not abroad or slot.level==VACANT)
 	light(eye,show)
 	murmur(eye,show)
 

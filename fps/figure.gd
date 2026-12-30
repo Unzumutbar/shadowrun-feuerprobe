@@ -9,9 +9,10 @@ const Size = preload("res://size.gd")
 const Model = preload("res://model.gd")
 # Whoever starts without a preset, then the presets in the order of the loadout.
 const HULLS := ["frei","velvet","chamaeleon","kessel","zephyr","bastion","fizz","stille","ravn"]
-# A dwarf and a troll are among them. Through the own eyes everybody is as tall
-# as the capsule, so nobody has an advantage.
-const TALL := {velvet=1.02,chamaeleon=0.98,kessel=0.84,zephyr=0.99,bastion=1.12,fizz=0.96,stille=0.97,ravn=1.04}
+# A dwarf and a troll are among them. The troll also looks from up there and
+# needs the room, see stature() in main.gd. All the others share the same eyes.
+const TALL := {velvet=1.02,chamaeleon=0.98,kessel=0.84,zephyr=0.99,bastion=Size.TROLL,fizz=0.96,stille=0.97,ravn=1.04}
+const GIANT := 5 # His number among them.
 const SLEEVES := ["39455f","41405a","2b3853","5b4488","8a5230","33444e","d9553a","34304c","7a6446"]
 const LEG := 0.41
 const HIP := 0.88
@@ -30,18 +31,27 @@ const NAPE := Vector3(0,-0.22,0.27)
 const CLIMB := Vector3(0,-0.2,0.16)
 const PILLOW := Vector3(0,-0.25,0.14)
 # Stances without a floor below the feet.
-const ALOFT := ["ladder","rope","canopy","fall","sit","vault","crawl"]
+const ALOFT := ["ladder","rope","canopy","fall","sit","table","vault","crawl"]
 const FLAT := ["lying","fall","crawl"]
 # Distance of the body from a ladder and from a rope.
 const LADDER := 0.34
 const ROPE := 0.22
 const HOLD := 0.38 # The same rope in front of the own eyes.
+# Weapons: where the right and the left hand hold them, and where the shot
+# comes out. Behind the own one come the two from Nonica's room, see relics.gd.
+const HANDS := {0:[Vector3(0,-0.05,0.09),Vector3(0,-0.025,-0.16),Vector3(0,0.016,-0.38)],
+	2:[Vector3(0,-0.055,0.115),Vector3(-0.012,-0.085,0.09),Vector3(0,0,-0.295)],3:[Vector3.ZERO,Vector3.ZERO,Vector3(0,0,-1.03)]}
+const STAB := 0.5 # Seconds of a stab.
 var s
 var frame := Node3D.new() # The whole body, with the feet at its origin.
 var torso := Node3D.new()
 var skull := Node3D.new()
 var gun := Node3D.new()
 var clip: Node3D # Magazine and case. Only runners have them.
+var own := [] # Parts of the weapon that belongs to them,
+var loans := {} # and what somebody has borrowed.
+var tool := 0 # Which one of them is in the hands.
+var lunge := 9.0 # Seconds since the last stab.
 var bag: Node3D
 var legs := [] # Thigh, shin and shoe, seen from the middle of each.
 var arms := [] # Upper arm, forearm and hand.
@@ -84,9 +94,10 @@ var sinking := 0.0 # From the way up at 0 to the way down at 1.
 var ahead_leg := 0 # The knee that goes first.
 var sink := 0.0
 var squat := 0.0
-# The own runner: share of the view through the own eyes, their height above
-# the feet, and the footsteps that can be heard.
+# The own runner: share of the view through the own eyes, how large the body
+# below them is, their height above the feet, and the footsteps that can be heard.
 var within := 0.0
+var own_size := 1.0
 var brow := 1.65
 var tread := NAN
 var crown := []
@@ -104,6 +115,9 @@ var above_top := false
 var below := 0.0 # From the way across down to its top.
 var seated := 0.0 # Share of the slide, from the leap in front of it.
 var held := false # Pulled along on the ground, or braking in the air.
+var perch := 0.0 # How much higher than usual a seat is.
+var cup := Vector3.ZERO # Where the right hand holds a glass, in the world,
+var cheer := 0.0 # and how much of the hand belongs to it.
 var loading := false
 var laden := false
 var sights := false
@@ -147,11 +161,11 @@ func build(stage,who: String,tint: String,kit := true):
 	pose(0,Vector3.ZERO,false,0,false,false)
 
 # Somebody else with the same joints.
-func wear(who: String):
-	if hull.key==who:
+func wear(who: String,suit := ""):
+	if hull.key==who and hull.costume==suit:
 		return
 	s.ghost(self,false)
-	hull.wear(s,who)
+	hull.wear(s,who,suit)
 	hull.paint("signal",accent)
 	hull.paint("key",0.4)
 	middle = (hull.rest.thigh_l+hull.rest.thigh_r)*0.5
@@ -164,6 +178,8 @@ func wear(who: String):
 		near(hull)
 	if tag:
 		tag.position = hull.rest.number-middle
+		# Nobody embroiders a number on a dragon.
+		tag.visible = suit==""
 	dress(worn)
 
 # Number on the back.
@@ -204,19 +220,42 @@ func dress(hex: String):
 	worn = hex
 	hull.paint("coat",Color(hex) if hex!="" else Color(0,0,0,0))
 
-# On a ladder and on a rope the body keeps its distance from it, and the own
-# eyes stay with the body. This is how far, in metres of the building.
+# On a ladder and on a rope the body keeps its distance from it, at a table it
+# leans over to a glass, and the own eyes stay with the body. This is how far, in
+# metres of the building.
 func ahead() -> Vector3:
-	if last!="ladder" and last!="rope":
+	if last not in ["ladder","rope","table"]:
 		return Vector3.ZERO
 	return Vector3(frame.position.x,0,frame.position.z).rotated(Vector3.UP,rotation.y)*Size.K
 
 func muzzle() -> Vector3:
-	return gun.global_transform*Vector3(0,0.016,-0.38)
+	return gun.global_transform*HANDS[tool][2]
 
 # Where the brass comes out.
 func port() -> Vector3:
 	return gun.global_transform*Vector3(0.04,0.02,-0.04)
+
+# Another weapon for these hands.
+func take(what: int):
+	if what==tool:
+		return
+	if own.is_empty():
+		own = gun.get_children()
+	if what>0 and not loans.has(what):
+		loans[what] = s.things.single(gun,"n_balestrina" if what==2 else "n_rapier",Vector3.ZERO,0.0,s.things.PLAIN,Vector3.ONE/Size.K)
+		crown.clear()
+		if lamp:
+			near(gun)
+	tool = what
+	for part in own:
+		part.visible = tool==0
+	for kind in loans:
+		loans[kind].visible = kind==tool
+	if tool==3:
+		lunge = 9.0
+
+func stab():
+	lunge = 0.0
 
 func hit():
 	shudder = 1.0
@@ -259,6 +298,8 @@ static func span(node: Node3D,a: Vector3,b: Vector3,front := Vector3.ZERO):
 func veil(head: bool,hands: bool,passing: bool):
 	if crown.is_empty():
 		crown = [hull.parts.head]
+		if hull.parts.has("hat"):
+			crown.append(hull.parts.hat)
 		grasp = [hull.parts.arms]
 		for part in [gun,clip]:
 			grasp.append_array(part.find_children("*","GeometryInstance3D",true,false))
@@ -356,12 +397,16 @@ func walk(dt: float,pace: float,heading: Vector3,whole: float,back: float) -> Ar
 # Velocity in the axes of the figure, aim as pitch of the weapon.
 func pose(dt: float,velocity: Vector3,low: bool,aim: float,armed: bool,running := false,slide := false):
 	clock += dt
-	size = lerpf(tall,1.0,within)
-	frame.scale = Vector3.ONE*size
 	if stance!="":
 		last = stance
 	elif grip==0:
 		last = ""
+	size = lerpf(tall,own_size,within)
+	if last=="crawl":
+		# In a duct even a troll is as flat as it takes.
+		size = lerpf(size,minf(size,1.08),smoothstep(0,1,grip))
+	frame.scale = Vector3.ONE*size
+	var fold := clampf((size-1)/(Size.TROLL-1),0,1)
 	# An obstacle takes less than half a second.
 	var quick := 3.2 if last=="lying" else (11.0 if last=="vault" else 5.0)
 	grip = move_toward(grip,float(stance!=""),dt*quick)
@@ -386,6 +431,7 @@ func pose(dt: float,velocity: Vector3,low: bool,aim: float,armed: bool,running :
 	haul = move_toward(haul,float(laden),dt*6)
 	shudder = maxf(0,shudder-dt*5.5)
 	recoil = maxf(0,recoil-dt*14)
+	lunge += dt
 	touch(dt,-velocity.y)
 	var pace := Vector2(way.x,way.z).length()
 	var heading := Vector3(way.x,0,way.z)/pace if pace>0.05 else Vector3.FORWARD
@@ -396,9 +442,9 @@ func pose(dt: float,velocity: Vector3,low: bool,aim: float,armed: bool,running :
 		phase = fposmod(tread*PI,TAU)
 		length /= size*Size.K
 	var hurry := clampf(pace/4,0,1)
-	var hip := HIP-duck*0.34-glide*0.12-0.035*hurry*absf(cos(phase))-0.02-squat
+	var hip := HIP-duck*(0.34+0.22*fold)-glide*0.12-0.035*hurry*absf(cos(phase))-0.02-squat
 	hip += STAND*(1-clampf(pace,0,1))*(1-duck)*(1-0.5*carry)
-	var bow := 0.05+duck*0.32+rush*0.2-glide*0.62-shudder*0.34+raise*0.07+(0.35*share if last=="drag" else 0.0)
+	var bow := 0.05+duck*(0.32+0.42*fold)+rush*0.2-glide*0.62-shudder*0.34+raise*0.07+(0.35*share if last=="drag" else 0.0)
 	var pelvis := Vector3(0,hip,0)
 	# With the weapon at the right shoulder the left one points ahead.
 	var blade := -BLADE*smoothstep(0,1,carry)*(1-rush)
@@ -451,6 +497,9 @@ func pose(dt: float,velocity: Vector3,low: bool,aim: float,armed: bool,running :
 		hull.limb("shin"+t,bend,ankle-bend,out)
 		hull.joint("foot"+t,Transform3D(ankles[i].basis,ankle))
 	arrange(dt,aim,pace,share)
+	if hull.costume!="":
+		hull.attach("hat","head")
+		hull.drape.move(self,dt)
 	hull.show_pose()
 	var tilt := PI/2*fall*fall
 	var lift := Vector3.UP*0.16*fall
@@ -472,7 +521,7 @@ func pose(dt: float,velocity: Vector3,low: bool,aim: float,armed: bool,running :
 	shade.position.y = 0.014-maxf(0,above)*size
 	var flat := share if last=="lying" else 0.0
 	shade.rotation.y = frame.rotation.y
-	shade.scale = Vector3(0.95,1,0.75).lerp(Vector3(0.95,1,1.95),flat)*clampf(1-0.4*above,0.5,1)
+	shade.scale = Vector3(0.95,1,0.75).lerp(Vector3(0.95,1,1.95),flat)*clampf(1-0.4*above,0.5,1)*maxf(1,size)
 
 # Pelvis, chest and head of the soft body. The trunk bends at the waist.
 func sit(dt: float,lean: Vector3,aside: float):
@@ -497,6 +546,8 @@ static func clasp(kind: String,side: float) -> Array:
 			return [Vector3(-side*0.35,-0.3,-0.9),Vector3(0,-1,0.15),0.1]
 		"sit":
 			return [Vector3(-side*0.15,-0.3,-0.94),Vector3(0,-0.95,0.3),0.35]
+		"table":
+			return [Vector3(-side*0.42,-0.04,-0.9),Vector3(0,-1,0.04),0.3]
 		"aid":
 			return [Vector3(-side*0.2,-0.45,-0.87),Vector3(0,-0.87,0.4),0.15]
 		"drag":
@@ -506,12 +557,20 @@ static func clasp(kind: String,side: float) -> Array:
 	return [Vector3(side*0.5,-0.85,-0.1),Vector3(-side,0,-0.5),0.45]
 
 func arrange(dt: float,aim: float,pace: float,share: float):
-	var ready := smoothstep(0,1,carry)
+	var drawn := smoothstep(0,1,carry)
 	swap = minf(1,swap+dt/SWAP) if loading else 0.0
 	var busy := smoothstep(0,0.14,swap)*(1-smoothstep(0.84,1,swap))
 	gun.visible = carry>0.35
 	gun.position = torso.transform*Vector3(0.1,0.36,-0.3).lerp(Vector3(0.11,0.62,-0.3),raise)+Vector3(0,0,recoil*0.05)
 	gun.rotation = Vector3(aim*0.9+recoil*0.06,0,0).lerp(Vector3(-0.42,0.6,0.2),rush*0.9)+Vector3(0.3,0.2,-0.6)*busy
+	if tool==2:
+		# Like a pistol, with both hands in front of the chest.
+		gun.position = torso.transform*Vector3(0.04,0.50,-0.44).lerp(Vector3(0.05,0.64,-0.42),raise)+Vector3(0,0,recoil*0.06)
+	elif tool==3:
+		var u := lunge/STAB
+		var out := smoothstep(0,0.2,u)*(1-smoothstep(0.34,1.0,u)) if u<1 else 0.0
+		gun.position = torso.transform*Vector3(0.22,0.33,-0.36).lerp(Vector3(0.10,0.52,-0.62),out)
+		gun.rotation = Vector3(aim*0.9+0.42,0.16,0).lerp(Vector3(0.95,0.25,0),rush*0.9).lerp(Vector3(aim*0.9,0,0),out)
 	var hands: Array[Vector3] = [Vector3.ZERO,Vector3.ZERO]
 	var free: float = hull.rest.arm_r.x+0.075
 	for i in 2:
@@ -522,7 +581,9 @@ func arrange(dt: float,aim: float,pace: float,share: float):
 		var idle: Vector3 = torso.transform*Vector3(side*free,-0.03,-0.05-swing).lerp(Vector3(side*(free-0.03),0.2,-0.15-swing*0.75),rush)
 		# In the air the arms keep the balance.
 		idle += torso.basis*Vector3(side*0.13,0.16+0.1*sinking,-0.08)*air
-		var hold: Vector3 = gun.transform*(Vector3(0,-0.05,0.09) if i==1 else Vector3(0,-0.025,-0.16))
+		var hold: Vector3 = gun.transform*HANDS[tool][1-i]
+		# The rapier needs one hand, the other one keeps the balance.
+		var ready := drawn*(0.0 if tool==3 and i==0 else 1.0)
 		if i==0:
 			idle = idle.lerp(torso.transform*Vector3(-0.36,0.0,-0.02-swing*0.25),haul)
 			if swap>0 and swap<1:
@@ -532,8 +593,12 @@ func arrange(dt: float,aim: float,pace: float,share: float):
 		var fingers := (hands[i]-shoulder).normalized()+Vector3(0,0,-0.3)
 		var palm := Vector3(-side,0,0.3)
 		var closed := lerpf(0.25,1.3,haul if i==0 else 0.0)+0.4*rush
-		fingers = fingers.lerp(gun.basis*(Vector3(-0.15,0.05,-1) if i==1 else Vector3(0.8,0.1,-0.58)),ready)
-		palm = palm.lerp(gun.basis*(Vector3(-1,0,0.1) if i==1 else Vector3.UP),ready)
+		if tool==3:
+			fingers = fingers.lerp(gun.basis*Vector3(-0.1,-0.72,-0.68),ready)
+			palm = palm.lerp(gun.basis*Vector3(-1,0,0),ready)
+		else:
+			fingers = fingers.lerp(gun.basis*(Vector3(-0.15,0.05,-1) if i==1 else Vector3(0.8,0.1,-0.58)),ready)
+			palm = palm.lerp(gun.basis*(Vector3(-1,0,0.1) if i==1 else Vector3.UP),ready)
 		closed = lerpf(closed,1.15 if i==1 else 0.95,ready)
 		# Whoever shoots from a seat or below a parachute needs both hands for it.
 		if last in ["sit","canopy"]:
@@ -546,6 +611,12 @@ func arrange(dt: float,aim: float,pace: float,share: float):
 			fingers = fingers.lerp(firm[0],firmly)
 			palm = palm.lerp(firm[1],firmly)
 			closed = lerpf(closed,maxf(firm[2],1.3*haul*float(i==0)),firmly)
+		if i==1 and cheer>0:
+			# Around the stem of a glass, with the thumb towards the own chest.
+			hands[1] = hands[1].lerp(frame.to_local(cup),cheer)
+			fingers = fingers.normalized().lerp(Vector3(-0.5,0.08,-0.86),cheer)
+			palm = palm.lerp(Vector3(-0.86,-0.05,0.5),cheer)
+			closed = lerpf(closed,1.15,cheer)
 		fingers = fingers.normalized()
 		palm = palm.normalized()
 		# What a hand holds lies in front of the palm.
@@ -563,7 +634,7 @@ func arrange(dt: float,aim: float,pace: float,share: float):
 		clip.transform = gun.transform
 		if swap>0.17 and swap<0.58:
 			clip.position = hands[0]+Vector3(0,0.13,0.02)
-		clip.visible = gun.visible and (swap<0.26 or swap>0.38)
+		clip.visible = gun.visible and tool==0 and (swap<0.26 or swap>0.38)
 	if bag:
 		stow(hands[0],share if last!="vault" else 0.0)
 
@@ -582,11 +653,12 @@ func stow(hand: Vector3,share: float):
 		return
 	var front: bool = last in ["canopy","fall"]
 	var strapped: Transform3D = torso.transform*Transform3D(Basis(Vector3.UP,PI/2),Vector3(0,0.1,-0.3) if front else Vector3(0,0.3,0.28))
-	if last=="sit":
+	if last in ["sit","table"]:
 		# On the lap.
 		strapped = Transform3D(Basis(Vector3.UP,PI/2)*Basis(Vector3.BACK,PI/2),torso.position+Vector3(0,0.24,-0.34))
-	var carried := Transform3D(Basis(Vector3.RIGHT,sin(phase)*0.05),hand-Vector3.UP*0.25)
-	bag.transform = carried.interpolate_with(strapped,share)
+	# The case does not grow with whoever carries it.
+	var carried := Transform3D(Basis(Vector3.RIGHT,sin(phase)*0.05),hand-Vector3.UP*0.25/size)
+	bag.transform = carried.interpolate_with(strapped,share).scaled_local(Vector3.ONE/size)
 
 # Goal of a stance: pelvis, lean, feet, hands, shift of the body, and its tilt
 # together with the nod of the head.
@@ -600,8 +672,8 @@ func shape(kind: String) -> PackedVector3Array:
 			var high := rung*absf(fposmod(step,1)*2-1)
 			var low := rung-high
 			var foot := 0.15/(size*Size.K)+0.05
-			# The fourth rung, short arms take the one below.
-			var hand := foot-0.04+rung*(3 if size>0.93 else 2)
+			# Whichever rung is in front of the face.
+			var hand := foot-0.04+rung*maxi(2,roundi((1.475-foot)/rung))
 			return PackedVector3Array([Vector3(0,0.84,0),Vector3(-0.05,0,0),
 				Vector3(-0.14,foot+low,0.09-LADDER),Vector3(0.14,foot+high,0.09-LADDER),
 				Vector3(-0.2,hand+high,0.02-LADDER),Vector3(0.2,hand+low,0.02-LADDER),
@@ -630,16 +702,33 @@ func shape(kind: String) -> PackedVector3Array:
 				Vector3(0.6,1.55+flutter,0.08).lerp(Vector3(0.62,1.2+flutter,-0.2),within),
 				Vector3(0,0.75,0.85),Vector3(lerpf(-1.32,-0.4,within),0.65,0)])
 		"sit":
+			# A seat has the same height for everybody.
 			var calm := 0.012*sin(clock*1.3)
-			return PackedVector3Array([Vector3(0,0.5,0.05),Vector3(0.10,0,0),
-				Vector3(-0.15,0.05,-0.48),Vector3(0.15,0.05,-0.46),
-				Vector3(-0.2,0.66+calm,-0.36),Vector3(0.2,0.66-calm,-0.36),
+			return PackedVector3Array([Vector3(0,0.5/size,0.05),Vector3(0.10,0,0),
+				Vector3(-0.15,0.05,-0.48/size),Vector3(0.15,0.05,-0.46/size),
+				Vector3(-0.2,0.5/size+0.16+calm,-0.36),Vector3(0.2,0.5/size+0.16-calm,-0.36),
 				Vector3.ZERO,Vector3(0,-0.05,0)])
+		"table":
+			# Hands beside the plate, feet below the table. Whoever cannot reach the
+			# glass leans over to it.
+			var calm := 0.010*sin(clock*1.3)
+			var stoop := 0.0
+			var bench := (0.5+perch)/size
+			if cheer>0:
+				var glass := frame.to_local(cup)+frame.position.rotated(Vector3.UP,-frame.rotation.y)/size
+				var arm := hull.span("_r",0)+hull.span("_r",1)+0.08
+				# Below the own eyes the shoulders have another place.
+				var from := Vector3(0.17,0.48+bench,0.05).lerp(hull.place("arm_r","chest"),within)
+				stoop = clampf(glass.distance_to(from)-arm,0,0.3)*cheer
+			return PackedVector3Array([Vector3(0,bench,0.05),Vector3(-0.05-2.2*stoop*(1-within),0,0),
+				Vector3(-0.13,0.05,-0.42/size),Vector3(0.14,0.05,-0.5/size),
+				Vector3(-0.2,0.835/size+calm,(-reach-0.07)/size),Vector3(0.21,0.835/size-calm,(-reach-0.05)/size),
+				Vector3(0,0,-stoop*within),Vector3(0,-0.04,0)])
 		"aid":
 			var work := 0.025*sin(clock*5)
 			return PackedVector3Array([Vector3(0,0.5,0.04),Vector3(-0.78,0,0),
 				Vector3(-0.17,0.05,-0.28),Vector3(0.17,0.07,0.44),
-				Vector3(-0.12,0.36+work,-0.52),Vector3(0.12,0.36-work,-0.52),
+				Vector3(-0.12,0.36/size+work,-0.52),Vector3(0.12,0.36/size-work,-0.52),
 				Vector3(0,0,-clampf(far-0.7,0,0.6)*(1-within)),Vector3(0,0.05,0)])
 		"vault":
 			var case := Vector3(-0.44,0.64,-0.3)
@@ -676,7 +765,7 @@ func shape(kind: String) -> PackedVector3Array:
 				Vector3(0,far,0.92),Vector3(0,1.15,0)])
 		"drag":
 			return PackedVector3Array([Vector3.ZERO,Vector3.ZERO,Vector3.ZERO,Vector3.ZERO,
-				Vector3(-0.17,0.55,-0.46),Vector3(0.17,0.55,-0.46),Vector3.ZERO,Vector3.ZERO])
+				Vector3(-0.17,0.55/size,-0.46),Vector3(0.17,0.55/size,-0.46),Vector3.ZERO,Vector3.ZERO])
 	# On the back, with the middle of the body on the spot. Pulled along by
 	# the shoulders only the heels stay on the floor.
 	return PackedVector3Array([Vector3(0,0.88,0),Vector3(-0.12*within,0,0),

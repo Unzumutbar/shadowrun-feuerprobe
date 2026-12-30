@@ -5,6 +5,7 @@ extends RefCounted
 const Balance = preload("res://balance.gd")
 const Size = preload("res://size.gd")
 const Motion = preload("res://motion.gd")
+const Feast = preload("res://feast.gd")
 const Item = preload("res://loadout.gd").Item
 const REACH := 2.1
 const LEASH := 2.4
@@ -41,8 +42,9 @@ func mobility(p: Dictionary) -> float:
 func title(m,id: int) -> String:
 	return "Runner %02d"%(m.game.runners[id].slot+1)
 
+# At the long table of storey 66 nobody is safer than on their feet.
 func targetable(p: Dictionary) -> bool:
-	return p.down<=0 and p.grace<=0 and p.phase=="" and p.vehicle=="" and p.transit<=0
+	return p.down<=0 and p.grace<=0 and p.phase in ["",Feast.PHASE] and p.vehicle=="" and p.transit<=0
 
 # A first hit slows. Another one before the runner has recovered puts them down.
 func hit(m,id: int,line: String,from := Vector3.INF) -> bool:
@@ -111,7 +113,7 @@ func patient(m,id: int,aim: Vector2) -> int:
 
 # Does the runner look at the card on the floor rather than at the patient?
 func beside(m,id: int,aim: Vector2) -> bool:
-	var eye: Vector3 = m.game.runners[id].body.position+Size.UP*(1.0 if m.state.people[id].low else 1.65)
+	var eye: Vector3 = m.game.eyes(id)
 	var beam := Vector3.FORWARD.rotated(Vector3.RIGHT,aim.y).rotated(Vector3.UP,aim.x)
 	return beam.angle_to(m.state.card-eye)<beam.angle_to(spot(m,patient(m,id,aim),id)+Size.UP*0.4-eye)
 

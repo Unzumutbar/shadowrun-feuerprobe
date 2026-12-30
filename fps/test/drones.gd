@@ -591,7 +591,8 @@ func roam(chance: int):
 	m.tip(HALL)
 	var spots := []
 	for key in m.lights.rooms:
-		if key!="vault":
+		# One place on storey 66 is enough. The way there takes longer than any search.
+		if key not in ["vault","sewing","attic","lair","yard"]:
 			spots.append(m.drones.heart(m,key))
 	spots.append(m.paths.snap(Vector3(12,8,4)))
 	spots.append(Vector3(-5.5,-14,-5.5))

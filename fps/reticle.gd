@@ -70,7 +70,7 @@ func _process(dt: float):
 		if shown and snag.is_finite() and not game.cam.is_position_behind(snag):
 			stop = game.cam.unproject_position(snag).snappedf(0.5)
 	var busy: bool = mark<0.6 or not blows.is_empty()
-	var state := [busy,size,game.connected,game.connected and game.mission.state.done,game.mission.training,w.usable,w.live,w.ready<0.4,snappedf(w.focus,0.01),gap,stop,w.grip,-1.0 if w.live else snappedf(w.cells,0.05),w.starved>0,game.ui.hud.picker.open or game.ui.hud.answers.open]
+	var state := [busy,size,game.connected,game.connected and game.mission.state.done,game.mission.training,w.usable,w.kind(),w.ready<0.4,snappedf(maxf(0,w.wait),0.02) if w.tool==2 else 0.0,snappedf(w.focus,0.01),gap,stop,w.grip,-1.0 if w.kind()>0 else snappedf(w.cells,0.05),w.starved>0,game.ui.hud.picker.open or game.ui.hud.answers.open]
 	if busy or state!=drawn:
 		drawn = state
 		queue_redraw()
@@ -118,20 +118,30 @@ func _draw():
 		draw_circle(center,1.7,Color(RED,0.7),true,-1.0,true)
 		for way in [Vector2(1,1),Vector2(1,-1)]:
 			bar(stop-way*6,stop+way*6,RED,2.4)
+	elif w.tool==3:
+		# A point, and a ring around it as soon as somebody is within reach.
+		draw_circle(center,2.8,DARK,true,-1.0,true)
+		draw_circle(center,1.8,Color(1,1,1,0.95),true,-1.0,true)
+		if w.grip>0:
+			draw_arc(center,11,0,TAU,36,Color(DARK,0.5),3.4,true)
+			draw_arc(center,11,0,TAU,36,Color.WHITE,1.6,true)
 	elif w.focus>0.6:
-		tint = AMBER if w.live else (Color(1,1,1,0.45) if w.grip<0 else ICE)
+		tint = Color.WHITE if w.tool>0 else AMBER if w.live else (Color(1,1,1,0.45) if w.grip<0 else ICE)
 		draw_circle(center,2.3,tint,true,-1.0,true)
 		draw_arc(center,13,0,TAU,40,Color(tint,0.55),1.4,true)
 	else:
-		var reach := 8.0 if w.live else 5.0
+		var reach := 8.0 if w.kind()>0 else 5.0
 		var faint := Color([Color.WHITE,ICE,Color(1,1,1,0.45)][w.grip],1-w.focus)
 		if w.grip<0:
 			faint.a *= 0.45
 		draw_circle(center,1.7,faint,true,-1.0,true)
 		for way in [Vector2.UP,Vector2.DOWN,Vector2.LEFT,Vector2.RIGHT]:
 			bar(center+way*gap,center+way*(gap+reach),faint)
-	if w.usable and not w.live and w.ready>=0.4 and not game.mission.training:
+	if w.usable and w.kind()==0 and w.ready>=0.4 and not game.mission.training:
 		charge(center,w)
+	if w.tool==2 and w.wait>0.02 and w.balls>0:
+		# The lever pumps.
+		draw_arc(center,19,-PI/2,-PI/2+TAU*(1-w.wait/Balance.ball_pause),40,Color(1,1,1,0.75),2.0,true)
 	if mark<FADE+0.1*grade:
 		var u := mark/(FADE+0.1*grade)
 		var colour: Color = [Color.WHITE,Color("ffd36b"),RED][grade]

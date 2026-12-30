@@ -2,6 +2,8 @@ extends RefCounted
 
 # The smart SMG of the local player: trigger, magazine, spread and recoil. Runs
 # on every rendered frame, so a click is answered before the next physics tick.
+# Whoever has borrowed something in Nonica's room holds that as well, see
+# relics.gd.
 const Balance = preload("res://balance.gd")
 const Combat = preload("res://combat.gd")
 const Motion = preload("res://motion.gd")
@@ -12,7 +14,15 @@ const SEATED := 0.6 # The new rounds count from this share of the reload.
 const REST := 8.0 # Seconds without use before it disappears under the jacket.
 const MEMORY := 0.18 # A click shortly before the weapon is ready still counts.
 const DRIFT := 0.15 # So far the own count of the charges may be off.
+const REACHED := 0.11 # So long the point of the blade is on its way.
 var live := false
+var tool := 0 # Which borrowed weapon is in the hands, or 0 for the own one.
+var owned := [] # What the runner has borrowed,
+var balls := 0 # and what is left to shoot with it.
+var lunge := 9.0 # Seconds since the last stab or cut began.
+var strokes := 0
+var air := 0.0 # Seconds before the Balestrina is ready again, wherever it is.
+var thrust := false # The blade is on its way.
 var rounds := Balance.gun_rounds
 # Charges for the pulse. The host counts as well, but an answer from there would
 # come too late for the next click.
@@ -45,6 +55,10 @@ func attach(cam: Camera3D):
 
 func reset():
 	live = false
+	tool = 0
+	owned = []
+	lunge = 9.0
+	thrust = false
 	rounds = Balance.gun_rounds
 	cells = Balance.pulse_cells
 	since = 9.0
@@ -71,16 +85,54 @@ func pull(down: bool):
 	if down:
 		queued = MEMORY+DRAW*(1-ready)
 
-func switch(game):
-	if usable and reload<=0:
-		live = not live
-		calm = 0.0
-		twist = 1.0
-		queued = 0.0
-		game.sound.play("switch_live" if live else "switch_pulse",-6)
+# What the next shot is made of, see combat.gd.
+func kind() -> int:
+	return tool if tool>0 else int(live)
+
+# The two modes of the own weapon, and then whatever is borrowed.
+func switch(game,step := 1):
+	if not usable or reload>0:
+		return
+	var ways := [0,1]+owned
+	var next: int = ways[posmod(ways.find(kind())+step,ways.size())]
+	calm = 0.0
+	queued = 0.0
+	if next<2:
+		live = next==1
+		if tool==0:
+			twist = 1.0
+			game.sound.play("switch_live" if live else "switch_pulse",-6)
+	if tool!=(next if next>1 else 0):
+		grab(game,next if next>1 else 0)
+
+# One weapon goes, the other one comes.
+func grab(game,what: int):
+	tool = what
+	ready = 0.0
+	wait = air if what==Combat.BALL else 0.0
+	calm = 0.0
+	queued = 0.0
+	lunge = 9.0
+	thrust = false
+	game.sound.play("draw",-9)
+	game.send_action("tool%d"%tool)
+
+# Something new comes into the hand at once, and whatever has been given back is
+# gone.
+func borrow(game,id: int):
+	var now: Array = game.mission.relics.held(game.mission.state,id) if not game.mission.training else []
+	if now!=owned:
+		for what in now:
+			if what not in owned and reload<=0:
+				grab(game,what)
+		owned = now
+		if tool>0 and tool not in owned:
+			grab(game,0)
+	if since>0.6:
+		balls = game.mission.state.get("balls",0)
 
 func fill(game):
-	if usable and live and reload<=0 and rounds<Balance.gun_rounds:
+	if usable and live and tool==0 and reload<=0 and rounds<Balance.gun_rounds:
 		span = Balance.gun_reload+(CHAMBER if rounds==0 else 0.0)
 		reload = span
 		filled = false
@@ -90,14 +142,16 @@ func fill(game):
 
 # Nobody sprints with a finger on the trigger.
 func hot() -> bool:
-	return usable and (held or queued>0 or calm<0.2) and reload<=0
+	return usable and (held or queued>0 or calm<0.2) and reload<=0 and tool!=Combat.BLADE
 
 func drawn() -> bool:
 	return ready>0.5
 
 # Angle between the line of sight and the widest shot.
 func spread(r: Dictionary,pace: float) -> float:
-	var hip := 0.017 if live else 0.008
+	var hip: float = [0.008,0.017,0.010,0.0][kind()]
+	if tool==Combat.BLADE:
+		return 0.0
 	if r.low:
 		hip *= 0.7
 	hip += bloom+clampf(pace/Motion.SPRINT,0,1)*0.012+0.012*aloft
@@ -115,12 +169,15 @@ func update(game,id: int,dt: float):
 	var m = game.mission
 	usable = not m.training and m.combat.ready(m,id)
 	charge(game,id,dt)
+	borrow(game,id)
 	var r: Dictionary = game.runners[id]
 	aloft = move_toward(aloft,float(r.air),dt*8)
 	calm += dt
 	queued = maxf(0,queued-dt)
 	wait -= dt
 	twist = maxf(0,twist-dt*4)
+	lunge += dt
+	air = maxf(0,air-dt)
 	bloom *= exp(-(7.0 if calm>0.12 else 2.0)*dt)
 	if not usable:
 		release()
@@ -131,11 +188,19 @@ func update(game,id: int,dt: float):
 	if wanted and ready==0:
 		game.sound.play("draw",-9)
 	ready = move_toward(ready,1.0 if wanted else 0.0,dt/DRAW)
-	focus = move_toward(focus,1.0 if aiming and usable and reload<=0 and not r.vault else 0.0,dt*7.5)
+	focus = move_toward(focus,1.0 if aiming and usable and reload<=0 and not r.vault and tool!=Combat.BLADE else 0.0,dt*7.5)
+	if thrust and lunge>=REACHED:
+		thrust = false
+		if usable:
+			touch(game,id)
 	if reload>0:
 		advance(game,dt)
 	elif usable and ready>=0.9 and not r.vault:
-		if live:
+		if tool==Combat.BALL:
+			pump(game,id)
+		elif tool==Combat.BLADE:
+			stab(game)
+		elif live:
 			while (held or queued>0) and wait<=0:
 				if rounds==0:
 					queued = 0.0
@@ -173,20 +238,23 @@ func charge(game,id: int,dt: float):
 	cells = minf(Balance.pulse_cells,cells+dt/Balance.pulse_refill)
 	starved = maxf(0,starved-dt*2.5)
 	since += dt
-	if floori(cells)>full and usable and not live and ready>0.5:
+	if floori(cells)>full and usable and kind()==Combat.PULSE and ready>0.5:
 		game.sound.play("cell",-13)
 	# After a moment the count of the host is the right one.
 	var real: float = m.state.people.get(id,{}).get("cells",cells)
 	if since>0.6 and absf(real-cells)>DRIFT:
 		cells = real
-	grip = range_of(m,game) if usable and not live and ready>0.5 else 0
+	grip = range_of(m,game) if usable and kind() in [Combat.PULSE,Combat.BLADE] and ready>0.5 else 0
 
-# Whoever could be stunned and stands in the crosshair, up to twice the range.
+# Whoever could be stunned or stabbed and stands in the crosshair, up to twice
+# the range.
 func range_of(m,game) -> int:
 	var eye: Vector3 = game.view.eye
 	var beam: Vector3 = -game.view.line(game.cam).z
-	var guard: Array = m.combat.guard(m,eye,beam,Balance.pulse_range*2,true)
-	var drone: Array = m.combat.drone(m,m.state.drones.keys(),eye,beam,guard[1],true)
+	var stab := tool==Combat.BLADE
+	var most := Combat.reach_of(kind())
+	var guard: Array = m.combat.guard(m,eye,beam,most*2,true,Combat.SWING if stab else 0.0,stab)
+	var drone: Array = m.combat.drone(m,m.state.drones.keys(),eye,beam,guard[1],true,Combat.SWING if stab else 0.0)
 	var who: Dictionary = {}
 	var far: float = guard[1]
 	if drone[0]>=0:
@@ -194,9 +262,9 @@ func range_of(m,game) -> int:
 		far = drone[1]
 	elif guard[0]>=0:
 		who = m.response.member(m.state,guard[0])
-	if who.is_empty() or who.stun>0 or not m.visible_between(eye,eye+beam*maxf(0.1,far-0.4)):
+	if who.is_empty() or (who.stun>0 and not stab) or not m.visible_between(eye,eye+beam*maxf(0.1,far-0.4)):
 		return 0
-	return 1 if far<=Balance.pulse_range else -1
+	return 1 if far<=most else (0 if stab else -1)
 
 func advance(game,dt: float):
 	var before := 1-reload/span
@@ -216,10 +284,7 @@ func shoot(game,id: int):
 	var cam: Camera3D = game.cam
 	var view = game.view
 	# From the eyes of the runner towards whatever the crosshair covers.
-	var axes: Basis = view.line(cam)
-	var turn := randf()*TAU
-	var miss := sqrt(randf())*spread(r,view.pace)
-	var beam := (-axes.z+axes.x*cos(turn)*miss+axes.y*sin(turn)*miss).normalized()
+	var beam := aim(game,id)
 	var hit: Dictionary = m.combat.trace(m,view.eye,beam,live,true)
 	calm = 0.0
 	streak += 1
@@ -229,12 +294,8 @@ func shoot(game,id: int):
 		r.figure.recoil = 1.0
 	else:
 		hands.fire(live)
-	if hit.kind=="wall" and hit.body==null:
-		hit.body = game.stage
+	leave(game,hit,beam)
 	game.effects.shot(muzzle,hit,live)
-	if game.mode=="join":
-		for entry in hit.broken:
-			m.wreck.expect(entry[0],beam,view.eye+beam*entry[1])
 	game.effects.flash(muzzle,live,1.0,seen)
 	game.sound.play("shot" if live else "pulse",0 if live else -4)
 	if live:
@@ -256,6 +317,83 @@ func shoot(game,id: int):
 		view.kick(Vector3(0.3,0,0.12))
 		bloom = minf(0.026,bloom+0.006)
 	game.fire(live,view.eye,beam,Combat.claim(hit))
+
+# The Balestrina: nothing but air, then its lever brings the next ball.
+func pump(game,id: int):
+	if queued<=0 or wait>0:
+		return
+	queued = 0.0
+	calm = 0.0
+	if balls<1:
+		wait = 0.3
+		starved = 1.0
+		game.sound.play("dry",-9)
+		return
+	balls -= 1
+	since = 0.0
+	wait = Balance.ball_pause
+	air = wait
+	var view = game.view
+	var beam := aim(game,id)
+	var hit: Dictionary = game.mission.combat.trace(game.mission,view.eye,beam,Combat.BALL,true)
+	var seen: bool = view.outside
+	var muzzle: Vector3 = game.runners[id].figure.muzzle() if seen else hands.muzzle(game.cam)
+	if seen:
+		game.runners[id].figure.recoil = 0.8
+	else:
+		hands.fire(false)
+	leave(game,hit,beam)
+	game.effects.shot(muzzle,hit,true,game.effects.LEAD)
+	if seen:
+		game.effects.exhale(muzzle,beam)
+	game.sound.play("balestrina",-9)
+	push(game,Vector2(randf_range(-0.0012,0.0012),0.009))
+	view.kick(Vector3(0.22,0,0.10))
+	bloom = minf(0.026,bloom+0.008)
+	game.fire(Combat.BALL,view.eye,beam,Combat.claim(hit))
+
+# The rapier: one click, one stab, and whoever holds the button goes on. Every
+# third one is a cut.
+func stab(game):
+	if (queued<=0 and not held) or wait>0:
+		return
+	queued = 0.0
+	calm = 0.0
+	wait = Balance.blade_pause
+	lunge = 0.0
+	strokes += 1
+	thrust = true
+	var me: Dictionary = game.runners[game.multiplayer.get_unique_id()]
+	if game.view.outside:
+		me.figure.stab()
+	game.sound.play("blade",-7)
+	game.view.kick(Vector3(-0.10,0,-0.05))
+
+# Its point arrives.
+func touch(game,id: int):
+	var view = game.view
+	var beam: Vector3 = -view.line(game.cam).z
+	var hit: Dictionary = game.mission.combat.trace(game.mission,view.eye,beam,Combat.BLADE,true)
+	leave(game,hit,beam)
+	if hit.kind!="":
+		game.effects.prick(hit.point,hit.normal,hit.kind,hit.stuff)
+		view.kick(Vector3(0.16,randf_range(-0.05,0.05),0.05))
+	game.fire(Combat.BLADE,view.eye,beam,Combat.claim(hit))
+
+# One line of fire within the spread.
+func aim(game,id: int) -> Vector3:
+	var axes: Basis = game.view.line(game.cam)
+	var turn := randf()*TAU
+	var miss := sqrt(randf())*spread(game.runners[id],game.view.pace)
+	return (-axes.z+axes.x*cos(turn)*miss+axes.y*sin(turn)*miss).normalized()
+
+# What a shot leaves behind on this screen before the host has answered.
+func leave(game,hit: Dictionary,beam: Vector3):
+	if hit.kind=="wall" and hit.body==null:
+		hit.body = game.stage
+	if game.mode=="join":
+		for entry in hit.broken:
+			game.mission.wreck.expect(entry[0],beam,game.view.eye+beam*entry[1])
 
 func push(game,amount: Vector2):
 	game.look.x += amount.x
