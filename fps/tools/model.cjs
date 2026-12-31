@@ -4,7 +4,7 @@
 const fs=require("fs"),path=require("path"),{spawn}=require("child_process"),os=require("os");
 const {build,glb}=require("./people/kit.cjs");
 const out=path.join(__dirname,"..","model");
-const people={...require("./people/kade.cjs"),...require("./people/venn.cjs"),...require("./people/runners.cjs"),...require("./people/crew.cjs"),...require("./people/door.cjs"),...require("./people/crowd.cjs"),...require("./people/veyrath.cjs"),...require("./people/gentry.cjs"),...require("./people/nonica.cjs"),...require("./people/shaman.cjs"),...require("./people/nobody.cjs")};
+const people={...require("./people/kade.cjs"),...require("./people/venn.cjs"),...require("./people/runners.cjs"),...require("./people/crew.cjs"),...require("./people/door.cjs"),...require("./people/crowd.cjs"),...require("./people/veyrath.cjs"),...require("./people/gentry.cjs"),...require("./people/nonica.cjs"),...require("./people/shaman.cjs"),...require("./people/nobody.cjs"),...require("./people/family.cjs"),...require("./people/friends.cjs"),...require("./people/phex.cjs")};
 module.exports={people};
 if(require.main===module){
 	const [flag,...names]=process.argv.slice(2);

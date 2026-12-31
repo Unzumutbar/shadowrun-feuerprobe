@@ -5,7 +5,7 @@ const fs=require("fs"),path=require("path"),os=require("os");
 const {Worker,isMainThread,parentPort}=require("worker_threads");
 const {Thing,shade,glb}=require("./things/kit.cjs");
 // The tower and the tailor's house on storey 66 have a file each.
-const SETS={things:["seats","wet","fine","pool","art","tech","cars","wall","gala","city","garden","lobby","air","crawl","words","hall"],vinsalt:["rooms","doors","yard","town","shop","chamber","cave","feast","relics"]};
+const SETS={things:["seats","wet","fine","pool","art","tech","cars","wall","gala","city","garden","lobby","air","crawl","words","hall","den","home","arms","vault"],vinsalt:["rooms","doors","yard","town","shop","chamber","cave","feast","relics"]};
 const things={},owner={};
 for(const [set,files] of Object.entries(SETS))for(const file of files){const at=path.join(__dirname,set,file+".cjs");if(!fs.existsSync(at))continue;for(const [name,make] of Object.entries(require(at).things)){if(things[name])throw new Error("Twice: "+name);things[name]=make;owner[name]=set}}
 module.exports={things};

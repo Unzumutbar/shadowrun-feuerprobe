@@ -7,7 +7,9 @@ extends Node3D
 # game, see size.gd. Speed and steps come in metres of the building.
 const Size = preload("res://size.gd")
 const Model = preload("res://model.gd")
+const Manner = preload("res://manner.gd")
 # Whoever starts without a preset, then the presets in the order of the loadout.
+# All of them but the first one come with two bodies, see body().
 const HULLS := ["frei","velvet","chamaeleon","kessel","zephyr","bastion","fizz","stille","ravn"]
 # A dwarf and a troll are among them. They also look from their own height and
 # take up that much room, see stature() in main.gd. All the others share the
@@ -41,7 +43,11 @@ const ROPE := 0.22
 const HOLD := 0.38 # The same rope in front of the own eyes.
 # Weapons: where the right and the left hand hold them, and where the shot
 # comes out. Behind the own one come the two from Nonica's room, see relics.gd.
-const HANDS := {0:[Vector3(0,-0.05,0.09),Vector3(0,-0.025,-0.16),Vector3(0,0.016,-0.38)],
+const LOANS := {0:"w_pulse",2:"n_balestrina",3:"n_rapier",4:"w_quiet",5:"w_cannon"}
+const PISTOLS := [0,2,4]
+const HANDS := {1:[Vector3(0,-0.05,0.09),Vector3(0,-0.025,-0.16),Vector3(0,0.016,-0.38)],
+	0:[Vector3(0,-0.055,0.06),Vector3(-0.012,-0.085,0.045),Vector3(0,0.012,-0.24)],4:[Vector3(0,-0.055,0.06),Vector3(-0.012,-0.085,0.045),Vector3(0,0.019,-0.35)],
+	5:[Vector3(0,-0.09,0.095),Vector3(0,-0.075,-0.31),Vector3(0,0.03,-0.73)],
 	2:[Vector3(0,-0.055,0.115),Vector3(-0.012,-0.085,0.09),Vector3(0,0,-0.295)],3:[Vector3.ZERO,Vector3.ZERO,Vector3(0,0,-1.03)]}
 const STAB := 0.5 # Seconds of a stab.
 var s
@@ -52,9 +58,15 @@ var gun := Node3D.new()
 var clip: Node3D # Magazine and case. Only runners have them.
 var own := [] # Parts of the weapon that belongs to them,
 var loans := {} # and what somebody has borrowed.
-var tool := 0 # Which one of them is in the hands.
+var tool := 1 # Which one of them is in the hands.
 var lunge := 9.0 # Seconds since the last stab.
 var bag: Node3D
+var chest: Node3D
+var wagon: Node3D
+var cover := 0 # What hides the case, see smuggle.gd.
+var dish: Node3D
+var serves := false # A tray on the left hand, see tray.gd.
+var serving := 0.0
 var legs := [] # Thigh, shin and shoe, seen from the middle of each.
 var arms := [] # Upper arm, forearm and hand.
 var hull: Model
@@ -89,6 +101,9 @@ var strode := false # Feet still point where the last way went.
 var astern := false # Legs go backwards.
 var grade := Vector2.ZERO # How steep the floor is along x and z in the world.
 var loose := false # No floor below the feet.
+var ceiling := 0.0 # So high above them is the one that somebody clings to,
+var flip := 0.0 # and so far they have turned over.
+var over_head := 0.0
 var air := 0.0
 var plunge := 0.0
 var above := 0.0 # Height over the spot where the jump began.
@@ -120,6 +135,7 @@ var held := false # Pulled along on the ground, or braking in the air.
 var perch := 0.0 # How much higher than usual a seat is.
 var cup := Vector3.ZERO # Where the right hand holds a glass, in the world,
 var cheer := 0.0 # and how much of the hand belongs to it.
+var manner: Manner # How somebody waits who is at home. Nobody has one during a run.
 var loading := false
 var laden := false
 var sights := false
@@ -130,6 +146,17 @@ var form: PackedVector3Array
 var swap := 0.0
 var haul := 0.0
 var clock := 0.0
+
+# The model of a runner, form is 1 or 2.
+static func body(role: int,form := 1) -> String:
+	return HULLS[role] if role==0 else "%s_%d"%[HULLS[role],form]
+
+# Everybody whom somebody can be: the one without a sheet and both of all eight.
+static func bodies() -> Array:
+	var names := [HULLS[0]]
+	for role in range(1,HULLS.size()):
+		names += [body(role,1),body(role,2)]
+	return names
 
 func build(stage,who: String,tint: String,kit := true):
 	s = stage
@@ -172,7 +199,7 @@ func wear(who: String,suit := ""):
 	hull.paint("key",0.4)
 	middle = (hull.rest.thigh_l+hull.rest.thigh_r)*0.5
 	wide = maxf(0.11,hull.rest.foot_r.x+0.008)
-	tall = TALL.get(who,1.0)
+	tall = TALL.get(Model.base(who),1.0)
 	crown.clear()
 	grasp.clear()
 	others.clear()
@@ -215,6 +242,13 @@ func equip():
 	s.block(bag,Vector3.UP*0.235,Vector3(0.1,0.075,0.32),s.INK)
 	for k in [-1,1]:
 		s.block(bag,Vector3(0,0,k*0.27),Vector3(0.28,0.435,0.035),s.GOLD)
+	# Or what hides it.
+	chest = s.things.single(bag,"tool_case",Vector3(0,-0.22,0),90,s.things.PLAIN,Vector3.ONE/Size.K)
+	chest.hide()
+	wagon = s.things.single(frame,"trolley",Vector3(0,0,-1.22),90,s.things.PLAIN,Vector3.ONE/Size.K)
+	wagon.hide()
+	dish = s.things.single(frame,"tray",Vector3.ZERO,0.0,s.things.PLAIN,Vector3.ONE/Size.K)
+	dish.hide()
 
 # A disguise changes the colour of coat and sleeves, without one they have
 # their own.
@@ -243,14 +277,15 @@ func take(what: int):
 		return
 	if own.is_empty():
 		own = gun.get_children()
-	if what>0 and not loans.has(what):
-		loans[what] = s.things.single(gun,"n_balestrina" if what==2 else "n_rapier",Vector3.ZERO,0.0,s.things.PLAIN,Vector3.ONE/Size.K)
+	if what!=1 and not loans.has(what):
+		loans[what] = s.things.single(gun,LOANS[what],Vector3.ZERO,0.0,s.things.PLAIN,Vector3.ONE/Size.K)
+		loans[what].layers = s.CREW
 		crown.clear()
 		if lamp:
 			near(gun)
 	tool = what
 	for part in own:
-		part.visible = tool==0
+		part.visible = tool==1
 	for kind in loans:
 		loans[kind].visible = kind==tool
 	if tool==3:
@@ -421,9 +456,9 @@ func pose(dt: float,velocity: Vector3,low: bool,aim: float,armed: bool,running :
 		for i in goal.size():
 			form[i] = form[i].lerp(goal[i],1-exp((-42 if last=="vault" else -18)*dt))
 	# Whoever pulls somebody along walks on their own feet.
-	var whole := 0.0 if last=="drag" else share
+	var whole := 0.0 if last in ["drag","grab","push"] else share
 	# Nobody looks over the own shoulder all the way to the back.
-	frame.rotation.y = (turn if not last in ["aid","drag"] else lerpf(turn,clampf(turn,-1.2,1.2),within))*share
+	frame.rotation.y = (turn if not last in ["aid","drag","grab","push"] else lerpf(turn,clampf(turn,-1.2,1.2),within))*share
 	way = way.lerp(velocity.rotated(Vector3.UP,-frame.rotation.y)/(size*Size.K),1-exp(-14*dt))
 	duck = move_toward(duck,0.6 if stance=="drag" else float(low),dt*6.5)
 	carry = move_toward(carry,float(armed),dt*5)
@@ -431,6 +466,7 @@ func pose(dt: float,velocity: Vector3,low: bool,aim: float,armed: bool,running :
 	glide = move_toward(glide,float(slide),dt*7)
 	raise = move_toward(raise,float(sights),dt*7)
 	haul = move_toward(haul,float(laden),dt*6)
+	serving = move_toward(serving,float(serves),dt*5)
 	shudder = maxf(0,shudder-dt*5.5)
 	recoil = maxf(0,recoil-dt*14)
 	lunge += dt
@@ -456,6 +492,11 @@ func pose(dt: float,velocity: Vector3,low: bool,aim: float,armed: bool,running :
 		pelvis = pelvis.lerp(form[0],whole)
 		lean = lean.lerp(form[1],whole)
 		nod = lerpf(nod,form[7].y,whole)
+	if manner:
+		manner.live(dt)
+		pelvis += manner.hip
+		lean += manner.lean
+		nod += manner.head.x
 	# Seen through the own eyes the trunk hangs below them, whatever the legs do.
 	var prone := whole if last in FLAT else 0.0
 	var climbing: float = whole if last in ["ladder","rope"] else 0.0
@@ -472,6 +513,10 @@ func pose(dt: float,velocity: Vector3,low: bool,aim: float,armed: bool,running :
 		lean.x = lerpf(lean.x,-tip,hung)
 		pelvis = pelvis.lerp(nape+Vector3(0,-cos(tip),sin(tip))*SPINE*short,hung)
 	var ankles := walk(dt,pace,heading,whole,back)
+	if manner:
+		for i in 2:
+			splay[i] = manner.toes[i]
+			ankles[i] = Transform3D(Basis(Vector3.UP,splay[i]),manner.feet[i])
 	var hips: Array[Vector3] = []
 	for i in 2:
 		hips.append(Vector3((2*i-1)*hull.rest.thigh_r.x,0,0).rotated(Vector3.UP,splay[i]*0.9*(1-whole)))
@@ -483,6 +528,8 @@ func pose(dt: float,velocity: Vector3,low: bool,aim: float,armed: bool,running :
 	torso.rotation = lean
 	torso.scale.y = short
 	skull.rotation = Vector3(nod,-blade*(1-whole),-0.12*raise*(1-whole))
+	if manner:
+		skull.rotation += Vector3(0,manner.head.y,manner.head.z)
 	sit(dt,lean,(splay[0]+splay[1])*0.3*(1-whole))
 	for i in 2:
 		var root := pelvis+hips[i]
@@ -513,6 +560,12 @@ func pose(dt: float,velocity: Vector3,low: bool,aim: float,armed: bool,running :
 		lift += form[6].rotated(Vector3.UP,frame.rotation.y)*whole
 	frame.rotation.x = tilt
 	frame.position = lift*size
+	flip = move_toward(flip,float(ceiling>0),dt*4.5)
+	if ceiling>0:
+		over_head = ceiling
+	frame.rotation.z = PI*smoothstep(0,1,flip)
+	if flip>0:
+		frame.position.y = lerpf(frame.position.y,over_head-frame.position.y,smoothstep(0,1,flip))
 	if prone*within>0:
 		# The head is where the eyes are.
 		var nape: Vector3 = frame.transform*(torso.transform*(Vector3.UP*SPINE))
@@ -534,7 +587,7 @@ func sit(dt: float,lean: Vector3,aside: float):
 	hull.joint("pelvis",Transform3D(seat,torso.position+seat*(hull.rest.pelvis-middle)))
 	hull.joint("chest",torso.transform*Transform3D(Basis.IDENTITY,hull.rest.chest-middle))
 	hull.joint("head",Transform3D(torso.basis.orthonormalized()*skull.basis,hull.place("head","chest")))
-	hull.blink(dt,last=="lying" or fall>0.5)
+	hull.blink(dt,last=="lying" or fall>0.5 or (manner!=null and manner.dozing))
 
 # Fingers, palm and how far the hand closes for whatever a stance holds on to.
 static func clasp(kind: String,side: float) -> Array:
@@ -557,6 +610,10 @@ static func clasp(kind: String,side: float) -> Array:
 			return [Vector3(-side*0.2,-0.45,-0.87),Vector3(0,-0.87,0.4),0.15]
 		"drag":
 			return [Vector3(0,-0.75,-0.66),Vector3(-side,0,0),1.1]
+		"grab":
+			return [Vector3(-side*0.85,0.1,-0.5),Vector3(-side*0.2,-0.1,0.97),0.8]
+		"push":
+			return [Vector3(-side*0.2,-0.25,-0.95),Vector3(0,-0.95,0.3),1.2]
 		"crawl":
 			return [Vector3(-side*0.15,-0.1,-0.98),Vector3(0,-1,0.1),0.2]
 	return [Vector3(side*0.5,-0.85,-0.1),Vector3(-side,0,-0.5),0.45]
@@ -568,8 +625,11 @@ func arrange(dt: float,aim: float,pace: float,share: float):
 	gun.visible = carry>0.35
 	gun.position = torso.transform*Vector3(0.1,0.36,-0.3).lerp(Vector3(0.11,0.62,-0.3),raise)+Vector3(0,0,recoil*0.05)
 	gun.rotation = Vector3(aim*0.9+recoil*0.06,0,0).lerp(Vector3(-0.42,0.6,0.2),rush*0.9)+Vector3(0.3,0.2,-0.6)*busy
-	if tool==2:
-		# Like a pistol, with both hands in front of the chest.
+	if tool==5:
+		# At the hip, both hands full.
+		gun.position = torso.transform*Vector3(0.20,0.17,-0.24).lerp(Vector3(0.16,0.42,-0.26),raise)+Vector3(0,0,recoil*0.16)
+	elif tool in PISTOLS:
+		# With both hands in front of the chest.
 		gun.position = torso.transform*Vector3(0.04,0.50,-0.44).lerp(Vector3(0.05,0.64,-0.42),raise)+Vector3(0,0,recoil*0.06)
 	elif tool==3:
 		var u := lunge/STAB
@@ -622,11 +682,23 @@ func arrange(dt: float,aim: float,pace: float,share: float):
 			fingers = fingers.normalized().lerp(Vector3(-0.5,0.08,-0.86),cheer)
 			palm = palm.lerp(Vector3(-0.86,-0.05,0.5),cheer)
 			closed = lerpf(closed,1.15,cheer)
+		if i==0 and serving>0:
+			# It rests on the open hand, beside the shoulder.
+			hands[0] = hands[0].lerp(torso.transform*Vector3(-0.30,0.40,-0.32),serving)
+			fingers = fingers.normalized().lerp(Vector3(-0.3,0.12,-0.95),serving)
+			palm = palm.lerp(Vector3.UP,serving)
+			closed = lerpf(closed,0.1,serving)
+		var pole := Vector3(side*0.35,-0.3,0.9).lerp(Vector3(side*0.55,-0.6,0.5),maxf(ready,share))
+		if manner:
+			hands[i] = torso.transform*(manner.hands[i]-middle)
+			fingers = torso.basis*manner.fingers[i]
+			palm = torso.basis*manner.palms[i]
+			closed = manner.closed[i]
+			pole = manner.elbows[i]
 		fingers = fingers.normalized()
 		palm = palm.normalized()
 		# What a hand holds lies in front of the palm.
 		var core := fingers*0.085+palm*0.03
-		var pole := Vector3(side*0.35,-0.3,0.9).lerp(Vector3(side*0.55,-0.6,0.5),maxf(ready,share))
 		var bent := Model.bend(shoulder,hands[i]-core,hull.span(t,0),hull.span(t,1),pole)
 		hull.limb("arm"+t,shoulder,bent[0]-shoulder,bent[2])
 		hull.limb("forearm"+t,bent[0],bent[1]-bent[0],bent[2])
@@ -639,9 +711,13 @@ func arrange(dt: float,aim: float,pace: float,share: float):
 		clip.transform = gun.transform
 		if swap>0.17 and swap<0.58:
 			clip.position = hands[0]+Vector3(0,0.13,0.02)
-		clip.visible = gun.visible and tool==0 and (swap<0.26 or swap>0.38)
+		clip.visible = gun.visible and tool==1 and (swap<0.26 or swap>0.38)
 	if bag:
 		stow(hands[0],share if last!="vault" else 0.0)
+		dish.visible = serving>0.5
+		dish.transform = Transform3D(Basis.IDENTITY.scaled(Vector3.ONE/(Size.K*size)),hands[0]+Vector3.UP*0.035)
+	if manner:
+		manner.carry(torso.transform,middle)
 
 # The left hand takes the old magazine out and a new one from the belt.
 func change(hold: Vector3) -> Vector3:
@@ -654,6 +730,9 @@ func change(hold: Vector3) -> Vector3:
 # or in front below a parachute.
 func stow(hand: Vector3,share: float):
 	bag.visible = haul>0.5
+	for part in bag.get_children():
+		part.visible = (part==chest)==(cover==1)
+	wagon.visible = cover==2
 	if not bag.visible:
 		return
 	var front: bool = last in ["canopy","fall"]
@@ -771,6 +850,14 @@ func shape(kind: String) -> PackedVector3Array:
 		"drag":
 			return PackedVector3Array([Vector3.ZERO,Vector3.ZERO,Vector3.ZERO,Vector3.ZERO,
 				Vector3(-0.17,0.55/size,-0.46),Vector3(0.17,0.55/size,-0.46),Vector3.ZERO,Vector3.ZERO])
+		"push":
+			return PackedVector3Array([Vector3.ZERO,Vector3.ZERO,Vector3.ZERO,Vector3.ZERO,
+				Vector3(-0.22,1.42/size,-0.46),Vector3(0.22,1.42/size,-0.46),Vector3.ZERO,Vector3.ZERO])
+		"grab":
+			# One arm around the neck, the other one holds it there.
+			var shake := 0.012*sin(clock*23)
+			return PackedVector3Array([Vector3.ZERO,Vector3.ZERO,Vector3.ZERO,Vector3.ZERO,
+				Vector3(0.13+shake,1.47/size,-reach-0.13),Vector3(-0.10+shake,1.40/size,-reach-0.10),Vector3.ZERO,Vector3.ZERO])
 	# On the back, with the middle of the body on the spot. Pulled along by
 	# the shoulders only the heels stay on the floor.
 	return PackedVector3Array([Vector3(0,0.88,0),Vector3(-0.12*within,0,0),

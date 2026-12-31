@@ -29,7 +29,7 @@ const SKID := 1.1*Size.K # From its middle to the ground.
 const HALF := Vector2(2.95,3.3) # Half its width and length.
 # In the measures of the cab: where they sit, the edge of the floor and the foot
 # of the stairs. The seat of a chair is as high as in person.gd.
-const SEATS := [Vector3(0.576,0.09,-0.50),Vector3(-0.576,0.09,-0.50),Vector3(0.576,0.09,0.78)]
+const SEATS := [Vector3(0.576,0.09,-0.50),Vector3(-0.576,0.09,-0.50),Vector3(0.576,0.09,0.78),Vector3(-0.576,0.09,0.78)]
 const SILL := Vector3(1.1,-0.40,-0.06)
 const FOOT := Vector3(2.0,-SKID,-0.06)
 const WALK := 1.15
@@ -71,7 +71,8 @@ func _init(m):
 	s = m.scene
 	pad = m.upper.pad
 	dice.randomize()
-	m.state.shuttle = {flight=1,next=dice.randf_range(FIRST[0],FIRST[1]),clock=-1.0,parties=[[OVER,999.0,0.0],[AWAY,0.0,0.0]]}
+	# last: 1 as soon as the last cab of the night is on its way, 2 after it.
+	m.state.shuttle = {last=0,flight=1,next=dice.randf_range(FIRST[0],FIRST[1]),clock=-1.0,parties=[[OVER,999.0,0.0],[AWAY,0.0,0.0]]}
 	build()
 	var foot := pad+Vector3.UP*SKID+FOOT
 	for k in 3:
@@ -238,7 +239,10 @@ func step(m,dt: float):
 	var guests: Array = g.parties[come]
 	var goers: Array = g.parties[1-come]
 	if g.clock<0:
-		if not fine:
+		if g.last==0 and w.closing.over>=0:
+			g.last = 1
+			g.next = minf(g.next,CALL)
+		if not fine or g.last==2:
 			return
 		g.next = maxf(0,g.next-dt)
 		if g.next<=CALL and goers[0]==IN:
@@ -276,15 +280,17 @@ func step(m,dt: float):
 		if g.clock>=GONE:
 			g.clock = -1.0
 			g.flight += 1
+			if g.last==1:
+				g.last = 1 if m.curator.boards(w) else 2
 		return
-	# Whoever hears of an alarm stays on board.
-	if guests[0]==AWAY and calm(w):
+	# Whoever hears of an alarm stays on board. After three nobody comes any more.
+	if guests[0]==AWAY and calm(w) and g.last==0:
 		g.parties[come] = [IN,0.0,0.0]
 		return
 	if guests[0]==IN and guests[1]<STEP+2*LAG+0.5:
 		return
 	var there := longest(ways,OUT)
-	if goers[0]==OVER and fine and guests[0]==IN:
+	if goers[0]==OVER and fine and (guests[0]==IN or g.last>0):
 		if goers[1]>=longest(ways,OVER):
 			g.parties[1-come] = [OUT,0.0,0.0]
 		return
@@ -295,6 +301,9 @@ func step(m,dt: float):
 			g.parties[1-come] = [AWAY,0.0,0.0]
 		else:
 			return
+	if g.last==1 and calm(w) and m.curator.boards(w):
+		# It does not leave without her.
+		return
 	if not crowded(m):
 		g.clock += dt
 

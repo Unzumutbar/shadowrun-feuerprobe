@@ -92,11 +92,15 @@ func witnessed(m,at: Vector3) -> bool:
 	var eyes := [m.watchman.eyes(w)]
 	if m.response.able(w,m.response.CHIEF):
 		eyes.append(w.kade.at+m.kade.HEAD)
-	if w.loop<=0:
+	if w.loop<=0 and not w.dead.has(m.Devices.OFFICE):
 		eyes.append(m.sensor)
 	for i in 2:
 		if m.response.on_site(w) and m.response.able(w,i):
 			eyes.append(m.response.position(w,i)+m.response.EYE)
+	eyes.append_array(m.patrol.eyes(w))
+	for i in w.cams:
+		if not m.cameras.blind(w,i):
+			eyes.append(m.cameras.lens(i))
 	for d in w.drones.values():
 		if d.kind!=m.Drones.STEWARD and not m.Drones.down(d) and d.boot>=1 and d.pilot==0:
 			eyes.append(d.at)

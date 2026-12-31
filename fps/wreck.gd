@@ -223,7 +223,7 @@ func probe(eye: Vector3,beam: Vector3,reach: float,live: bool) -> Dictionary:
 			# Glass does not stop a round.
 			if frail(hit[3]) and (live or not pane):
 				continue
-		result.merge({kind="wall",distance=hit[0],normal=hit[1],stuff=hit[2],body=hit[4]})
+		result.merge({kind="wall",distance=hit[0],normal=hit[1],stuff=hit[2],body=hit[4],part=hit[3]})
 		break
 	return result
 
@@ -499,6 +499,14 @@ func fade(part: Dictionary,value: int):
 	if light:
 		light[5] += 1 if value==0 else -1
 		game.mission.lights.refresh(light)
+
+# A pulse puts a lamp out for a while without breaking it.
+func faint(index: int,out: bool):
+	var part: Dictionary = parts[index]
+	fade(part,0 if out else 1)
+	if part.form=="strip" and not broken(index):
+		var strip: Dictionary = part.strip
+		strip.node.multimesh.set_instance_color(strip.number,strip.paint[0]*Color(0.1,0.1,0.1,1.0) if out else strip.paint[0])
 
 # The shot did not count. Put it back as if nothing had happened.
 func mend(index: int):

@@ -808,6 +808,20 @@ def tag():
     return on(parchment(w, h, 161, (236, 218, 174), 1.4, 0.3), s)
 
 
+def names():
+    """Five cards for the chairs that stay free at her table."""
+    w, h, all = 190, 92, ["Nonica", "Belzora", "Matteo", "Alrik", "Valjeri"]
+    s = Sheet(w, h * len(all), seed=165)
+    for i, name in enumerate(all):
+        y = i * h
+        s.box(0, y, w, h, (244, 236, 214)).box(5, y + 5, w - 10, h - 10, None, GOLD, 2.6).box(10, y + 10, w - 20, h - 20, None, WINE, 1.0)
+        for x in (18, w - 18):
+            for z in (18, h - 18):
+                s.dot(x, y + z, 2.4, GOLD)
+        s.text(name, w / 2, y + h / 2 - 3, 41 if len(name) < 7 else 37, (40, 26, 44))
+    return s.done(0.10, 166)
+
+
 def letters():
     """Three papers with too many seals: a noble, a merchant and a priest, all of them the same person."""
     w, h, n = 170, 226, 3
@@ -869,7 +883,7 @@ def pictures():
         ("page0", 210, 290, lambda: page(0)), ("page1", 210, 290, lambda: page(1)),
         ("rug", 560, 372, rug), ("moon", 440, 440, moon), ("runner", 768, 132, runner), ("hem", 512, 96, hem), ("tapestry", 320, 510, tapestry),
         ("hoop", 300, 300, hoop), ("quilt", 360, 300, quilt), ("drum", 256, 256, drum), ("hunt", 420, 300, hunt), ("prints", 420, 230, prints),
-        ("cards", 430, 136, cards), ("banner", 560, 190, banner), ("tag", 132, 90, tag), ("letters", 510, 226, letters), ("weave", 360, 220, weave), *LIST]
+        ("cards", 430, 136, cards), ("banner", 560, 190, banner), ("tag", 132, 90, tag), ("names", 190, 460, names), ("letters", 510, 226, letters), ("weave", 360, 220, weave), *LIST]
 
 
 def pack(sizes, SIDE=SIDE):

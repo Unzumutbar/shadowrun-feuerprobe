@@ -5,6 +5,7 @@ extends Node
 # loudness was measured, the levels here say how much of it is wanted.
 const Size = preload("res://size.gd")
 const Quartet = preload("res://quartet.gd")
+const Closing = preload("res://closing.gd")
 const Vinsalt = preload("res://vinsalt.gd")
 const PATH := "res://sound/"
 const MUSIC := "Musik"
@@ -37,6 +38,7 @@ const PLACES := {
 	yard={air_crickets=-14,air_wind=-30,echo=[0.45,0.70,0.07]},
 	stairs={air_vent=-22,air_wind=-34,echo=[0.76,0.25,0.29]},
 	cab={air_vent=-21,echo=[0.18,0.60,0.10]},
+	hideout={air_glass=-23,air_rain=-27,air_city=-22,air_server=-37,echo=[0.34,0.62,0.11]},
 	dive={air_dive=-2,echo=[0.30,0.95,0.0]}
 }
 # Storey 66 lies somewhere else. No siren, no loudspeaker and no music of a chase
@@ -56,7 +58,7 @@ const ROOMS := {gala="gala",foyer="foyer",salon="salon",garden="garden",library=
 	lockers="cellar",guards="cellar",drivers="cellar",boxes="cellar",refuse="cellar",control="server",depot="plant",garage="garage",street="street",supply="cellar",
 	tailor="tailor",sewing="tailor",attic="tailor",lair="lair",yard="yard"}
 # How much of the thunder comes in, in dB.
-const OPEN := {terrace=0,roof=0,sky=0,garden=-7,gala=-13,foyer=-14,salon=-12,study=-12,lounge=-10,suite=-11,street=-10,kitchen=-18,service=-22,stairs=-22}
+const OPEN := {hideout=-9,terrace=0,roof=0,sky=0,garden=-7,gala=-13,foyer=-14,salon=-12,study=-12,lounge=-10,suite=-11,street=-10,kitchen=-18,service=-22,stairs=-22}
 const GUSH := -13.0 # The vents, while they fill a room with fog.
 const HUSHED := ["air_vent","air_server","air_kitchen"] # They need electricity.
 const LINES := {
@@ -69,6 +71,8 @@ const SPOKEN := {say_alarm=8.6,say_leave=8.3,say_power=7.3,say_team=6.4} # Secon
 const WAIL := 2.7 # One call of the siren.
 const WALLS := 7.0 # Metres from a doorway until the hall is only a hum.
 const TUNE := -17.0 # Music nine metres from the stage.
+const REACH := [9.0,70.0] # Metres at which the band begins to fade, and at which it is gone.
+const ACROSS := [-28.0,900.0] # What comes over to the hideout of it, in dB and Hz.
 var game
 var sound
 var quiet := false
@@ -138,9 +142,9 @@ func setup(session):
 	music.stream = band
 	music.bus = STAGE
 	music.position = Quartet.STAGE+Vector3(0,1.0,0)
-	music.unit_size = 9.0
+	music.unit_size = REACH[0]
 	music.max_db = -6.0
-	music.max_distance = 70.0
+	music.max_distance = REACH[1]
 	music.attenuation_filter_cutoff_hz = 20500
 	music.panning_strength = 0.8
 	add_child(music)
@@ -231,7 +235,34 @@ func dim(amount: float):
 	for key in [sound.ROOM,sound.STEPS]:
 		AudioServer.set_bus_volume_db(AudioServer.get_bus_index(key),linear_to_db(1-0.45*amount))
 
-# Everything is silent in the menu.
+# In the hideout: rain on iron, the city, the signs outside, and the quartet from
+# across the street, for whoever listens closely.
+func linger(m,dt: float):
+	place = "hideout"
+	near = 0.0
+	rooms(m.state,dt)
+	storm(m,dt)
+	if quiet:
+		return
+	music.pitch_scale = 1.0
+	# Over there the band would have faded away completely.
+	music.unit_size = 200.0
+	music.max_distance = 0.0
+	music.volume_db = ACROSS[0]
+	music.max_db = ACROSS[0]
+	wall.cutoff_hz = ACROSS[1]
+	band.set_sync_stream_volume(0,0)
+	band.set_sync_stream_volume(1,-60)
+	if not music.playing:
+		music.play(randf()*Quartet.score.length)
+
+# The run begins. By the clock of the gala the band is somewhere else in the
+# score, and everybody of the crew has to hear the same.
+func arrive():
+	if music:
+		music.stop()
+
+# Between a run and the hideout nothing of the old place stays.
 func reset():
 	place = ""
 	strain = 0.0
@@ -376,7 +407,9 @@ func songs(m,w: Dictionary,dt: float):
 	if bend<0.03 or near<0.02:
 		music.stop()
 	else:
-		music.pitch_scale = lerpf(0.35,1.0,bend) if not on else 1.0
+		music.pitch_scale = lerpf(0.35,1.0,bend) if not on and w.closing.over<0 else (Closing.SLOW if w.closing.step>1 else 1.0)
+		music.unit_size = REACH[0]
+		music.max_distance = REACH[1]
 		music.volume_db = TUNE+loud+linear_to_db(maxf(0.001,bend))+lerpf(-20,0,sqrt(near))
 		music.max_db = -6.0+loud*0.3
 		wall.cutoff_hz = 380*pow(48,near)

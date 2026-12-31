@@ -19,13 +19,13 @@ const GLIMPSE := 7.0 # Seconds a note stays that came along with a weapon.
 const PIECES := [
 	["Steckbrief",Vector3(2.98,4.72,-4.26),"Hundert Dukaten. Ich war beleidigt. Inzwischen ist er erloschen und hängt hier ganz gut.",0],
 	["Belzoras Steckbrief",Vector3(3.53,4.68,-4.26),"Kein Wort davon ist wahr. Belzora ist trotzdem stolz darauf.",0],
-	["Velora",Vector3(3.05,5.02,-10.5),"Velora. Hat alles gesehen und nichts verraten.",0],
+	["Velora",Vector3(3.05,5.02,-10.5),"Magistra Velora: Du warst stets die Klügste",0],
 	["Schild aus Jasbidari",Vector3(-2.22,4.75,-3.5),"Aus Jasbidari. Das Dorf hatte genug von Glücksrittern und Abenteurern, die bringen ja nur Chaos. Da ist etwas dran.",0],
 	["Amulett des Wahnsinns",Vector3(1.284,4.68,-10.1),"Nicht umhängen. Auch nicht ganz kurz. Es hat genug Ärger gemacht.",0],
 	["Würfelschlüssel",Vector3(1.284,4.18,-10.1),"Einer der Schlüssel zum Quell der Wünsche. Die anderen sucht bitte selbst.",0],
 	["Magische Handschuhe",Vector3(-0.564,4.26,-10.1),"Sie zeigen euch, was ihr sehen wollt. Traut keinem davon.",0],
-	["Ouos Dolch",Vector3(0.36,4.36,-10.1),"Heilig. Kein Brotmesser, Rotzfratz!",0],
-	["Vogelmaske aus Maraskan",Vector3(-0.564,4.74,-10.1),"Von innen ist sie noch unbequemer, als sie aussieht.",0],
+	["Ouos Dolch",Vector3(0.36,4.36,-10.1),"Die Heilige Klinge mit der wir der Schlafenden Kaiserin ein für alle Mal ein Ende bereiten konnten.",0],
+	["Vogelmaske aus Maraskan",Vector3(-0.564,4.74,-10.1),"Meine erste Inspiration für mein späteres Doppelleben als La Fenice Stellare",0],
 	["Balestrina",Vector3(4.12,4.2,-5.36),"Leise, höflich und sehr überzeugend. Bitte zurückbringen.",BALL],
 	["Rapier",Vector3(1.1,4.8,-4.72),"Für Gespräche, die sich nicht vermeiden lassen.",BLADE]
 ]
@@ -124,7 +124,7 @@ func interact(m,id: int,action: String,here: String,aim: Vector2) -> bool:
 	var p: Dictionary = w.people[id]
 	if action.begins_with("tool"):
 		var kind := int(action.trim_prefix("tool"))
-		p.tool = kind if kind in held(w,id) else 0
+		p.tool = kind if kind in held(w,id)+m.combat.own(p) else 0
 		return true
 	if here!="relic" or action!=here:
 		return false

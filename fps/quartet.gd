@@ -92,7 +92,7 @@ static func muffle(w: Dictionary,at: Vector3) -> float:
 # ---- Display
 
 func playing(w: Dictionary) -> bool:
-	return w.gala.evac<0 and w.blackout<=0 and not w.done and not w.band.off
+	return w.gala.evac<0 and w.blackout<=0 and not w.done and not w.band.off and w.closing.over<0
 
 # What the musicians feel: the alert of the building, and whoever is looked at.
 static func tension(m) -> float:
@@ -126,8 +126,10 @@ func draw(m):
 		glitch = clampf(since*2.5,0,1)
 		time = w.gala.evac+floorf(since*9.0)*0.37
 	else:
-		power = move_toward(power,float(playing(w)),dt*3.0)
-		glitch = 0.6*twitch+(1.0-power)*0.9
+		# After the last piece the light goes down slowly.
+		var over: bool = w.closing.over>=0
+		power = move_toward(power,float(playing(w)),dt*(0.35 if over else 3.0))
+		glitch = 0.6*twitch+(0.0 if over else (1.0-power)*0.9)
 	node.visible = power>0.01 and away<38 and eye.y> -1 and eye.y<12
 	if not node.visible:
 		return

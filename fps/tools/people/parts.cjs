@@ -1,43 +1,8 @@
-// Parts that every figure is made of: heads, hands, limbs in cloth or chrome, jackets.
-const {V,clamp,step,hex,blend,ball,egg,cone,box,turn,mirror,polygon,smin,smax,body,mesh,noise}=require("../entwurf/shape.cjs");
+// Parts that every figure is made of: hands, limbs in cloth or chrome, jackets. The heads
+// are in heads.cjs.
+const {V,clamp,step,hex,ball,egg,cone,mirror,polygon,smin,body,mesh,noise}=require("../entwurf/shape.cjs");
 const TAU=Math.PI*2,M=0.95; // alpha marks polished metal
 const CHROME=hex("8f97aa",M),DARKMETAL=hex("3b3f4e",M),GOLD=hex("e0a94a",M),SILVER=hex("d9dde6",M),INK=hex("0d0c12"),ICE=hex("35e6dc");
-// ---------- heads. Origin between the eyes, looking along -z.
-function head(o,k){
-	const P=q=>[o[0]+q[0],o[1]+q[1],o[2]+q[2]],s=k.scale||1,q3=(a)=>P(V.mul(a,s)),r3=a=>a.map(x=>x*s),L=x=>x*s;
-	const rel=p=>[(p[0]-o[0])/s,(p[1]-o[1])/s,(p[2]-o[2])/s];
-	const skin=p=>k.paint(rel(p)),parts=[],E=(c,r,b,col)=>parts.push([mirror(egg(q3(c),r3(r))),col||skin,L(b)]),C=(a,b,r1,r2,bl,col)=>parts.push([mirror(cone(q3(a),q3(b),L(r1),L(r2))),col||skin,L(bl)]);
-	E([0,0.036,0.004],[k.skull,0.083,0.097],0);
-	E([0,0.03,-0.036],[0.06,0.058,0.06],0.02);
-	const [j1,j2]=k.jawr||[0.021,0.017],W=k.wide||1,B=k.lips||1,D=k.drop||0,U=k.push||0;
-	E([0,-0.045-D*0.5,-0.028],[k.face||0.054+k.jaw*0.3,0.08+D*0.5,0.064],0.025);
-	C([0.05+k.jaw,-0.052-k.long*0.3,0.0],[0.016+k.jaw*0.5,-0.1-k.long,-0.066],j1,j2,0.018);
-	E([0,-0.1-k.long,-0.074-U],k.chin||[0.021+k.jaw*0.6,0.017,0.017],0.014);
-	{const [c,r,b]=k.cheek||[[0.045,-0.021,-0.061],[0.021,0.011,0.024],0.012];E(c,r,b)}
-	C([0.010,0.0195,-0.0945],[0.05,0.0235,-0.069],0.0095+k.brow,0.008,0.010);
-	E([0,-0.066-D,-0.074-U*0.5],k.muzzle||[0.032,0.024,0.026],0.014);
-	C([0,0.010,-0.096],[0,-0.034,-0.1165],0.0078+k.nose*0.4,0.0098+k.nose,0.009);
-	E([0.0105+k.nose,-0.0405,-0.104],[0.0078,0.0068,0.0105],0.006);
-	parts.push([mirror(egg(q3([0.0305,0.0005,-0.0945]),r3([0.0195,0.0115,0.0125]))),k.socket,L(0.009),"cut"]);
-	// eyeball with iris and pupil
-	const eye=(side)=>{const c=[side*0.0305,0.0002,-0.0735];return [ball(q3(c),L(0.0135)),p=>{const e=rel(p),d=[e[0]-c[0]-side*0.0004*0,e[1]-c[1]];const r=Math.hypot(d[0]+k.gaze,d[1]-0.0008);
-		const set=side<0?k.right:k.left;return r<0.0029?hex("050507"):r<0.0078?set[1]:set[0]},0]};
-	parts.push(eye(1),eye(-1));
-	const lid=(y,up)=>mirror(p=>{const e=rel(p),d=(Math.hypot(e[0]-0.0305,e[1]-0.0002,e[2]+0.0735)-0.0152)*s;const cut=(up?(y+0.16*(e[0]-0.0305)-e[1]):(e[1]-y-0.10*(e[0]-0.0305)))*s;return Math.max(d,cut)});
-	parts.push([lid(k.lid,true),k.shadow,L(0.002)],[lid(-0.0062,false),skin,L(0.003)]);
-	(k.brows||[[0.012,0.0205,-0.1025,0.0036],[0.047,0.0285,-0.078,0.002]]).forEach((b,i,l)=>{const a=l[i-1];if(a)C(a.slice(0,3),b.slice(0,3),a[3],b[3],0.002,k.browcol)});
-	// mouth: w widens it, b sets the fullness of the lips
-	const m=(x,y,z,r)=>[[x*W,y-D,z-U],r*B],lip=(p,q,s)=>C(p[0],q[0],p[1],q[1],s,k.lip),slit=(p,q)=>parts.push([mirror(cone(q3(p[0]),q3(q[0]),L(p[1]/B),L(q[1]/B))),INK,L(0.001),"cut"]);
-	lip(m(0,-0.0655,-0.0995,0.0050),m(0.017,-0.0668,-0.0965,0.0044),0.003);lip(m(0.017,-0.0668,-0.0965,0.0044),m(0.0285,-0.0705,-0.0885,0.0022),0.002);
-	lip(m(0,-0.0757,-0.0980,0.0066),m(0.015,-0.0748,-0.0955,0.0056),0.003);lip(m(0.015,-0.0748,-0.0955,0.0056),m(0.0265,-0.0715,-0.0885,0.0022),0.002);
-	slit(m(0,-0.0703,-0.1055,0.0017),m(0.016,-0.0706,-0.1025,0.0017));slit(m(0.016,-0.0706,-0.1025,0.0017),m(0.031,-0.0718,-0.0905,0.001));
-	// neck
-	C([0,-0.085,0.018],[0,-0.25,0.036],k.neck,k.neck+0.006,0.02); C([0.054,-0.055,0.03],[0.014,-0.24,-0.02],0.0115,0.010,0.014);
-	// place things exactly on the skin: depth of the face at x, y, and grooves drawn along it
-	const front=(x,y)=>{const f=body(parts).f;let z=-0.2;for(let i=0;i<80;i++){const d=f(q3([x,y,z]))/s;if(d<0.0002)break;z+=d*0.8}return z};
-	const groove=(pts,r,b)=>{const f=pts.map(([x,y])=>q3([x,y,front(x,y)-r*0.25]));for(let i=1;i<f.length;i++)parts.push([mirror(cone(f[i-1],f[i],L(r),L(i===f.length-1?r*0.35:r))),null,L(b),"cut"])};
-	k.extra(parts,{E,C,q3,r3,L,rel,skin,front,groove});
-	return parts}
 // Hand of skin or in a glove. dir points to the fingers, palm is its normal, side picks the thumb.
 function hand(parts,wrist,dir,palm,side,col,curl,size=1,tips=parts,nail){
 	const d=V.norm(dir),n=V.norm(V.sub(palm,V.mul(d,V.dot(palm,d)))),x=V.mul(V.cross(d,n),side),S=size,at=(a,b,c)=>V.add(wrist,V.add(V.mul(d,a*S),V.add(V.mul(x,b*S),V.mul(n,c*S))));
@@ -105,12 +70,7 @@ function jacket(v){
 const legs=(parts,l,col,depth)=>{for(const s of [1,-1]){const m=q=>[s*q[0],q[1],q[2]];
 	parts.push([cloth(m(l.hip),m(l.knee),l.r[0],l.r[1],depth,3,x=>0.25+0.9*step(0.6,1,x)+0.5*step(0.3,0,x)),col,0.03],[cloth(m(l.knee),m(l.ankle),l.r[1],l.r[2],depth,4,x=>0.25+0.9*step(0.35,0,x)+1.1*step(0.7,1,x)),col,0.01],
 		[egg(m(l.shoe[0]),l.shoe[1]),l.leather||hex("0a0a0e"),0.004],[p=>{const c=m(l.shoe[0]),[a,h,b]=l.shoe[1],R=Math.hypot((p[0]-c[0])/a,(p[2]-c[2])/b);return Math.max((R-0.99)*a,p[1]-h*0.36,-p[1])},l.sole||hex("050507"),0])}};
-// The head follows the eyes: turn a finished mesh, fading out down the neck
-function look(m,o,yaw,pitch,y0,y1){for(const l of [m.pos,m.nor]){const move=l===m.pos;l.forEach((p,i)=>{const w=step(y0,y1,move?p[1]:m.keep[i]);if(move)(m.keep=m.keep||[])[i]=p[1];
-	let [x,y,z]=move?V.sub(p,o):p,c=Math.cos(pitch*w),s=Math.sin(pitch*w),t=y*c-z*s;z=y*s+z*c;y=t;c=Math.cos(yaw*w);s=Math.sin(yaw*w);t=x*c+z*s;z=-x*s+z*c;x=t;l[i]=move?[x+o[0],y+o[1],z+o[2]]:[x,y,z]})}return m}
-// lips: coloured only along the mouth itself, h upper and lower height
-const lips=(rel,skin,col,W,D,h)=>p=>{const e=rel(p),x=Math.abs(e[0])/W/0.030,y=e[1]+D+0.0706;return x<1&&y<h[0]*(1-x*x*0.75)*(1-0.25*bump(x,0.10))&&y>-h[1]*(1-x*x)?col:skin(p)};
 // ears: a flattened cone from the temple to the tip
 const ear=(q3,L,from,tip,r,flat)=>{const n=V.norm([0.42,-0.12,-0.9]),A=q3(from),f=cone(A,q3(tip),L(r),L(0.0022));return mirror(p=>{const q=V.sub(p,A),d=V.dot(q,n)*(flat-1);return f([p[0]+n[0]*d,p[1]+n[1]*d,p[2]+n[2]*d])/flat*1.7})};
 const grain=(e,f)=>noise(e[0]*f,e[1]*f,e[2]*f);
-module.exports={TAU,CHROME,DARKMETAL,GOLD,SILVER,INK,ICE,head,hand,trunk,bump,line,slab,band,cloth,disc,small,gauntlet,forearm,jacket,legs,lips,ear,grain};
+module.exports={TAU,CHROME,DARKMETAL,GOLD,SILVER,INK,hand,trunk,bump,line,slab,band,cloth,disc,small,gauntlet,forearm,jacket,legs,ear,grain};

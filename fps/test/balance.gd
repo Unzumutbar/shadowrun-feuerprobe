@@ -102,7 +102,7 @@ gear_mass = 1
 	verify(found[1]==[7,8,9,10,11],"lines without sense are named "+str(found[1]))
 	Balance.adopt(found[0])
 	verify(Balance.pulse_cells==3 and is_equal_approx(Balance.pulse_range,12) and Balance.team_aim==[2.6,2.4,2.0,1.8] and Balance.team_health==[90.0,90.0,90.0,90.0] and Balance.gun_rounds==20,"numbers, metres and lists count")
-	verify(Balance.gear_mass==[1,1,1,1,1,1,1,1,1,1,1,1,1] and Balance.changes.size()==6,"one number fills a list")
+	verify(Balance.gear_mass.all(func(mass): return mass==1) and Balance.changes.size()==6,"one number fills a list")
 	Balance.adopt({})
 	verify(Balance.pulse_cells==4 and same(Balance.pulse_range,9.6) and Balance.gun_rounds==30 and Balance.gear_mass[3]==2 and Balance.changes.is_empty(),"everything goes back to normal")
 	var file := FileAccess.open(FILE,FileAccess.WRITE)
@@ -167,25 +167,15 @@ func wear():
 	var i := nearest()
 	var guard: Dictionary = w.team.crew[i]
 	var times := []
-	for turn in 4:
-		guard.stun = 0.0
+	for turn in 3:
+		guard.jam = 0.0
 		w.people[1].cells = 4.0
 		pulse(chest(i))
-		times.append(guard.stun)
-	verify(times==[12.0,6.0,3.0,1.5],"every further pulse lasts half as long "+str(times))
-	verify(w.people[1].note.contains("1,5 s") and w.people[1].note.contains("lässt nach"),"and the runner reads it: "+w.people[1].note)
-	# Another one while the guard still lies there is wasted, and changes nothing.
-	guard.merge({stun=9.0,worn=1},true)
-	w.people[1].cells = 4.0
-	pulse(m.response.position(w,i)+Size.UP*0.3)
-	verify(guard.stun==9.0 and guard.worn==1 and w.people[1].note.contains("schon betäubt"),"a pulse on somebody who lies there changes nothing")
-	guard.merge({stun=1.5,worn=4},true)
-	Combat.mend(guard,1.5)
-	Combat.mend(guard,44)
-	verify(guard.worn==4,"somebody who has just got up remembers")
-	Combat.mend(guard,1.1)
-	pulse(chest(i))
-	verify(guard.stun==12.0,"after 45 seconds the first one counts again")
+		times.append(guard.jam)
+	verify(times.all(func(time): return same(time,Balance.pulse_jam)) and guard.stun==0,"a pulse jams a weapon, every time for as long, and stuns nobody "+str(times))
+	verify(w.people[1].note.contains("Waffe für %s s gestört"%Balance.say(Balance.pulse_jam)),"and the runner reads it: "+w.people[1].note)
+	Combat.mend(guard,Balance.pulse_jam+0.1)
+	verify(guard.jam==0,"then it works again")
 	# The same for a drone, also for the one with a fixed post.
 	var bot: Dictionary = w.drones[0]
 	game.runners[1].body.position = bot.at+Vector3(5,-2.4,0)
@@ -195,8 +185,8 @@ func wear():
 		w.people[1].cells = 4.0
 		pulse(bot.at)
 		times.append(bot.stun)
-	verify(times==[16.0,8.0],"drones get used to it as well "+str(times))
-	for turn in 60*9:
+	verify(times==[Balance.pulse_drone,Balance.pulse_drone*Balance.pulse_wear],"drones get used to it as well "+str(times))
+	for turn in 60*13:
 		m.drones.step(m,1/60.0)
 	verify(bot.stun==0 and m.drones.posted(m),"the guardian returns to its post")
 
@@ -247,21 +237,18 @@ func finders():
 	var w = m.state
 	deploy(6,false)
 	var i := nearest()
-	pulse(chest(i))
-	verify(w.alert==0 and not w.alarm,"a pulse alone is quiet")
+	m.response.sleep(m,1,i,12.0,"schläft")
+	verify(w.alert==0 and not w.alarm,"a dart alone is quiet")
 	search(2.5)
 	verify(not w.alarm and w.find>0.7 and w.find_at.distance_to(chest(i))<2,"the colleague looks closer")
 	verify(m.drones.raised<=0,"nobody has reported yet")
 	search(0.6)
-	verify(w.alarm and w.alert==4 and w.people[1].note.contains("betäubt gefunden"),"after three seconds there is an alarm")
+	verify(w.alarm and w.alert==4 and w.people[1].note.contains("gefunden"),"after three seconds there is an alarm")
 	search(5)
 	verify(w.alert==4 and w.find==0,"each of them is reported once")
 	# After the alarm it costs one point, at most every 25 seconds.
 	var again := func():
-		w.team.crew[i].stun = 0.0
-		w.people[1].cells = 4.0
-		pulse(chest(i))
-		w.team.crew[i].stun = 9.0
+		m.response.sleep(m,1,i,9.0,"schläft")
 		search(3.2)
 	again.call()
 	verify(w.alert==4,"the next report waits")

@@ -15,6 +15,7 @@ const GAP := 0.03 # Between the feet and the obstacle.
 const RADIUS := 0.24
 const TUCKED := 0.92 # With the legs pulled up.
 const TALL := 1.464
+const FLAT := 0.6 # On all fours, see vinsalt.gd.
 const CLIMB := 5.6 # Upwards, in m/s.
 const SLOW := 3.4
 const FAST := 5.8
@@ -23,18 +24,19 @@ const WORLD := 1
 var query := PhysicsShapeQueryParameters3D.new()
 var tucked := CapsuleShape3D.new()
 var upright := CapsuleShape3D.new()
+var flat := CapsuleShape3D.new()
 var space: PhysicsDirectSpaceState3D
 
 func _init():
-	for entry in [[tucked,TUCKED],[upright,TALL]]:
+	for entry in [[tucked,TUCKED],[upright,TALL],[flat,FLAT]]:
 		entry[0].radius = RADIUS-0.004
 		entry[0].height = entry[1]-0.008
 
 # Share of a way that is free, in metres. Feet are at the given place.
-func sweep(at: Vector3,way: Vector3,mask: int) -> float:
-	query.shape = tucked
+func sweep(at: Vector3,way: Vector3,mask: int,shape := tucked) -> float:
+	query.shape = shape
 	query.collision_mask = mask
-	query.transform.origin = at+Vector3.UP*TUCKED/2
+	query.transform.origin = at+Vector3.UP*(shape.height/2+0.004)
 	query.motion = way
 	return space.cast_motion(query)[0]*way.length()
 
@@ -46,10 +48,14 @@ func fits(shape: CapsuleShape3D,at: Vector3) -> bool:
 	return space.intersect_shape(query,1).is_empty()
 
 # Is there room to stand up? Whatever touches the crouching body does not count.
+# The way up begins at the height that the body has now, or a ceiling right above
+# somebody on all fours would count as touched.
 func headroom(body: CharacterBody3D,tall := TALL) -> bool:
 	space = body.get_world_3d().direct_space_state
 	query.exclude = [body.get_rid()]
-	return sweep(body.position,Vector3.UP*(tall-TUCKED),WORLD)>tall-TUCKED-0.03
+	var crawls: bool = body.get_child(0).shape.height<TUCKED-0.05
+	var way := tall-(FLAT if crawls else TUCKED)
+	return sweep(body.position,Vector3.UP*way,WORLD,flat if crawls else tucked)>way-0.03
 
 # Direction of the keys. Whoever stands still goes where they look.
 static func heading(r: Dictionary) -> Vector3:

@@ -21,6 +21,9 @@ const Look = preload("res://look.gd")
 const Balance = preload("res://balance.gd")
 const Online = preload("res://steam.gd")
 const Vinsalt = preload("res://vinsalt.gd")
+const Crew = preload("res://crew.gd")
+const Beacon = preload("res://beacon.gd")
+const Tap = preload("res://tap.gd")
 var mission: Mission
 const PORT := 20801
 const SPAWNS := [-1.6,1.6,-3.3,2.85]
@@ -32,6 +35,8 @@ const DUCKED := 1.16*Size.K
 const TINTS := [Stage.ICE,Stage.GOLD,"ed89ac","8fafff"]
 const CARS := Run.Transit.ORDER
 const Hurdle = preload("res://hurdle.gd")
+const Ceiling = preload("res://ceiling.gd")
+const CLING := 1<<20 # In the numbers about a runner, behind the cabin.
 # Every packet repeats the last inputs, so single losses on Wi-Fi go unnoticed.
 const REPEAT := 4
 # Inputs the host works off per tick after a gap, and the longest gap it keeps.
@@ -51,9 +56,13 @@ var sound := Sound.new()
 var air := Air.new()
 var settings := Settings.new()
 var steam := Online.new()
+var crew := Crew.new()
+var beacon := Beacon.new()
+var tap := Tap.new()
 var style := Look.new()
 var stage: Stage
-var mode := ""
+var mode := "" # Of the run: solo, host or join. Empty in the hideout.
+var drill := "" # The kind of training, if this is one.
 var connected := false
 var runners := {}
 var target_open := false
@@ -90,8 +99,14 @@ func _ready():
 	add_child(style)
 	style.attach(cam)
 	add_child(steam)
+	for part in [crew,beacon,tap]:
+		part.game = self
 	add_child(ui)
 	ui.build(self)
+	if settings.personal:
+		ui.recall(settings)
+	for part in [crew,beacon,tap]:
+		add_child(part)
 	add_child(marker)
 	marker.setup(self)
 	prefer()
@@ -101,13 +116,14 @@ func _ready():
 	cam.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	multiplayer.peer_connected.connect(peer_joined)
 	multiplayer.peer_disconnected.connect(peer_left)
+	multiplayer.connected_to_server.connect(crew.arrive)
 	multiplayer.connection_failed.connect(failed)
 	multiplayer.server_disconnected.connect(failed)
 	multiplayer.auth_callback = compare
 	multiplayer.auth_timeout = 8.0
 	multiplayer.peer_authenticating.connect(func(id): multiplayer.send_auth(id,steam.edition.to_ascii_buffer()))
 	steam.found.connect(join_online)
-	steam.missed.connect(func(line): ui.note.text = line)
+	steam.missed.connect(part_ways)
 	steam.called.connect(enter_room)
 	steam.edition = imprint()
 	lobby()
@@ -122,6 +138,7 @@ func warm_up():
 	if DisplayServer.get_name()=="headless":
 		return
 	var first = mission
+	first.hideout.prepare()
 	var behind := cam.position+cam.global_basis.z*4
 	effects.warm(behind,stage)
 	mission.veyrath.warm(behind)
@@ -146,6 +163,7 @@ func warm_up():
 		mission.veyrath.warm(Vector3.INF)
 		weapon.hands.hide()
 		effects.reset()
+		first.feast.spirits.rehearse(true)
 		for sight in first.vinsalt.SIGHTS:
 			first.vinsalt.display(true)
 			lens.look_at_from_position(sight[0]+Vector3.UP*Vinsalt.Y,sight[1]+Vector3.UP*Vinsalt.Y)
@@ -155,6 +173,7 @@ func warm_up():
 				break
 	view.queue_free()
 	if mission==first and mode.is_empty():
+		first.feast.spirits.rehearse(false)
 		first.vinsalt.display(false)
 		first.costumes.ready()
 		# Guards and drones have to know the ways. Later missions take this over.
@@ -170,7 +189,7 @@ func pick_level():
 		settings.values.quality = float(level)
 		settings.picked = true
 		settings.store()
-		ui.note.text += "\nGrafik „%s“ passend zu diesem PC gewählt"%settings.describe("quality")
+		ui.note.text = "Die Grafikstufe „%s“ passt zu diesem PC. Ändern kannst du sie in den Optionen."%settings.describe("quality")
 	prefer()
 
 # Take over changed preferences at once.
@@ -184,12 +203,20 @@ func prefer():
 	sound.volume(settings.values.volume)
 	air.mix(settings.values.music,settings.values.around)
 	style.choose(roundi(settings.values.quality))
-	ui.hud.glass.steady = settings.values.flicker<1
-	ui.hud.glass.simplify(settings.values.quality<1)
+	for lens in [ui.hud.glass,ui.panel]:
+		lens.steady = settings.values.flicker<1
+		lens.simplify(settings.values.quality<1)
+	fill_screen(settings.values.screen>0)
 	ui.refresh(self)
 	# Time stands still in the pause menu, the picture still shows the change.
 	if mode=="solo" and ui.panel.visible:
 		follow()
+
+# Automated runs keep the window where it is.
+func fill_screen(on: bool):
+	var full := DisplayServer.window_get_mode() in [DisplayServer.WINDOW_MODE_FULLSCREEN,DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN]
+	if settings.personal and on!=full:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if on else DisplayServer.WINDOW_MODE_WINDOWED)
 
 func _notification(what: int):
 	if what==NOTIFICATION_APPLICATION_FOCUS_OUT:
@@ -205,7 +232,8 @@ func _exit_tree():
 		# saying goodbye at that moment keeps the program hanging for seconds.
 		OS.delay_msec(400)
 
-func clear():
+# Nothing of the last run is left. The line to the others may stay.
+func clear(keep := false):
 	marker.close()
 	view.reset()
 	weapon.reset()
@@ -223,10 +251,10 @@ func clear():
 		mission.veyrath.m = null
 	mission = null
 	mode = ""
+	drill = ""
 	connected = false
-	multiplayer.multiplayer_peer.close()
-	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
-	steam.leave()
+	if not keep:
+		hang_up()
 	if stage:
 		remove_child(stage)
 		stage.queue_free()
@@ -237,6 +265,12 @@ func clear():
 	told = false
 	blocked_time = 0.0
 
+func hang_up():
+	multiplayer.multiplayer_peer.close()
+	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
+	beacon.listen(false)
+	steam.leave()
+
 # Own numbers from the text file next to the game. Every return to the lobby
 # reads it again, so nobody has to start the game anew after a change. Returns a
 # line for the start screen.
@@ -246,27 +280,39 @@ func tune() -> String:
 func heed(path: String) -> String:
 	var found := Balance.read(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else [{},[]]
 	Balance.adopt(found[0])
-	ui.loadout.refresh()
 	var line := ""
 	if not Balance.changes.is_empty():
 		print("Own numbers from ",path,": ",Balance.changes)
 		line = "Eigene Werte aktiv: %s\n"%Balance.brief()
 	if not found[1].is_empty():
 		line += "%s: Zeile %s nicht verständlich\n"%[Balance.NOTES,", ".join(found[1].map(str))]
-	return line
+	return line.strip_edges()
 
-func lobby(message := "WASD Laufen · Shift Sprint · Strg Schleichen\nLMT Feuern · RMT Zielen · X Modus · Esc Menü\nV Ansicht · B Schulter · Tab Details\nLeertaste Springen · E Bedienen · M Markieren"):
+# The first page. Whatever was open before is closed.
+func lobby(message := ""):
 	clear()
-	var own := tune()
+	crew.alone()
+	raise()
+	ui.menu("start",message)
+
+# After a run on another page: the same choice, and the same people.
+func gather(page := "crew",message := ""):
+	clear(true)
+	raise()
+	ui.menu(page,message)
+
+# A new building, and the hideout across from it.
+func raise():
+	ui.pages.own = tune()
 	stage = Stage.new()
 	add_child(stage)
 	stage.office(true)
 	stage.slide(0)
 	mission = Run.new(self)
 	furnish()
-	cam.position = Vector3(2.95,1.55*Size.K,2.93)
-	cam.look_at(Vector3(-0.2,1.45*Size.K,0))
-	ui.menu(false,own+message)
+	ui.pages.stand()
+	mission.hideout.look(mission.hideout.view,cam,true)
+	mission.hideout.glide(cam,0,get_viewport().get_visible_rect().size)
 
 # The building is complete. Draw what stays as it is together.
 func furnish():
@@ -280,14 +326,28 @@ func furnish():
 	effects.waters = [] if mission.training else [mission.upper.water,mission.jump.roof.greens]
 
 func failed():
-	if mode=="join":
-		part_ways(steam.epitaph() if steam.link else "Verbindung zum Host getrennt. Adresse und LAN prüfen.")
+	if mode!="join" and crew.side!="join":
+		return
+	if steam.link:
+		part_ways(steam.epitaph())
+	elif crew.met or connected:
+		part_ways("Der Host hat die Runde beendet, oder die Verbindung ist abgerissen.")
+	else:
+		part_ways("Unter dieser Adresse antwortet keine Runde, oder sie ist voll. Stimmt die Adresse, und seid ihr im selben Netz?")
 
-# Back to the page this round was entered from.
+# Whoever has already been in the round goes back to the first page. An attempt
+# that has failed stays where it was made, over Steam with a round of one's own.
 func part_ways(why: String):
-	var online: bool = steam.link!=null
-	lobby(why)
-	ui.turn(false,online)
+	if not mode.is_empty():
+		lobby(why)
+		return
+	var met: bool = crew.met and crew.side=="join"
+	quit_round()
+	if met:
+		ui.pages.open("start")
+	elif ui.pages.way=="steam":
+		host_online()
+	ui.note.text = why
 
 # What this edition consists of. With other rules or another building runners
 # would walk through each other's walls.
@@ -304,47 +364,143 @@ static func imprint() -> String:
 func compare(id: int,data: PackedByteArray):
 	if data.get_string_from_ascii()==steam.edition:
 		multiplayer.complete_auth(id)
-	elif mode=="join":
+	elif mode=="join" or crew.side=="join":
 		part_ways.call_deferred("Der Host spielt eine andere Fassung. Ihr braucht alle dieselbe.")
 
-func host_online():
-	var line := steam.host()
-	if line:
-		start("host",line)
-	else:
-		ui.note.text = steam.trouble
+# ---- Rounds. The crew meets in the hideout, see crew.gd, and one round holds
+# for as many runs as it likes.
 
+func quit_round():
+	hang_up()
+	crew.alone()
+
+func talk_over(line: MultiplayerPeer):
+	# All traffic goes through the host. Clients never address one another.
+	multiplayer.server_relay = false
+	multiplayer.multiplayer_peer = line
+
+func host_lan():
+	quit_round()
+	var net := ENetMultiplayerPeer.new()
+	if beacon.shy():
+		net.set_bind_ip("127.0.0.1")
+	var err := net.create_server(port,3)
+	if err!=OK:
+		ui.note.text = "Port %d ist auf diesem PC schon belegt. Läuft das Spiel noch einmal?"%port
+		return
+	talk_over(net)
+	crew.open("host",settings.words.name)
+	beacon.listen(true)
+	ui.pages.open("crew")
+
+func join_lan(address: String,at := port):
+	address = address.strip_edges()
+	if not address.is_valid_ip_address():
+		ui.note.text = "Bitte die Adresse des Hosts eingeben, zum Beispiel 192.168.1.20."
+		return
+	quit_round()
+	var net := ENetMultiplayerPeer.new()
+	if net.create_client(address,at)!=OK:
+		ui.note.text = "Unter dieser Adresse lässt sich keine Verbindung aufbauen."
+		return
+	settings.words.host = address
+	settings.store()
+	talk_over(net)
+	crew.open("join",settings.words.name)
+	ui.pages.focus = "stop"
+
+func host_online():
+	quit_round()
+	var line := steam.host()
+	if line==null:
+		ui.note.text = steam.trouble
+		return
+	talk_over(line)
+	crew.open("host",steam.api.getPersonaName())
+
+# From the crew page, or because somebody has accepted an invitation in Steam.
 func enter_room(room: int):
 	if not mode.is_empty():
 		lobby()
-	ui.turn(false,true)
-	ui.note.text = "Steam öffnet die Runde …"
+	quit_round()
+	ui.pages.way = "steam"
+	if ui.pages.page!="crew":
+		ui.pages.open("crew")
 	steam.enter(room)
 
 func join_online(host: int):
+	# Whoever comes through a room of Steam has hung up already, and stays in the
+	# room, so that friends of friends can see the round as well.
+	if steam.link or steam.room==0:
+		quit_round()
+	ui.pages.way = "steam"
 	var line := steam.reach(host)
-	if line:
-		start("join",line)
-	else:
+	if line==null:
 		ui.note.text = steam.trouble
+		return
+	talk_over(line)
+	crew.open("join",steam.api.getPersonaName())
 
-# Over the LAN, or over a line that is already there.
+# ---- Into the run
+
+# The picture of the tapped camera grows until everybody stands in it.
+func depart():
+	if ui.pages.busy or not mode.is_empty():
+		return
+	var side: String = crew.side
+	ui.pages.busy = true
+	await tap.grow()
+	ui.pages.busy = false
+	# In this moment the host may have left, or changed its mind.
+	if mode.is_empty() and crew.side==side and crew.running:
+		start("solo" if side=="" else side)
+	tap.shrink()
+
+func practise(kind: String):
+	crew.alone()
+	crew.settle()
+	start(kind)
+
+# The same once more, without a way through the hideout.
+func again():
+	if drill!="":
+		var kind := drill
+		gather("training")
+		practise(kind)
+	elif crew.side=="join":
+		return
+	else:
+		crew.home()
+		crew.begin()
+
+func leave_run():
+	if drill!="":
+		gather("training")
+	elif crew.side=="join" or mode=="join":
+		lobby()
+	else:
+		crew.whisper()
+		crew.home()
+
+# Without a round in the hideout this goes over a line of its own: the direct way
+# of the automated runs.
 func start(kind: String,line: MultiplayerPeer = null):
 	var address := ui.address.text.strip_edges()
-	if kind=="join" and line==null and not address.is_valid_ip_address():
-		ui.note.text = "Bitte die IP-Adresse des Hosts eingeben."
-		return
+	if crew.side!="":
+		line = multiplayer.multiplayer_peer
+	if kind in ["training","drop","range"]:
+		drill = kind
 	var trial := kind if kind in ["drop","range"] else ""
 	if trial!="":
 		mission.jump.practice = trial=="drop"
 		mission.jump.enabled = trial=="drop"
 		kind = "solo"
 	elif kind in ["solo","host"]:
-		mission.jump.enabled = ui.entry.selected==UI.Entry.ROOF
-		mission.state.catering = ui.entry.selected==UI.Entry.CATERING
-		mission.transit.start(mission.state,{UI.Entry.GUEST:"glass",UI.Entry.GONDOLA:"gondola"}.get(ui.entry.selected,""))
+		mission.expect({1:ui.entry.selected}.merged(crew.ways()))
+		mission.agree(crew.terms())
 	if kind=="training":
 		clear()
+		drill = kind
 		stage = Stage.new()
 		add_child(stage)
 		stage.office()
@@ -353,6 +509,9 @@ func start(kind: String,line: MultiplayerPeer = null):
 		furnish()
 		kind = "solo"
 	mode = kind
+	air.arrive()
+	if not mission.training:
+		mission.hideout.empty()
 	if kind!="solo":
 		if line==null:
 			var net := ENetMultiplayerPeer.new()
@@ -363,21 +522,26 @@ func start(kind: String,line: MultiplayerPeer = null):
 				lobby("LAN-Start fehlgeschlagen: "+error_string(err))
 				return
 			line = net
-		# All traffic goes through the host. Clients never address one another.
-		multiplayer.server_relay = false
-		multiplayer.multiplayer_peer = line
+		if line!=multiplayer.multiplayer_peer:
+			talk_over(line)
 	if kind!="join":
 		if not mission.training and not mission.jump.practice:
 			mission.paths.survey()
 		add_runner(1,0)
-		if not mission.training and not mission.jump.practice:
-			mission.gear.assign(mission.state,1,ui.loadout.selection())
+		if not mission.training:
+			# Training leaves the gear at home.
+			var kit: Vector3i = ui.loadout.selection()
+			mission.equip(1,kit if drill=="" else Vector3i(kit.x,0,0),ui.loadout.build())
 		if trial=="range":
 			mission.response.rehearse(mission,1)
 		if not Balance.changes.is_empty():
 			mission.notice(1,"Eigene Werte aktiv: "+Balance.brief())
 		connected = true
 	capture()
+	if crew.side=="host":
+		crew.welcome()
+	elif crew.side=="join":
+		crew.enter.rpc_id(1,crew.run)
 
 func capture():
 	get_viewport().gui_release_focus()
@@ -386,27 +550,26 @@ func capture():
 
 func pause_menu():
 	weapon.release()
-	var info := "Die Runde läuft weiter." if mode in ["host","join"] else "Pause"
-	if mode=="host" and steam.link==null:
-		info += "\nUDP %d · "%port+addresses()
-	ui.menu(true,info)
-
-func addresses() -> String:
-	var ips := PackedStringArray()
-	for ip in IP.get_local_addresses():
-		if not ":" in ip and not ip.begins_with("127.") and not ip.begins_with("169.254."):
-			ips.append(ip)
-	return ", ".join(ips)
+	ui.menu("pause" if ui.hud.sheet.result.is_empty() else "result")
 
 func peer_joined(id: int):
-	if mode!="host":
+	if mode!="host" and crew.side!="host":
 		return
 	# When answers take longer, ENet drops unreliable packets, at worst all of
 	# them, and lets reliable data through only bit by bit. Made for slow lines,
 	# in a LAN it only leaves the others behind. The client gets the setting too.
 	if steam.link==null:
 		multiplayer.multiplayer_peer.get_peer(id).throttle_configure(5000,ENetPacketPeer.PACKET_THROTTLE_SCALE,0)
+	# In a round everybody chooses first. The crew lets them in.
+	if crew.side!="host":
+		admit(id)
+
+# Somebody steps into the building, on a place that the crew has agreed on, or
+# on the first free one.
+func admit(id: int,place_of := -1,kit := Vector3i.ZERO,form := 1,way := -1):
 	last_world.clear()
+	if way>=0:
+		mission.arrivals[id] = way
 	numbers.rpc_id(id,Balance.changes)
 	var slots := []
 	for other in runners:
@@ -414,7 +577,7 @@ func peer_joined(id: int):
 		slots.append(r.slot)
 		spawn.rpc_id(id,other,r.slot,r.body.position)
 	for slot in range(SPAWNS.size()):
-		if slot in slots:
+		if slot in slots or (place_of>=0 and slot!=place_of):
 			continue
 		var point := Vector3(SPAWNS[slot],0,-1.05)
 		# A runner may already have walked over the new player's start.
@@ -423,6 +586,8 @@ func peer_joined(id: int):
 			if runners.values().any(func(r): return r.body.position.distance_to(pos)<0.68):
 				continue
 			add_runner(id,slot,pos)
+			if place_of>=0:
+				mission.equip(id,kit,form)
 			spawn.rpc(id,slot,runners[id].body.position)
 			door_state.rpc_id(id,target_open,stage.aperture)
 			if not Balance.changes.is_empty():
@@ -439,6 +604,7 @@ func numbers(changes: Dictionary):
 	Balance.adopt(changes)
 
 func peer_left(id: int):
+	crew.gone(id)
 	if runners.has(id):
 		mission.remove(id,runners[id].body.position)
 		runners[id].body.queue_free()
@@ -455,24 +621,30 @@ func announce_departure(id: int,session: Mission):
 func despawn(id: int):
 	peer_left(id)
 
+# Whoever still stands in the hideout hears of all this as well.
 @rpc("authority","reliable")
 func spawn(id: int, slot: int, pos: Vector3):
+	if mode!="join" or runners.has(id):
+		return
 	add_runner(id,slot,pos)
 	if id==multiplayer.get_unique_id():
 		connected = true
-		register_kit.rpc_id(1,ui.loadout.selection())
+		if crew.side=="":
+			register_kit.rpc_id(1,ui.loadout.selection(),ui.loadout.build())
 		follow()
 
 @rpc("any_peer","reliable")
-func register_kit(selection: Vector3i):
-	if mode=="host":
-		mission.gear.assign(mission.state,multiplayer.get_remote_sender_id(),selection)
+func register_kit(selection: Vector3i,form: int):
+	if mode=="host" and runners.has(multiplayer.get_remote_sender_id()):
+		mission.equip(multiplayer.get_remote_sender_id(),selection,form)
 
 func add_runner(id: int, slot: int, pos := Vector3(-1.6,0,-1.05)):
-	if mode!="join" and not mission.training and mission.state.catering:
-		pos = mission.delivery.spawn(slot)
-	elif mode!="join" and not mission.training and mission.transit.entry!="":
-		pos = mission.transit.spawn(mission.state,slot)
+	if mode!="join" and not mission.training:
+		var way: int = mission.way_in(id)
+		if way==UI.Entry.CATERING:
+			pos = mission.delivery.spawn(slot)
+		elif mission.CARS.has(way):
+			pos = mission.transit.spawn(mission.state,slot,mission.CARS[way])
 	var body := CharacterBody3D.new()
 	body.collision_layer = 2
 	body.collision_mask = 3
@@ -490,7 +662,7 @@ func add_runner(id: int, slot: int, pos := Vector3(-1.6,0,-1.05)):
 	if not mission.training and mission.delivery.in_p2(pos):
 		yaw = 1.94
 	elif pos.y< -440:
-		yaw = PI if pos.z>16.5 else -PI/2
+		yaw = 0.0 if pos.z>16.5 else -PI/2
 	var figure := Figure.new()
 	if id==multiplayer.get_unique_id():
 		look = Vector2(yaw,0)
@@ -521,17 +693,15 @@ func add_runner(id: int, slot: int, pos := Vector3(-1.6,0,-1.05)):
 		mission.gear.build_drone(id,stage)
 
 func _unhandled_input(event: InputEvent):
-	if mode.is_empty() or marker.typing():
-		return
-	if not ui.panel.visible and (ui.hud.picker.takes(event) or ui.hud.answers.takes(event)):
-		return
-	if event.is_action_pressed("ui_cancel"):
-		if ui.panel.visible:
-			capture()
-		else:
-			pause_menu()
+	if marker.typing():
 		return
 	if ui.panel.visible:
+		ui.pages.takes(event)
+		return
+	if mode.is_empty() or ui.hud.picker.takes(event) or ui.hud.answers.takes(event):
+		return
+	if event.is_action_pressed("ui_cancel"):
+		pause_menu()
 		return
 	# The last shots of a run do not close its result.
 	if ui.hud.over>1 and event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
@@ -567,8 +737,8 @@ func _unhandled_input(event: InputEvent):
 			ui.hud.reveal(event.pressed)
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
-		if connected and not mission.training and event.physical_keycode in [KEY_Q,KEY_C,KEY_T]:
-			send_action({KEY_Q:"kit_q",KEY_C:"kit_c",KEY_T:"kit_t"}[event.physical_keycode])
+		if connected and not mission.training and event.physical_keycode in [KEY_Q,KEY_C,KEY_T,KEY_Z]:
+			send_action({KEY_Q:"kit_q",KEY_C:"kit_c",KEY_T:"kit_t",KEY_Z:"talent"}[event.physical_keycode])
 			return
 		if connected and not mission.training and event.physical_keycode in [KEY_SPACE,KEY_R,KEY_H,KEY_X]:
 			match event.physical_keycode:
@@ -624,7 +794,7 @@ func send_action(action: String):
 
 @rpc("any_peer","reliable")
 func interact(action: String, aim: Vector2):
-	if mode=="host":
+	if mode=="host" and runners.has(multiplayer.get_remote_sender_id()):
 		mission.act(multiplayer.get_remote_sender_id(),action,aim)
 
 # Own shot. The host settles it at once, a client reports what it has seen.
@@ -637,7 +807,7 @@ func fire(with: int, eye: Vector3, beam: Vector3, claim: int):
 # Weapons have a channel of their own and never wait for mission updates.
 @rpc("any_peer","call_remote","reliable",2)
 func trigger(with: int, eye: Vector3, beam: Vector3, claim: int):
-	if mode=="host" and with>=0 and with<=Combat.BLADE and eye.is_finite() and beam.is_finite() and beam.length_squared()>0.5:
+	if mode=="host" and runners.has(multiplayer.get_remote_sender_id()) and with>=0 and with<=Combat.CANNON and eye.is_finite() and beam.is_finite() and beam.length_squared()>0.5:
 		mission.combat.answer(mission,multiplayer.get_remote_sender_id(),with,eye,beam.normalized(),claim)
 
 # Result of an accepted shot, from the host to everyone. The shooter has
@@ -667,6 +837,8 @@ func shot_seen(id: int, with: int, point: Vector3, normal: Vector3, target: Vect
 	if kind=="guard":
 		if target.y==mission.response.CHIEF:
 			mission.kade.actor.jerk = 1.0
+		elif target.y>mission.response.CHIEF:
+			mission.patrol.flinch(target.y-mission.patrol.FIRST)
 		else:
 			mission.response.figures[target.y].hit()
 	if kind=="drone" and lethal and out:
@@ -679,7 +851,8 @@ func shot_seen(id: int, with: int, point: Vector3, normal: Vector3, target: Vect
 	r.figure.recoil = 1.0
 	var from: Vector3 = r.figure.muzzle() if r.figure.gun.visible else part(id,1.2,1.2)
 	var hit := {kind=kind,point=point,normal=normal,body=null,stuff=target.z>>2}
-	if kind=="wall" and lethal:
+	if kind in ["wall","device"] and lethal:
+		hit.kind = "wall"
 		hit.body = holder(point,normal)
 	if with==Combat.BLADE:
 		r.figure.stab()
@@ -687,15 +860,15 @@ func shot_seen(id: int, with: int, point: Vector3, normal: Vector3, target: Vect
 		if kind!="":
 			effects.prick(point,normal,kind,hit.stuff)
 		return
-	if with==Combat.LIVE and r.figure.gun.visible:
+	if with in [Combat.LIVE,Combat.QUIET] and r.figure.gun.visible:
 		effects.casing(r.figure.gun.global_basis.orthonormalized(),r.figure.port(),r.now.y)
 	effects.shot(from,hit,lethal,effects.LEAD if with==Combat.BALL else effects.HOT)
 	if with==Combat.BALL:
 		effects.exhale(from,from.direction_to(point))
 		sound.at("balestrina",from,-14)
 		return
-	effects.flash(from,lethal)
-	sound.at("shot" if lethal else "pulse",from,2 if lethal else -4)
+	effects.flash(from,lethal,{Combat.QUIET:0.25,Combat.CANNON:1.9}.get(with,1.0))
+	sound.at(Combat.SOUNDS[with][0],from,Combat.SOUNDS[with][1])
 
 # Find the wall again on this side, so the hole can stick to it. Furniture
 # never moves, there the building itself will do.
@@ -748,7 +921,7 @@ func report_throw(num: int, path: PackedVector3Array):
 
 @rpc("authority","call_remote","reliable",2)
 func thrown(num: int, path: PackedVector3Array):
-	if mission and not mission.training and path.size()>0:
+	if inside() and path.size()>0:
 		mission.smoke.launch(num,path)
 
 # A charge has gone off, perhaps right through a door.
@@ -759,8 +932,12 @@ func report_blast(at: Vector3, way: Vector3, through: bool):
 
 @rpc("authority","call_remote","reliable",2)
 func blasted(at: Vector3, way: Vector3, through: bool):
-	if mission and not mission.training:
+	if inside():
 		mission.charge.blast(at,way,through)
+
+# News from the building only concern whoever is in there.
+func inside() -> bool:
+	return mode!="" and mission!=null and not mission.training
 
 # A drone has stunned a runner.
 func report_zap(id: int, from: Vector3):
@@ -792,7 +969,7 @@ func report_bolt(which: int, to: Vector3):
 
 @rpc("authority","call_remote","reliable",2)
 func bolted(which: int, to: Vector3):
-	if mission==null or mission.training or not mission.state.drones.has(which):
+	if not inside() or not mission.state.drones.has(which):
 		return
 	var from: Vector3 = mission.drones.muzzle(mission.state,which)
 	bolt(from,{kind="drone",point=to,normal=to.direction_to(from),body=null})
@@ -825,6 +1002,9 @@ func _process(dt: float):
 			mission.veyrath.sway(dt)
 			mission.feast.sway(dt)
 		follow(dt)
+	if mode.is_empty() and mission:
+		mission.backdrop(dt)
+		air.linger(mission,dt)
 	if mission:
 		# The mood belongs to the place of the runner, the camera may be next door.
 		var at: Vector3 = view.eye if connected else cam.position
@@ -913,14 +1093,16 @@ func set_door(open: bool):
 
 @rpc("authority","reliable")
 func door_state(open: bool, fraction: float):
-	target_open = open
-	stage.slide(fraction)
+	if mode!="":
+		target_open = open
+		stage.slide(fraction)
 
-# One entry per tick: direction and view as two vectors, held keys as a byte.
+# One entry per tick: direction and view as two vectors, held keys as a byte. The
+# number of the run keeps the last steps of one out of the next.
 @rpc("any_peer","unreliable_ordered")
-func motion(newest: int, moves: PackedVector2Array, keys: PackedByteArray):
+func motion(run: int, newest: int, moves: PackedVector2Array, keys: PackedByteArray):
 	var id := multiplayer.get_remote_sender_id()
-	if mode!="host" or not runners.has(id) or keys.size()>REPEAT or moves.size()!=2*keys.size():
+	if mode!="host" or run!=crew.run or not runners.has(id) or keys.size()>REPEAT or moves.size()!=2*keys.size():
 		return
 	var r: Dictionary = runners[id]
 	for i in keys.size():
@@ -938,30 +1120,45 @@ func motion(newest: int, moves: PackedVector2Array, keys: PackedByteArray):
 # Packed, or ten of these a second would fill a slow line to the internet. It
 # unpacks to about 15 kB.
 @rpc("authority","call_remote","reliable",1)
-func sync_mission(size: int,packed: PackedByteArray):
+func sync_mission(run: int,size: int,packed: PackedByteArray):
+	if mode!="join" or run!=crew.run:
+		return
 	mission.state = bytes_to_var(packed.decompress(mini(size,1<<20),FileAccess.COMPRESSION_ZSTD))
 	told = true
 
 # Passengers are described relative to their cabin. Every computer may then
 # move it by its own clock without anybody slipping through a wall.
 func report(r: Dictionary, pace: float) -> Array:
-	return [r.body.position-origin(r.car),r.aim,Motion.pack(r)|int(r.slide)<<8|int(r.free)<<9|int(r.air)<<10|int(r.vault)<<11|(CARS.find(r.car)+1)<<12,r.seq,pace]
+	return [r.body.position-origin(r.car),r.aim,Motion.pack(r)|int(r.slide)<<8|int(r.free)<<9|int(r.air)<<10|int(r.vault)<<11|(CARS.find(r.car)+1)<<12|int(r.cling)*CLING,r.seq,pace]
 
 func origin(car: String) -> Vector3:
 	return Vector3.ZERO if car=="" else mission.transit.origin(car)
 
 @rpc("authority","unreliable_ordered")
-func snapshot(states: Dictionary):
+func snapshot(run: int,states: Dictionary):
+	if mode!="join" or run!=crew.run:
+		return
 	for id in states:
 		if not runners.has(id):
 			continue
 		var r: Dictionary = runners[id]
 		var state: Array = states[id]
 		var free: bool = state[2]&512!=0
-		var car: String = "" if state[2]<4096 or mission.training else CARS[(state[2]>>12)-1]
+		var cabin: int = state[2]>>12&255
+		var car: String = "" if cabin==0 or mission.training else CARS[cabin-1]
+		var hangs: bool = state[2]&CLING!=0
 		if id==multiplayer.get_unique_id():
+			# Both follow the same rules. Only a hit is news from the host.
+			r.differs = r.differs+1 if hangs!=r.cling else 0
+			if r.differs>15:
+				r.differs = 0
+				if hangs:
+					r.merge({cling=true,clung=Ceiling.LOCK+1},true)
+				else:
+					Ceiling.release(r)
 			reconcile(r,state[0],car,free,state[3],state[4])
 			continue
+		r.cling = hangs
 		r.free = free
 		r.car = car
 		r.aim = state[1]
@@ -1079,7 +1276,7 @@ func predict(id: int, r: Dictionary, dt: float):
 		moves.append(entry[0])
 		moves.append(entry[1])
 		keys.append(entry[2])
-	motion.rpc_id(1,r.seq,moves,keys)
+	motion.rpc_id(1,crew.run,r.seq,moves,keys)
 	r.body.rotation.y = r.aim.x
 	if r.free:
 		walk(id,r,r.pace,dt)
@@ -1107,7 +1304,7 @@ func scripted(id: int, r: Dictionary, dt: float) -> bool:
 	if mission.training:
 		return false
 	return (mission.veyrath.seated(id) or mission.hoist.simulate(mission,id) or mission.special.simulate(mission,id,r) or mission.dispatch.simulate(mission,id,r)
-		or mission.maintenance.simulate(mission,id,r) or mission.jump.simulate(id,r,dt)
+		or mission.maintenance.simulate(mission,id,r) or mission.convoy.simulate(mission,id,r) or mission.jump.simulate(id,r,dt)
 		or mission.rescue.simulate(mission,id,r,dt))
 
 func take(r: Dictionary, input: Array):
@@ -1123,6 +1320,12 @@ func walk(id: int, r: Dictionary, pace: float, dt: float):
 		body.velocity = Vector3.ZERO
 		Motion.rest(r)
 	Motion.listen(r)
+	if not mission.training and (mission.state.get("cover",0)!=0 and mission.state.carrier==id or mission.state.people.get(id,{}).get("tray",false)):
+		# Whoever hides something does not run, nor does anybody with a tray.
+		r.shift = false
+	if Ceiling.step(self,id,r,pace,dt):
+		settle(id,r)
+		return
 	# Through the hole in the tailor's wall there is only one way to move.
 	var tight := Vinsalt.tight(body.position)
 	if tight==2:
@@ -1196,7 +1399,7 @@ func spring(id: int, r: Dictionary, pace: float) -> float:
 	if mission.training:
 		return Motion.LEAP
 	var p: Dictionary = mission.state.people.get(id,{})
-	if p.get("drag",0)!=0 or mission.depth(r.body.position)>0:
+	if p.get("drag",0)!=0 or p.get("haul",-1)>=0 or p.get("grab",-1)>=0 or mission.depth(r.body.position)>0:
 		return 0.0
 	return Motion.HEAVY if mission.state.carrier==id else Motion.LEAP
 
@@ -1259,11 +1462,11 @@ func simulate(dt: float):
 	if mode=="host" and frame%2==0 and runners.size()>1:
 		# Keep motion below the datagram limit. Send the larger shared mission
 		# separately so a lost frame never discards a keycard or an outcome.
-		snapshot.rpc(states)
+		snapshot.rpc(crew.run,states)
 		if frame%6==0 and last_world!=mission.state:
 			last_world = mission.state.duplicate(true)
 			var whole := var_to_bytes(last_world)
-			sync_mission.rpc(whole.size(),whole.compress(FileAccess.COMPRESSION_ZSTD))
+			sync_mission.rpc(crew.run,whole.size(),whole.compress(FileAccess.COMPRESSION_ZSTD))
 
 func _physics_process(dt: float):
 	frame += 1
@@ -1323,6 +1526,8 @@ func _physics_process(dt: float):
 		var capsule: CollisionShape3D = r.body.get_child(0)
 		var big := stature(id)
 		var height := Vinsalt.LOW if crawling(r) else (DUCKED*(minf(big,Size.STOOP) if r.low else 1.0) if r.low or r.vault else TALL*big)
+		if r.cling:
+			height = Ceiling.HIGH-0.03
 		if capsule.shape.height!=height:
 			capsule.shape.height = height
 			capsule.position.y = height/2

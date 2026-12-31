@@ -180,9 +180,13 @@ func inviteUserToLobby(id: int,account: int) -> bool:
 
 # ---- Connections
 
+# Everybody can be called, also two who both have a round open.
+func door(account: int) -> int:
+	return port+1000*(account-FIRST-1000)
+
 func createListenSocketP2P(_gate: int,_options: Dictionary) -> int:
 	server = TCPServer.new()
-	if server.listen(port,"127.0.0.1")!=OK:
+	if server.listen(door(getSteamID()),"127.0.0.1")!=OK:
 		return 0
 	count += 1
 	ear = count
@@ -198,7 +202,7 @@ func connectP2P(account: int,_gate: int,_options: Dictionary) -> int:
 	var wire := Wire.new()
 	wire.stream = StreamPeerTCP.new()
 	wire.account = account
-	wire.stream.connect_to_host("127.0.0.1",port)
+	wire.stream.connect_to_host("127.0.0.1",door(account))
 	count += 1
 	wires[count] = wire
 	late.append([shift,[count,1]])

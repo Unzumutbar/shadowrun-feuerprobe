@@ -4,6 +4,7 @@ extends RefCounted
 const Size = preload("res://size.gd")
 const Figure = preload("res://figure.gd")
 const Stash = preload("res://stash.gd")
+const Crates = preload("res://crates.gd")
 const Dispatch = preload("res://dispatch.gd")
 const LABELS := {
 	"pyramid":"Glaspyramide → Salon 111",
@@ -14,6 +15,7 @@ const LABELS := {
 }
 const TIME := {"pyramid":5.2,"balcony":4.6,"rungs":5.8,"ascender":5.0,"basejump":16.0}
 const PAIRS := {"rungs":"ladder","ascender":"rope"}
+const NEEDS := {"pyramid":"pyramid","balcony":"balcony","ascender":"hatch"} # Rope that has to hang there, see ropes.gd.
 const RADIUS := 3.0
 const LIFT := 1.38 # Height of the feet at both ends of the line.
 const LINE := 1.8 # And the line above them.
@@ -25,6 +27,8 @@ var street: float
 var marks := []
 var trolley: Node3D
 var line := [] # Both ends of the line to the balcony.
+var rigs := {} # Everything that belongs to a rope,
+var winches := {} # and where its winch stands.
 
 func _init(s,top,transit,w: Dictionary):
 	roof = top
@@ -47,6 +51,9 @@ func _init(s,top,transit,w: Dictionary):
 	ground.shape = BoxShape3D.new()
 	ground.shape.size = Vector3(26,0.4,16)
 	road.add_child(ground)
+	for key in ["pyramid","hatch","balcony"]:
+		rigs[key] = Node3D.new()
+		s.add_child(rigs[key])
 	rig(s)
 	# The runner hangs below this line, out in the air along the facade. The
 	# trolley runs ahead of him and needs a little more of it.
@@ -55,12 +62,15 @@ func _init(s,top,transit,w: Dictionary):
 	end += (end-high)*AHEAD/(end.x-high.x)
 	line = [high,end]
 	var mast: Vector3 = anchors.balcony+Vector3.LEFT*0.75
+	var side: Node3D = rigs.balcony
+	winches.balcony = mast+Vector3(0.05,0,-0.45)
+	s.things.single(side,"rig_winch",winches.balcony,180,s.things.PLAIN,Vector3.ONE*0.9)
 	s.things.put("rig_mast",mast,180)
-	trolley = s.things.single(s,"rig_trolley",high)
+	trolley = s.things.single(side,"rig_trolley",high)
 	trolley.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	roof.rod(s,mast,Vector3(mast.x,high.y,mast.z),0.07,roof.RIB)
 	roof.rod(s,Vector3(mast.x,high.y,mast.z),high,0.06,roof.RIB)
-	roof.rod(s,high,end,0.03,roof.CORD,true)
+	roof.rod(side,high,end,0.03,roof.CORD,true)
 	roof.rod(s,end,Vector3(end.x,end.y,14.5),0.06,roof.RIB)
 	for i in 3:
 		for k in [-1,1]:
@@ -74,14 +84,17 @@ func rig(s):
 	var hinge: Vector3 = roof.skylight.position
 	var winch := Vector3(hinge.x+0.92,8,-9.5)
 	var hatch: Vector3 = roof.hatch
-	things.stand("rig_winch",winch,Vector3(0.64,0.3,0.36),180)
+	winches.pyramid = winch
+	winches.hatch = hatch+Vector3(1.62,0,0.06)
+	things.single(rigs.pyramid,"rig_winch",winch,180)
 	things.put("rig_block",hinge+Vector3(0,0.02,-0.06),90)
-	roof.rod(s,winch+Vector3(-0.06,0.26,0),hinge+Vector3(0,-0.1,-0.06),0.022,roof.CORD,true)
-	things.stand("rig_winch",hatch+Vector3(1.62,0,0.06),Vector3(0.36,0.3,0.64),90)
-	roof.rod(s,hatch+Vector3(1.62,0.26,0),hatch+Vector3(0.45,0.17,0),0.022,roof.CORD,true)
+	roof.rod(rigs.pyramid,winch+Vector3(-0.06,0.26,0),hinge+Vector3(0,-0.1,-0.06),0.022,roof.CORD,true)
+	things.single(rigs.hatch,"rig_winch",winches.hatch,90)
+	roof.rod(rigs.hatch,hatch+Vector3(1.62,0.26,0),hatch+Vector3(0.45,0.17,0),0.022,roof.CORD,true)
 	things.stand("rig_jump",anchors.basejump+Vector3(1.95,0,-0.36),Vector3(1.6,1.14,0.36),180)
 	for spot in [["rope",Vector3(hinge.x,9.95,-9.1)],["rope",hatch+Vector3(0,1.75,0)],["slide",anchors.balcony+Vector3(0,1.75,0.1)],
 			["chute",anchors.basejump+Vector3(0,1.75,0)],["ladder",roof.ladder+Vector3(0,1.75,0.5)],["ladder",roof.ladder+Vector3(0,-5.4,-0.1)],["stash",Stash.MARK],
+			["stash",Crates.PLACES[0][0]+Vector3(0,1.6,0.1)],["stash",Crates.PLACES[1][0]+Vector3(0,1.6,0.1)],
 			["crawl",Dispatch.SLOTS.staff_void+Vector3.UP*1.95],["crawl",Dispatch.SLOTS.store_void+Vector3.UP*1.95]]:
 		var mark: MeshInstance3D = things.single(s,"aro_"+spot[0],spot[1],0,s.Furniture.PLAIN,Vector3.ONE*1.1)
 		mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -109,7 +122,7 @@ func focus(m,id: int,pos: Vector3,aim: Vector2) -> String:
 		var a: Vector3 = anchors[key]
 		if absf(pos.y-a.y)>0.26 or pos.distance_to(a)>2.05:
 			continue
-		if key=="ascender" and m.state.lid<1:
+		if (key=="ascender" and m.state.lid<1) or (NEEDS.has(key) and not m.Ropes.on(m.state,NEEDS[key])):
 			continue
 		if m.nearby(id,a+Vector3.UP*1.42,2.22,aim):
 			return key

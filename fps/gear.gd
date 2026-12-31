@@ -12,10 +12,17 @@ const DEVICES := {
 	"door":["Bürotür", "Öffnen", 1.2, 0],
 	"freight":["Frachtsteuerung", "Sonderhalt 110", 2.4, 1],
 	"laser":["Sensorik 110", "Laserpause %s s", 2.0, 1],
-	"store":["Schachttür", "Öffnen", 3.0, 0]
+	"grate":["Kontakt am Gitter M 07", "%s s still", 2.0, 0],
+	"store":["Schachttür", "Öffnen", 3.0, 0],
+	"airlock":["Gondeltür", "Öffnen", 2.4, 1],
+	"lens":["Kamera", "Schleife %s s", 1.2, 0],
+	"tablet":["Dr. Venns Tablet", "Falsche Meldung, %s s", 1.5, 0]
 }
+const CAMERA := "cam:" # Devices with a number behind it hang on a wall, see cameras.gd.
 # What the deck does to a drone, and how long the connection takes.
-const HACKS := ["","Blenden","Abschalten","Übernehmen"]
+const HACKS := ["","Blenden","Abschalten"]
+const KESSEL := 3
+const SCREEN := 90 # No item. This runner sits in front of the pictures of the cameras, see desk.gd.
 const PREFIX := "drone:" # Devices with a number behind it are drones.
 const SLOTS := ["kit_q","kit_c","kit_t"] # Two that everybody brings along, and
 const POCKET := 2 # one for a single thing out of the hideout, see stash.gd.
@@ -25,12 +32,12 @@ var drones := {}
 var hull := SphereShape3D.new()
 
 func _init(m):
-	targets = {camera=m.sensor,door=Vector3(0,1.3,0),freight=m.delivery.garage.control,laser=m.ops.targets.beams,store=m.locks.READER}
+	targets = {camera=m.sensor,door=Vector3(0,1.3,0),freight=m.delivery.garage.control,laser=m.ops.targets.beams,store=m.locks.READER,airlock=m.locks.PORTER,tablet=Vector3.INF,grate=m.Channel.CONTACT}
 	hull.radius = 0.13*Size.K
 	m.state.watcher_time = 0.0
 
 func add(id: int,p: Dictionary,s):
-	p.merge({equipped=false,role=0,kit=[0,0],cool=[0.0,0.0],mass=0,contact=0.0,mask=0.0,shield=0.0,
+	p.merge({equipped=false,role=0,form=1,kit=[0,0],cool=[0.0,0.0],mass=0,mask=0.0,shield=0.0,
 		view=0,remaining=0.0,drone_at=Vector3.ZERO,device="",progress=0.0,hack=0,pocket=0})
 	build_drone(id,s)
 
@@ -51,31 +58,35 @@ func remove(id: int):
 		drones[id].queue_free()
 		drones.erase(id)
 
-# Clients send only their initial preset and two indices. Timers, power
-# requirements, effects and recipient selection belong to the host.
-func assign(w: Dictionary,id: int,selection: Vector3i) -> bool:
+# Clients send only their initial preset, two indices and which body they have.
+# Timers, power requirements, effects and recipient selection belong to the host.
+func assign(w: Dictionary,id: int,selection: Vector3i,form := 1) -> bool:
 	if not w.people.has(id) or w.done or w.people[id].equipped:
 		return false
 	if not Kits.valid(selection.x,selection.y,selection.z):
 		return false
 	var p: Dictionary = w.people[id]
 	p.role = selection.x
+	p.form = 2 if form%Kits.ARMED==2 else 1
+	p.side = int(form>=Kits.ARMED)
+	p.stock = Balance.dart_count
+	p.cans = 2
 	p.kit = [selection.y,selection.z]
 	p.mass = Balance.gear_mass[selection.y]+Balance.gear_mass[selection.z]
 	p.equipped = true
 	return true
 
 func busy(p: Dictionary) -> bool:
-	return p.view in [Item.SCOUT,Item.DECK,Item.ASTRAL]
+	return p.view in [Item.SCOUT,Item.DECK,Item.ASTRAL,SCREEN]
 
 func scanning(p: Dictionary) -> bool:
 	return p.view==Item.DECK
 
 func speed(p: Dictionary) -> float:
-	if p.view==Item.SCOUT or p.drone>=0 or (p.device!="" and not p.device.begins_with(PREFIX)):
+	if p.view in [Item.SCOUT,SCREEN] or p.drone>=0 or (p.device!="" and not p.device.begins_with(PREFIX)):
 		return 0.0
 	# Whoever hacks a drone has to keep up with it.
-	return (0.92 if p.mass>2 else 1.0)*(0.48 if p.view==Item.ASTRAL else 1.0)*(0.5 if p.hack>0 else 1.0)
+	return (0.92 if p.mass>2 else 1.0)*(0.48 if p.view==Item.ASTRAL else 1.0)*(0.5 if p.hack>0 else 1.0)*(Balance.rush_pace if p.rush>0 else (0.55 if p.tired>0 else 1.0))
 
 # The menu for a drone is open.
 func asking(p: Dictionary) -> bool:
@@ -178,6 +189,8 @@ func distract(m,pos: Vector3,time: float,sender: bool) -> String:
 	var machines: int = m.drones.lure(m,pos) if sender else 0
 	var team: bool = m.response.lure(m,pos)
 	var boss: bool = m.kade.lure(m,pos)
+	var others: int = m.patrol.lure(m,pos)
+	var lady: bool = m.state.rounds and m.curator.lure(m,pos,time)
 	# After an alarm he does not stop to listen, he comes and looks.
 	kade = kade and w.kade.duty==m.kade.Duty.ROUND
 	if guard:
@@ -189,21 +202,28 @@ func distract(m,pos: Vector3,time: float,sender: bool) -> String:
 		message += " · %s abgelenkt · %d s"%["Kade und Bürowache" if guard and kade else ("Kade" if kade else "Bürowache"),time]
 	if team or boss:
 		message += " · "+("Eingreifteam und Kade kommen" if team and boss else ("Eingreifteam kommt" if team else "Kade kommt"))
+	if others>0:
+		message += " · %s"%("Wache sieht nach" if others==1 else "%d Wachen sehen nach"%others)
 	if machines>0:
 		message += " · %s"%("Drohne kommt" if machines==1 else "%d Drohnen kommen"%machines)
 	if groups>0:
 		message += " · Gäste schauen sich um"
+	if lady:
+		message += " · Dr. Venn dreht sich um"
 	return message
 
 func interact(m,id: int,action: String,aim: Vector2) -> bool:
 	var p: Dictionary = m.state.people[id]
 	if p.vehicle!="" or p.changing>0 or m.jump.practice:
 		return false
-	if p.drone>=0 and action=="device":
-		m.drones.deed(m,id)
+	if p.drone>=0 and action in ["device","bluff"]:
+		if action=="device":
+			m.drones.deed(m,id)
+		else:
+			m.drones.soothe(m,id)
 		return true
 	if asking(p):
-		var hack := ["bluff","divert","next_stop"].find(action)+1
+		var hack := ["bluff","divert"].find(action)+1
 		if hack>0:
 			p.hack = hack
 			return true
@@ -218,8 +238,8 @@ func interact(m,id: int,action: String,aim: Vector2) -> bool:
 			p.device = target_at(m,id,aim)
 			if p.device=="":
 				m.notice(id,"Gerät oder Drohne in Sichtweite anvisieren.")
-			elif unavailable(m,p.device)!="":
-				m.notice(id,unavailable(m,p.device))
+			elif unavailable(m,p.device,id)!="":
+				m.notice(id,unavailable(m,p.device,id))
 				p.device = ""
 		return true
 	var slot := SLOTS.find(action)
@@ -244,16 +264,32 @@ func interact(m,id: int,action: String,aim: Vector2) -> bool:
 	var pos: Vector3 = m.game.runners[id].body.position
 	var duration: float = Balance.gear_lasts[item]
 	match item:
-		Item.CONTACT:
-			p.contact = duration
-			m.notice(id,"Dein Kontakt bürgt %s s für dich bei Kade."%Balance.say(duration))
+		Item.WINCH:
+			m.ropes.begin(m,id,aim)
+			return true
+		Item.DARTS:
+			if not m.grapple.dart(m,id,aim):
+				return true
+			if p.stock<=0:
+				# The clip is empty, and there is no other.
+				p.kit[slot] = 0
+				p.mass = maxi(1,p.mass-Balance.gear_mass[item])
+				return true
+		Item.SCANNER:
+			if m.curator.start(m,id):
+				p.choice = ""
+				p.dialog = false
+			return true
+		Item.KAMIKAZE:
+			m.brawl.open(m,id,aim)
+			return true
 		Item.MASK:
 			p.mask = duration
 			m.notice(id,"Tarnmaske aktiv. Kameras bleiben gefährlich.")
 		Item.SHIELD:
 			p.shield = duration
 			for peer in m.state.people:
-				m.notice(peer,"Schutzfeld aktiv · %d m um Runner %02d · %s s"%[Size.felt(Balance.gear_shield),m.game.runners[id].slot+1,Balance.say(duration)])
+				m.notice(peer,"Schutzfeld aktiv · %d m um %s · %s s"%[Size.felt(Balance.gear_shield),m.game.crew.title(id),Balance.say(duration)])
 		Item.LURE:
 			if not lure(m,id,pos):
 				return true
@@ -337,19 +373,29 @@ func within(m,eye: Vector3,which: int,reach: float) -> Vector3:
 	var at: Vector3 = m.drones.middle(m.state,which)
 	return at if eye.distance_to(at)<=reach and m.visible_between(eye,at.move_toward(eye,0.3)) else Vector3.INF
 
-func unavailable(m,key: String) -> String:
+func unavailable(m,key: String,id := 0) -> String:
 	var w: Dictionary = m.state
+	if key.begins_with(PREFIX):
+		var d: Dictionary = w.drones.get(int(key.trim_prefix(PREFIX)),{})
+		return "Prüft einen Vorfall · Nur Kessel kommt jetzt hinein" if d.get("busy",false) and w.people.get(id,{}).get("role",KESSEL)!=KESSEL else ""
+	if key=="tablet":
+		return "" if m.curator.talks(w) else "Dr. Venn "+m.curator.where(w)
+	if key=="grate":
+		return "Bereits aktiv" if m.channel.contact_dead(m) or w.vent_open or not w.rounds else ""
 	if w.blackout>0:
 		return "Notstrom · Gerät offline"
 	if key=="freight" and w.alert>=6:
 		return "Lockdown · Fracht gesperrt"
-	if (key=="door" and m.game.target_open) or (key=="camera" and w.loop>0) or (key=="laser" and w.sensor_time>0) or (key=="freight" and w.special_stop) or (key=="store" and w.store_open):
+	if (key=="door" and m.game.target_open) or (key=="camera" and w.loop>0) or (key=="laser" and w.sensor_time>0) or (key=="freight" and w.special_stop) or (key=="store" and w.store_open) or (key=="airlock" and w.airlock_open) or (key.begins_with(CAMERA) and m.cameras.blind(w,int(key.trim_prefix(CAMERA)))):
 		return "Bereits aktiv"
 	return ""
 
+static func device(key: String) -> Array:
+	return DEVICES["lens" if key.begins_with(CAMERA) else key]
+
 static func effect(key: String) -> String:
-	var line: String = DEVICES[key][1]
-	return line%Balance.say({camera=Balance.deck_loop,laser=Balance.deck_beams}[key]) if "%s" in line else line
+	var line: String = device(key)[1]
+	return line%Balance.say({"laser":Balance.deck_beams,"grate":Balance.pulse_off,"tablet":Balance.venn_report}.get(key,Balance.deck_loop)) if "%s" in line else line
 
 func program(m,id: int,p: Dictionary,dt: float):
 	var key: String = p.device
@@ -362,7 +408,7 @@ func program(m,id: int,p: Dictionary,dt: float):
 		m.notice(id,"Verbindung abgebrochen. Ziel im Blick halten.")
 		return
 	p.progress += dt
-	if p.progress<DEVICES[key][2]:
+	if p.progress<device(key)[2]:
 		return
 	match key:
 		"camera":
@@ -370,11 +416,14 @@ func program(m,id: int,p: Dictionary,dt: float):
 			m.state.cooldown = Balance.deck_loop+10
 		"door": m.game.set_door(true)
 		"laser": m.state.sensor_time = Balance.deck_beams
+		"grate": m.state.dead[m.Devices.GRATE] = maxf(m.state.dead.get(m.Devices.GRATE,0.0),Balance.pulse_off)
 		"freight": m.state.special_stop = true
-		"store": m.locks.unlock(m,id,key,"")
-	var alert: int = DEVICES[key][3]
-	m.escalate(alert)
-	m.notice(id,DEVICES[key][0]+" · "+effect(key)+(" · +1 Alert" if alert else ""))
+		"store","airlock": m.locks.unlock(m,id,key,"")
+		"tablet": m.curator.trick(m,id,"report",Balance.venn_report)
+		_: m.cameras.loop(m.state,int(key.trim_prefix(CAMERA)))
+	var alert: int = 0 if m.devices.mute(m,key) else device(key)[3]
+	m.escalate(alert,targets[key])
+	m.notice(id,device(key)[0]+" · "+effect(key)+(" · +1 Alert" if alert else ""))
 	stop(p)
 
 # A drone moves on while somebody hacks it. It only has to stay in view.
@@ -404,11 +453,7 @@ func intrude(m,id: int,p: Dictionary,which: int,dt: float):
 	match hack:
 		1: d.blind = Balance.deck_blind
 		2: d.off = Balance.deck_off
-		3:
-			p.view = Item.DECK
-			p.remaining = Balance.deck_ride
-			m.drones.take(m,id,which)
-	m.notice(id,"%s %s · %d s"%[m.drones.title(which,d),["","geblendet","abgeschaltet","übernommen"][hack],[0,Balance.deck_blind,Balance.deck_off,Balance.deck_ride][hack]])
+	m.notice(id,"%s %s · %d s"%[m.drones.title(which,d),["","geblendet","abgeschaltet"][hack],[0,Balance.deck_blind,Balance.deck_off][hack]])
 
 func watcher(w: Dictionary) -> Vector3:
 	return Vector3(20.75+3.4*sin(w.watcher_time),-4+1.65*Size.K,-0.9+cos(w.watcher_time)*0.84)
@@ -416,11 +461,13 @@ func watcher(w: Dictionary) -> Vector3:
 func step(m,dt: float):
 	var w: Dictionary = m.state
 	w.watcher_time = fmod(w.watcher_time+dt*0.61,TAU)
+	if w.rounds:
+		targets.tablet = m.gala.venn_at(w)-Size.UP*0.35
 	for id in m.game.runners:
 		var p: Dictionary = w.people[id]
 		for slot in 2:
 			p.cool[slot] = maxf(0,p.cool[slot]-dt)
-		for key in ["mask","contact","shield"]:
+		for key in ["mask","shield"]:
 			p[key] = maxf(0,p[key]-dt)
 		if p.view==0:
 			continue
@@ -442,30 +489,40 @@ func hud(m,ui,id: int):
 	var w: Dictionary = m.state
 	var p: Dictionary = w.people[id]
 	var scan = m.game.ui.scan
-	if w.done or p.mass<=0 or p.phase!="" or p.vehicle!="" or p.transit>0:
+	if w.done or (p.mass<=0 and p.armed and p.role==0) or p.phase!="" or p.vehicle!="" or p.transit>0:
 		scan.hide()
 		return
 	var slots := []
+	if p.role>0 and not m.training:
+		var runs: float = maxf(p.sense,p.remaining if p.role==4 and p.drone>=0 else 0.0)
+		slots.append([m.Talents.key(),m.Talents.SIGN+p.role,runs,p.talent,Kits.TALENTS[p.role],Balance.sense_time if p.sense>0 else Balance.deck_ride,Balance.talent_rest[p.role]])
 	for i in 2:
 		var item: int = p.kit[i]
 		if item==0:
 			continue
-		var timer: float = {Item.MASK:p.mask,Item.CONTACT:p.contact,Item.SHIELD:p.shield}.get(item,0.0)
+		var timer: float = {Item.MASK:p.mask,Item.SHIELD:p.shield,Item.KAMIKAZE:p.rush}.get(item,0.0)
 		if p.view==item:
 			timer = p.remaining
-		slots.append([["Q","C"][i],item,timer,p.cool[i]])
+		var name: String = Kits.GEAR[item]
+		if item==Item.DARTS:
+			name += " · %d"%p.stock
+		elif item==Item.KAMIKAZE:
+			name += " · %d"%p.cans
+		slots.append([["Q","C"][i],item,timer,p.cool[i],name])
 	if p.pocket>0:
 		slots.append(["T",p.pocket,0.0,0.0])
 	if p.bundle>0:
 		slots.append(["U",Kits.BUNDLE,0.0,0.0,m.Wardrobe.NAMES[p.bundle]+"-Set"])
 	var cover: String = m.Wardrobe.title(p)
 	if p.outfit!=0:
-		cover += " · Nachweis %s"%("dabei" if m.Wardrobe.proof(w,p) else "fehlt")
-	ui.tools(Kits.NAMES[p.role].to_upper(),cover if p.outfit!=0 else "",slots,"Koffer" if w.carrier==id else ("Keycard" if w.owner==id else ""))
+		cover += " · Beleg %s"%("dabei" if m.Wardrobe.proof(p) else "fehlt")
+	ui.tools(Kits.NAMES[p.role].to_upper(),cover if p.outfit!=0 else "",slots,"Koffer" if w.carrier==id else ("Paket für "+m.game.crew.title(m.crates.carried(w,id)) if m.crates.carried(w,id)!=0 else ("Keycard" if w.owner==id else "")))
 	scan.display(m,id)
 	if not busy(p):
 		return
 	ui.hint("")
+	if p.view==SCREEN:
+		return
 	ui.fact(Kits.GEAR[p.view],ui.CALM,p.remaining)
 	if p.view==Item.SCOUT:
 		ui.order(["MIKRODROHNE","Mit WASD und Blick steuern",Vector3.INF,"3 beendet den Flug."])
@@ -482,13 +539,15 @@ func hud(m,ui,id: int):
 			var name: String = m.drones.title(which,w.drones[which]) if w.drones.has(which) else ""
 			if asking(p) and p.device!="":
 				var first: String = "Blenden · %s s"%Balance.say(Balance.deck_blind) if w.drones[which].kind!=Drones.STEWARD else Drones.DEEDS[Drones.STEWARD]
-				ui.ask(name.to_upper(),"Bis zum Ende der Verbindung im Blick halten.",[["1",first],["2","Abschalten · %s s"%Balance.say(Balance.deck_off)],["4","Übernehmen · %s s"%Balance.say(Balance.deck_ride)],["3","Zurück"]],m.drones.middle(w,which,true))
+				ui.ask(name.to_upper(),"Bis zum Ende der Verbindung im Blick halten.",[["1",first],["2","Abschalten · %s s"%Balance.say(Balance.deck_off)],["3","Zurück"]],m.drones.middle(w,which,true))
 			elif p.hack>0:
 				ui.progress(Drones.DEEDS[Drones.STEWARD] if p.hack==1 and w.drones[which].kind==Drones.STEWARD else HACKS[p.hack],0.0,p.progress/Balance.deck_link[p.hack],name)
+			elif unavailable(m,key,id)!="":
+				ui.hint(name,"",unavailable(m,key,id),Vector3.INF,ui.WATCH)
 			else:
 				ui.hint("%s hacken"%name,"E")
 		elif key!="":
-			var d: Array = DEVICES[key]
+			var d: Array = device(key)
 			var why := unavailable(m,key)
 			if why!="":
 				ui.hint(d[0],"",why,Vector3.INF,ui.WATCH)
@@ -507,6 +566,8 @@ func pilot_hud(m,ui,id: int,p: Dictionary):
 		return
 	ui.order([m.drones.title(p.drone,d).to_upper(),"Mit WASD und Blick steuern",Vector3.INF,"E oder LMT: %s. 3 gibt die Drohne frei."%Drones.DEEDS[d.kind]])
 	ui.offer("3","Drohne freigeben")
+	if m.state.fresh.left>0 and m.state.alert>m.patrol.least(m.state):
+		ui.offer("1","„Alles in Ordnung“ melden (Alert −1)")
 	ui.gauge("Funkstrecke %d von %d m"%[Size.felt(d.at.distance_to(m.game.runners[id].body.position+Vector3.UP)),Size.felt(Balance.deck_leash)])
 	if d.rest>0:
 		ui.hint(Drones.DEEDS[d.kind],"","Bereit in %d s"%ceili(d.rest),Vector3.INF,ui.WATCH)

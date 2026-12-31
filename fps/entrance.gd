@@ -32,7 +32,7 @@ const POST := 0.97 # From its middle to the outside of the piers.
 const LOOK := 1.5 # For so long it looks at somebody, in seconds.
 const HOME := 1.95 # Middle of the lift for the residents.
 const ROAD := SOUTH+6.0 # Middle of the road in front of the hall.
-const GIANT := 1.3 # The guard at the scanner is a troll.
+const GIANT := 1.3 # The guard in front of the scanner is a troll.
 const WALL := "2c2c48"
 const FLOOR := "343d55"
 const INK := "101b2c"
@@ -489,9 +489,11 @@ func people(venue):
 		venue.person("service_b",at(-6.95,0,20.25),PI,"front",{coat="7a2342"}),
 		venue.person("dandy",at(-1.9,0,26.5),-PI*0.72,"glass",{coat="3a5a8a",skin="c89a78",hair="2a2430"}),
 		venue.person("elfin",at(-1.05,0,27.15),PI*0.27,"glass",{coat="a8763a",skin="8a5f48",hair="16121e"})]
-	# Security that belongs to a house like this: one keeps an eye on the hall, the
-	# other one reads what the scanner sees.
-	guards = [venue.person("garde_a",at(-6.35,0,28.2),-0.22,"front",{},true,GIANT),venue.person("garde_b",at(-2.42,0,28.34),PI/2,"front")]
+	# Security that belongs to a house like this: one stands before the scanner and
+	# watches the street door, the other one reads what the scanner sees.
+	guards = [venue.person("garde_a",at(-6.45,0,30.25),-2.35,"front",{},true,GIANT),venue.person("garde_b",at(-2.42,0,28.34),PI/2,"front")]
+	for person in guards:
+		person.paint("signal",Color("ffc04a"))
 	staff.append_array(guards)
 
 # Lamps of this hall leave the turn of the coloured ones alone.

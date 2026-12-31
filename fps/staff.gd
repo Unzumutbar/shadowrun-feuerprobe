@@ -271,6 +271,8 @@ func waits(m,i: int,here: Vector3,dt: float) -> bool:
 	if m.response.on_site(w):
 		for k in 2:
 			others.append(m.response.position(w,k))
+	for guard in w.watch:
+		others.append(guard.at)
 	var blocked := others.any(func(at):
 		var way: Vector3 = at-here
 		return absf(way.y)<1 and Motion.flat(way).length()<1.05 and Motion.flat(way).normalized().dot(ahead.normalized())>0.35)
@@ -389,6 +391,8 @@ func serve(m,i: int,where: Array,dt: float):
 	var others := [m.kade.actor.position]
 	for r in m.game.runners.values():
 		others.append(r.body.position)
+	for guard in w.watch:
+		others.append(guard.at)
 	for other in others:
 		var way: Vector3 = Motion.flat(at-other)
 		if absf(at.y-other.y)<1 and way.length()<0.62:

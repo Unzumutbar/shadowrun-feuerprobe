@@ -65,6 +65,8 @@ static func watchers(m,id: int) -> Array:
 		guards.sort_custom(func(a,b): return a.distance_to(pos)<b.distance_to(pos))
 		if not guards.is_empty():
 			list.append({name="TEAM",at=guards[0]+Size.UP*1.5,share=w.team.aim/m.response.patience(m)})
+	list.append_array(m.patrol.watchers(m,id))
+	list.append_array(m.cameras.watchers(m,id))
 	if w.find>0:
 		list.append({name="FUND",at=w.find_at,share=w.find})
 	# One arc for all drones, from the one that is closest to a decision.

@@ -5,10 +5,18 @@ extends Node3D
 # looks along -z and stands on its origin.
 const Drape = preload("res://drape.gd")
 const SIDES := ["_l","_r"]
-# A costume fits everybody. Hands get the colour of the skin, a hat the size of the head.
+# A costume fits everybody. Hands get the colour of the skin, a hat the size of the
+# head. The two bodies of a runner have the same skin and stand equally tall.
 const SKINS := {frei="a97f66",velvet="c9a08a",chamaeleon="b98d72",kessel="b98468",zephyr="a8714c",bastion="8f7a6b",fizz="8f9a68",stille="c79c7c",ravn="7f8560"}
 const EYES := {kessel=Vector3(0,1.712,-0.046),bastion=Vector3(0,1.69,-0.072)}
-const HEADS := {velvet=0.985,kessel=1.15,bastion=1.2,fizz=0.99,stille=0.975,ravn=1.05}
+const HEADS := {velvet_1=0.985,velvet_2=0.955,chamaeleon_2=0.965,kessel_1=1.15,kessel_2=1.10,zephyr_2=0.970,bastion_1=1.20,bastion_2=1.13,
+	fizz_1=0.99,fizz_2=0.955,stille_1=0.985,stille_2=0.950,ravn_1=1.05}
+const SKIN := 7 # What a point is made of, see soft.gdshader.
+const HAIR := 8
+# The opening of a costume: half as wide as this, and so far to the front.
+const COLLAR := Vector2(0.053,0.058)
+const NAPE := 0.010
+const HIDDEN := 1.43
 static var store := {}
 var key := ""
 var costume := ""
@@ -25,6 +33,10 @@ var shown: Array[Transform3D] = []
 var direct := true # Without a pause between two physics ticks to fill.
 var lid := 0.0
 var wink := 2.0
+
+# Whose body is this?
+static func base(name: String) -> String:
+	return name.trim_suffix("_1").trim_suffix("_2")
 
 static func fetch(name: String) -> PackedScene:
 	if not store.has(name):
@@ -55,12 +67,12 @@ func wear(s,name: String,suit := ""):
 	unpack(s,suit,s.woven())
 	skeleton.add_child(head)
 	head.skeleton = NodePath("..")
-	head.mesh = bare(head.mesh,name,suit)
 	bones()
 	var mine := rest.duplicate()
 	rest.merge(own,true)
+	head.mesh = bare(head.mesh,name,suit,own.arm_r.x/mine.arm_r.x)
 	for part in parts.values():
-		part.set_instance_shader_parameter("skin",Color(SKINS.get(name,"a97f66")))
+		part.set_instance_shader_parameter("skin",Color(SKINS.get(base(name),"a97f66")))
 	parts.head = head
 	tailor(own,mine)
 	drape = Drape.new(self,mine)
@@ -125,8 +137,9 @@ func tailor(own: Dictionary,mine: Dictionary):
 	fit[bone.hat] = Transform3D(Basis.from_scale(Vector3.ONE*size),Vector3.ZERO)
 	rest.hat = own.lids+Vector3(0,-0.0002,0.0735)*size
 
-# A head without whatever would show through a hat or a mask.
-static func bare(mesh: Mesh,name: String,suit: String) -> Mesh:
+# A head without whatever would show through a hat or a mask, with a neck that fits
+# into the collar. wide: how much wider than the costume its wearer is.
+static func bare(mesh: Mesh,name: String,suit: String,wide: float) -> Mesh:
 	var id := name+"/"+suit
 	if store.has(id):
 		return store[id]
@@ -134,12 +147,30 @@ static func bare(mesh: Mesh,name: String,suit: String) -> Mesh:
 	var points: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
 	var tints: PackedColorArray = data[Mesh.ARRAY_COLOR]
 	var size: float = HEADS.get(name,1.0)
-	var eyes: Vector3 = EYES.get(name,Vector3(0,1.7,-0.038))
+	var eyes: Vector3 = EYES.get(base(name),Vector3(0,1.7,-0.038))
 	var gone := PackedByteArray()
 	gone.resize(points.size())
+	# Half as wide as the neck, how far it reaches to the front, and its lower end.
+	var neck := Vector3(0.01,0.02,INF)
 	for i in points.size():
 		var kind := roundi(tints[i].a*20)
-		gone[i] = int(hidden((points[i]-eyes)/size,kind,suit))
+		var at := (points[i]-eyes)/size
+		gone[i] = int(hidden(at,kind,suit))
+		if kind==SKIN and at.y< -0.135:
+			neck.z = minf(neck.z,points[i].y)
+			if at.y> -0.18:
+				neck.x = maxf(neck.x,absf(points[i].x))
+				neck.y = maxf(neck.y,NAPE-points[i].z)
+	var slim := Vector2(clampf(COLLAR.x*wide/neck.x,0.7,1.0),clampf(COLLAR.y*wide/neck.y,0.7,1.0))
+	for i in points.size():
+		var at := (points[i]-eyes)/size
+		if at.y< -0.118 and roundi(tints[i].a*20)!=HAIR and Vector2(points[i].x,points[i].z-NAPE).length()<neck.y*1.25:
+			var deep := smoothstep(-0.118,-0.158,at.y)
+			points[i].x *= lerpf(1.0,slim.x,deep)
+			points[i].z = NAPE+(points[i].z-NAPE)*lerpf(1.0,slim.y,deep)
+			# Its end goes down below the cloth.
+			points[i].y = minf(points[i].y,lerpf(points[i].y,HIDDEN,smoothstep(neck.z+0.030,neck.z+0.004,points[i].y)))
+	data[Mesh.ARRAY_VERTEX] = points
 	var index: PackedInt32Array = data[Mesh.ARRAY_INDEX]
 	var kept := PackedInt32Array()
 	for f in range(0,index.size(),3):
@@ -151,14 +182,14 @@ static func bare(mesh: Mesh,name: String,suit: String) -> Mesh:
 	store[id] = out
 	return out
 
-# at: seen from between the eyes. kind: 0 plain, 5 coat, 7 skin, 8 hair.
+# at: seen from between the eyes. kind: 0 plain, 5 coat, 7 skin, 8 hair, 19 metal.
 static func hidden(at: Vector3,kind: int,suit: String) -> bool:
 	match suit:
 		"abenteuer":
 			return kind==8 and at.y>0.052-0.12*at.z
 		"fenice":
 			# Glasses would show in front of the mask.
-			return kind!=7 and kind!=8 and at.z<-0.02 and absf(at.y)<0.034 and Vector3(absf(at.x)-0.0305,at.y,at.z+0.0735).length()>0.0165
+			return kind!=7 and kind!=8 and at.z<-0.02 and absf(at.y)<0.034
 		"rotzfratz":
 			# The face shows below the arches of the skull, nothing in front of its brow.
 			return at.z<-0.05 and at.y>0.0
@@ -264,8 +295,10 @@ func blink(dt: float,asleep := false):
 	if wink<0:
 		wink = randf_range(2.2,5.5)
 		lid = 1.0
-	lid = maxf(0,lid-dt/0.17)
-	attach("lids","head",Basis(Vector3.RIGHT,-0.95*(1.0 if asleep else sin(lid*PI))))
+	lid = maxf(0,lid-dt/0.19)
+	# The eyes are painted. Closed lids wait inside of the head and come forward.
+	var shut := 1.0 if asleep else smoothstep(0.15,0.6,sin(lid*PI))
+	now[bone.lids] = now[bone.head]*Transform3D(Basis.IDENTITY,rest.lids-rest.head+Vector3(0,0,0.032*(1-shut)))
 
 func _process(_dt: float):
 	if direct or shown.is_empty() or not is_visible_in_tree():

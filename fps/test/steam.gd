@@ -1,10 +1,9 @@
-extends "res://test/check.gd"
+extends "res://test/menu.gd"
 
 # Rounds over Steam without Steam: the line itself, the rooms and the menus in
 # one process, and a whole session between two over a bad way through the
 # internet. The real library is only asked whether it knows every call. Whoever
 # is signed in to Steam can also run realloop, or realhost next to realjoin.
-const Like = preload("res://test/steamlike.gd")
 const Local = preload("res://test/steamlocal.gd")
 const Online = preload("res://steam.gd")
 const Link = preload("res://link.gd")
@@ -12,7 +11,6 @@ const RELIABLE := MultiplayerPeer.TRANSFER_MODE_RELIABLE
 const ORDERED := MultiplayerPeer.TRANSFER_MODE_UNRELIABLE_ORDERED
 const LOOSE := MultiplayerPeer.TRANSFER_MODE_UNRELIABLE
 var port := 24900
-var kind := ""
 
 func run():
 	kind = OS.get_cmdline_user_args()[0]
@@ -21,8 +19,9 @@ func run():
 			port = int(arg.trim_prefix("port="))
 	game = load("res://main.tscn").instantiate()
 	root.add_child(game)
-	game.ui.entry.selected = game.UI.Entry.SERVICE
-	game.ui.loadout.choose(0)
+	ui = game.ui
+	pages = ui.pages
+	crew = game.crew
 	if kind.begins_with("real"):
 		game.steam.api = Local.new()
 	else:
@@ -48,21 +47,12 @@ func run():
 
 # ---- Helpers
 
-func buttons(from: Node) -> Array:
-	return from.find_children("*","Button",true,false).filter(func(b): return b.is_visible_in_tree())
-
-func press(caption: String) -> bool:
-	for button in buttons(game.ui):
-		if button.text.begins_with(caption) and not button.disabled:
-			button.pressed.emit()
-			return true
-	return false
-
-func offers(caption: String) -> bool:
-	return buttons(game.ui).any(func(b): return b.text.begins_with(caption))
-
+# The rounds on the crew page, as somebody reads them.
 func rows() -> Array:
-	return game.ui.rounds.rooms.get_children().map(func(row): return row.text)
+	return ui.rounds.open.map(func(round): return "%s%s, %d%s"%[round.name,"" if round.by=="" else " asked by "+round.by,round.crew,"" if round.fits else ", another edition"])
+
+func has_round() -> bool:
+	return crew.side=="host" and game.steam.link!=null and game.steam.room!=0 and pages.page=="crew"
 
 # ---- The library
 
@@ -73,7 +63,7 @@ func library():
 		return
 	var pattern := RegEx.create_from_string("\\bapi\\.(\\w+)(\\(|\\.connect)")
 	var checked := {}
-	for path in ["res://link.gd","res://steam.gd","res://rounds.gd"]:
+	for path in ["res://link.gd","res://steam.gd","res://rounds.gd","res://main.gd","res://menu.gd"]:
 		var text := FileAccess.get_file_as_string(path)
 		for hit in pattern.search_all(text):
 			var name := hit.get_string(1)
@@ -242,23 +232,28 @@ func codes():
 # ---- The menus
 
 func menus():
-	var ui = game.ui
 	var steam = game.steam
-	verify(not steam.awake and offers("Über Steam spielen") and offers("LAN-Runde hosten") and offers("LAN beitreten"),"Steam sleeps until somebody asks")
+	verify(not steam.awake and pages.page=="start" and shows("Mehrspieler · Steam"),"Steam sleeps until somebody asks")
 	steam.api.asleep = true
-	press("Über Steam spielen")
-	verify(ui.rounds.page.visible and ui.entry.visible and not offers("LAN beitreten") and not offers("Solo"),"a page of its own, with the entrance")
-	verify(ui.rounds.state.text.contains("Steam läuft nicht") and offers("Noch einmal versuchen") and not offers("Beitreten"),"it says what is missing")
+	key(KEY_3)
+	await frames(2)
+	verify(pages.page=="crew" and crew.side=="" and shows("Steam läuft nicht") and shows("Solo und LAN gehen auch ohne.") and pages.focus=="next","it says what is missing, and what works without it")
 	steam.api.asleep = false
-	press("Noch einmal versuchen")
-	verify(steam.awake and ui.rounds.state.text.contains("Astra") and offers("Runde hosten"),"signed in")
+	key(KEY_ENTER)
+	verify(steam.awake and crew.side=="host" and steam.link!=null and game.multiplayer.is_server() and crew.title(1)=="Astra","signed in, and a round of my own is open")
+	verify(await wait_for(has_round,3),"Steam has a room for it")
+	await wait_for(func(): return ui.rounds.guests.size()==2,3)
+	await frames(2)
+	verify(shows("Offen für Freunde") and shows("Code  "+pages.spaced(steam.code())) and not shows("Port "),"the page shows the code instead of an address")
 	steam.api.offline = true
-	verify(await wait_for(func(): return ui.rounds.state.text.contains("offline"),3),"Steam itself has no line")
+	verify(await wait_for(func(): return shows("Steam ist offline") and pages.find("guest0").is_empty(),3),"Steam itself has no line")
 	steam.api.offline = false
-	press("Zurück")
-	verify(not ui.rounds.page.visible and offers("Solo") and offers("Einstellungen"),"and back to the menu")
-	press("Über Steam spielen")
-	verify(rows().size()==1 and rows()[0].begins_with("Gerade hostet niemand"),"no round yet")
+	key(KEY_ESCAPE)
+	verify(pages.page=="start" and crew.side=="" and steam.link==null and steam.room==0 and steam.api.shelf().is_empty(),"going back closes the round")
+	key(KEY_3)
+	await wait_for(has_round,3)
+	await frames(2)
+	verify(rows().is_empty() and shows("erscheinen hier von selbst"),"no round of a friend yet")
 	# A friend opens a round.
 	var other := Online.new()
 	other.api = Like.new().setup(1,port)
@@ -267,56 +262,65 @@ func menus():
 	other.wake()
 	other.host()
 	await wait_for(func(): return other.room!=0,3)
-	verify(await wait_for(func(): return rows()==["Runde von Brisk   ·   1 von 4"],5),"the round of a friend shows up by itself: %s"%str(rows()))
+	verify(await wait_for(func(): return rows()==["Brisk, 1"],5),"the round of a friend shows up by itself: %s"%str(rows()))
+	await frames(2)
+	verify(shows("1 von 4") and not pages.find("room0").is_empty(),"and can be entered")
 	other.invite(steam.api.getSteamID())
-	verify(await wait_for(func(): return rows()==["Brisk lädt dich ein   ·   1 von 4"],5),"an invitation says who asks")
+	verify(await wait_for(func(): return rows()==["Brisk asked by Brisk, 1"] and shows("lädt dich ein"),5),"an invitation says who asks")
 	other.api.setLobbyData(other.room,"edition","old")
-	verify(await wait_for(func(): return rows()==["Brisk lädt dich ein   ·   andere Fassung"],5) and ui.rounds.rooms.get_child(0).disabled,"another edition cannot be entered")
-	steam.enter(other.room)
-	verify(await wait_for(func(): return ui.note.text.contains("andere Fassung"),3) and steam.room==0,"not even by accident")
+	verify(await wait_for(func(): return rows()==["Brisk asked by Brisk, 1, another edition"] and shows("andere Fassung") and pages.find("room0").is_empty(),5),"another edition cannot be entered")
+	game.enter_room(other.room)
+	verify(await wait_for(func(): return ui.note.text.contains("andere Fassung"),3) and await wait_for(has_round,3),"not even by accident, and my own round is open again")
 	other.api.setLobbyData(other.room,"game","something else")
-	verify(await wait_for(func(): return rows()[0].begins_with("Gerade"),5),"other games with the same number stay out of sight")
+	verify(await wait_for(func(): return rows().is_empty(),5),"other games with the same number stay out of sight")
 	other.api.setLobbyData(other.room,"game",Online.TITLE)
 	other.api.setLobbyData(other.room,"edition",steam.edition)
 	other.api.setLobbyData(other.room,"crew","4")
-	verify(await wait_for(func(): return rows()==["Runde von Brisk   ·   4 von 4"],5) and ui.rounds.rooms.get_child(0).disabled,"a full round can be seen, but not entered: %s"%str(rows()))
+	verify(await wait_for(func(): return rows()==["Brisk, 4"] and shows("4 von 4") and pages.find("room0").is_empty(),5),"a full round can be seen, but not entered: %s"%str(rows()))
 	other.api.change(func(all): all[other.room].most = 1)
-	steam.enter(other.room)
-	verify(await wait_for(func(): return ui.note.text=="Die Runde ist schon voll.",3),"full")
+	game.enter_room(other.room)
+	verify(await wait_for(func(): return ui.note.text=="Die Runde ist schon voll.",3) and await wait_for(has_round,3),"full")
 	var gone: int = other.room
 	other.leave()
-	steam.enter(gone)
-	verify(await wait_for(func(): return ui.note.text=="Diese Runde gibt es nicht mehr.",3),"gone")
+	game.enter_room(gone)
+	verify(await wait_for(func(): return ui.note.text=="Diese Runde gibt es nicht mehr.",3) and await wait_for(has_round,3),"gone")
 	steam.wanted = 5
 	steam.waited = 0.0
-	verify(await wait_for(func(): return steam.wanted==0,14) and ui.note.text.begins_with("Steam antwortet nicht"),"no answer at all")
-	ui.rounds.typed.text = "hallo"
-	press("Beitreten")
-	verify(ui.note.text.begins_with("Das ist kein Freundescode") and game.mode=="","typing errors are named")
-	ui.rounds.typed.text = steam.code()
-	press("Beitreten")
-	verify(ui.note.text.begins_with("Das ist dein eigener Code") and game.mode=="","the own code as well")
-	# My own round, and the panel beside the pause menu.
-	press("Runde hosten")
-	verify(game.mode=="host" and game.connected and steam.link!=null and game.multiplayer.is_server(),"I host")
-	await wait_for(func(): return steam.room!=0,3)
-	game.pause_menu()
-	verify(ui.rounds.panel.visible and not ui.loadout.panel.visible and ui.rounds.code.text.ends_with(steam.code()) and not ui.note.text.contains("UDP"),"the pause shows the code instead of an address")
-	verify(ui.rounds.guests.get_children().map(func(b): return b.text)==["Brisk","Cinder"],"friends who are online can be asked: %s"%str(ui.rounds.guests.get_children().map(func(b): return b.text)))
-	press("Cinder")
-	verify(ui.rounds.guests.get_child(1).text=="Cinder   ·   eingeladen" and other.api.shelf()[steam.room].calls==[[steam.api.getSteamID(),steam.api.getSteamID()+2]],"once is enough")
+	verify(await wait_for(func(): return steam.wanted==0,14) and ui.note.text.begins_with("Steam antwortet nicht") and await wait_for(has_round,3),"no answer at all")
+	click("code")
+	type("hallo")
+	key(KEY_ENTER)
+	verify(ui.note.text.begins_with("Das ist kein Freundescode") and crew.side=="host","typing errors are named")
+	pages.typed.code = pages.spaced(steam.code())
+	click("dial")
+	verify(ui.note.text.begins_with("Das ist dein eigener Code") and crew.side=="host","the own code as well")
+	# Whom to ask, and who has come.
+	await wait_for(func(): return ui.rounds.guests.size()==2,3)
+	await frames(2)
+	verify(ui.rounds.guests.map(func(friend): return friend.name)==["Brisk","Cinder"],"friends who are online can be asked: %s"%str(ui.rounds.guests))
+	click("free2")
+	verify(pages.focus=="guest0","a free place leads to them")
+	click("guest1")
+	await frames(2)
+	verify(shows("eingeladen") and pages.find("guest1").is_empty() and other.api.shelf()[steam.room].calls==[[steam.api.getSteamID(),steam.api.getSteamID()+2]],"once is enough")
 	var guest := End.new(2,port)
 	guest.link.reach(guest.api,steam.api.getSteamID())
 	verify(await wait_for(func():
 		guest.step()
-		return ui.rounds.crew.text=="Cinder   ·   0 ms",3) and ui.rounds.guests.get_child_count()==1,"whoever came with the code is listed as crew and not asked again: "+ui.rounds.crew.text)
-	game.capture()
-	verify(not ui.rounds.panel.visible,"and it goes with the pause")
+		return ui.rounds.ways.values()==[0] and ui.rounds.guests.map(func(friend): return friend.name)==["Brisk"],3),"whoever came with the code is on the line and not asked again")
+	# Into the run and out of it.
+	click("next")
+	click("go")
+	verify(await in_run(1,1) and game.mode=="host" and steam.room!=0 and steam.link!=null,"the round goes along into the run")
+	game.pause_menu()
+	await frames(2)
+	verify(shows("DEINE RUNDE") and shows(pages.spaced(steam.code())) and not shows("Port "),"the pause shows the code as well")
 	game.lobby()
-	verify(steam.room==0 and steam.link==null and other.api.shelf().is_empty() and not game.multiplayer.multiplayer_peer is Link,"back in the menu the room is closed")
+	verify(steam.room==0 and steam.link==null and other.api.shelf().is_empty() and not game.multiplayer.multiplayer_peer is Link,"back on the first page the room is closed")
 	game.start("solo")
 	game.pause_menu()
-	verify(not ui.rounds.panel.visible and ui.note.text=="Pause","alone there is nothing to share")
+	await frames(2)
+	verify(not shows("DEINE RUNDE") and shows("PAUSE"),"alone there is nothing to share")
 	game.lobby()
 	other.queue_free()
 
@@ -331,11 +335,14 @@ func spoil(on := true):
 
 func hosting():
 	spoil(false)
-	press("Über Steam spielen")
-	press("Runde hosten")
-	verify(game.mode=="host" and await wait_for(func(): return game.steam.room!=0,3),"round opened")
+	key(KEY_3)
+	verify(crew.side=="host" and await wait_for(has_round,3),"round opened")
+	verify(await wait_for(func(): return crew.list.size()==2 and crew.undecided().is_empty(),25),"a friend has found the round and is ready")
+	verify(crew.title(crew.list.keys()[1])=="Brisk","with the name that Steam knows")
+	click("next")
+	click("go")
 	game.manual = true
-	verify(await wait_for(func(): return game.runners.size()==2,25),"a friend has found the round")
+	verify(await in_run(1,2),"both are in the building")
 	spoil()
 	var id: int = game.runners.keys()[1]
 	var me = game.runners[1]
@@ -354,26 +361,29 @@ func hosting():
 	var still: int = steps.slice(10).filter(func(v): return v<0.5).size()
 	verify(from.distance_to(they.body.position)>4.0 and still<8,"evenly, %.1f m with %d ticks of rest"%[from.distance_to(they.body.position),still])
 	verify(await wait_for(func(): return m.state.guard_hit>0 if m.state.has("guard_hit") else m.state.people[id].cells<3.5,14),"a pulse of the friend has arrived")
-	verify(await wait_for(func(): return not game.runners.has(id),14),"the friend leaves")
+	verify(await wait_for(func(): return not game.runners.has(id) and crew.list.size()==1,14),"the friend leaves")
 	spoil(false)
-	verify(await wait_for(func(): return game.runners.size()==2,14),"and is back with the code")
-	verify(game.runners.keys()[1]==id and game.steam.crew()[0].ping==90,"with the same number, 90 ms away")
+	verify(await wait_for(func(): return game.runners.size()==2,20),"and is back with the code")
+	verify(game.runners.keys()[1]==id and game.steam.delays()=={id:90},"with the same number, 90 ms away")
 	verify(game.steam.api.getLobbyData(game.steam.room,"crew")=="2","the room says that two are playing")
 	await create_timer(1.5).timeout
-	press("Zurück zur Auswahl")
 	game.lobby()
 	verify(game.steam.link==null,"round closed")
 	await create_timer(0.5).timeout
 
 func joining():
 	var steam = game.steam
-	var ui = game.ui
 	game.manual = true
 	spoil(false)
-	press("Über Steam spielen")
-	verify(await wait_for(func(): return rows().size()==1 and rows()[0].begins_with("Runde von Astra"),14),"the round of the friend is on the list")
-	press("Runde von Astra")
-	verify(await wait_for(func(): return game.connected,14) and game.mode=="join" and steam.room!=0,"one click leads into the run")
+	key(KEY_3)
+	verify(await wait_for(func(): return rows().size()==1 and rows()[0].begins_with("Astra"),14),"the round of the friend is on the list")
+	await frames(2)
+	click("room0")
+	verify(await wait_for(func(): return crew.side=="join" and crew.met,14) and pages.page=="crew" and steam.room!=0,"one click leads to the crew")
+	await frames(2)
+	verify(crew.title(1)=="Astra" and crew.own().name=="Brisk" and shows("Bei Astra") and shows("Code"),"both names are there")
+	click("next")
+	verify(await in_run(1,2) and game.mode=="join","the host takes me along")
 	verify(await wait_for(func(): return game.told and game.runners.size()==2,5),"the host has described the run")
 	spoil()
 	var id: int = game.multiplayer.get_unique_id()
@@ -409,17 +419,21 @@ func joining():
 	verify(steam.link==null and steam.room==0,"I leave")
 	spoil(false)
 	# Another edition is turned away before anything else happens.
-	press("Über Steam spielen")
-	await create_timer(0.6).timeout
+	key(KEY_3)
+	await wait_for(has_round,3)
 	var right: String = steam.edition
 	steam.edition = "000000000000"
-	ui.rounds.typed.text = "1000"
-	press("Beitreten")
-	verify(await wait_for(func(): return game.mode=="" and ui.note.text.contains("andere Fassung"),9) and ui.rounds.page.visible,"another edition stays outside")
+	pages.typed.code = "1 000"
+	click("dial")
+	verify(await wait_for(func(): return ui.note.text.contains("andere Fassung"),9) and crew.side=="host" and pages.page=="crew","another edition stays outside, with a round of its own")
 	steam.edition = right
-	press("Beitreten")
-	verify(await wait_for(func(): return game.connected and game.told,14) and steam.room==0,"the code works without a room")
-	verify(await wait_for(func(): return game.mode=="",14) and ui.note.text.contains("Der Host hat die Runde beendet.") and ui.rounds.page.visible,"the host ends the round, and I am back on the page: "+ui.note.text)
+	click("dial")
+	verify(await wait_for(func(): return crew.side=="join" and crew.met,14) and steam.room==0 and crew.running,"the code works without a room, and the run is on")
+	await frames(2)
+	verify(shows("Einsteigen"),"I choose first")
+	click("next")
+	verify(await in_run(1,2),"and get in")
+	verify(await wait_for(func(): return game.mode=="",14) and ui.note.text.contains("Der Host hat die Runde beendet.") and pages.page=="start","the host ends the round, and I am back on the first page: "+ui.note.text)
 
 # ---- With the real library
 
@@ -468,32 +482,36 @@ func loop():
 	verify(went==[1] and guest.end==Link.End.LEFT,"hanging up arrives, reason %d"%guest.end)
 
 func real_host():
-	press("Über Steam spielen")
-	verify(game.steam.awake and offers("Runde hosten"),"signed in to Steam")
-	press("Runde hosten")
-	verify(await wait_for(func(): return game.steam.room!=0,8),"Steam grants a room")
+	key(KEY_3)
+	verify(game.steam.awake and crew.side=="host","signed in to Steam")
+	verify(await wait_for(has_round,8),"Steam grants a room")
 	var api = game.steam.api
 	verify(api.getLobbyData(game.steam.room,"game")==Online.TITLE and api.getLobbyData(game.steam.room,"edition")==game.steam.edition and api.getLobbyData(game.steam.room,"host").to_int()==api.getSteamID(),"and the room says whose it is")
 	game.manual = true
-	verify(await wait_for(func(): return game.runners.size()==2,25),"somebody has joined")
+	verify(await wait_for(func(): return crew.list.size()==2 and crew.undecided().is_empty(),25),"somebody has joined")
+	click("next")
+	click("go")
+	verify(await in_run(1,2),"into the run")
 	var id: int = game.runners.keys()[1]
 	var from: Vector3 = game.runners[id].body.position
 	verify(await wait_for(func(): return game.runners[id].body.position.distance_to(from)>3.0,14),"and walks")
-	verify(game.steam.crew().size()==1 and game.steam.crew()[0].ping>=0,"ping %d ms"%game.steam.crew()[0].ping)
+	verify(game.steam.delays().size()==1 and game.steam.delays()[id]>=0,"there and back in %s ms"%game.steam.delays())
 	await create_timer(1.5).timeout
 	# The window closes in the middle of the run.
 	print("CLOSED ",Time.get_unix_time_from_system())
 
 func real_join():
-	press("Über Steam spielen")
+	key(KEY_3)
 	verify(game.steam.awake,"signed in to Steam")
 	game.join_online(game.steam.api.getSteamID())
-	verify(await wait_for(func(): return game.connected and game.told,14),"connected through Steam's library")
+	verify(await wait_for(func(): return crew.side=="join" and crew.met,14),"connected through Steam's library")
+	click("next")
+	verify(await in_run(1,2),"into the run")
 	game.manual = true
 	var me = game.runners[game.multiplayer.get_unique_id()]
 	me.aim = Vector2(-PI/2,0)
 	me.axis = Vector2.UP
 	await create_timer(3.0).timeout
 	me.axis = Vector2.ZERO
-	verify(await wait_for(func(): return game.mode=="",20) and game.ui.rounds.page.visible and game.ui.note.text.contains("beendet"),"the end arrives: "+game.ui.note.text)
+	verify(await wait_for(func(): return game.mode=="",20) and pages.page=="start" and ui.note.text.contains("beendet"),"the end arrives: "+ui.note.text)
 	print("NOTICED ",Time.get_unix_time_from_system())

@@ -28,6 +28,7 @@ func run():
 	root.add_child(game)
 	game.ui.entry.selected = game.UI.Entry.SERVICE
 	game.ui.loadout.choose(6)
+	game.ui.loadout.custom(6,0) # The lure on Q.
 	game.start("solo" if kind=="gala" else ("host" if kind=="galahost" else "join"))
 	game.manual = true
 	await physics_frame

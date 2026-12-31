@@ -6,6 +6,7 @@ extends RefCounted
 const Size = preload("res://size.gd")
 const Motion = preload("res://motion.gd")
 const Posture = preload("res://posture.gd")
+const Ceiling = preload("res://ceiling.gd")
 const Vinsalt = preload("res://vinsalt.gd")
 const Item = preload("res://loadout.gd").Item
 const FOV := 83.0
@@ -53,9 +54,9 @@ const NEXT := 0.2
 const FAR := 45.0
 const SWERVE := Vector2(0.55,0.55)
 # Ways without room for a camera outside.
-const INSIDE := ["crate","kitchen_lift","pantry_lift","staff_void","store_void","shaft","duct","P2","hoist"]
+const INSIDE := ["crate","kitchen_lift","pantry_lift","staff_void","store_void","shaft","duct","P2","hoist","loan"]
 # In here nobody can stay as tall as they are.
-const TIGHT := ["crate","kitchen_lift","pantry_lift","staff_void","store_void","duct"]
+const TIGHT := ["crate","kitchen_lift","pantry_lift","staff_void","store_void","duct","loan"]
 const FLIGHT := ["ready","free","glide","edge","winch"]
 var field := FOV
 var motion := 1.0 # Share of bobbing, leaning and shaking from the settings.
@@ -147,7 +148,8 @@ func update(game,id: int,dt: float):
 	var m = game.mission
 	var p: Dictionary = {} if m.training else m.state.people.get(id,{})
 	var fallen: bool = p.get("down",0.0)>0 and not m.state.done
-	var flying: bool = not p.is_empty() and (p.view==Item.SCOUT or p.drone>=0) and not m.state.done
+	var seated_at: bool = not p.is_empty() and p.view==m.Gear.SCREEN and not m.state.done
+	var flying: bool = seated_at or (not p.is_empty() and (p.view==Item.SCOUT or p.drone>=0) and not m.state.done)
 	clock += dt
 	offset *= exp(-15*dt)
 	settle(dt)
@@ -158,7 +160,9 @@ func update(game,id: int,dt: float):
 	pace = ease_to(pace,way.length(),14,dt)
 	# Over an obstacle the head stays as low as the rest of the body.
 	var goal: float = PRONE if fallen else (Vinsalt.EYES if game.crawling(r) else (LOW if r.low or r.vault else game.EYE))
-	var big: float = 1.0 if fallen or game.crawling(r) or p.get("route","") in TIGHT else game.stature(id)
+	if r.cling and not fallen:
+		goal = Ceiling.EYES
+	var big: float = 1.0 if fallen or r.cling or game.crawling(r) or p.get("route","") in TIGHT else game.stature(id)
 	if r.low or r.vault:
 		big = minf(big,Size.STOOP)
 	# Down there everybody sees from the same height, a small body stays small.
@@ -174,7 +178,7 @@ func update(game,id: int,dt: float):
 		goal = (seated+(m.Feast.EYES-seated)*big)/big
 	if not p.is_empty() and not fallen and m.rescue.occupied(p):
 		# From outside everybody sees the figure bend down instead.
-		goal = lerpf(minf(goal,KNEEL if p.aid!=0 else BENT),goal,blend)
+		goal = lerpf(minf(goal,KNEEL if p.aid!=0 else BENT),goal,blend) if p.get("grab",-1)<0 else goal
 	var haste := 9 if fallen else (7 if dining else 15)
 	height = ease_to(height,goal*big,haste,dt) if dt>0 else goal*big
 	girth = ease_to(girth,bulk,haste,dt) if dt>0 else bulk
@@ -213,7 +217,12 @@ func update(game,id: int,dt: float):
 		fov = 66.0
 	if flying:
 		fov = 99.0
-		cam.position = m.gear.lens(id,p) if p.view==Item.SCOUT or not m.state.drones.has(p.drone) else m.drones.lens(m.state,p.drone)
+		if seated_at:
+			# In front of the screens: what a camera of the house sees.
+			fov = 86.0
+			cam.position = m.cameras.peep(p.screen)
+		else:
+			cam.position = m.gear.lens(id,p) if p.view==Item.SCOUT or not m.state.drones.has(p.drone) else m.drones.lens(m.state,p.drone)
 		eye = cam.position
 		lean = 0.0
 		tilt = 0.0
@@ -222,6 +231,8 @@ func update(game,id: int,dt: float):
 	cam.fov = zoom
 	var jolt := Vector3(sin(clock*61),sin(clock*47+2),sin(clock*53+4))*trauma*trauma*0.05*motion
 	cam.rotation = Vector3(clampf(game.look.y+punch.x+jolt.x,-1.55,1.55),game.look.x+punch.y+jolt.y,(tilt+lean)*(1-share)+punch.z+jolt.z)
+	if seated_at:
+		cam.rotation = m.cameras.gaze(p.screen)
 	sight(game,r,p,dt)
 	embody(game,id,r,move,flying,dt)
 	# Nobody walking past covers the picture.
@@ -258,7 +269,7 @@ func embody(game,id: int,r: Dictionary,move: Vector3,flying: bool,dt: float):
 	figure.position = feet
 	figure.rotation.y = yaw
 	figure.within = 0.0 if flying else 1-smoothstep(0,0.4,blend)
-	figure.brow = height/Size.K
+	figure.brow = (height if figure.flip<=0 else Ceiling.HIGH-Ceiling.EYES)/Size.K
 	figure.own_size = girth
 	figure.tread = stride
 	figure.length = length

@@ -3,7 +3,7 @@ extends RefCounted
 const Garage = preload("res://garage.gd")
 const Size = preload("res://size.gd")
 const PROMPTS := {
-	"cart":"Auftrag 04 lesen, Wagen losschicken",
+	"cart":"Lieferschein nehmen, Wagen losschicken",
 	"porter":"Lieferung anmelden",
 	"dispatch":"Gebäudeleittechnik bedienen",
 	"van":"Im Catering-Van fliehen"
@@ -51,7 +51,7 @@ func spawn(slot: int) -> Vector3:
 func focus(m,id: int,pos: Vector3,aim: Vector2) -> String:
 	if not in_p2(pos) or not Size.on(Garage.Y,pos):
 		return ""
-	if not m.state.special_stop and m.nearby(id,garage.control,2.1,aim):
+	if m.nearby(id,garage.control,2.1,aim):
 		return "dispatch"
 	if not m.state.manifest and m.nearby(id,garage.cart.position+Vector3.UP*1.12,2.4,aim):
 		return "cart"
@@ -69,6 +69,9 @@ func answer(m,id: int,key: String,first: bool):
 				world.special_stop = true
 				for peer in world.people:
 					m.notice(peer,"Frachtaufzug umprogrammiert. Er hält jetzt auch auf 110.")
+			elif not first:
+				m.state.people[id].order = true
+				m.notice(id,"Wartungsauftrag gedruckt · Er gilt in der Kleidung der Technik.")
 		"porter":
 			if world.registered:
 				m.notice(id,"„Schicht 04 ist eingetragen. Zur Fracht nach Westen.“")
@@ -80,7 +83,7 @@ func answer(m,id: int,key: String,first: bool):
 				world.callback = 0.0
 				m.notice(id,"„Schicht 04 stimmt. Der Frachtaufzug ist am Westende.“")
 			else:
-				m.notice(id,"„Der Auftrag fehlt. Sehen Sie am Servierwagen nach.“")
+				m.notice(id,"„Der Lieferschein fehlt. Sehen Sie am Servierwagen nach.“")
 		"van":
 			if first and world.carrier==id:
 				m.veyrath.begin("P2",m.veyrath.company(garage.van-Vector3.UP*1.4))
@@ -109,9 +112,9 @@ func objective(world: Dictionary,pos: Vector3) -> Array:
 	if pos.x>30.75 and pos.z< -6.5:
 		return ["RAMPE","Nach Süden zur Fahrgasse",garage.freight,"Danach im Westen zur Umkleide."]
 	if pos.z< -6.5 and pos.x>16.75 and pos.x<22.75 and pos.z> -11.5:
-		return ["TECHNIK","Sonderhalt 110 ist aktiv" if world.special_stop else "Am Terminal den Sonderhalt 110 einrichten",garage.freight if world.special_stop else garage.control]
+		return ["TECHNIK","Sonderhalt 110 ist aktiv" if world.special_stop else "Am Terminal den Sonderhalt 110 einrichten",garage.freight if world.special_stop else garage.control,"Hier druckt ihr auch den Wartungsauftrag für die Kleidung der Technik."]
 	if world.catering and not world.manifest:
-		return ["CATERING","Auftrag am Servierwagen lesen",garage.cart.position+Vector3.UP*1.1,"Er steht westlich vom Van."]
+		return ["CATERING","Lieferschein am Servierwagen holen",garage.cart.position+Vector3.UP*1.1,"Er steht westlich vom Van."]
 	if world.catering and not world.registered and world.callback<=0:
 		return ["SCHICHT 04","Beim Pförtner im Nordosten anmelden",garage.counter]
 	return ["FRACHT","Am Westende der Fahrgasse zum Lift",garage.freight]
@@ -127,16 +130,19 @@ func hud(ui,world: Dictionary,p: Dictionary,action: String,pos: Vector3):
 		if world.callback>0 and not world.registered:
 			ui.fact("Rückfrage in der Küche",ui.WATCH,world.callback)
 		else:
-			ui.fact("Schicht 04 "+("bestätigt" if world.registered else "offen"),ui.CALM if world.registered else ui.WATCH)
+			ui.fact("Lieferschein "+("bestätigt" if world.registered else "offen"),ui.CALM if world.registered else ui.WATCH)
 	if action not in PROMPTS:
 		return
 	if p.choice!=action:
-		ui.hint(PROMPTS[action])
+		ui.hint(PROMPTS[action] if action!="cart" or p.armed else "Lieferschein und Ausrüstung nehmen")
 		return
 	match action:
 		"dispatch":
-			ui.ask("GEBÄUDELEITTECHNIK","Die Lieferkontrolle bleibt aktiv.",[["1","Sonderhalt 110 einrichten"],["3","Zurück"]])
+			var ways := [] if world.special_stop else [["1","Sonderhalt 110 für den Frachtaufzug"]]
+			if not p.order:
+				ways.append(["2","Wartungsauftrag für mich drucken"])
+			ui.ask("GEBÄUDELEITTECHNIK","Von hier aus laufen Aufzüge, Lüftung und Aufträge.",ways+[["4","Störungsschein für einen Gästeraum"],["3","Zurück"]])
 		"porter":
-			ui.ask("PFÖRTNER","„Welche Schicht übernimmt das Buffet?“",[["1","Auftrag 04 zeigen"],["2","Küche anrufen lassen"],["3","Zurück"]])
+			ui.ask("PFÖRTNER","„Welche Schicht übernimmt das Buffet?“",[["1","Lieferschein 04 zeigen"],["2","Küche anrufen lassen"],["3","Zurück"]])
 		"van":
 			ui.ask("CATERING-VAN","Wer mehr als 3,7 m entfernt ist, bleibt zurück.",[["1","Losfahren"],["3","Warten"]])

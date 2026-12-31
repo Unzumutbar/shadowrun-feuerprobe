@@ -47,12 +47,16 @@ func display(m,id: int):
 	if not visible:
 		return
 	tags.clear()
+	if mode==m.Gear.SCREEN:
+		queue_redraw()
+		names.queue_redraw()
+		return
 	var g = m.gear
 	match mode:
 		Item.DECK:
 			for key in g.targets:
 				if g.visible(m,m.game.view.eye,key):
-					mark(m,g.targets[key],g.DEVICES[key][0],ICE if g.unavailable(m,key)=="" else AMBER,8,false)
+					mark(m,g.targets[key],g.device(key)[0],ICE if g.unavailable(m,key)=="" else AMBER,8,false)
 			for which in w.drones:
 				var at: Vector3 = g.within(m,m.game.view.eye,which,Balance.deck_range)
 				if at.is_finite():
@@ -60,10 +64,16 @@ func display(m,id: int):
 		Item.SCOUT,Item.SENSE:
 			mark(m,m.watchman.eyes(w),"Bürowache",AMBER,13)
 			mark(m,w.kade.at+Size.UP*1.6,"Kade",AMBER,13)
-			if w.loop<=0:
+			if w.loop<=0 and not w.dead.has(m.Devices.OFFICE):
 				mark(m,m.sensor,"Kamera",AMBER,13)
+			for i in w.cams:
+				if not m.cameras.blind(w,i):
+					mark(m,m.cameras.lens(i),"Kamera",AMBER,13)
+			for guard in w.watch:
+				if m.patrol.able(guard):
+					mark(m,guard.at+Size.UP*1.6,"Wache",AMBER,13)
 			for which in w.drones:
-				if which<m.Drones.STAFF and m.drones.awake(w.drones[which]):
+				if (which<m.Drones.STAFF or which==m.Drones.ROLLER) and m.drones.awake(w.drones[which]):
 					mark(m,m.drones.middle(w,which),m.drones.title(which,w.drones[which]),AMBER,16)
 			if m.response.on_site(w):
 				for i in 2:
@@ -72,6 +82,9 @@ func display(m,id: int):
 			if w.sensor_time<=0:
 				for x in m.scene.plan.run.beams:
 					mark(m,Vector3(x,-2.62,8.5),"Laser",AMBER,12)
+				for i in m.Plates.ROWS.size():
+					if m.Plates.awake(m,i):
+						mark(m,m.Plates.centre(m.Plates.ROWS[i]),"Bodensensor",AMBER,12)
 			if mode==Item.SCOUT:
 				mark(m,m.gala.venn_at(w),"Venn",ICE,13)
 				if w.owner==0 and not w.shipping:
@@ -80,6 +93,8 @@ func display(m,id: int):
 			mark(m,m.watchman.eyes(w),"Wache · "+("abgelenkt" if w.talk>0 else "wach"),VIOLET,14,false)
 			mark(m,m.gala.venn_at(w),"Venn",VIOLET,14,false)
 			mark(m,w.kade.at+Size.UP*1.56,"Kade · "+("verletzt" if w.kade.out else ("betäubt" if w.kade.stun>0 else ("abgelenkt" if w.kade.distracted>0 else "wach"))),VIOLET,14,false)
+			for guard in w.watch:
+				mark(m,guard.at+Size.UP*1.56,"Wache · "+("verletzt" if guard.out else ("betäubt" if guard.stun>0 else "wach")),VIOLET,14,false)
 			for i in m.wardrobe.attendants.size():
 				mark(m,m.wardrobe.attendants[i].position+Size.UP*1.5,"Personal",VIOLET,14,false)
 			for peer in m.game.runners:
@@ -100,6 +115,11 @@ func _draw():
 		draw_rect(Rect2(Vector2.ZERO,size),Color("481f724f"))
 	elif mode in [Item.SCOUT,Item.DECK]:
 		draw_rect(Rect2(Vector2.ZERO,size),Color("056c871f"))
+	elif mode!=0 and mode!=Item.SENSE:
+		# A camera of the house: cold colours, and lines across the picture.
+		draw_rect(Rect2(Vector2.ZERO,size),Color("04304833"))
+		for y in range(0,int(size.y),5):
+			draw_line(Vector2(0,y),Vector2(size.x,y),Color("00101a30"),1.6)
 
 func label():
 	if mode in [Item.SCOUT,Item.DECK]:

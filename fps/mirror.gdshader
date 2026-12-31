@@ -15,7 +15,7 @@ uniform vec3 ahead; // which way it looks
 uniform vec3 right;
 uniform vec2 wide; // and how much it holds at a distance of one.
 uniform vec2 size;
-uniform float cut = 0.0; // Slanted corners.
+uniform float cut = 0.0; // Slanted corners. Below zero the mirror is an oval.
 uniform vec4 fog; // Its colour and, last, how dense it is per metre.
 varying vec3 world;
 
@@ -25,7 +25,9 @@ void vertex() {
 
 void fragment() {
 	vec2 at = (UV - 0.5) * size;
-	if (abs(at.x) + abs(at.y) > (size.x + size.y) * 0.5 - cut) {
+	vec2 rim = size * 0.5 - abs(at);
+	float edge = cut < 0.0 ? (0.5 - length(UV - 0.5)) * min(size.x, size.y) : min(rim.x, rim.y);
+	if (edge < 0.0 || abs(at.x) + abs(at.y) > (size.x + size.y) * 0.5 - max(cut, 0.0)) {
 		discard;
 	}
 	float open = light_at(world + ahead * 0.4).x;
@@ -38,7 +40,7 @@ void fragment() {
 		float deep = min(t.x, min(t.y, t.z));
 		vec3 hit = world + way * deep - spot;
 		float far = max(dot(hit, ahead), 0.05);
-		vec2 place = vec2(dot(hit, right), -hit.y) / far / wide * 0.5 + 0.5;
+		vec2 place = vec2(dot(hit, right), -dot(hit, cross(right, ahead))) / far / wide * 0.5 + 0.5;
 		vec3 room = texture(calm, place).rgb * mix(0.16, 1.0, open);
 		c = mix(vec3(0.035, 0.05, 0.10) * mix(0.3, 1.0, open), room, ready);
 		c = mix(mist, c, exp(-fog.a * (gap + deep)));
@@ -50,8 +52,7 @@ void fragment() {
 	// Two slanted streaks and a bright rim, as every drawn pane has them.
 	float slope = (at.x - at.y * 0.8) / (size.x + size.y * 0.8) + 0.5;
 	float streak = smoothstep(0.050, 0.045, abs(slope - 0.30)) * 0.8 + smoothstep(0.016, 0.012, abs(slope - 0.39)) * 0.6;
-	vec2 rim = size * 0.5 - abs(at);
-	streak += smoothstep(0.022, 0.012, min(rim.x, rim.y)) * 1.4;
+	streak += smoothstep(0.022, 0.012, edge) * 1.4;
 	ALBEDO = c + vec3(0.30, 0.62, 0.80) * streak * 0.075 * mix(0.15, 1.0, open) * exp(-fog.a * gap);
 	ALPHA = 1.0;
 }

@@ -15,7 +15,8 @@ const SX=0.196; // Half the width of the shoulders, broader people stretch it in
 
 // ---- Pictures. Angles go around the body as seen from above: 0 in front, 90 at its
 // left arm, 180 in the back. A picture that is wrapped around starts below the right arm.
-const plan=()=>require("../vinsalt/clothes.json");
+let sheet="clothes";
+const from=name=>{sheet=name},plan=()=>require("../vinsalt/"+sheet+".json");
 const area=key=>{const p=plan();if(!p[key])throw new Error("No such picture: "+key);const [W,H]=p.size,[x,y,w,h]=p[key];return (u,v)=>[(x+w*u)/W,(y+h*(1-v))/H]};
 // The same way around as in clothes.py: an ellipse, so that the front is not squeezed.
 const around=(p,A,B,z0=0)=>{const a=atan2(-p[0]/A,-(p[2]-z0)/B)/TAU+0.25;return a-floor(a)};
@@ -53,7 +54,7 @@ const patch=(t,at,key,a0,a1,y0,y1,{nu=10,nv=8,gap=0.003,code="picture",hex="ffff
 	for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const k=j*(nu+1)+i;T.push([k,k+1,k+nu+2,k+nu+1])}t.as(code,hex).raw(P,N,T,U)};
 
 // ---- From the kit for furniture to a piece of a figure.
-const LIKE={[CODE.metal]:KIND.metal,[CODE.chrome]:KIND.metal,[CODE.gold]:KIND.metal,[CODE.picture]:KIND.art,[CODE.paint]:KIND.cut,[CODE.screen]:KIND.lace,[CODE.dye]:KIND.skin};
+const LIKE={[CODE.metal]:KIND.metal,[CODE.chrome]:KIND.metal,[CODE.gold]:KIND.metal,[CODE.picture]:KIND.art,[CODE.paint]:KIND.cut,[CODE.screen]:KIND.lace,[CODE.dye]:KIND.skin,[CODE.light]:KIND.light,[CODE.wave]:KIND.coat};
 const stuff=(name,joint,build,{group="body",reach=0}={})=>{const t=new Thing(name);t.reach=reach;t.floor=false;build(t);const g=t.parts[0],pos=g.pos.map((p,i)=>{const q=[p[0],p[1],p[2]];q.uv=g.uv[i];return q}),col=g.col.map(c=>{const k=LIKE[round(c[3]*20)]||0;return [c[0],c[1],c[2],k/20]});
 	const idx=[...g.idx];return {group,name,mesh:{pos,nor:g.nor,col,idx},tris:idx.length/3,joint,trace}};
 
@@ -113,4 +114,4 @@ function costume(name,{T,over,coat,l,legs:trews,hem=0.80,give=0.5,arms,more=[],n
 		...sleeves,...more,...(hat?[hat]:[])];
 	return {name,trace:true,budget:budget+list.reduce((a,q)=>a+(q.mesh?q.tris:0),0),joints,pieces:()=>list}}
 
-module.exports={V,clamp,step,hex,blend,ball,egg,cone,box,turn,mirror,polygon,smin,smax,body,noise,oval,smooth,rgb,bump,line,band,cloth,disc,arm,skeleton,trunkJoint,legJoint,armPieces,kind,lift,raise,torso,yoke,shell,belt,LEGS,trousers,limbs,NUDE,SX,area,wrapped,trace,hug,facing,strap,path,ring,buckle,stud,knob,lacing,patch,stuff,net,drape,weave,bell,nape,feather,tuft,sleeved,cuff,costume,TAU,RAD};
+module.exports={from,V,clamp,step,hex,blend,ball,egg,cone,box,turn,mirror,polygon,smin,smax,body,noise,oval,smooth,rgb,bump,line,band,cloth,disc,arm,skeleton,trunkJoint,legJoint,armPieces,kind,lift,raise,torso,yoke,shell,belt,LEGS,trousers,limbs,NUDE,SX,area,wrapped,trace,hug,facing,strap,path,ring,buckle,stud,knob,lacing,patch,stuff,net,drape,weave,bell,nape,feather,tuft,sleeved,cuff,costume,TAU,RAD};

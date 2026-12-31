@@ -365,7 +365,7 @@ func guest_side():
 # The camera follows on the next drawn frame, which takes a while on a busy PC.
 func turn(look: Vector2):
 	game.look = look
-	verify(await wait_for(func(): return game.gaze.distance_to(look)<0.01 and game.view.eye.distance_to(game.runners[own].body.position+Vector3.UP*game.EYE)<0.12),"looks there")
+	verify(await wait_for(func(): return game.gaze.distance_to(look)<0.01 and drawn(look) and game.view.eye.distance_to(game.runners[own].body.position+Vector3.UP*game.EYE)<0.12),"looks there")
 	await ticks(2)
 
 func late_side():

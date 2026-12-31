@@ -51,7 +51,7 @@ func bodies():
 	var worst := ["",0]
 	var least := ["",INF]
 	var heavy := ["",0]
-	var names := ["kade","kade_troll","venn","team","wache","portier","service_a","service_b"]+Figure.HULLS+Guests.SIZE.keys()
+	var names := ["kade","kade_troll","venn","team","wache","portier","service_a","service_b"]+Figure.bodies()+Guests.SIZE.keys()
 	for name in names:
 		var file := FileAccess.open("res://model/%s.glb"%name,FileAccess.READ)
 		if file and file.get_length()>heavy[1]:
@@ -68,9 +68,10 @@ func bodies():
 		if sum<least[1]:
 			least = [name,sum]
 		scene.free()
-	verify(names.size()==27,"%d bodies"%names.size())
+	verify(names.size()==35,"%d bodies"%names.size())
 	verify(worst[1]<=32000 and least[1]>3000,"between %d (%s) and %d triangles (%s)"%[least[1],least[0],worst[1],worst[0]])
-	verify(heavy[1]>0 and heavy[1]<800*1024,"no file above 0.8 MB, the biggest has %d KB (%s)"%[heavy[1]/1024,heavy[0]])
+	# Painted faces need a place on the picture for every point.
+	verify(heavy[1]>0 and heavy[1]<1100*1024,"no file above 1.1 MB, the biggest has %d KB (%s)"%[heavy[1]/1024,heavy[0]])
 
 # ---- Who comes
 
@@ -255,6 +256,7 @@ func crowd(kind: String):
 		for peer in game.runners:
 			game.place(game.runners[peer],Vector3(12+1.2*i,0,0.8))
 			m.state.people[peer].role = [3,5,1,8][i]
+			m.state.people[peer].form = [2,1,2,1][i]
 			i += 1
 		m.state.kade.clock = 12.0
 	verify(await wait_for(func(): return m.state.kade.get("kind",-1)==1 and m.kade.actor.key=="kade_troll",8),"everybody meets the troll%s"%(", also who comes late" if late else ""))
@@ -262,7 +264,7 @@ func crowd(kind: String):
 	verify(await wait_for(func(): return game.runners.values().all(func(r): return r.figure.hull.key!="frei"),8),"and sees all presets")
 	var hulls: Array = game.runners.values().map(func(r): return r.figure.hull.key)
 	hulls.sort()
-	verify(hulls==["bastion","kessel","ravn","velvet"],"the same four people everywhere %s"%[hulls])
+	verify(hulls==["bastion_1","kessel_2","ravn_1","velvet_2"],"the same four people everywhere %s"%[hulls])
 	await create_timer(1.0).timeout
 	# Between two messages the drawn body goes on, with its feet on the floor.
 	var actor = m.kade.actor

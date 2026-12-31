@@ -11,7 +11,7 @@ const REACH := 2.1
 const LEASH := 2.4
 const GAP := 0.86*Size.K
 # People outside the crew share one register: guests 0–79, response team 100
-# and 101, Kade 102.
+# and 101, Kade 102, everybody on a round from 103 on.
 const GUARDS := 100
 var labels := {}
 
@@ -30,17 +30,20 @@ func release(p: Dictionary):
 	p.aid = 0
 	p.aid_time = 0.0
 	p.drag = 0
+	# Neither does anybody hold on to a guard then, see grapple.gd.
+	p.grab = -1
+	p.haul = -1
 
 func occupied(p: Dictionary) -> bool:
-	return p.aid!=0 or p.drag!=0
+	return p.aid!=0 or p.drag!=0 or p.get("grab",-1)>=0 or p.get("haul",-1)>=0
 
 func mobility(p: Dictionary) -> float:
-	if p.down>0 or p.aid!=0:
+	if p.down>0 or p.aid!=0 or p.get("grab",-1)>=0:
 		return 0.0
-	return 0.55 if p.drag!=0 else 1.0
+	return 0.55 if p.drag!=0 or p.get("haul",-1)>=0 else 1.0
 
 func title(m,id: int) -> String:
-	return "Runner %02d"%(m.game.runners[id].slot+1)
+	return m.game.crew.title(id)
 
 # At the long table of storey 66 nobody is safer than on their feet.
 func targetable(p: Dictionary) -> bool:
@@ -53,7 +56,8 @@ func hit(m,id: int,line: String,from := Vector3.INF) -> bool:
 		return false
 	release(p)
 	m.game.report_wound(id,from)
-	if m.response.practice:
+	if m.response.practice or p.rush>0:
+		# Whoever has taken Kamikaze only notices it afterwards.
 		return true
 	# Two of them never fire at the same runner in the same moment.
 	for shooter in [m.state.team,m.state.kade]:
@@ -181,7 +185,7 @@ func step(m,dt: float):
 				recover(m,id,"Aus eigener Kraft aufgestanden · Notsignal geortet · +1 Alert")
 				m.escalate(1,m.game.runners[id].body.position)
 			continue
-		if not occupied(p):
+		if p.aid==0 and p.drag==0:
 			continue
 		var who: int = p.aid if p.aid!=0 else p.drag
 		if not valid(w,who) or p.transit>0 or p.phase!="" or p.shock>0:

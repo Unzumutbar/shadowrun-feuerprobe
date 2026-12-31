@@ -222,8 +222,7 @@ func team():
 	p.low = false
 	verify(m.response.find(m)==1,"standing up at the same spot does not")
 	r.body.position = HALL
-	p.outfit = 3
-	w.iris = true
+	p.merge({outfit=3,invite=true},true)
 	verify(m.response.find(m)==0,"documented guest passes")
 	w.carrier = 1
 	verify(m.response.find(m)==1,"case gives the disguise away")
@@ -260,14 +259,20 @@ func fight():
 	var near := second if second.distance_to(HALL)<first.distance_to(HALL) else first
 	choose("pulse",aim_at(near+Size.UP*1.2))
 	choose("pulse",aim_at(near+Size.UP*1.2))
-	verify(w.team.crew.filter(func(g): return g.stun>0).size()==1 and w.alert==4,"one guard per pulse")
+	verify(w.team.crew.filter(func(g): return g.jam>0).size()==1 and w.alert==4,"one weapon per pulse")
 	p.recoil = 0.0
 	choose("pulse",aim_at((first if near==second else second)+Size.UP*1.4))
-	verify(w.team.crew.all(func(g): return g.stun>0) and w.hurt.is_empty(),"both stunned without casualties")
-	m.response.step(m,5.0)
-	verify(p.injury==0 and w.team.target==0,"stunned team holds fire")
-	m.response.step(m,7.1)
-	verify(w.team.crew.all(func(g): return g.stun==0),"team recovers")
+	verify(w.team.crew.all(func(g): return g.jam>0 and g.stun==0) and w.hurt.is_empty(),"both jammed, nobody hurt")
+	for turn in 30:
+		m.response.step(m,0.1)
+	verify(p.injury==0 and w.team.aim==0,"nobody shoots with a dead weapon")
+	r.body.position = Vector3(22,0,-11.5)
+	for turn in 15:
+		m.response.step(m,0.1)
+	verify(w.team.crew.all(func(g): return g.jam==0),"then they work again")
+	r.body.position = HALL
+	deploy(HALL+Vector3.RIGHT*6)
+	w.alert = 4
 	p.recoil = 0.0
 	near = m.response.position(w,1)
 	for bullet in 4:
@@ -347,7 +352,7 @@ func coop(hosting: bool):
 		game.runners[1].body.position = Vector3(6.6,0,-0.75)
 		game.runners[other].body.position = HALL
 		deploy(HALL+Vector3.RIGHT*6)
-		verify(await wait_for(func(): return w.team.crew.any(func(g): return g.stun>0),8),"client stuns a guard")
+		verify(await wait_for(func(): return w.team.crew.any(func(g): return g.jam>0),8),"client jams the weapon of a guard")
 		await create_timer(0.5).timeout
 	else:
 		game.look = EAST
@@ -368,5 +373,5 @@ func coop(hosting: bool):
 		var delta: Vector3 = m.response.position(m.state,near)+Size.UP*1.2-(game.runners[id].body.position+Vector3.UP*game.EYE)
 		game.look = Vector2(atan2(-delta.x,-delta.z),asin(delta.normalized().y))
 		game.send_action("pulse")
-		verify(await wait_for(func(): return m.state.team.crew[near].stun>0),"client sees stunned guard")
+		verify(await wait_for(func(): return m.state.team.crew[near].jam>0),"client sees the sparks")
 		await create_timer(0.3).timeout

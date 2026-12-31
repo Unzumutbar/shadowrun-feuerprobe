@@ -44,10 +44,12 @@ func presets():
 		ui.choose(i)
 		var sel: Vector3i = ui.selection()
 		verify(sel.x==i and Kits.valid(sel.x,sel.y,sel.z),"preset "+Kits.NAMES[i])
-	ui.selectors[0].selected = 7
-	ui.custom(7,0)
-	verify(ui.selection()==Vector3i(0,7,0),"custom kit avoids duplicates")
-	verify(not Kits.valid(0,-1,0) and not Kits.valid(0,3,3) and not Kits.valid(1,1,4) and not Kits.valid(9,1,2),"invalid selections refused")
+	ui.choose(7)
+	ui.custom(12,0)
+	verify(ui.selection()==Vector3i(7,12,0),"the same piece twice becomes one")
+	ui.custom(5,1)
+	verify(ui.selection()==Vector3i(7,12,5) and Kits.heavy(12,5)==Kits.heavy(5,12),"every runner may carry anything")
+	verify(Kits.valid(1,1,4) and Kits.valid(3,0,0) and not Kits.valid(0,-1,0) and not Kits.valid(0,3,3) and not Kits.valid(9,1,2) and not Kits.valid(1,16,0),"invalid selections refused")
 
 func scout():
 	await restart(4)
@@ -123,15 +125,15 @@ func support():
 	var m = game.mission
 	var w = m.state
 	var p = w.people[1]
-	choose("kit_q",Vector2.ZERO)
 	choose("kit_c",Vector2.ZERO)
-	verify(p.mask>0 and m.Wardrobe.proof(w,p) and w.owner==0,"contact and mask without keycard")
+	verify(p.mask>0 and w.owner==0,"mask without keycard")
 	m.gear.step(m,36)
-	verify(p.mask==0 and not m.Wardrobe.proof(w,p),"temporary effects expire")
+	verify(p.mask==0,"temporary effects expire")
 	await restart(6)
 	m = game.mission
 	w = m.state
 	game.runners[1].body.position = Vector3(4.3,0,0.32)
+	w.people[1].kit = [6,0]
 	choose("kit_q",Vector2.ZERO)
 	verify(w.talk>0 and w.kade.distracted>0,"lure affects both nearby guards")
 	await restart(8)
@@ -173,6 +175,7 @@ func coop(hosting: bool):
 		var w = m.state
 		verify(await wait_for(func(): return w.people[other].equipped),"remote kit registered")
 		verify(w.people[other].role==3 and w.people[1].role==5,"distinct runner roles")
+		verify(w.people[other].form==2 and w.people[1].form==1,"each with the body that was chosen")
 		game.runners[other].body.position = START
 		verify(await wait_for(func(): return game.target_open,9),"remote deck opens door")
 		choose("kit_q",Vector2.ZERO)

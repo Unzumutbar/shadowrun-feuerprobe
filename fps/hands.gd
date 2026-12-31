@@ -26,7 +26,14 @@ const PORT := Vector3(0.03,0.02,-0.04)
 const COUNTER := Vector3(0,0.012,0.0942)
 # The same postures for what comes from Nonica's room: resting, aiming, running,
 # sliding, put away and over an obstacle. Then its muzzle.
+const LOANS := {0:"w_pulse",2:"n_balestrina",3:"n_rapier",4:"w_quiet",5:"w_cannon"}
+const PISTOL := [[Vector3(0.112,-0.112,-0.40),Vector3(0.03,0.06,0.0)],[Vector3(0.0,-0.0775,-0.36),Vector3.ZERO],[Vector3(0.10,-0.16,-0.36),Vector3(0.55,0.32,0.1)],
+	[Vector3(0.09,-0.11,-0.40),Vector3(0.05,0.10,0.42)],[Vector3(0.15,-0.44,-0.26),Vector3(-0.9,0.25,0.1)],[Vector3(0.15,-0.23,-0.32),Vector3(-0.2,0.45,-0.5)]]
 const BORROWED := {
+	0:PISTOL+[Vector3(0,0.012,-0.235)],
+	4:PISTOL+[Vector3(0,0.019,-0.35)],
+	5:[[Vector3(0.205,-0.235,-0.43),Vector3(0.03,0.075,0.0)],[Vector3(0.115,-0.185,-0.40),Vector3(0.012,0.028,0.0)],[Vector3(0.17,-0.27,-0.36),Vector3(-0.10,0.62,0.22)],
+		[Vector3(0.17,-0.22,-0.40),Vector3(0.05,0.12,0.36)],[Vector3(0.24,-0.62,-0.30),Vector3(-0.8,0.25,0.1)],[Vector3(0.20,-0.34,-0.36),Vector3(-0.3,0.4,-0.4)],Vector3(0,0.03,-0.735)],
 	2:[[Vector3(0.122,-0.098,-0.47),Vector3(0.045,0.085,0.0)],[Vector3(0.0,-0.088,-0.41),Vector3(0.10,0.0,0.0)],[Vector3(0.11,-0.15,-0.42),Vector3(0.62,0.35,0.1)],
 		[Vector3(0.10,-0.10,-0.46),Vector3(0.06,0.12,0.42)],[Vector3(0.15,-0.42,-0.26),Vector3(-0.9,0.25,0.1)],[Vector3(0.15,-0.22,-0.32),Vector3(-0.2,0.45,-0.5)],Vector3(0,0,-0.295)],
 	3:[[Vector3(0.185,-0.175,-0.43),Vector3(0.155,0.165,-0.22)],[Vector3(0.185,-0.175,-0.43),Vector3(0.155,0.165,-0.22)],[Vector3(0.18,-0.21,-0.36),Vector3(0.95,0.30,-0.1)],
@@ -44,7 +51,9 @@ var gun := Node3D.new()
 var loans := {} # The borrowed weapons with the hands that hold them.
 var helper: Node3D # Left hand at the Balestrina,
 var fore: Node3D # and its arm.
-var shown := 0
+var shown := 1
+var digits := {} # Counters of the other own weapons,
+var cells := [] # and the four charges of the pulse.
 var support := Node3D.new()
 var clip := Node3D.new()
 var bolt: MeshInstance3D
@@ -146,7 +155,7 @@ func build():
 	const EDGE := "93a6ba"
 	const GLOVE := "343f50"
 	const PLATE := "6d8098"
-	# Receiver, cover, vented handguard and a fat suppressor.
+	# Receiver, cover, vented handguard, barrel and muzzle brake.
 	part(gun,Vector3(0,0.006,0.0),Vector3(0.044,0.056,0.18),BODY)
 	part(gun,Vector3(0,0.037,-0.04),Vector3(0.034,0.012,0.25),DARK)
 	part(gun,Vector3(0,-0.027,0.005),Vector3(0.036,0.014,0.13),DARK)
@@ -156,9 +165,11 @@ func build():
 		for z in [-0.125,-0.165,-0.205,-0.245]:
 			part(gun,Vector3(0.0203*k,0.015,z),Vector3(0.002,0.012,0.026),EDGE)
 		part(gun,Vector3(0.0222*k,-0.008,0.012),Vector3(0.002,0.004,0.13),EDGE)
-	tube(gun,Vector3(0,0.008,-0.34),0.0165,0.17,DARK)
-	for z in [-0.268,-0.418]:
-		tube(gun,Vector3(0,0.008,z),0.0185,0.014,EDGE)
+	tube(gun,Vector3(0,0.008,-0.315),0.0088,0.12,EDGE)
+	tube(gun,Vector3(0,0.008,-0.268),0.0185,0.014,EDGE)
+	part(gun,Vector3(0,0.008,-0.395),Vector3(0.030,0.030,0.062),DARK)
+	for z in [-0.380,-0.402]:
+		part(gun,Vector3(0,0.008,z),Vector3(0.0315,0.012,0.011),"0a0e14")
 	# Grip and trigger guard.
 	part(gun,Vector3(0,-0.07,0.06),Vector3(0.03,0.1,0.04),DARK,0,-0.3)
 	part(gun,Vector3(0,-0.055,0.012),Vector3(0.01,0.004,0.055),EDGE)
@@ -213,11 +224,65 @@ func build():
 	halo = place(flare,Vector3(0,0,-0.03),QuadMesh.new(),shine())
 	halo.mesh.size = Vector2(0.34,0.34)
 	flare.scale = Vector3.ONE*0.0001
+	arm()
 	hide()
+
+# The other weapons that somebody can bring along, painted like the furniture.
+func arm():
+	const GLOVE := "343f50"
+	const PLATE := "6d8098"
+	const DARK := "28323f"
+	var paint := ShaderMaterial.new()
+	paint.shader = RELIC
+	paint.set_shader_parameter("pictures",load("res://model/pictures.svg"))
+	paint.set_shader_parameter("field",FIELD)
+	for kind in [0,4,5]:
+		var node := Node3D.new()
+		loans[kind] = node
+		add_child(node)
+		place(node,Vector3.ZERO,Furniture.fetch(LOANS[kind]),paint)
+		node.hide()
+		var low := 0.0 if kind<5 else -0.03
+		# Right hand on the grip, with the fingers around it.
+		part(node,Vector3(0.007,-0.066+low,0.071),Vector3(0.042,0.076,0.044),GLOVE,0,-0.3)
+		for i in 3:
+			part(node,Vector3(-0.0205,-0.052+low-0.02*i,0.043+0.006*i),Vector3(0.012,0.0165,0.05),GLOVE,0,-0.3)
+		part(node,Vector3(-0.0215,-0.028+low,0.052),Vector3(0.012,0.015,0.055),PLATE,0,-0.1)
+		limb(node,Vector3(0.012,-0.032+low,0.05),Vector3(0.012,-0.026+low,-0.008),0.0135,GLOVE)
+		sleeves.append(limb(node,Vector3(0.012,-0.1+low,0.115),Vector3(0.17,-0.29,0.46),0.074,DARK))
+		limb(node,Vector3(0.006,-0.09+low,0.088),Vector3(0.04,-0.134+low,0.176),0.062,GLOVE)
+		limb(node,Vector3(0.033,-0.126+low,0.16),Vector3(0.041,-0.135+low,0.18),0.08,PLATE)
+		if kind<5:
+			# The left one closes around the right one.
+			part(node,Vector3(-0.030,-0.072,0.052),Vector3(0.022,0.074,0.060),GLOVE,0,-0.3)
+			for i in 3:
+				part(node,Vector3(-0.006,-0.056-0.02*i,0.018+0.006*i),Vector3(0.052,0.0165,0.013),GLOVE,0,-0.3)
+			part(node,Vector3(-0.033,-0.030,0.034),Vector3(0.012,0.013,0.058),PLATE,0,0.1)
+			limb(node,Vector3(-0.034,-0.092,0.078),Vector3(-0.076,-0.134,0.166),0.058,GLOVE)
+			limb(node,Vector3(-0.070,-0.128,0.152),Vector3(-0.080,-0.138,0.172),0.076,PLATE)
+			sleeves.append(limb(node,Vector3(-0.076,-0.134,0.164),Vector3(-0.25,-0.30,0.46),0.070,DARK))
+		else:
+			# Or around the grip below the barrel.
+			part(node,Vector3(-0.004,-0.088,-0.300),Vector3(0.054,0.078,0.040),GLOVE)
+			for i in 3:
+				part(node,Vector3(0.0225,-0.066-0.021*i,-0.318),Vector3(0.012,0.0175,0.046),GLOVE)
+			part(node,Vector3(-0.0265,-0.050,-0.312),Vector3(0.012,0.014,0.056),PLATE)
+			limb(node,Vector3(-0.012,-0.108,-0.288),Vector3(-0.075,-0.158,-0.205),0.060,GLOVE)
+			limb(node,Vector3(-0.066,-0.150,-0.216),Vector3(-0.080,-0.162,-0.196),0.078,PLATE)
+			sleeves.append(limb(node,Vector3(-0.074,-0.157,-0.206),Vector3(-0.36,-0.36,0.16),0.074,DARK))
+		var text := TextMesh.new()
+		text.pixel_size = 0.0009 if kind<5 else 0.0016
+		text.font_size = 20
+		text.depth = 0.0004
+		text.material = surface({0:"9ffaf2",4:"d9c4ff",5:"ffd0a0"}[kind],1.7)
+		digits[kind] = text
+		place(node,{0:Vector3(0,0.012,0.0725),4:Vector3(0,0.0225,0.0815),5:Vector3(0,0.045,0.2115)}[kind],text,null).layers = LAYER
+	for i in 4:
+		cells.append(part(loans[0],Vector3(-0.0246,-0.0115,-0.075+0.036*i),Vector3(0.0014,0.0065,0.028),PULSE,2.6))
 
 # All weapons side by side, so far behind the camera.
 func rack(far: float):
-	if loans.is_empty():
+	if not loans.has(2):
 		lend()
 	gun.position = Vector3(0,0,far)
 	for kind in loans:
@@ -235,10 +300,10 @@ func lend():
 	paint.shader = RELIC
 	paint.set_shader_parameter("pictures",load("res://model/vinsalt.webp"))
 	paint.set_shader_parameter("field",FIELD)
-	for kind in BORROWED:
+	for kind in [2,3]:
 		loans[kind] = Node3D.new()
 		add_child(loans[kind])
-		place(loans[kind],Vector3.ZERO,Furniture.fetch("n_balestrina" if kind==2 else "n_rapier"),paint)
+		place(loans[kind],Vector3.ZERO,Furniture.fetch(LOANS[kind]),paint)
 		loans[kind].hide()
 	# Right hand around the bend of the grip, one finger at the trigger.
 	var bow: Node3D = loans[2]
@@ -310,12 +375,15 @@ func tint(hex: String):
 	for strip in strips:
 		strip.material_override = surface(hex,2.4)
 
-func fire(live: bool):
-	flare_time = 0.036
+func fire(kind: int):
+	flare_time = 0.036 if kind<5 else 0.06
+	if flare.get_parent()!=held():
+		flare.reparent(held(),false)
+	flare.position = BORROWED[shown][6] if shown!=1 else MUZZLE
 	flare.rotation.z = randf()*TAU
-	flare.scale = Vector3.ONE*randf_range(0.8,1.25)*(1.0 if live else 0.6)
-	halo.material_override.albedo_color = Color("ffb867" if live else "5ff2e4")
-	speed += Vector3(1.9,randf_range(-1.6,1.6),1.55) if live else Vector3(2.6,0.4,1.7)
+	flare.scale = Vector3.ONE*randf_range(0.8,1.25)*[0.6,1.0,0.0001,0.0001,0.16,2.3][kind]
+	halo.material_override.albedo_color = Color("5ff2e4" if kind==0 else "ffb867")
+	speed += [Vector3(2.6,0.4,1.7),Vector3(1.9,randf_range(-1.6,1.6),1.55),Vector3(2.6,0.4,1.7),Vector3.ZERO,Vector3(3.0,randf_range(-0.8,0.8),1.7),Vector3(5.2,randf_range(-2.0,2.0),5.4)][kind]
 
 # Where a point of the weapon appears in the world. The own field of view
 # shifts it on the screen, and tracers have to start at the visible muzzle.
@@ -325,10 +393,10 @@ func appear(cam: Camera3D,local: Vector3) -> Vector3:
 	return cam.global_transform*Vector3(p.x*ratio,p.y*ratio,p.z)
 
 func muzzle(cam: Camera3D) -> Vector3:
-	return appear(cam,BORROWED[shown][6] if shown>0 else MUZZLE)
+	return appear(cam,BORROWED[shown][6] if shown!=1 else MUZZLE)
 
 func held() -> Node3D:
-	return loans[shown] if shown>0 else gun
+	return loans[shown] if shown!=1 else gun
 
 func port(cam: Camera3D) -> Vector3:
 	return appear(cam,PORT)
@@ -344,11 +412,16 @@ func update(game,w,dt: float):
 		return
 	var r: Dictionary = game.runners[game.multiplayer.get_unique_id()]
 	var view = game.view
-	if w.tool!=shown:
-		change(w.tool)
-	tint(LIVE if w.live else PULSE)
-	counter.text = "%02d"%(w.rounds if w.live else floori(w.cells))
-	var share: float = float(w.rounds)/Balance.gun_rounds if w.live else w.cells/Balance.pulse_cells
+	if w.kind()!=shown:
+		change(w.kind())
+	tint(LIVE)
+	if shown==1:
+		counter.text = "%02d"%w.rounds
+	elif digits.has(shown):
+		digits[shown].text = str(w.left())
+	for i in cells.size():
+		cells[i].visible = w.cells>=i+1
+	var share: float = float(w.rounds)/Balance.gun_rounds
 	gauge.scale.z = maxf(0.01,share)
 	gauge.position.z = 0.075*(1-share)
 	dress(game)
@@ -377,7 +450,7 @@ func update(game,w,dt: float):
 	breath += dt
 	var steady: float = 1-0.85*w.focus
 	var sights := smoothstep(0,1,w.focus)
-	var all: Array = BORROWED[shown] if shown>0 else [HIP,SIGHT,RUN,SLIDE,AWAY,VAULT]
+	var all: Array = BORROWED[shown] if shown!=1 else [HIP,SIGHT,RUN,SLIDE,AWAY,VAULT]
 	var pose := blend(all[0],all[3],smoothstep(0,1,slide)*(1-sights))
 	pose = blend(pose,all[2],smoothstep(0,1,run)*(1-sights))
 	pose = blend(pose,all[1],sights)
@@ -385,7 +458,8 @@ func update(game,w,dt: float):
 	hold(w,dt)
 	if w.reload>0:
 		var u: float = 1-w.reload/w.span
-		pose = blend(pose,RELOAD,smoothstep(0,0.14,u)*(1-smoothstep(0.84,1,u)))
+		var there := smoothstep(0,0.14,u)*(1-smoothstep(0.84,1,u))
+		pose = blend(pose,RELOAD if shown==1 else [all[0][0]+Vector3(-0.05,0.02,0.06),Vector3(0.42,0.25,-0.75)],there)
 	if shown==2:
 		pose = pump(pose,w)
 	elif shown==3:
@@ -410,10 +484,10 @@ func update(game,w,dt: float):
 
 # Another weapon in the hands.
 func change(what: int):
-	if what>0 and loans.is_empty():
+	if what in [2,3] and not loans.has(what):
 		lend()
 	shown = what
-	gun.visible = shown==0
+	gun.visible = shown==1
 	for kind in loans:
 		loans[kind].visible = kind==shown
 

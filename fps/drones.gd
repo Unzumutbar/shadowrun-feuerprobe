@@ -22,7 +22,9 @@ const AHEAD := 2.1 # So far it looks out for the frame of a door.
 const BEHIND := 0.9
 const REST := [Vector3.ZERO,Vector3(0.22,0,0),Vector3(-0.22,0,0),Vector3(0,0,0.22),Vector3(0,0,-0.22)]
 const FLOOR := [0.14*Size.K,0.28*Size.K,0.12*Size.K,0.0,0.0] # Middle of a drone that lies on the ground.
-const STAFF := 900 # From this number on they carry drinks.
+const DUTY := 800 # From this number on they fly rounds on 110, see duty.gd,
+const STAFF := 900 # and from this one on they carry drinks.
+const ROLLER := 950 # The robot that reads passes on P2, see roller.gd.
 const REBOOT := 4.0
 const BOOT := 1.8
 const RISE := 2.5 # The last seconds, in which the next drone comes up.
@@ -69,7 +71,7 @@ func _init(m):
 		bay(i)
 
 static func fresh(kind: int,at: Vector3,yaw: float) -> Dictionary:
-	return {kind=kind,at=at,yaw=yaw,hull=Balance.drone_hull[kind],boot=0.0,stun=0.0,worn=0,mend=0.0,found=0.0,off=0.0,blind=0.0,rest=0.0,pilot=0,out=false,target=0,aim=0.0,slot=-1}
+	return {kind=kind,at=at,yaw=yaw,hull=Balance.drone_hull[kind],boot=0.0,stun=0.0,worn=0,mend=0.0,found=0.0,off=0.0,blind=0.0,rest=0.0,pilot=0,out=false,target=0,aim=0.0,slot=-1,busy=false}
 
 # ---- Docks
 
@@ -115,7 +117,7 @@ static func awake(d: Dictionary) -> bool:
 
 # All that have left a dock to look for the crew.
 static func hunters(w: Dictionary) -> Array:
-	return w.drones.keys().filter(func(id): return id>0 and id<STAFF)
+	return w.drones.keys().filter(func(id): return id>0 and id<DUTY)
 
 static func mood(d: Dictionary) -> String:
 	if down(d):
@@ -129,7 +131,7 @@ static func mood(d: Dictionary) -> String:
 	return "hunt" if d.target!=0 else "calm"
 
 static func title(id: int,d: Dictionary) -> String:
-	return NAMES[d.kind] if id!=0 else "Wächter 110"
+	return "Rollbot" if id==ROLLER else (NAMES[d.kind] if id!=0 else "Wächter 110")
 
 # The one in the corridor on 110 only counts while it is at its post.
 func posted(m) -> bool:
@@ -183,7 +185,7 @@ func step(m,dt: float):
 func alive(w: Dictionary) -> Array:
 	var count := [0,0,0]
 	for id in w.drones:
-		if id!=0 and id<STAFF and not w.drones[id].out:
+		if id!=0 and id<DUTY and not w.drones[id].out:
 			count[mini(w.drones[id].kind,2)] += 1
 	return count
 
@@ -286,7 +288,7 @@ func remember(m,id: int,d: Dictionary) -> Dictionary:
 
 func run(m,id: int,d: Dictionary,dt: float):
 	m.Combat.mend(d,dt)
-	if id==0 and d.at==m.venue.bot and awake(d):
+	if id==0 and d.at==m.venue.bot and awake(d) and not m.Deals.searching(m.state):
 		watch(m,d,dt)
 		return
 	for key in ["blind","off"]:
@@ -323,11 +325,16 @@ func run(m,id: int,d: Dictionary,dt: float):
 	if d.kind==STEWARD:
 		m.staff.fly(m,id,d,mem,dt)
 		return
+	if id==ROLLER:
+		m.roller.drive(m,d,mem,dt)
+		return
 	if (m.game.frame+id)%3==0:
 		look(m,d,mem)
 	if d.target!=0:
 		strike(m,id,d,mem,dt)
 	travel(m,id,d,mem,dt)
+	# While it looks into something nobody but Kessel gets through to it.
+	d.busy = m.state.rounds and id!=0 and mem.rush and not mem.plan.is_empty()
 
 # At its post on 110 it only turns to whoever it notices. What it does to them
 # is settled in run.gd. Visitors come from the lift in the east.
@@ -370,6 +377,10 @@ func suspicious(m,id: int) -> bool:
 	var p: Dictionary = w.people[id]
 	if not m.rescue.targetable(p) or (p.transponder and p.hostile<=0) or m.response.covered(w,id):
 		return false
+	if w.rounds and not w.alarm:
+		# The clothes count for a drone as much as for a guard, manners do not.
+		var case: Array = m.patrol.trouble(m,id)
+		return case[0]==m.Zones.BANNED or case[1] in ["Bereich","Koffer","Ducken"]
 	if w.alarm or w.carrier==id or p.hostile>0:
 		return true
 	var r: Dictionary = m.game.runners[id]
@@ -644,7 +655,7 @@ func travel(m,id: int,d: Dictionary,mem: Dictionary,dt: float):
 			go(m,id,d,mem,m.game.runners[d.target].body.position,Balance.drone_pace[d.kind],dt,d.kind<WALKER or gap<ARM)
 		hang(m,d,mem,dt)
 		return
-	if id==0:
+	if id==0 and not m.Deals.searching(m.state):
 		# Back to its post after somebody has flown it away.
 		if Motion.flat(d.at-m.venue.bot).length()<0.3:
 			mem.trip = {}
@@ -692,7 +703,8 @@ func agenda(m,id: int,d: Dictionary,mem: Dictionary,dt: float):
 	var clue: Dictionary = w.clue
 	hear(m,d,mem,dt)
 	mem.news = maxf(0,mem.news-dt)
-	var local: bool = d.kind!=CRAWLER or Paths.area(clue.at)==Paths.GARAGE
+	var bound: bool = id>=DUTY or id==0
+	var local: bool = Paths.storey(clue.at)==-4 if bound else (d.kind!=CRAWLER or Paths.area(clue.at)==Paths.GARAGE)
 	if local and mem.news<=0 and clue.age<60 and (clue.count!=mem.count or clue.at.distance_to(mem.stamp)>2.5):
 		mem.count = clue.count
 		mem.stamp = clue.at
@@ -706,13 +718,15 @@ func agenda(m,id: int,d: Dictionary,mem: Dictionary,dt: float):
 		mem.plan = [m.paths.snap(clue.at+Vector3(cos(id*2.4),0,sin(id*2.4))*1.2)]
 	if d.kind==SCOUT:
 		for key in w.unlit:
+			if bound and m.lights.rooms.has(key) and m.lights.rooms[key].y!=-4:
+				continue
 			if not mem.known.has(key) and m.lights.rooms.has(key):
 				mem.known[key] = true
 				mem.plan.append(heart(m,key))
 		for key in mem.known.keys():
 			if not w.unlit.has(key):
 				mem.known.erase(key)
-		if w.alert<4:
+		if w.alert<4 and not bound:
 			mem.duty -= dt
 			if mem.duty<=0 and not mem.home:
 				mem.home = true
@@ -721,9 +735,11 @@ func agenda(m,id: int,d: Dictionary,mem: Dictionary,dt: float):
 	if mem.home:
 		dock(m,id,d,mem,dt)
 	elif mem.plan.is_empty():
-		mem.plan = [beat(m,d,mem)]
+		mem.plan = [m.duty.beat(m,id,mem) if bound else beat(m,d,mem)]
 		mem.wait = 2.0
-		mem.rush = false
+		# Some nights they look into every corner from the beginning.
+		mem.rush = bound and m.Deals.searching(w)
+		mem.wide = mem.rush
 
 # Back on the pad it waits for the next incident like all the others.
 func dock(m,id: int,d: Dictionary,mem: Dictionary,dt: float):
@@ -852,6 +868,8 @@ func jolt(m,by: int,id: int,share: float):
 	if d.pilot!=0:
 		release(m,d)
 	m.notice(by,m.Combat.daze(title(id,d),d,Balance.pulse_drone))
+	if m.state.rounds and not m.state.alarm:
+		m.patrol.incident(m,d.at)
 
 # It turns towards whoever has hit it.
 func alert_to(m,id: int,by: int):
@@ -937,6 +955,9 @@ func deed(m,by: int):
 		return
 	if d.kind==SCOUT:
 		d.rest = 10.0
+		if m.curator.talks(w) and m.curator.body(w).distance_to(d.at)<9 and m.seen_between(d.at,m.gala.venn_at(w)):
+			m.curator.trick(m,by,"report",Balance.venn_report)
+			return
 		m.tip(d.at-Vector3.UP*1.5)
 		m.notice(by,"Falschmeldung gesendet. Die Sicherheit sucht hier.")
 		return
@@ -947,14 +968,20 @@ func deed(m,by: int):
 	d.rest = 2.4
 	var beam: Vector3 = m.Combat.direction(m.game.runners[by].aim)
 	var eye: Vector3 = d.at if d.kind==GUARDIAN else d.at+Size.UP*0.8
-	var hit: Dictionary = m.combat.trace(m,eye,beam,false,false,w.people[by].drone)
+	var hit: Dictionary = m.combat.trace(m,eye,beam,m.Combat.PULSE,false,w.people[by].drone)
 	if hit.distance>(Balance.deck_shot if d.kind==GUARDIAN else 2.4*Size.K):
 		hit.kind = ""
 	if hit.kind=="guard" and m.response.member(w,hit.index).stun<=0:
-		m.response.strike(m,by,hit.index,false)
+		m.response.sleep(m,by,hit.index,Balance.drone_sleep,"betäubt")
 	elif hit.kind=="drone":
 		jolt(m,by,hit.index,armour(w,hit.index,eye,hit.point)[0])
 	m.game.report_bolt(w.people[by].drone,hit.point if d.kind==GUARDIAN else eye+beam)
+
+# "Everything is all right here." Whoever listens believes a drone.
+func soothe(m,by: int):
+	var w: Dictionary = m.state
+	if not m.patrol.pardon(m,by,"Funk · „Alles in Ordnung“"):
+		m.notice(by,"Es liegt keine frische Meldung vor.")
 
 # ---- Display
 
@@ -1093,7 +1120,7 @@ func hud(m,ui,id: int):
 	var nearest := 16.0
 	for key in w.drones:
 		var d: Dictionary = w.drones[key]
-		if key>=STAFF or d.out or d.boot<1 or d.pilot==id or (key==0 and d.at==m.venue.bot and awake(d)):
+		if (key>=STAFF and key!=ROLLER) or d.out or d.boot<1 or d.pilot==id or (key==0 and d.at==m.venue.bot and awake(d)):
 			continue
 		var gap: float = d.at.distance_to(pos)
 		if gap<nearest:

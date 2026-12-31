@@ -46,6 +46,11 @@ func bodies(m) -> Array:
 				list.append(["Sicherheitskraft",guard,guard.at+Size.UP*0.35])
 	if (w.kade.stun>0 and not w.kade.out) or w.kade.hush:
 		list.append(["Kade",w.kade,w.kade.at+Size.UP*0.6])
+	for guard in w.watch:
+		if (guard.stun>0 and not guard.out) or guard.hush:
+			list.append(["Wache",guard,guard.at+Size.UP*0.35])
+	if w.venn.stun>0 and not w.venn.out:
+		list.append(["Dr. Venn",w.venn,w.venn.at+Size.UP*0.35])
 	for id in w.drones:
 		var d: Dictionary = w.drones[id]
 		if id<Drones.STAFF and d.stun>0 and not d.out:
@@ -68,11 +73,11 @@ func eyes(m) -> Array:
 		list.append(w.kade.at+m.kade.HEAD)
 	if w.talk<=0:
 		list.append(m.watchman.eyes(w))
-	return list
+	return list+m.patrol.eyes(w)
 
 func noticed(m,body: Array) -> bool:
 	var list := eyes(m)
-	if body[1].get("hush",false):
+	if body[1].get("hush",false) or body[1]==m.state.venn:
 		list.append_array(guests(m))
 	return list.any(func(eye): return eye.distance_to(body[2])<Balance.find_range and m.seen_between(eye,body[2]))
 
@@ -89,7 +94,12 @@ func report(m,body: Array):
 	var line: String = body[0]+(" schwer verletzt gefunden" if hurt else " betäubt gefunden")
 	if hurt:
 		body[1].hush = false
-	if not w.alarm:
+	if w.rounds and not hurt and not w.alarm:
+		# Somebody helps him up, and everybody is a little more careful.
+		body[1].stun = minf(body[1].stun,2.0)
+		m.escalate(1,body[2])
+		line += " · +1 Alert"
+	elif not w.alarm:
 		m.escalate(maxi(2 if hurt else 1,4-w.alert),body[2])
 		line += " · Alarm"
 	elif hurt:
@@ -110,4 +120,4 @@ func report(m,body: Array):
 func hud(m,ui):
 	var w: Dictionary = m.state
 	if w.find>0 and not w.done:
-		ui.fact("Verletzter wird entdeckt" if w.kade.hush or w.team.crew.any(func(guard): return guard.hush) else "Betäubter wird entdeckt",ui.DANGER,(1-w.find)*Balance.find_time)
+		ui.fact("Verletzter wird entdeckt" if w.kade.hush or (w.team.crew+w.watch).any(func(guard): return guard.hush) else "Betäubter wird entdeckt",ui.DANGER,(1-w.find)*Balance.find_time)

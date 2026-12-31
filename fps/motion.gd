@@ -40,8 +40,11 @@ const RUN := {crunch=false,low=false,shift=false,ads=false,hot=false,armed=false
 	held=false,press=0,edge=0,up=false,high=0.0,drop=0.0,over=[],thud=0,hard=false,tired=0,
 	# Speed of somebody who was hit and falls, see rescue.gd.
 	sink=Vector3.ZERO,
-	# For everybody who is watching.
-	air=false,vault=false}
+	# For everybody who is watching, and for nobody who listens, see talents.gd.
+	air=false,vault=false,hush=false,
+	# Below the ceiling, for so many ticks, and how long the host has been
+	# seeing something else, see ceiling.gd.
+	cling=false,clung=0,differs=0}
 const KEYS := ["low","shift","ads","hot","armed","live","load","hop"]
 
 static func setup(body: CharacterBody3D):
@@ -83,7 +86,7 @@ static func listen(r: Dictionary):
 
 # Carried, fallen or placed somewhere else. Nothing is left of a jump.
 static func rest(r: Dictionary):
-	r.merge({press=0,edge=0,up=false,high=0.0,drop=0.0,over=[],tired=0,air=false,vault=false},true)
+	r.merge({press=0,edge=0,up=false,high=0.0,drop=0.0,over=[],tired=0,air=false,vault=false,cling=false,clung=0},true)
 	r.held = r.hop
 
 # A head is no floor. Which way does somebody slide off who came down on one?
@@ -164,6 +167,8 @@ static func fast(r: Dictionary) -> bool:
 # How far away a footstep gives a runner away, relative to walking.
 static func noise(r: Dictionary) -> float:
 	var pace := flat(r.body.velocity).length()
+	if r.get("hush",false):
+		return 0.0
 	if r.thud>0:
 		return CRASH if r.hard else (1.9 if r.crunch else 1.45)
 	if r.air or r.vault:

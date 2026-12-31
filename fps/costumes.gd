@@ -160,7 +160,7 @@ func step(m,dt: float):
 		for group in m.gala.GROUPS.size():
 			if m.gala.GROUPS[group].distance_to(pos)<HEARD and not w.gala.watch.has(group) and not m.gala.away(w,group):
 				quiet[id] = PAUSE
-				w.gala.watch[group] = [w.gala.clock,pos+Size.UP*1.4,false]
+				w.gala.watch[group] = [w.gala.clock,pos+Size.UP*1.4,false,m.gala.GLANCE]
 				m.notice(id,"Ein Gast · "+PRAISE[suit])
 				w.people[id].ttl = 4.5
 				break

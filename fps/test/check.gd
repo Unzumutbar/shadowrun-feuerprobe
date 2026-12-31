@@ -29,6 +29,12 @@ func wait_for(check: Callable, timeout := 6.0) -> bool:
 		await physics_frame
 	return true
 
+# A shot goes where the last drawn picture shows the crosshair. On a busy PC that
+# picture may be several ticks old.
+func drawn(look: Vector2) -> bool:
+	var camera: Vector3 = game.cam.rotation
+	return absf(angle_difference(camera.y,look.x))<0.02 and absf(camera.x-look.y)<0.02
+
 # More ticks per second for long ways. Every tick still simulates 1/60 s.
 func hasten(pace: int):
 	Engine.physics_ticks_per_second = 60*pace
@@ -195,17 +201,38 @@ func solo():
 	game.start("drop")
 	await sky_entry()
 
+# From 500 metres nobody lands on the mark without steering, so this one leans
+# into the wind like a player. True if the parachute opened on the way.
+func steer_down(limit := 4500,aside := 0.0) -> bool:
+	var jump = game.mission.jump
+	var opened := false
+	for tick in limit:
+		if not game.runners.has(own) or not game.mission.state.people.has(own):
+			break
+		var phase: String = game.mission.state.people[own].phase
+		if phase not in ["ready","free","glide"] and tick>40:
+			break
+		var r = game.runners[own]
+		var free: bool = phase!="glide"
+		opened = opened or not free
+		var goal: Vector3 = jump.roof.target+Vector3(aside,0,0)-r.body.position
+		var ahead := Vector2(goal.x,goal.z)/maxf(3.0,(r.body.position.y-8)/(36.0 if free else 4.5))
+		var base := Vector2(jump.wind.x,jump.wind.y)+Vector2(0,-5.0 if free else -2.5)
+		r.axis = ((ahead-base)/6).limit_length(1)
+		r.aim = Vector2(0,-1)
+		game.look = r.aim
+		await physics_frame
+	if game.runners.has(own):
+		game.runners[own].axis = Vector2.ZERO
+	return opened
+
 func rappel_to_gallery():
 	var m = game.mission
 	var r = game.runners[1]
 	var p = m.state.people[1]
 	verify(p.phase=="ready" and r.body.position.y>99,"aircraft start")
 	game.send_action("jump")
-	var auto_open := false
-	for tick in 750:
-		await physics_frame
-		if p.phase=="glide":
-			auto_open = true
+	var auto_open: bool = await steer_down()
 	verify(auto_open and p.phase=="" and absf(r.body.position.y-8)<0.02,"automatic deployment and landing")
 	print("Landing ",p.landing," at ",r.body.position)
 	await route([[31.5,-8.5],[32.25,-10.65]])
@@ -223,7 +250,10 @@ func rappel_to_gallery():
 		previous = game.cam.position.y
 	verify(smooth and r.body.position.y<0.01 and p.phase=="","continuous descent through glass roof")
 	await route([[31.55,-11.6],[31.55,-6.45]])
+	# In the clothes of a runner it would cost a point.
+	p.merge({outfit=3,invite=true},true)
 	choose("venn",Vector2(PI,0),"bluff")
+	p.merge({outfit=0,invite=false},true)
 	verify(m.state.iris,"gallery and Venn reachable after rappel")
 
 func sky_entry():
@@ -240,8 +270,10 @@ func sky_entry():
 		await physics_frame
 	verify(p.phase=="glide" and r.body.position.x>31 and r.body.position.y>77,"early deployment, steering and braking")
 	r.shift = false
-	for tick in 1150:
+	for tick in 9000:
 		await physics_frame
+		if p.phase=="edge":
+			break
 	verify(p.phase=="edge","missed approach caught")
 	r.axis = Vector2.ZERO
 	game.send_action("recover")
@@ -269,6 +301,9 @@ func roof_team(is_host: bool):
 		await create_timer(1.1).timeout
 		var other = game.runners.keys().filter(func(k): return k!=1)[0]
 		verify(m.state.people[other].phase=="ready" and m.state.people[1].phase=="free","independent launch times")
+	own = id
+	# Nobody lands on somebody else.
+	await steer_down(4500,-1.3 if is_host else 1.3)
 	var landed := await wait_for(func(): return game.runners.size()==2 and game.runners.keys().all(func(k): return m.state.people.has(k) and m.state.people[k].phase=="" and absf(game.runners[k].body.position.y-8)<0.03),16)
 	verify(landed,"both runners landed")
 	if not landed:
@@ -452,14 +487,19 @@ func defend():
 	var carrying: bool = w.carrier==1
 	var near := func() -> Array:
 		var eye: Vector3 = r.body.position+Vector3.UP*game.EYE
-		return m.response.hunters(w).map(func(i): return m.response.position(w,i)+Size.UP*1.4).filter(func(chest): return eye.distance_to(chest)<Balance.pulse_range and m.visible_between(eye,chest))
-	# From farther away only running helps.
+		var list := []
+		for i in m.response.hunters(w):
+			var chest: Vector3 = m.response.position(w,i)+Size.UP*1.4
+			if eye.distance_to(chest)<Balance.pulse_range and m.visible_between(eye,chest) and m.combat.trace(m,eye,eye.direction_to(chest),m.combat.PULSE).kind=="guard":
+				list.append(chest)
+		return list
+	# From farther away, or through a pane, only running helps.
 	if near.call().is_empty() or w.people[1].cells<1:
 		return
 	r.axis = Vector2.ZERO
 	choose("drop_case",r.aim)
-	for tick in 240:
-		if w.team.target!=1 and w.kade.target!=1:
+	for tick in 90:
+		if w.team.target!=1 and w.kade.target!=1 or (w.team.crew+[w.kade]).any(func(g): return g.jam>2):
 			break
 		for chest in near.call():
 			if w.people[1].cells>=1:
@@ -467,7 +507,7 @@ func defend():
 				choose("pulse",Vector2(atan2(-delta.x,-delta.z),asin(delta.normalized().y)))
 		await physics_frame
 	# The second guard may still be behind a corner. walk_to() calls again.
-	verify(w.people[1].down==0 and (w.team.crew+[w.kade]).any(func(g): return g.stun>0),"runner stuns whoever hunts him in time")
+	verify(w.people[1].down==0 and (w.team.crew+[w.kade]).any(func(g): return g.jam>0),"runner jams the weapon of whoever hunts him in time")
 	if carrying:
 		choose("case",Vector2(r.aim.x,-1.4))
 		verify(w.carrier==1,"case recovered after the encounter")
@@ -848,6 +888,7 @@ func lobby_checks():
 	r.body.position = Vector3(34.15,y,12)
 	await ride("vip",1)
 	await walk_to(-4.5,23.63)
+	p.invite = true
 	await ride("glass",1,["ride","bluff"])
 	verify(not w.refused and w.alert==0 and p.vehicle=="","invitation accepted in EG")
 	await ride("glass",0)
@@ -967,7 +1008,7 @@ func cargo_checks():
 	r.body.position = Vector3(-2.2,y,-9.75)
 	await physics_frame
 	await enter_lift("freight")
-	await refused("freight",presses("freight",0,2),"Lieferfreigabe","no freight without clearance")
+	await refused("freight",presses("freight",0,2),"Lieferschein","no freight without clearance")
 	m.state.registered = true
 	await refused("freight",presses("freight",0,2),"Servierwagen","no freight before the scan")
 	m.state.registered = false
@@ -992,7 +1033,7 @@ func service_checks():
 	verify(m.state.special_stop,"enable 110 from garage control room")
 	await route([[20,-4],[-2.2,-4],[-2.2,-9.75]])
 	await enter_lift("freight")
-	await refused("freight",presses("freight",0,1),"Lieferfreigabe","GLT preserves cargo check")
+	await refused("freight",presses("freight",0,1),"Lieferschein","GLT preserves cargo check")
 	await leave_lift("freight")
 	m.state.registered = true
 	m.state.delivered = true
@@ -1015,10 +1056,10 @@ func service_checks():
 	await take_stairs(8)
 	verify(m.state.alert==3,"roof alarm contact")
 	m.state.roof_open = false
-	m.state.people[1].badge = true
+	m.state.passes[m.Locks.TECH].by = 1
 	await take_stairs(4)
 	await take_stairs(8)
-	verify(m.state.alert==3 and not m.state.roof_open,"staff badge accepted on roof")
+	verify(m.state.alert==3 and not m.state.roof_open,"security card accepted on roof")
 	m.escalate(6)
 	m.state.blackout = 90.0
 	for level in [4,0,-4,-480]:
@@ -1265,6 +1306,9 @@ func private_checks():
 	await route([[27.5,10.36],[27.5,10.71]])
 	await walk_spiral(true)
 	verify(absf(me.body.position.y-4)<0.04 and not m.state.suite_open,"private stairs bypass suite reader")
+	# This is about doors and lifts. Drones of the lockdown would still be out here
+	# after it, and find each other stunned.
+	m.state.docks_shut = 9999.0
 	m.escalate(6)
 	await walk_spiral(false)
 	verify(absf(me.body.position.y)<0.04,"spiral descent even during lockdown")
@@ -1395,6 +1439,7 @@ func upper_team(is_host: bool):
 		game.runners[1].body.position = m.upper.pad
 		m.state.carrier = 1
 		m.state.iris = true
+		m.state.people[other].merge({outfit=3,invite=true},true)
 		choose("skyexit",Vector2.ZERO,"bluff")
 		verify(not m.state.done,"no unbooked departure")
 		verify(await wait_for(func(): return m.state.booked),"crew booking received from 112")
@@ -1508,12 +1553,12 @@ func facade_team(is_host: bool):
 		await create_timer(2.5).timeout
 		verify(separation.length()>0.7 and (game.runners[peer].body.position-game.runners[1].body.position).distance_to(separation)<0.002,"nobody slides on the way")
 		await sit_out("gondola",2)
-		verify(m.state.alert==1 and not m.state.work_order,"unplanned stop costs alert")
+		verify(m.state.alert==0 and m.state.people.values().all(func(p): return p.order),"with a work order the roof is as good as the airlock")
 		verify(await wait_for(func(): return game.runners[peer].car=="",9),"client walks onto the roof")
 		game.send_action("ride")
 		game.send_action("bluff")
 		await sit_out("gondola",1)
-		verify(m.state.alert==2 and game.runners[peer].body.position.y>7.9,"runner stayed on roof")
+		verify(m.state.alert==0 and game.runners[peer].body.position.y>7.9,"runner stayed on roof")
 		m.escalate(6)
 		await create_timer(1.0).timeout
 		verify(m.state.cars.gondola.target==1,"nobody takes an occupied car away")
@@ -1571,7 +1616,11 @@ func facade_entry(guest: bool):
 	var r = game.runners[1]
 	verify(r.body.position.y< -443,"start at street level")
 	var name := "glass" if guest else "gondola"
-	verify(await within(1,func(): return r.car==name),"start inside the cabin")
+	if guest:
+		verify(r.car=="" and absf(r.body.position.x+4.5)<0.1 and absf(r.body.position.z-28.1)<0.1 and absf(game.look.x)<0.01,"start on the carpet of the lobby with the glass lift ahead")
+		verify(await within(2,func(): return m.transit.cabs.glass.gap>=1) and car(name).stop==0,"its doors stand open")
+		await route([[-4.5,20.4],[-4.96,17.9]])
+	verify(await within(1,func(): return r.car==name),"inside the cabin")
 	if guest:
 		choose("ride",r.aim,"divert")
 		verify(m.state.refused and car(name).target==0,"name mismatch is recoverable")
@@ -1588,7 +1637,9 @@ func facade_entry(guest: bool):
 	if guest:
 		await route([[-4.5,10],[10.5,10],[10.5,5.25],[10.5,-0.75]])
 	else:
-		verify(m.state.work_order,"authorized docking at 110")
+		verify(m.state.people[1].order and m.state.airlock_open==false,"authorized docking at 110")
+		m.state.airlock_open = true
+		m.state.passes[m.Locks.TECH].by = 1
 		await route([[30.25,-5.5],[30.25,5.9]])
 		choose("maintenance",Vector2.ZERO,"bluff")
 		verify(m.state.service_open and not m.state.unlocked,"maintenance access preserves vault requirements")
@@ -1631,7 +1682,11 @@ func full_runs(entries := ["quiet","loud","roof"]):
 			else:
 				await walk_to(4.55,-0.75)
 				await route([[31.85,-0.75],[31.85,-3.9]])
+				# She only listens to her guests.
+				var coat: int = m.state.people[1].outfit
+				m.state.people[1].merge({outfit=3,invite=true},true)
 				choose("venn",north,"bluff")
+				m.state.people[1].outfit = coat
 				await walk_to(31.85,-0.75)
 			verify(m.state.iris and not m.state.owner,"Venn before keycard")
 			if entry=="cover":
@@ -1719,6 +1774,7 @@ func full_runs(entries := ["quiet","loud","roof"]):
 		elif entry=="upper":
 			await route([[33.5,5.25],[33.5,-0.75]])
 			await to_lobby()
+			m.state.people[1].merge({outfit=3,invite=true},true)
 			choose("book",Vector2(PI,0),"bluff")
 			verify(m.state.booked and m.state.arrival>0,"Venn booking confirmed")
 			await to_pad()
@@ -1729,4 +1785,4 @@ func full_runs(entries := ["quiet","loud","roof"]):
 			await route([[10.5,5.25],[10.5,10],[-4.5,10],[-4.5,14.4]])
 			await ride("glass",0,["ride","bluff"])
 			verify(me.body.position.y< -443,"glass elevator returns to street")
-		verify(m.state.done and m.state.alarm!=quiet and m.state.pay==(6 if quiet else 3),"full extraction %s, pay %d"%[m.state.verdict,m.state.pay])
+		verify(m.state.done and m.state.alarm!=quiet and m.state.pay==(6 if quiet else 3),"full extraction by the way %s: %s, pay %d, alert %d"%[entry,m.state.verdict,m.state.pay,m.state.alert])

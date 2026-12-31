@@ -26,7 +26,6 @@ const Matter = preload("res://matter.gd")
 const ROOM = preload("res://room.gdshader")
 const TOON = preload("res://toon.gdshader")
 const SOFT = preload("res://soft.gdshader")
-const COSTUME = preload("res://costume.gdshader")
 const CROWD = preload("res://crowd.gdshader")
 # Fixed furnishing is drawn together in stretches of this length.
 const CELL := 12.0
@@ -74,18 +73,22 @@ func ground(hex: String, kind := POLISHED) -> ShaderMaterial:
 func toon(hex: String, metal := false) -> ShaderMaterial:
 	return mix(hex,"metal",1.0 if metal else 0.0,TOON)
 
-# The people from tools/model.cjs, they bring their colours along.
+# The people from tools/model.cjs, they bring their colours along. Their faces
+# are painted, see tools/people/people.py.
 func soft() -> ShaderMaterial:
-	return mix("ffffff","",0.0,SOFT)
+	return pictured("people")
 
 # The same with brocade and embroidery, for the costumes from Vinsalt.
 func woven() -> ShaderMaterial:
-	if not palette.has("woven"):
+	return pictured("clothes")
+
+func pictured(sheet: String) -> ShaderMaterial:
+	if not palette.has(sheet):
 		var m := ShaderMaterial.new()
-		m.shader = COSTUME
-		m.set_shader_parameter("pictures",load("res://model/clothes.webp"))
-		enlist("woven",m)
-	return palette.woven
+		m.shader = SOFT
+		m.set_shader_parameter("pictures",load("res://model/%s.webp"%sheet))
+		enlist(sheet,m)
+	return palette[sheet]
 
 func mix(hex: String, trait_name: String, amount: float, shader: Shader) -> ShaderMaterial:
 	var key := hex+trait_name+str(amount)+shader.resource_path
@@ -104,6 +107,7 @@ func crowd(kind: String) -> ShaderMaterial:
 	if not palette.has(kind):
 		var m := ShaderMaterial.new()
 		m.shader = CROWD
+		m.set_shader_parameter("pictures",load("res://model/people.webp"))
 		enlist(kind,m)
 	return palette[kind]
 

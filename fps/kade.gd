@@ -11,6 +11,9 @@ const Response = preload("res://response.gd")
 const Size = preload("res://size.gd")
 const Wardrobe = preload("res://wardrobe.gd")
 const Senses = preload("res://senses.gd")
+const Motion = preload("res://motion.gd")
+const Smuggle = preload("res://smuggle.gd")
+const Tray = preload("res://tray.gd")
 const Person = preload("res://person.gd")
 const TRIP := 60.0
 const PERIOD := 240.0
@@ -54,6 +57,14 @@ var wide := false
 var count := -1
 var stamp := Vector3.INF
 var astray := false
+var errand := Vector3.INF # Something in the house wants him right now,
+var errand_left := 0.0 # for so long.
+const ALWAYS := 100000
+var keep := 0 # So many rounds he still carries the card himself.
+var murk := 0.0 # So long he has been standing in the smoke,
+var warned := 0.0 # and until he notices the next clumsy step in it.
+const THICK := 0.35 # From here on he sees nobody any more.
+const TOUCH := [0.62,0.78] # Whoever comes closer than that bumps into him.
 var full: float = Balance.kade_health[0]
 # Only on this screen.
 var gun: MeshInstance3D
@@ -71,7 +82,8 @@ func _init(s,place,w: Dictionary):
 	venue = place
 	become(cast())
 	w.kade = {kind=kind,at=patrol.get_point_position(0),yaw=PI,clock=0.0,hold=0.0,distracted=0.0,cooldown=0.0,
-		duty=Duty.ROUND,target=0,aim=0.0,hunt=false,stun=0.0,worn=0,mend=0.0,found=0.0,out=false,hush=false,cry=0.0,foe=0,health=full}
+		duty=Duty.ROUND,target=0,aim=0.0,hunt=false,stun=0.0,jam=0.0,worn=0,mend=0.0,found=0.0,out=false,hush=false,cry=0.0,foe=0,health=full,
+		company=Vector3.INF}
 	actor.position = w.kade.at
 	beam = s.block(s,Vector3.ZERO,Vector3(0.012,0.012,1),"ff4b3a",true)
 	beam.visible = false
@@ -104,7 +116,7 @@ func become(who: int):
 	busy = 0.0
 
 func add(p: Dictionary):
-	p.merge({clearance=0.0,question=0.0,reported=false,face=false,seen_coat=-1})
+	p.merge({clearance=0.0,question=0.0,reported=false,face=false,seen_coat=-1,filch=0.0})
 
 func available(w: Dictionary) -> bool:
 	return w.owner==0 and not w.shipping and not w.dropped and not w.escorted
@@ -112,6 +124,10 @@ func available(w: Dictionary) -> bool:
 func announce(m,line: String):
 	for id in m.state.people:
 		m.notice(id,line)
+
+# Does he have a moment for a chat?
+static func talks(w: Dictionary) -> bool:
+	return w.kade.duty==Duty.ROUND and w.kade.stun<=0 and not w.kade.out and w.kade.cry<=0 and w.kade.distracted<=0
 
 # Where the clock wants him to be, and which way he looks there.
 func along(k: Dictionary) -> Array:
@@ -148,18 +164,35 @@ func move(m,dt: float):
 	var k: Dictionary = w.kade
 	k.hold = maxf(0,k.hold-dt)
 	k.distracted = maxf(0,k.distracted-dt)
-	if k.hold>0 or k.distracted>0:
+	if k.distracted<=0:
+		k.company = Vector3.INF
+	elif k.company.is_finite():
+		# In a conversation he looks at whoever speaks to him.
+		Response.face(k,k.company-k.at,dt,5)
+	if k.hold>0 or k.distracted>0 or grope(m,dt) or m.convoy.lead(m,m.convoy.KADE,k,dt):
+		return
+	if errand.is_finite():
+		if m.response.advance(m,Response.CHIEF,errand,Balance.kade_rush,dt):
+			k.yaw += dt*0.9
+		errand_left -= dt
+		if errand_left<=0:
+			errand = Vector3.INF
+			rejoin(k)
 		return
 	var before: float = k.clock
 	if not tread(m,dt):
 		return
+	guard_card(m,before)
 	var depart := PERIOD-TRIP
 	if before<depart-WARNING and k.clock>=depart-WARNING and available(w):
-		announce(m,"Funk · Kade holt gleich die Keycard an der Ausgabe ab.")
-	if before<depart and k.clock>=depart and available(w):
-		w.escorted = true
-		announce(m,"Funk · Kade trägt die Keycard durch Foyer und Salon zum Kabinettlift.")
-	elif k.clock<before and w.escorted:
+		announce(m,"Funk · Kade holt gleich die Keycard an der Ausgabe ab."+(" Danach geht ein Stück zurück in die Sammlung." if m.convoy.due(w) else ""))
+	if before<depart and k.clock>=depart:
+		var own := available(w)
+		if own:
+			w.escorted = true
+		if not m.convoy.call_up(m) and own:
+			announce(m,"Funk · Kade trägt die Keycard durch Foyer und Salon zum Kabinettlift.")
+	elif k.clock<before and w.escorted and keep<=0:
 		w.escorted = false
 		w.card = m.card_home
 		announce(m,"Funk · Keycard zurück im Eventbüro.")
@@ -168,6 +201,38 @@ func move(m,dt: float):
 		for id in w.people:
 			if m.game.runners[id].body.position.distance_to(k.at)<16:
 				m.notice(id,"Kade schaltet das Licht wieder ein.")
+
+# After something odd at the office he takes the card himself the next time he
+# comes by, for two rounds.
+func worry(m,at: Vector3):
+	var w: Dictionary = m.state
+	if at.is_finite() and Size.on(0,at) and at.distance_to(m.card_home)<5.5 and w.owner==0 and not w.dropped and not w.shipping and w.kade.duty==Duty.ROUND and not w.kade.out:
+		if keep<=0:
+			announce(m,"Funk · Kade nimmt die Keycard für zwei Runden selbst an sich.")
+		keep = maxi(keep,3 if not w.escorted else 2)
+
+func guard_card(m,before: float):
+	var w: Dictionary = m.state
+	var k: Dictionary = w.kade
+	if keep<=0 or floorf(k.clock/TRIP)==floorf(before/TRIP):
+		return
+	keep -= 1
+	if keep>0 and available(w):
+		w.escorted = true
+		announce(m,"Funk · Kade trägt die Keycard jetzt bei sich.")
+	elif keep<=0 and w.escorted and k.clock<PERIOD-TRIP:
+		w.escorted = false
+		w.card = m.card_home
+		announce(m,"Funk · Keycard zurück im Eventbüro.")
+
+# He runs somewhere, stays for a while and goes back to his round.
+func send(m,at: Vector3,time: float):
+	var k: Dictionary = m.state.kade
+	if k.duty!=Duty.ROUND or k.stun>0 or k.out or m.convoy.under_way(m.state):
+		return
+	k.merge({hold=0.0,distracted=0.0},true)
+	errand = m.paths.snap(at+Vector3(-1.6,0,0.9))
+	errand_left = time
 
 func step(m,dt: float):
 	var w: Dictionary = m.state
@@ -182,6 +247,9 @@ func step(m,dt: float):
 		k.target = 0
 		k.aim = 0.0
 		k.cry = 0.0
+	elif m.convoy.holds(m.convoy.KADE,w):
+		# First out of the cabin or out of the vault.
+		k.target = 0
 	elif k.cry>0:
 		gasp(m,dt)
 	else:
@@ -192,7 +260,68 @@ func step(m,dt: float):
 			Duty.HUNT: hunt(m,dt)
 	if w.escorted:
 		w.card = k.at+CARD[k.kind].rotated(Vector3.UP,k.yaw)*Size.K
+	filching(m,dt)
 	question(m,dt)
+
+# ---- In smoke or fog he sees nobody
+
+func haze(m) -> float:
+	var at: Vector3 = m.state.kade.at+HEAD
+	return maxf(m.smoke.around(at),m.climate.around(m,at))
+
+# He stops and listens, but not for ever.
+func grope(m,dt: float) -> bool:
+	if m.state.kade.duty!=Duty.ROUND or haze(m)<THICK:
+		murk = maxf(0,murk-dt*0.5)
+		return false
+	murk += dt
+	return murk<Balance.filch_wait
+
+# Something hangs at his belt, and somebody crouches beside him, on any side.
+func blind(m,id: int) -> bool:
+	var w: Dictionary = m.state
+	var k: Dictionary = w.kade
+	var r: Dictionary = m.game.runners[id]
+	if k.duty!=Duty.ROUND or k.stun>0 or k.out or r.air or not (w.escorted or w.passes[m.Locks.CHIEF].worn):
+		return false
+	if m.convoy.close(m,id):
+		# Shoulder to shoulder in the cabin, or at the open vault behind his back.
+		return not Motion.fast(r)
+	if not r.low:
+		return false
+	return r.body.position.distance_to(k.at)<1.65 and haze(m)>=THICK
+
+# Two and a half quiet seconds. Whoever runs or bumps into him gives themselves
+# away, with a hand at his belt or without.
+func filching(m,dt: float):
+	var w: Dictionary = m.state
+	var k: Dictionary = w.kade
+	warned = maxf(0,warned-dt)
+	var dim: bool = k.duty==Duty.ROUND and k.stun<=0 and not k.out and haze(m)>=THICK
+	for id in m.game.runners:
+		var p: Dictionary = w.people[id]
+		var r: Dictionary = m.game.runners[id]
+		var gap: float = r.body.position.distance_to(k.at)
+		if dim and warned<=0 and w.rounds and p.down<=0 and p.transit<=0 and (gap<TOUCH[k.kind] or gap<2.6 and Motion.fast(r)):
+			warned = 6.0
+			p.filch = 0.0
+			k.hold = maxf(k.hold,2.0)
+			Response.face(k,r.body.position-k.at,1.0,9)
+			m.escalate(1,k.at)
+			m.notice(id,"Kade · „Wer ist da?“ · +1 Alert")
+		if p.filch<=0:
+			continue
+		if not blind(m,id) or p.down>0 or p.shock>0:
+			p.filch = 0.0
+			continue
+		p.filch += dt
+		if p.filch<Balance.filch_time:
+			continue
+		p.filch = 0.0
+		if w.escorted:
+			m.take(id,"Kade")
+		else:
+			m.locks.take(m,id,m.Locks.CHIEF)
 
 # A larger crew meets a tougher man, also when somebody joins later.
 func grow(m,k: Dictionary):
@@ -217,8 +346,11 @@ func question(m,dt: float):
 		var seen: bool = k.distracted<=0 and p.down<=0 and p.phase=="" and p.vehicle=="" and p.transit<=0 and Size.on(0,pos) and forward.dot(delta.normalized())>0.48 and delta.length()<Senses.reach(Balance.sight_kade,Senses.visibility(m,id))
 		if seen:
 			seen = m.seen_between(k.at+HEAD,m.game.part(id,1.55,1.0))
-		var suspect: bool = p.face or p.seen_coat==Wardrobe.look(p) or w.carrier==id or (p.outfit!=0 and not Wardrobe.proof(w,p))
-		if not seen or w.alert<2 or p.clearance>0 or not suspect:
+		# The name on the invitation has made somebody think, see deals.gd.
+		var known: bool = m.Deals.wanted(p)
+		# Nor does he look twice at a waiter with a full tray.
+		var suspect: bool = p.veil<=0 and (known or p.face and not Tray.hides(p) or p.seen_coat==Wardrobe.look(p) or Smuggle.shows(w,id) or (p.outfit!=0 and not Tray.hides(p) and not Wardrobe.proof(p) and not m.Deals.genuine(w,p)))
+		if not seen or (w.alert<2 and not known) or p.clearance>0 or not suspect or m.patrol.spared(p) or p.excuse>0:
 			p.question = 0.0
 			p.reported = false
 			continue
@@ -240,6 +372,7 @@ func report(m,id: int,distance: float):
 	p.seen_coat = Wardrobe.look(p)
 	p.face = p.face or (distance<2.4 and p.mask<=0)
 	m.escalate(1,m.game.runners[id].body.position)
+	m.state.fresh.who = id
 	m.notice(id,"Kade funkt dein Gesicht durch · +1 Alert" if p.face else "Kade meldet deine Kleidung · +1 Alert")
 
 # ---- After the guests have left
@@ -271,6 +404,7 @@ func decide(m):
 func turn_to(m,duty: int):
 	var k: Dictionary = m.state.kade
 	k.merge({duty=duty,hold=0.0,distracted=0.0},true)
+	errand = Vector3.INF
 	m.response.minds[Response.CHIEF] = Response.blank()
 	rejoin(k)
 
@@ -333,6 +467,9 @@ func engage(m,id: int,dt: float):
 	if k.at.distance_to(pos)>Balance.team_keep:
 		m.response.advance(m,Response.CHIEF,pos,Balance.kade_close,dt,true)
 	if m.gear.protected_by_crew(m,pos):
+		k.aim = 0.0
+		return
+	if k.jam>0:
 		k.aim = 0.0
 		return
 	k.aim += dt
@@ -443,8 +580,10 @@ func focus(m,id: int,aim: Vector2) -> String:
 	var w: Dictionary = m.state
 	var k: Dictionary = w.kade
 	# Whoever talks to the troll looks up, and down to whoever kneels.
-	if k.out or not [HEAD,FACE[k.kind],Size.UP*0.9].slice(0,3 if k.stun>0 else 2).any(func(at): return m.nearby(id,k.at+at,2.8,aim)):
+	if k.out or not [HEAD,FACE[k.kind],Size.UP*0.9].slice(0,3 if k.stun>0 or m.game.runners[id].low else 2).any(func(at): return m.nearby(id,k.at+at,2.8,aim)):
 		return ""
+	if blind(m,id):
+		return "filch"
 	if k.duty==Duty.ROUND and k.distracted<=0 and k.stun<=0:
 		return "kade"
 	# While he looks for somebody else he does not feel a hand at his belt.
@@ -458,6 +597,10 @@ func interact(m,id: int,key: String,here: String) -> bool:
 	var w: Dictionary = m.state
 	var p: Dictionary = w.people[id]
 	var k: Dictionary = w.kade
+	if key=="filch" and here==key:
+		if p.filch<=0:
+			p.filch = 0.001
+		return true
 	if key=="pickpocket" and here==key:
 		m.take(id,"Kade")
 		return true
@@ -482,13 +625,16 @@ func interact(m,id: int,key: String,here: String) -> bool:
 			k.distracted = Balance.kade_away
 			k.cooldown = Balance.kade_again
 			announce(m,"Kade prüft den Funkspruch · %s s abgelenkt."%Balance.say(Balance.kade_away))
-	elif Wardrobe.proof(w,p):
+	elif Wardrobe.proof(p) or m.papers.alias(w,p):
+		m.papers.spend(m.state,p)
 		p.clearance = Balance.kade_cleared
 		p.question = 0.0
 		if w.escorted and w.alert<4:
 			m.take(id,"Kade")
+		elif signs(m,p):
+			m.papers.grant(m,id,"Kade unterschreibt")
 		else:
-			m.notice(id,CLEARED[k.kind]+" Freigabe für %s s · "%Balance.say(Balance.kade_cleared)+("Keycard bei Alarm nur heimlich erreichbar." if w.escorted else "Am Bürofenster vorzeigen."))
+			m.notice(id,CLEARED[k.kind]+" Kades Wort gilt %s s · "%Balance.say(Balance.kade_cleared)+("Keycard bei Alarm nur heimlich erreichbar." if w.escorted else "Die Ausgabe und Dr. Venn glauben dir."))
 	else:
 		report(m,id,m.game.runners[id].body.position.distance_to(k.at))
 	return true
@@ -635,6 +781,8 @@ func hint(w: Dictionary) -> Array:
 	var help := "Mit einem Beleg anfordern oder ihn ablenken und von hinten nehmen."
 	if k.duty!=Duty.ROUND:
 		help = "Betäubt ihn, dann ist sie frei. Oder nehmt sie unbemerkt von hinten."
+	elif w.convoy.phase>0:
+		help = "Er fährt mit Dr. Venn zum Tresor. In der engen Kabine ist sein Gürtel in Reichweite."
 	return ["KEYCARD","Kade trägt sie bei sich, gerade "+whereabouts(k.at),k.at+HEAD,help]
 
 static func whereabouts(at: Vector3) -> String:
@@ -648,6 +796,11 @@ static func whereabouts(at: Vector3) -> String:
 		return "im Wintergarten"
 	return "im Foyer" if at.z>7 else ("an der Ausgabe" if at.x<6 else ("im Salon" if at.x<25 else "in der Galerie"))
 
+# He lets technicians down to 110 if something there is really out of order.
+func signs(m,p: Dictionary) -> bool:
+	var w: Dictionary = m.state
+	return p.outfit==2 and p.order and not w.papers.permit and w.alert<4 and m.papers.fault(m)!=""
+
 func hud(m,ui,id: int,action: String):
 	var w: Dictionary = m.state
 	var p: Dictionary = w.people[id]
@@ -656,19 +809,24 @@ func hud(m,ui,id: int,action: String):
 	if w.kade.cry>0 and w.kade.at.distance_to(m.game.runners[id].body.position)<25:
 		ui.fact("Kade funkt gleich",ui.DANGER,w.kade.cry)
 	if p.question>0:
-		ui.more("Kade fragt nach. Nachweis zeigen oder aus seinem Blick gehen.")
+		ui.more("Kade fragt nach. Beleg zeigen oder aus seinem Blick gehen.")
 	elif p.clearance>0:
-		ui.fact("Kades Freigabe",ui.CALM,p.clearance)
+		ui.fact("Kades Wort",ui.CALM,p.clearance)
 	if w.kade.distracted>0:
 		ui.fact("Kade abgelenkt",ui.CALM,w.kade.distracted)
+	if p.filch>0:
+		ui.progress("Keycard greifen" if w.escorted else m.Locks.NAMES[m.Locks.CHIEF]+" greifen",maxf(0,Balance.filch_time-p.filch),p.filch/Balance.filch_time,"Geduckt bleiben, nicht anstoßen")
 	if action=="kade":
 		if p.choice!="kade":
 			ui.hint("Kade ansprechen")
 			return
-		var proven := Wardrobe.proof(w,p)
-		var answer := "Keycard anfordern" if w.escorted and w.alert<4 else "Freigabe erbitten"
-		ui.ask("KADE",GREET[w.kade.kind]+"\n"+("Beleg vorhanden." if proven else "Es fehlt: "+Wardrobe.missing(p)),
+		var proven: bool = Wardrobe.proof(p) or m.papers.alias(w,p)
+		var answer := "Keycard anfordern" if w.escorted and w.alert<4 else ("Freigabe 110 unterschreiben lassen" if signs(m,p) else "Um sein Wort bitten")
+		ui.ask("KADE",GREET[w.kade.kind]+"\n"+(("Der Name von der Gästeliste genügt ihm." if not p.invite and p.outfit==3 else "Beleg vorhanden.") if proven else "Es fehlt: "+Wardrobe.missing(p)),
 			[["1",answer if proven else "Ohne Beleg bluffen (+1 Alert)"],["2","Funk ablenken"],["3","Zurück"]],w.kade.at+Size.UP*1.25)
+	elif action=="filch":
+		if p.filch<=0:
+			ui.hint(("Keycard" if w.escorted else m.Locks.NAMES[m.Locks.CHIEF])+" im Dunst nehmen","E","Er sieht dich nicht. Nicht rennen, nicht anstoßen.")
 	elif action=="pickpocket":
 		ui.hint("Keycard nehmen" if w.kade.stun>0 else "Keycard unbemerkt nehmen")
 	elif action=="belt":

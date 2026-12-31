@@ -13,10 +13,10 @@ const NAMES := ["shot","pulse","rifle","dry","mag_out","mag_in","bolt","draw","s
 	"say_alarm","say_leave","say_power","say_team","gala_calm","gala_tense","dread","drums","air_crowd","air_vent","air_glass","air_rain","air_wind",
 	"air_server","air_garage","air_city","air_pool","air_brook","air_dive","air_kitchen","air_fire",
 	"wing","claw","gust","growl","hatch","ride_van","ride_cab",
-	"rattle","hook","brake","hoist","bolts","gate","behind_office","behind_home","behind_club","behind_lab","behind_shop","behind_ward",
+	"rattle","radio","hook","brake","hoist","bolts","gate","behind_office","behind_home","behind_club","behind_lab","behind_shop","behind_ward",
 	"veyrath_open","veyrath_clean","veyrath_chaos","veyrath_force","veyrath_loot","veyrath_seal",
 	"step_wood","step_earth","board","creak","cloth","doorbell","balestrina","blade","blade_hit","paper","clink","chair","bells","bell_far",
-	"air_crickets","air_fountain","lute"]
+	"air_crickets","air_fountain","lute","gather","scatter","owl","quiet","cannon","dart","talent","can","howl"]
 # How loud a step on every kind of floor is beside one on concrete. In the
 # water nobody walks quietly.
 const FLOORS := {step=0,step_stone=1,step_soft=-6,step_metal=0,step_wet=-2,step_wood=-2,step_earth=-4,wade=-1,swim=-1}
@@ -273,7 +273,7 @@ func update(game):
 				steps = view.steps
 				if r.free and r.crunch:
 					play("crunch",-20 if r.low else -10,0.1,STEPS)
-				if r.free and (not r.low or m.depth(r.now)>0):
+				if r.free and not r.cling and (not r.low or m.depth(r.now)>0):
 					var kind: String = m.floor_at(r.now)
 					play(kind,(-13 if view.pace>Motion.WALK+0.6 else (-27 if r.low else -19))+FLOORS[kind],0.08,STEPS)
 					groan(kind,r.now,true)
@@ -282,7 +282,7 @@ func update(game):
 			sliding = r.slide
 			continue
 		var way := Motion.flat(r.now-r.was-r.drift).length()
-		if not r.free or r.low or r.air or r.vault or way>0.5:
+		if not r.free or r.low or r.cling or r.air or r.vault or way>0.5:
 			continue
 		var fast := Motion.sprinting(r)
 		walked[id] = walked.get(id,0.0)+way
@@ -359,6 +359,9 @@ func march(m,eye: Vector3):
 		for i in 2:
 			if m.response.figures[i].visible:
 				list["team%d"%i] = m.response.figures[i].position
+		for i in m.patrol.actors.size():
+			if m.patrol.actors[i].visible:
+				list["round%d"%i] = m.patrol.actors[i].position
 	for key in list:
 		var here: Vector3 = list[key]
 		var way: float = Motion.flat(here-trod.get(key,here)).length()
@@ -372,4 +375,4 @@ func march(m,eye: Vector3):
 		if here.distance_to(eye)<EARSHOT and absf(here.y+1.3-eye.y)<2.6:
 			var kind: String = m.floor_at(here)
 			var clear: bool = m.visible_between(eye,here+Vector3.UP*0.5)
-			at(kind,here,BOOTS.get(key,BOOTS.team)+FLOORS[kind]-(0 if clear else 8),0.08)
+			at(kind,here,BOOTS.get(key,BOOTS.guard if key.begins_with("round") else BOOTS.team)+FLOORS[kind]-(0 if clear else 8),0.08)

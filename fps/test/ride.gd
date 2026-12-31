@@ -81,6 +81,7 @@ func shuttles():
 	var m = game.mission
 	var r = game.runners[1]
 	m.state.special_stop = true
+	m.state.people[1].invite = true
 	for trip in [["lift",1,0],["private_lift",1,0],["freight",2,1],["freight",0,1],["vip",0,1],["glass",1,0],["gondola",1,2]]:
 		var name: String = trip[0]
 		var cab = m.transit.cabs[name]
@@ -213,12 +214,16 @@ func latecomer():
 		await restart(plan[0])
 		var t = game.mission.transit
 		var w = game.mission.state
-		verify(game.runners[1].car==plan[1] and t.spawn(w,1).y< -443,"early crew starts in the cabin")
+		if plan[1]=="glass":
+			verify(game.runners[1].car=="" and range(4).all(func(slot): return t.spawn(w,slot,plan[1]).z>26 and t.spawn(w,slot,plan[1]).y< -443),"guests start in the lobby")
+			await walk_to(-4.5,20.4)
+			await walk_to(-4.96,17.9)
+		verify(game.runners[1].car==plan[1] and t.spawn(w,1,plan[1]).y< -443,"early crew starts below")
 		game.send_action("ride")
 		game.send_action("bluff")
 		await within(3,func(): return car(plan[1]).remaining>0)
 		await within(3,func(): return false)
-		var spot: Vector3 = t.spawn(w,1)
+		var spot: Vector3 = t.spawn(w,1,plan[1])
 		verify(absf(spot.y-plan[2])<0.01 and not t.cabs[plan[1]].within(spot,t.cabs[plan[1]].stops[1]),"late runner waits at the landing")
 		await sit_out(plan[1],1)
 		smooth(plan[1])

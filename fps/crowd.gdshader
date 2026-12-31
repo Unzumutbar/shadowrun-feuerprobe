@@ -1,4 +1,5 @@
 shader_type spatial;
+#define SKIN
 #include "res://gloom.gdshaderinc"
 #include "res://drawn.gdshaderinc"
 // The guests of the gala. A whole kind of them is one mesh, so there are no
@@ -10,6 +11,10 @@ uniform vec3 hairs[6] : source_color;
 uniform float clock = 0.0;
 uniform float tempo = 7.9; // Turns of the legs while running.
 uniform float stride = 0.40; // Metres from the hip to the farthest foot.
+// Painted faces, two for every kind. The second one lies this far beside the first.
+uniform sampler2D pictures : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
+const float TWIN = 252.0 / 2048.0;
+varying flat float painted;
 const float GREY = 0.3185;
 
 mat3 nod(float a) {
@@ -97,6 +102,9 @@ void vertex() {
 	chrome = step(18.5, kind);
 	vec3 c = mix(COLOR.rgb / 12.92, pow((COLOR.rgb + 0.055) / 1.055, vec3(2.4)), step(0.04045, COLOR.rgb));
 	int number = int(round(who));
+	tender = kind == 7.0 ? 1.0 : 0.0;
+	painted = kind == 7.0 && UV.x + UV.y > 0.0 ? 1.0 : 0.0;
+	UV.x += TWIN * painted * step(0.5, fract(who * 0.618));
 	if (kind == 5.0) {
 		c *= coats[(number * 7) % 10] / GREY;
 	} else if (kind == 7.0) {
@@ -123,9 +131,12 @@ void vertex() {
 
 void fragment() {
 	vec3 c = COLOR.rgb;
+	if (painted > 0.5) {
+		c = painted_face(pictures, UV, c);
+	}
 	EMISSION = finish(c, NORMAL, VIEW, INV_VIEW_MATRIX);
 	ALBEDO = c;
 	AO = mix(0.55, 1.0, open);
-	ROUGHNESS = 0.96;
+	ROUGHNESS = painted > 0.5 ? FACE : 0.96;
 	SPECULAR = 0.35;
 }

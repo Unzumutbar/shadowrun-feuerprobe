@@ -199,7 +199,9 @@ func pilot():
 	d.tray = true
 	stand(Vector3(d.at.x,0,-1.2),Vector2.ZERO)
 	await ticks(2)
-	hack(id,"next_stop")
+	w.people[1].role = 4 # Zephyr
+	aim_at(id)
+	m.act(1,"talent",game.look)
 	verify(await pass_by(4,func():
 		aim_at(id)
 		return d.pilot==1),"a runner takes one over")

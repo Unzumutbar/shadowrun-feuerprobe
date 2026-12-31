@@ -375,6 +375,15 @@ func hack(target: Callable,key: String,seconds: float) -> bool:
 		time += 1/60.0
 	return absf(time-seconds)<0.1
 
+# Zephyr needs no deck for it, see talents.gd.
+func take_over(target: Callable) -> bool:
+	var p: Dictionary = game.mission.state.people[1]
+	p.role = 4
+	p.talent = 0.0
+	game.runners[1].aim = aim_at(target.call())
+	choose("talent",game.runners[1].aim)
+	return p.drone>=0
+
 func hacks():
 	await restart()
 	var m = game.mission
@@ -427,7 +436,7 @@ func hacks():
 	p.mass = 0
 	bot.at = from
 	m.gear.stop(p)
-	verify(await hack(there,"next_stop",3.0) and bot.pilot==1 and p.drone==0 and p.remaining>29,"taken over within three seconds")
+	verify(take_over(there) and bot.pilot==1 and p.drone==0 and p.remaining>29,"Zephyr takes it over at once")
 	verify(m.mobility(1)==0,"the runner stands still meanwhile")
 	r.aim = Vector2(-PI/2,0)
 	await within(1.0,func(): return false)
@@ -447,7 +456,7 @@ func hacks():
 	# A hacked drone opens doors and leads the security astray.
 	scout = put(0,Vector3(25.5,-1.9,8.5),PI/2)
 	bot.stun = 60.0
-	verify(await hack(func(): return scout.d.at,"next_stop",3.0) and p.drone==scout.id,"the scout obeys")
+	verify(take_over(func(): return scout.d.at) and p.drone==scout.id,"the scout obeys")
 	choose("device",r.aim)
 	verify(w.clue.at.distance_to(scout.d.at-Vector3.UP*1.5)<0.1,"a false report sends everybody there")
 	m.drones.wound(m,1,scout.id,999)
@@ -723,6 +732,7 @@ func flock(kind: String):
 				gap = maxf(gap,entry[1][key][1].distance_to(best[1][key][1]))
 		verify(count>60 and differ==0 and gap<1.6,"player %d sees the same drones, at most %.2f m apart, %d samples"%[i+1,gap,count])
 	m.state.people[peer].kit = [Item.DECK,Item.LURE]
+	m.state.people[peer].role = 4 # Zephyr
 	m.state.people[peer].cool = [0.0,0.0]
 	stand(POST,peer)
 	verify(await wait_for(func(): return m.state.drones.values().any(func(d): return d.pilot!=0),14),"a client takes over a drone")
@@ -745,11 +755,10 @@ func steal(kind: String,id: int):
 	r.low = true
 	verify(await wait_for(func(): return r.body.position.distance_to(POST)<0.3 and r.low,14),"in front of the guardian")
 	await create_timer(0.4).timeout
-	for step in [["kit_q",func(): return person.call().view==Item.DECK],["device",func(): return person.call().device=="drone:0"],["next_stop",func(): return person.call().hack==3]]:
-		face(r,bot.call())
-		await physics_frame
-		game.send_action(step[0])
-		verify(await wait_for(step[1],3),"client: "+step[0])
+	verify(await wait_for(func(): return person.call().role==4,6),"client is Zephyr")
+	face(r,bot.call())
+	await physics_frame
+	game.send_action("talent")
 	verify(await wait_for(func():
 		face(r,bot.call())
 		return person.call().drone==0,5),"client takes over the guardian")

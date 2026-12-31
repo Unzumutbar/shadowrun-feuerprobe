@@ -6,6 +6,7 @@ const Senses = preload("res://senses.gd")
 const Costumes = preload("res://costumes.gd")
 const NAMES := ["Runner","Service","Technik","Gast"]
 const COLORS := ["243349","d5e0dc","d48839","762c56"]
+const PAPERS := ["","badge","order","invite"] # What proves each of them, see papers.gd.
 const CHANGE := 2.0
 const GRAB := 1.2 # To pocket a set of clothes. Everybody carries one at most,
 const POUCH := -2 # and gets changed out of the own bag wherever nobody looks.
@@ -35,10 +36,12 @@ func _init(s,venue,y: float,w: Dictionary):
 
 func add(m,id: int):
 	var p: Dictionary = m.state.people[id]
-	var outfit := 1 if m.state.catering else 0
-	if m.transit.entry!="":
-		outfit = 3 if m.transit.entry=="glass" else 2
+	# Everybody is dressed for the way they come in.
+	var outfit: int = [1 if m.state.rounds and not m.jump.enabled else 0,0,1,3,2][m.way_in(id)]
 	p.merge({outfit=outfit,suit=0,changing=0.0,locker=-1,next_outfit=0,bundle=0,bagging=false})
+	# The paper that belongs to it comes along.
+	if outfit>0:
+		p[PAPERS[outfit]] = true
 
 # What others see. A costume is not the clothes of a guest, whoever looks for one
 # does not find the other.
@@ -48,17 +51,12 @@ static func look(p: Dictionary) -> int:
 static func title(p: Dictionary) -> String:
 	return NAMES[p.outfit] if p.suit==0 else Costumes.title(p)
 
-static func proof(w: Dictionary,p: Dictionary) -> bool:
-	if p.get("contact",0.0)>0:
-		return true
-	match p.outfit:
-		1: return p.badge or (w.catering and w.registered)
-		2: return p.transponder or w.work_order
-		3: return w.iris
-	return false
+# Every disguise has one paper, and it belongs to its wearer.
+static func proof(p: Dictionary) -> bool:
+	return p.outfit>0 and p[PAPERS[p.outfit]]
 
 static func missing(p: Dictionary) -> String:
-	return ["Garderobe auf P2 oder 111","Schichtauftrag oder bestätigte Lieferung","Wartungsauftrag oder Transponder","Venns Freigabe"][p.outfit]
+	return ["Kleidung aus der Garderobe auf P2 oder 111","Schichtausweis aus dem Personalgang auf 111","Wartungsauftrag vom GLT-Terminal auf P2","Einladung oder ein Name von der Gästeliste"][p.outfit]
 
 func facing(w: Dictionary,index: int) -> float:
 	var delta: Vector3 = lockers[index]-attendants[index].position
@@ -66,6 +64,8 @@ func facing(w: Dictionary,index: int) -> float:
 	return atan2(-delta.x,-delta.z)+turn*PI
 
 func watched(m,index: int,pos: Vector3) -> bool:
+	if m.talents.cowed(m.state,attendants[index].position):
+		return false
 	var eye: Vector3 = attendants[index].position+Size.UP*1.6
 	var target := pos+Size.UP*1.28
 	var forward := Vector3.FORWARD.rotated(Vector3.UP,facing(m.state,index))
@@ -97,6 +97,7 @@ func dress(m,id: int):
 	else:
 		p.choice = ""
 		p.dialog = false
+		p.swift = false
 		p.locker = POUCH
 		p.next_outfit = p.bundle
 		p.changing = CHANGE
@@ -179,7 +180,11 @@ func step(m,dt: float):
 			var line: String = "Umgezogen · "+NAMES[p.next_outfit]
 			if p.suit>0:
 				line += ". Das Kostüm geht zurück an seine Schneiderin."
-			if p.locker==POUCH:
+			if p.swift:
+				p.swift = false
+				if p.seen_coat==look(p):
+					line += ". Gesucht wird, wer du eben noch warst."
+			elif p.locker==POUCH:
 				p.bundle = p.outfit if p.suit==0 else 0
 				if p.bundle>0:
 					line += ". Das %s-Set steckt in der Tasche."%NAMES[p.bundle]
@@ -199,7 +204,7 @@ func draw(m):
 		var p: Dictionary = m.state.people[id]
 		# Nobody dyes a costume.
 		var outfit: int = p.outfit if p.suit==0 else 0
-		figure.wear(figure.HULLS[p.get("role",0)],Costumes.KEYS[p.suit])
+		figure.wear(figure.body(p.get("role",0),p.get("form",1)),Costumes.KEYS[p.suit])
 		if figure.get_meta("outfit",0)!=outfit:
 			figure.dress(COLORS[outfit] if outfit>0 else "")
 			figure.set_meta("outfit",outfit)
@@ -217,9 +222,9 @@ func hud(m,ui,id: int,action: String):
 			ui.ask("KLEIDUNG MITNEHMEN",("Du wirst beobachtet. " if seen else "")+"Ein Set passt in die Tasche. U zieht es an, wo niemand zusieht. In Speiseaufzug und Drohnenschacht lässt es sich verschicken.",
 				kinds+[["5","Lieber gleich anziehen"],["3","Zurück"]])
 		elif p.choice==action:
-			var line := "Kleidung und Nachweis müssen zusammenpassen."
+			var line := "Kleidung und Beleg müssen zusammenpassen."
 			if p.outfit!=0:
-				line = "Passender Nachweis vorhanden." if proof(m.state,p) else "Nachweis für %s: %s"%[title(p),missing(p)]
+				line = "Passender Beleg vorhanden." if proof(p) else "Es fehlt: "+missing(p)
 			ui.ask("GARDEROBE",("Du wirst beobachtet. " if seen else "")+"2 s stillhalten. "+line,kinds+[["5","Ein Set einstecken"],["3","Zurück"]])
 		else:
 			ui.hint("Garderobe","E","Beobachtet" if seen else "Unbeobachtet",Vector3.INF,ui.WATCH if seen else ui.CALM)

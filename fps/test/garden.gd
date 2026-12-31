@@ -258,9 +258,11 @@ func ropes():
 	for spot in [m.special.anchors.pyramid,m.special.anchors.balcony,m.special.anchors.basejump,m.jump.roof.hatch]:
 		var tool: Array = game.stage.things.pieces.filter(func(p): return p.kind.begins_with("rig_") and p.place.origin.distance_to(spot)<2.2)
 		var mark: Array = m.special.marks.filter(func(node): return node.position.distance_to(spot)<2.4)
-		if tool.is_empty() or mark.is_empty():
+		# The winch of these two only hangs there once somebody has brought it.
+		var bring: bool = spot in [m.special.anchors.pyramid,m.jump.roof.hatch]
+		if (tool.is_empty() and not bring) or mark.is_empty():
 			bare.append(spot)
-	verify(bare.is_empty() and m.special.marks.size()==9,"tools and a mark at every rope, more marks at the hideout and below both ducts %s"%[bare])
+	verify(bare.is_empty() and m.special.marks.size()==11,"tools and a mark at every rope, more marks at the hideout, both bags and below both ducts %s"%[bare])
 	# The marks turn to whoever looks at them.
 	var eye := Vector3(20,9.4,3)
 	m.special.draw(m,eye)

@@ -5,6 +5,7 @@ extends RefCounted
 # its ropes. Seven doors open, all others belong to the tenants.
 const Size = preload("res://size.gd")
 const Tenants = preload("res://tenants.gd")
+const Locks = preload("res://locks.gd")
 const Vinsalt = preload("res://vinsalt.gd")
 const WELL = preload("res://well.gdshader")
 const BLUE := "354c64"
@@ -594,7 +595,7 @@ func entrance(level: int):
 	s.block(s,hall+Vector3(0.02,2.27,0),Vector3(0.05,0.1,1.22),AMBER)
 	s.block(s,hall+Vector3(0.02,2.52,0),Vector3(0.05,0.36,1.22),INK)
 	s.sign_at(s,"TREPPENHAUS",hall+Vector3(0.05,2.6,0),PI/2,0.12,AMBER)
-	var line := "BRANDSCHUTZ" if level==-4 else ("ALLE EBENEN" if level!=8 else "DIENSTAUSWEIS")
+	var line := "BRANDSCHUTZ" if level==-4 else ("ALLE EBENEN" if level!=8 else "TECHNIKKARTE")
 	doors[level].sign = s.sign_at(s,line,hall+Vector3(0.05,2.45,0),PI/2,0.09,ICE)
 
 # Outer walls where the stairwell stands in a lit room or in the open.
@@ -636,7 +637,7 @@ func locked(w: Dictionary,level: int) -> bool:
 	return (level==-4 and not w.fire_alarm) or (level==8 and not w.roof_open) or (level==VACANT and not w.vacant)
 
 func admits(w: Dictionary,level: int,id: int) -> bool:
-	return not locked(w,level) or (level==8 and w.people.get(id,{}).get("badge",false))
+	return not locked(w,level) or (level==8 and w.people.has(id) and Locks.holds(w,id,Locks.TECH))
 
 # Every computer opens the doors for the runners it sees.
 func move(w: Dictionary,dt: float):
@@ -681,7 +682,7 @@ func answer(m,id: int,key: String,first: bool):
 	elif key=="roof_door" and not w.roof_open:
 		w.roof_open = true
 		m.escalate(1)
-		m.notice(id,"Dachkontakt ohne Dienstausweis · +1 Alert")
+		m.notice(id,"Dachtür ohne Technikkarte geöffnet · +1 Alert")
 
 # Somebody tries the handle. All but one of these doors stay shut.
 func rattle(m,id: int):
@@ -716,7 +717,7 @@ func step(m):
 		if w.catering and not w.registered and not w.checked and before<SCANNER and pos.y>=SCANNER and pos.y-before<2:
 			w.checked = true
 			m.escalate(2,pos)
-			m.notice(id,"Personenscanner · Keine Schicht hinterlegt · +2 Alert")
+			m.notice(id,"Personenscanner · Kein Lieferschein hinterlegt · +2 Alert")
 
 func leave(m,id: int,pos: Vector3):
 	var start: int = trips[id]
@@ -874,7 +875,7 @@ func hud(ui,w: Dictionary,id: int,pos: Vector3,action: String) -> bool:
 	ui.order(["TREPPE",advice(w,id,y),Vector3.INF,"Hinauf bis zum Dach, hinunter bis P2. Treppe und Seilwinde laufen auch bei Notstrom und Lockdown."])
 	if w.catering and not w.registered and not w.checked and y<SCANNER:
 		ui.gauge("Personenscanner über der Lobby",ui.WATCH)
-		ui.more("Ohne Schichteintrag meldet der Scanner dich: +2 Alert.")
+		ui.more("Ohne Lieferschein meldet der Scanner dich: +2 Alert.")
 	if action=="tenant":
 		var entry := Tenants.at(storey(y))
 		ui.hint("Klinke drücken","E",(Tenants.title(storey(y))+" · "+entry[2]) if entry[2]!="13" else "Etage 13",Vector3(-3.95,storey(y)+1.05,DOOR))
@@ -883,7 +884,7 @@ func hud(ui,w: Dictionary,id: int,pos: Vector3,action: String) -> bool:
 			if action=="fire_door":
 				ui.ask("BRANDSCHUTZTÜR","Sie löst den Feueralarm aus.",[["1","Öffnen (+2 Alert)"],["3","Zurück"]])
 			else:
-				ui.ask("DACHTÜR","Ohne Dienstausweis meldet sich der Kontakt.",[["1","Öffnen (+1 Alert)"],["3","Zurück"]])
+				ui.ask("DACHTÜR","Ohne Technikkarte meldet sich der Kontakt.",[["1","Öffnen (+1 Alert)"],["3","Zurück"]])
 		else:
 			ui.hint(PROMPTS[action])
 	return true

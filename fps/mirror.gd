@@ -62,8 +62,10 @@ func glass(target: SubViewport,without: int,world: Environment) -> Camera3D:
 	target.add_child(camera)
 	return camera
 
+# As upright as the way allows, for a mirror may lean back.
 static func turn(way: Vector3) -> Basis:
-	return Basis(Vector3.UP.cross(way),Vector3.UP,way)
+	var side := Vector3.UP.cross(way).normalized()
+	return Basis(side,way.cross(side),way)
 
 func sheet(parent: Node3D,place: Transform3D,size: Vector2,paint: Material,layer: int) -> MeshInstance3D:
 	var quad := QuadMesh.new()
@@ -79,12 +81,12 @@ func sheet(parent: Node3D,place: Transform3D,size: Vector2,paint: Material,layer
 
 # A mirror on a wall, its front to the way. The room is what it stands in, from
 # corner to corner. Without a colour it has no frame of its own. One on a door
-# moves along with the leaf.
+# moves along with the leaf. A cut below zero makes an oval of it.
 func hang(title: String,at: Vector3,way: Vector3,size: Vector2,room: AABB,dye := "",cut := 0.0,out := 0.02,leaf: Node3D = null) -> Dictionary:
 	var paint := ShaderMaterial.new()
 	paint.shader = preload("res://mirror.gdshader")
 	var middle := at+way*out
-	var facts := {low=room.position,high=room.end,spot=middle,ahead=way,right=way.cross(Vector3.UP),wide=WIDE,size=size,cut=cut}
+	var facts := {low=room.position,high=room.end,spot=middle,ahead=way,right=way.cross(Vector3.UP).normalized(),wide=WIDE,size=size,cut=cut}
 	for field in facts:
 		paint.set_shader_parameter(field,facts[field])
 	s.enlist("mirror "+title,paint)
@@ -93,6 +95,8 @@ func hang(title: String,at: Vector3,way: Vector3,size: Vector2,room: AABB,dye :=
 	var node := sheet(parent,place,size,paint,s.PANE)
 	# Another mirror sees nothing but a matt pane here.
 	var matt := sheet(parent,place,size,s.paint("33415e"),s.MATT)
+	if cut<0:
+		matt.layers = 0 # An oval has a painted pane behind it that does the same.
 	if dye!="":
 		s.things.put("mirror_frame",at,rad_to_deg(atan2(way.x,way.z)),Color(dye),Vector3(size.x/s.things.Size.K,size.y/s.things.Size.K,1))
 	mirrors.append({title=title,at=middle,home=middle,way=way,size=size,room=room,node=node,matt=matt,paint=paint,leaf=leaf,reach=REACH,live=0.0,ready=false,fog=Color(0,0,0,-1)})
@@ -234,9 +238,9 @@ func choose(cam: Camera3D):
 
 # The point of a pane next to a place.
 static func nearest(m: Dictionary,from: Vector3) -> Vector3:
-	var right: Vector3 = Vector3.UP.cross(m.way)
+	var flat := turn(m.way)
 	var off: Vector3 = from-m.at
-	return m.at+right*clampf(off.dot(right),-m.size.x/2,m.size.x/2)+Vector3.UP*clampf(off.y,-m.size.y/2,m.size.y/2)
+	return m.at+flat.x*clampf(off.dot(flat.x),-m.size.x/2,m.size.x/2)+flat.y*clampf(off.dot(flat.y),-m.size.y/2,m.size.y/2)
 
 static func corners(place: Transform3D,size: Vector2) -> Array:
 	return [[-1,-1],[1,-1],[1,1],[-1,1]].map(func(k): return place*Vector3(k[0]*size.x/2,k[1]*size.y/2,0))
@@ -269,7 +273,7 @@ static func aim(camera: Camera3D,from: Vector3,pane: Transform3D,tall: float,far
 	camera.global_transform = Transform3D(turn(-way),behind)
 	var middle := pane.origin-behind
 	var near := gap+0.004
-	camera.set_frustum(tall*near/gap,Vector2(middle.dot(camera.global_basis.x),middle.y)*near/gap,near,near+far)
+	camera.set_frustum(tall*near/gap,Vector2(middle.dot(camera.global_basis.x),middle.dot(camera.global_basis.y))*near/gap,near,near+far)
 	return true
 
 func lift(cam: Camera3D):
@@ -291,8 +295,13 @@ func lift(cam: Camera3D):
 			pane.view.size = size
 		pane.view.render_target_update_mode = SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED
 
+# What a calm picture leaves out. Nobody is in it, not even the own body below
+# the eyes of whoever comes in just then.
+func people() -> int:
+	return s.CREW|s.OWN|s.NEAR|HANDS
+
 # Takes the missing calm pictures, one after the other and only while the lamps
-# are on. Nobody is in them.
+# are on.
 func remember():
 	if sitter!=null:
 		patience -= 1
@@ -315,7 +324,7 @@ func remember():
 			lens = SubViewport.new()
 			add_child(lens)
 			lens.size = ALBUM
-			glass(lens,s.PANE|s.MATT|s.SHAFT|s.CREW|s.OWN|HANDS,plain())
+			glass(lens,s.PANE|s.MATT|s.SHAFT|people(),plain())
 		var camera: Camera3D = lens.get_child(0)
 		var mood: Array = Look.MOODS[Look.zone(m.home+m.way)]
 		camera.environment.ambient_light_color = Color(mood[0])

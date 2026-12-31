@@ -1,6 +1,6 @@
 # Plan: Look, Third Person, HUD, Drohnen und Veyrath
 
-Stand 30.12.2026, **alle 17 Etappen und dein Easter Egg sind gebaut**, ebenso alle Markierungen bis Nummer 68. Zuletzt kamen Laufschrift, Personenscanner, Sicherheitspersonal und ein zweiter Aufzug in die Lobby und Kisten in den Personalgang auf 111. Sie stehen als achte Runde bei Etappe 9. Bastion ist jetzt ein Troll in voller Größe, und Kessel sieht die Welt aus Zwergenhöhe, siehe Etappe 6. Hinter der Tür auf 66 liegt Nonicas Schneiderei, beschrieben im Abschnitt „Easter Egg“. Alle Gespräche lassen sich auch mit der Maus führen, das steht bei Etappe 17. Die von außen verspiegelten Fenster sind auf deinen Wunsch wieder entfernt. Was noch fehlt, könnt nur ihr prüfen: der Spieltest zum Balancing, die Mischung mit Kopfhörern, die erste Steam-Runde mit deinem Bruder und der Test auf vier PCs, mit dem M6 beginnt. Eine Liste dafür steht am Ende von Etappe 16. Die Wünsche, die während Etappe 6 dazukamen, sind seit dem Start von Etappe 7 in die Reihenfolge eingeplant. Mit Etappe 9 kamen Springen, das echte Treppenhaus und das Balancing dazu, nach Etappe 14 die Runden über Steam. Neu geplant und noch nicht gebaut ist das Hauptmenü in mehreren Stufen, der Abschnitt steht vor den Risiken.
+Stand 31.12.2026, **alle 26 Etappen, dein Easter Egg und das neue Hauptmenü sind gebaut**, ebenso alle Markierungen bis Nummer 81. **Neu sind die Etappen 19 bis 26, der ganze Missionsablauf:** klare Karten und Belege, ein eigener Einstieg und ein Talent für jeden Runner, neue Wege zu Iris und Keycard, der gesicherte Kanal auf 110, der Kunstwagen, Verstärkung im Lockdown, das Ende der Gala und Veyraths Zeugnis. Was dabei herauskam, steht im Abschnitt „Missionsablauf“ unter „Ergebnis der Etappen 19 bis 26“. Gespielt hast du davon noch nichts. Davor kamen Wachen und Verkleidung, Etappe 18, und noch früher der Start als Gäste auf dem roten Teppich in der Lobby und die Korrekturen auf 66, das steht als zehnte Runde bei Etappe 9, außerdem drei neue Zettel und ein echter Spiegel in Nonicas Zimmer. Noch früher bekamen alle Personen weiche Gesichter und jeder Runner einen zweiten Körper, wählbar als Typ 1 und Typ 2. Außerdem kamen Nonicas Gäste an der Festtafel und im Versteck eine eigene Ecke für jeden Runner sowie das Hauptmenü in mehreren Stufen. Die Lobby hat Laufschrift, Personenscanner, Sicherheitspersonal und einen zweiten Aufzug, der Personalgang auf 111 hat Kisten. Beides steht als achte Runde bei Etappe 9. Bastion ist jetzt ein Troll in voller Größe, und Kessel sieht die Welt aus Zwergenhöhe, siehe Etappe 6. Hinter der Tür auf 66 liegt Nonicas Schneiderei, beschrieben im Abschnitt „Easter Egg“. Alle Gespräche lassen sich auch mit der Maus führen, das steht bei Etappe 17. Die von außen verspiegelten Fenster sind auf deinen Wunsch wieder entfernt. Was noch fehlt, könnt nur ihr prüfen: der Spieltest zum Balancing, die Mischung mit Kopfhörern, die erste Steam-Runde mit deinem Bruder und der Test auf vier PCs, mit dem M6 beginnt. Eine Liste dafür steht am Ende von Etappe 16. Die Wünsche, die während Etappe 6 dazukamen, sind seit dem Start von Etappe 7 in die Reihenfolge eingeplant. Mit Etappe 9 kamen Springen, das echte Treppenhaus und das Balancing dazu, nach Etappe 14 die Runden über Steam.
 
 ## Deine Wünsche und wo sie landen
 
@@ -41,7 +41,27 @@ Stand 30.12.2026, **alle 17 Etappen und dein Easter Egg sind gebaut**, ebenso al
 | Lobby mit Laufschrift, Personenscanner, elegantem Sicherheitspersonal und einem Aufzug für Bewohner | Markierungen 66 und 68, stehen bei Etappe 9 |
 | Sicherheitskarten, Einbruchswerkzeug und Kleidung zum Mitnehmen | Markierungen 54 und 56, stehen bei Etappe 9 |
 | Bastion in Trollgröße, Kessel mit der Augenhöhe eines Zwergs | 6, nachgerüstet am 30.12.2026 |
-| Hauptmenü in mehreren Stufen mit Vorschau der ganzen Crew | Hauptmenü, geplant |
+| Hauptmenü in mehreren Stufen mit Vorschau der ganzen Crew | Hauptmenü |
+| Geisterhafte Gäste an der Festtafel, mit weichen Gesichtern statt harter Wangenknochen | Easter Egg |
+| Eine eigene Ecke und eine eigene Haltung für jeden Runner (Idee C) | Hauptmenü |
+| Weiche Gesichter für alle Personen | Gesichter und zwei Typen |
+| Jeder Runner als Typ 1 und Typ 2 | Gesichter und zwei Typen |
+| Verkleidungen mit Nutzen, dazu Patrouillen, mehr Wachen und Kameras | 18 |
+| Drohnen, die auf 110 dauernd im Dienst sind | 23 |
+| Die nächste Wache oder Drohne prüft jeden Vorfall, der Alert sinkt am Sicherheitsterminal | 18 |
+| Alert senken mit Charme, Einschüchtern und gesteuerter Drohne | 21 |
+| Klarheit über Karten, Belege und Dokumente, Freigabe für die Technik auf 110 | 19 |
+| Einstiege mit eigener Kleidung, als Gast ohne Ausrüstung, höherer Absprung, geschlossene Gondeltür | 19 und 20 |
+| Eigene Fähigkeiten für Face, Decker, Rigger und Muscle, keine Kriechwege für Trolle | 21 |
+| Stille kriecht auf 110 an der Decke über die Bodensensoren | 21 |
+| Schallgedämpfte Pistole, Impulspistole für Geräte, Sturmkanone, Irisscanner, Seilwinde zum Anbringen | 21 und 22 |
+| Kade im Rauch bestehlen, Dr. Venn ablenken, Kamikaze im Drink | 22 |
+| Der Schacht zum Tresor besser gesichert | 23 |
+| Mehr Eingreiftruppen im Lockdown, Gäste gehen nach und nach | 25 |
+| Rückführung mit Kunstwagen, Versuchungen in der Sammlung | 24 |
+| Rollbot in der Tiefgarage | 18 |
+| Monitorwand | 19 |
+| Ende der Gala nach 30 Minuten, Veyraths Zeugnis, ein Haken in jedem Run | 25 und 26 |
 
 ## Was schon geprüft ist
 
@@ -79,6 +99,7 @@ Die Schulterkamera zeigt mehr vom Raum und dazu die eigene Figur. An denselben z
 4. **Anzeige, entschieden am 29.12.2026:** Du willst alle neun Vorschläge aus Etappe 17.
 5. **Leerer Raum auf 112, entschieden am 29.12.2026:** eine Kombination aus Klimazentrale und Versteck der Crew.
 6. **Verspiegelte Außenfenster, entschieden am 29.12.2026:** Nein. Sie waren gebaut, haben dir aber nicht gefallen. Die Fenster bleiben von beiden Seiten klar.
+7. **Missionsablauf, entschieden am 30.12.2026:** ein festes Talent je Runner, jeder wählt seinen eigenen Einstieg, die Impulspistole wirkt nur auf Geräte, und nur Zwerge fahren im Speiseaufzug mit. Dazu kommen sieben von neun Ideen, darunter ein Ende der Gala nach 30 Minuten. Einzelheiten stehen im Abschnitt „Missionsablauf“.
 
 ## Reihenfolge
 
@@ -102,11 +123,12 @@ Die Schulterkamera zeigt mehr vom Raum und dazu die eigene Figur. An denselben z
 | 16 | Abschluss | Anzeige und Lautstärken aufgeräumt, fertiges Gesamtpaket | alle | **gebaut**, eure Prüfungen stehen aus |
 | 17 | Ruhigere Anzeige und Klimazentrale | Anzeige als AR-Linse, Nebel und Kaltluft vom Pult auf 112, ein Fund der Crew pro Run, Rauch aus zerschossenen Feuerlöschern | – | **gebaut**, dein Eindruck steht aus |
 | Easter Egg | Nonicas Schneiderei auf 66 | sechs Kostüme zum Anziehen, Balestrina und Rapier, Nonicas Schätze, Rotzfratz’ Höhle und ein Hof unter Sternen | 13 | **gebaut**, dein Eindruck steht aus |
-| Hauptmenü | Seiten statt Kästen | Versteck mit Blick auf den Turm, Crew und Ausrüstung live, Missionsseite, gemeinsame Rückkehr nach dem Run | 15 | **geplant**, rund 4 h, wartet auf dein Ja |
+| Hauptmenü | Seiten statt Kästen | Versteck mit Blick auf den Turm, Crew und Ausrüstung live, Missionsseite, gemeinsame Rückkehr nach dem Run | 15 | **gebaut**, dein Eindruck steht aus |
+| 18–26 | Missionsablauf | Verkleidungen, Wachen, Belege, Talente, Dr. Venn und Kade, 110 und der Kanal, Rückführung, Lockdown, Zeugnis | – | **gebaut**, dein Eindruck steht aus, siehe eigener Abschnitt |
 
 **Warum so:** Die Größe muss vor den Möbeln feststehen, sonst baue ich sie zweimal. Glas und Einrichtung müssen stehen, bevor sie zerbrechen können. Der Klang kommt danach, damit Scherben und Explosion gleich mitklingen. Springen kommt vor dem Treppenhaus, weil Geländer und Schacht dafür passen müssen. Das Balancing steht fast am Ende, denn jede neue Fähigkeit verschiebt das Gleichgewicht.
 
-Der Aufwand ist meine reine Arbeitszeit: Etappe 1 brauchte knapp eine Stunde, Etappe 2 gut eine, Etappe 3 eine Dreiviertelstunde, Etappe 4 knapp eine Stunde, Etappe 5 anderthalb, Etappe 6 gut anderthalb, Etappe 7 gut eine halbe, Etappe 8 samt Pool rund zwei, Etappe 9 samt Markierungen eine, Etappe 10 rund anderthalb, Etappe 11 samt Markierungen knapp zwei, Etappe 12 eine gute, Etappe 13 eineinviertel, Etappe 14 und Etappe 15 je gut eine, Etappe 16 rund eine, Etappe 17 knapp anderthalb, das Easter Egg gut vier. Geschätzt waren für die ersten vierzehn 14 bis 22 Stunden, gebraucht habe ich dafür rund siebzehn.
+Der Aufwand ist meine reine Arbeitszeit: Etappe 1 brauchte knapp eine Stunde, Etappe 2 gut eine, Etappe 3 eine Dreiviertelstunde, Etappe 4 knapp eine Stunde, Etappe 5 anderthalb, Etappe 6 gut anderthalb, Etappe 7 gut eine halbe, Etappe 8 samt Pool rund zwei, Etappe 9 samt Markierungen eine, Etappe 10 rund anderthalb, Etappe 11 samt Markierungen knapp zwei, Etappe 12 eine gute, Etappe 13 eineinviertel, Etappe 14 und Etappe 15 je gut eine, Etappe 16 rund eine, Etappe 17 knapp anderthalb, das Easter Egg gut vier, das Hauptmenü rund eineinhalb, die Etappen 19 bis 26 zusammen knapp fünf. Geschätzt waren für die ersten vierzehn 14 bis 22 Stunden, gebraucht habe ich dafür rund siebzehn.
 
 Jede Etappe endet gleich: automatische Tests bestanden, Bilder zur Ansicht, neue EXE, README ergänzt. Dann spielst du sie an, bevor die nächste beginnt. Beim Bauen laufen nur die Tests, die zur Änderung gehören, die ganze Reihe einmal am Ende.
 
@@ -286,7 +308,7 @@ Dateien: neu `tools/model.cjs`, `tools/people/`, `model/`, `model.gd`, `person.g
 | Füße bleiben auf dem Boden | ja, keiner sinkt ein oder schwebt. Ein Fuß am Boden rutscht höchstens 2 cm in einer Zehntelsekunde. |
 | Gala mit 80 Gästen flüssig in jeder Stufe | Auf der Prozessorgrafik in Sparsam ja: 27 statt 22 ms pro Bild, also rund 37 Bilder pro Sekunde. Mittel und Hoch bleiben dort mit 71 und 110 ms zu langsam, vor der Etappe waren es 58 und 91 ms. Auf der RTX 4080 lag Hoch vorher bei 1,5 bis 1,8 ms. Neu messen ließ sie sich nicht, weil ein anderes Programm sie auslastete. Hochgerechnet sind es rund 2 ms. |
 
-Je Figur sind es höchstens 32.000 Dreiecke und 0,8 MB. Der Rechentakt ist gleich geblieben, das Spiel lädt knapp 0,1 s länger.
+Je Figur sind es höchstens 32.000 Dreiecke und 0,8 MB, seit den gemalten Gesichtern vom 30.12. bis zu 1,1 MB. Der Rechentakt ist gleich geblieben, das Spiel lädt knapp 0,1 s länger.
 
 ## Etappe 7 · Mehr Raum (fertig am 28.12.2026)
 
@@ -571,11 +593,42 @@ Vorher und nachher zeigt `fps/build/vergleich/hinweise-49-59.webp`.
 | 67 | Lobby im EG | Die Sitzgruppe steht einen Meter weiter südlich. Zwischen ihr und dem Empfang könnt ihr durchgehen. |
 | 68 | Lobby im EG | Im Nordosten steht ein schlichter Aufzug aus Stahl für Bewohner und Büros bis 109. Er lässt sich nicht benutzen. Über dem Glasaufzug steht jetzt „Penthouse“. |
 
-**Lobby (Nummern 66 und 68):** Die Halle misst jetzt 18 × 12,8 m. Der Scanner ist ein Tor aus schwarzem Lack und Messing, links und rechts davon trennt ein Glasgeländer den Eingang ab. Wer hindurchgeht, wird von einem Lichtstreifen abgetastet und begrüßt. Daneben stehen ein Troll und eine Elfe im Smoking, mit weißen Handschuhen, AR-Brille und Knopf im Ohr. Sie schauen euch nach, bei Alarm fassen sie sich ans Ohr. Mein Vorschlag war, dass Scanner und Wachen Kulisse bleiben: Sie schlagen keinen Alarm und greifen nicht ein. Die Anzeige am Aufzug der Bewohner wechselt die Etagen, als wäre er unterwegs. Straße, Verkehr und die Läden gegenüber sind um dieselbe Strecke gewandert. Das Schild über den Läden heißt jetzt „Meridian / Arkaden“, vorher stand dort derselbe Text wie auf der Laufschrift.
+**Lobby (Nummern 66 und 68):** Die Halle misst jetzt 18 × 12,8 m. Der Scanner ist ein Tor aus schwarzem Lack und Messing, links und rechts davon trennt ein Glasgeländer den Eingang ab. Wer hindurchgeht, wird von einem Lichtstreifen abgetastet und begrüßt. Am Pult daneben steht eine Elfe, seit der neunten Runde vor dem Scanner ein Troll, beide im Smoking, mit weißen Handschuhen, AR-Brille und Knopf im Ohr. Sie schauen euch nach, bei Alarm fassen sie sich ans Ohr. Mein Vorschlag war, dass Scanner und Wachen Kulisse bleiben: Sie schlagen keinen Alarm und greifen nicht ein. Die Anzeige am Aufzug der Bewohner wechselt die Etagen, als wäre er unterwegs. Straße, Verkehr und die Läden gegenüber sind um dieselbe Strecke gewandert. Das Schild über den Läden heißt jetzt „Meridian / Arkaden“, vorher stand dort derselbe Text wie auf der Laufschrift.
 
 **Geprüft:** Die ganze Testreihe mit 153 Rollen lief einmal. Fünf fielen im ersten Durchgang durch, vier davon bestanden die Wiederholung. Keine der fünf betrifft den Personalgang oder die Lobby. Bei zweien lag es am Test selbst, beide sind korrigiert. Der eine stellte einen Runner mitten in die Technikkoffer der Klimazentrale auf 112. Der andere kam nicht weiter, wenn ein Skycab für Gäste im Landekreis stand oder der jagende Kade im Weg war. Er besteht jetzt achtmal hintereinander. Die drei anderen (Seil, Fracht, Kellner) sind nur einmal durchgefallen. Vermutlich lag das an der Last auf dem PC, untersucht habe ich es nicht. Die Grafikkosten der längeren Halle sind nicht gemessen.
 
-Vorher und nachher zeigt `fps/build/vergleich/hinweise-60-68.webp`. Bilder und Notizen aller Runden liegen in `fps/build/markierungen-erledigt`, im Spiel steht keine Markierung mehr. Neue zählen ab 69 weiter.
+Vorher und nachher zeigt `fps/build/vergleich/hinweise-60-68.webp`.
+
+**Neunte Runde: Markierungen 69 bis 74 (umgesetzt am 30.12.2026)**
+
+| Nr. | Ort | Änderung |
+|---|---|---|
+| 69, 70, 72 | Nonicas Zimmer | Die Zettel an Veloras Porträt, am Dolch und an der Vogelmaske tragen deine Worte. |
+| 71 | Nonicas Zimmer | Der ovale Spiegel am Schminktisch ist echt. Er ist etwas größer und leicht nach hinten geneigt, damit ihr davor euer Gesicht seht. |
+| 73 | Lobby im EG | Ohne Notiz, nichts geändert. |
+| 74 | Lobby im EG | Der Troll steht auf der Straßenseite des Glasgeländers, vor dem Scanner, und schaut zur Drehtür. |
+
+**Spiegel (Nummer 71):** Bisher konnte ein Spiegel nur senkrecht hängen und eckig sein. Jetzt darf er sich neigen und oval sein. Lebendig wird dieser erst aus viereinhalb Metern Nähe, von weiter weg sieht man darin ohnehin nur die Zimmerdecke. Dabei habe ich einen alten Fehler behoben: Im ruhigen Bild der Stufe Sparsam konnte der eigene Körper ohne Kopf stehen bleiben, wenn man beim Aufnehmen gerade davor stand. Das betraf vor allem die Spiegel auf 66, weil ihr Bild erst entsteht, wenn jemand hereinkommt.
+
+**Geprüft:** Elf betroffene Rollen bestehen, darunter die für Spiegel, Zettel, das Haus auf 66 und die Lobby. Eine neue Prüfung stellt sich vor den Schminkspiegel, zwei weitere achten auf den Blick des Trolls und auf den eigenen Körper im ruhigen Bild. Die ganze Testreihe lief für diese Runde nicht.
+
+Vorher und nachher zeigt `fps/build/vergleich/hinweise-69-74.webp`.
+
+**Zehnte Runde: Markierungen 75 bis 81 (umgesetzt am 30.12.2026)**
+
+| Nr. | Ort | Änderung |
+|---|---|---|
+| 75 | Lobby im EG | Als Gäste startet ihr auf dem roten Teppich hinter dem Scanner, mit Blick nach Norden auf den Glasaufzug. Seine Türen stehen zu Beginn 40 Sekunden offen. Die Gästeliste wartet wie bisher in der Kabine. |
+| 76, 77 | Rotzfratz' Bau | Aufstehen könnt ihr erst, wenn der ganze Körper aus dem Tunnel heraus ist. Bisher ging das schon unter der Decke, dann steckte man fest. |
+| 78 | Hinterhof | Die Figur an der Ladentür heißt „Der letzte Gast“. Der Trinkspruch bleibt unverändert. |
+| 79, 80 | Hinterhof | Der Boden im Torbogen reicht jetzt bis zur Rückwand, mit einer Schwelle davor. Die Gartenmauer hat eine richtige Ecke. |
+| 81 | Suite auf 112 | Auf den Scheiben zum Wintergarten läuft kein Regen mehr. |
+
+**Löcher im Haus auf 66 (Nummern 79 und 80):** Damit du nicht jede Lücke selbst finden musst, schaut ein Skript von 643 begehbaren Stellen in Laden, Werkstatt, Zimmer, Höhle und Hof in alle Richtungen nach unten. Vorher fand es genau deine beiden Stellen, jetzt keine mehr.
+
+**Geprüft:** 21 betroffene Rollen bestehen, darunter die für den Einstieg als Gäste, den Zweier-Run „Gästeliste“, alle Fahrstühle, das Haus auf 66, die Lobby und das Menü. Neu ist eine Prüfung, die an beiden Enden des Kriechgangs bei jedem Schritt aufzustehen versucht. Die ganze Testreihe lief für diese Runde nicht.
+
+Vorher und nachher zeigt `fps/build/vergleich/hinweise-75-81.webp`. Bilder und Notizen aller Runden liegen in `fps/build/markierungen-erledigt`, im Spiel steht keine Markierung mehr. Neue zählen ab 82 weiter.
 
 Der Garten kostet bei 1280 × 720 auf der RTX 4080 in der Stufe Hoch bis zu 0,4 ms pro Bild. Auf der Prozessorgrafik des Ryzen 7 7700X sind es in der Stufe Sparsam 4 bis 6 ms, dort läuft er mit rund 50 Bildern pro Sekunde.
 
@@ -624,7 +677,7 @@ Das Vorbild war der 3D-Plan der Web-App (`src/plan3d/gala.js`).
 - **Klarere Außenscheiben:** Sonst wäre die Stadt von drinnen kaum zu sehen.
 - **Sparsam zeigt weniger Stadt:** zwei Fünftel der Wagen in einfacher Form, ohne Dampf und Suchscheinwerfer.
 
-In der Schießprobe gibt es weder Kellner noch Musik.
+Im Schießtraining gibt es weder Kellner noch Musik.
 
 Dateien: neu `staff.gd`, `quartet.gd`, `musician.gd`, `air.gd`, `siren.gd`, `city.gd`, acht Shader, `tools/music.cjs`, `tools/air.cjs`, `tools/voice.cjs`, `tools/things/gala.cjs`, `tools/things/city.cjs`, `test/mood.gd` und `test/mix.gd`; geändert `sound.gd`, `drones.gd`, `machine.gd`, `gear.gd`, `combat.gd`, `wreck.gd`, `roof.gd`, `transit.gd`, `settings.gd`, `ui.gd`, `hud.gd`, `run.gd`, `tools/sound.cjs`, `tools/things.cjs` und kleinere Stellen in weiteren Modulen.
 
@@ -853,7 +906,7 @@ Alle 118 Prüfungen sind bestanden. Danach habe ich noch die Meldung zu eigenen 
 **So habe ich entschieden:**
 
 - **Kennung 480:** Sie gehört Valves Beispielspiel und ist zum Testen da. Für Runden unter Freunden reicht das. Eure Freunde sehen „Spacewar“. Eine Veröffentlichung braucht eine eigene Kennung für 100 US-Dollar, im Code ist das eine Zeile.
-- **Steam bleibt freiwillig:** Das Spiel meldet sich erst an, wenn jemand „Über Steam spielen“ öffnet. Solo, Training und LAN laufen ohne.
+- **Steam bleibt freiwillig:** Das Spiel meldet sich erst an, wenn jemand „Mehrspieler · Steam“ öffnet. Solo, Training und LAN laufen ohne.
 - **Wer die Runde sieht:** nur Freunde des Hosts. Alle anderen brauchen den Code.
 - **Fremde Dateien:** Die Erweiterung GodotSteam 4.24 (MIT-Lizenz) und Valves `steam_api64.dll` liegen in `addons/godotsteam`, zusammen 8,6 MB. Das Repository ist öffentlich. Mit dem nächsten Commit wären sie es auch.
 
@@ -1013,7 +1066,7 @@ Dein Easter Egg ist eine Hommage an deine DSA-Heldin **Nonica Brigonetti**, die 
 |---|---|---|
 | Verkaufsraum | 8,0 × 6,4 m | Hier landet ihr vom Treppenhaus aus: Tresen mit Elle, Waage und Musterbuch, Regale voller Stoffballen, Schaupuppen, Podest mit Spiegel, Butzenscheiben, Kerzenleuchter. Schon von der Tür aus seht ihr durch den Raum bis in den Hof. |
 | Werkraum | 8,0 × 6,7 m | Durch einen offenen Türrahmen. Zuschneidetisch mit Scheren, Kreide und Schnittmustern, Webstuhl, Spinnrad, Nähplatz am Fenster, Garnrollen, Stickrahmen, Bügelofen, Hutformen. An der Nordwand stehen die Puppen mit den Kleidern von **Alrik** und **Valjeri**, daneben hängen ihre Porträts, dazwischen ein großer Spiegel. |
-| Nonicas Privatzimmer | 8,0 × 6,4 m | Die Treppe hinauf und durch eine Holztür, direkt unter dem Dach. Drei Kleiderständer, Vitrine, Kamin, Bett und ein Fenster zum Hof. Für die Abenteurerin Karten, Seil, Laterne und Reisetruhe, für die Hexe Besen, Kessel und Kräuter, für die Hochstaplerin Schminktisch, Perücken, Siegel und falsche Papiere. |
+| Nonicas Privatzimmer | 8,0 × 6,4 m | Die Treppe hinauf und durch eine Holztür, direkt unter dem Dach. Drei Kleiderständer, Vitrine, Kamin, Bett und ein Fenster zum Hof. Für die Abenteurerin Karten, Seil, Laterne und Reisetruhe, für die Hexe Besen, Kessel und Kräuter, für die Hochstaplerin Schminktisch mit echtem Spiegel, Perücken, Siegel und falsche Papiere. |
 | Kriechgang | knapp 4 m lang, 0,7 m hoch | In einer Nische hinter einem Wandbehang. Nur kleine, schmutzige Fußspuren auf den Dielen verraten ihn. Hinein geht es nur auf allen vieren, eine Biegung verdeckt das Ende. |
 | Rotzfratz’ Höhle | rund 6 × 4 m | Wild und ursprünglich: Lehm, Wurzeln, Felle, Knochen, Feuerstelle, Handabdrücke und Jagdszenen an den Wänden, Pilze, Trommel, Totem. Dazwischen glänzender Kleinkram, der in der Schneiderei gewiss längst vermisst wird. |
 | Hinterhof | 13,5 × 13,0 m | Nach deinem Bild „Das letzte Fest“: lange, gedeckte Tafel mit 14 Plätzen und brennenden Kerzen, Weinlaube, Brunnen, Zitronenbaum, Kletterrosen, Bank, erleuchtete Fenster und dahinter die Türme von Vinsalt. Sternenhimmel, kein Regen. |
@@ -1038,21 +1091,21 @@ Dein Easter Egg ist eine Hommage an deine DSA-Heldin **Nonica Brigonetti**, die 
 
 ### Schätze und Erinnerungen
 
-An jedem Stück hängt ein kleiner Zettel in Nonicas Handschrift. **E** zeigt ihn groß, als Papier und nicht als AR-Tafel. Die Zettel der beiden Waffen lest ihr beim Ausleihen. Alle Sätze sind Entwürfe von mir, ändere sie, wie du magst. Sie stehen in `relics.gd` unter `PIECES`.
+An jedem Stück hängt ein kleiner Zettel in Nonicas Handschrift. **E** zeigt ihn groß, als Papier und nicht als AR-Tafel. Die Zettel der beiden Waffen lest ihr beim Ausleihen. Die Sätze zu Velora, zum Dolch und zur Vogelmaske sind von dir. Die übrigen sind Entwürfe von mir, ändere sie, wie du magst. Sie stehen in `relics.gd` unter `PIECES`.
 
-| Stück | Wo | Zettel (Entwurf) |
+| Stück | Wo | Zettel |
 |---|---|---|
 | Nonicas Steckbrief | neben dem Kamin | „Hundert Dukaten. Ich war beleidigt. Inzwischen ist er erloschen und hängt hier ganz gut.“ |
 | Falscher Steckbrief von Belzora | gleich daneben | „Kein Wort davon ist wahr. Belzora ist trotzdem stolz darauf.“ |
-| Porträt ihrer Eule Velora | über dem Bett | „Velora. Hat alles gesehen und nichts verraten.“ |
+| Porträt ihrer Eule Velora | über dem Bett | „Magistra Velora: Du warst stets die Klügste“ |
 | Schild „Helden verboten“ | am Treppenabsatz neben der Holztür | „Aus Jasbidari. Das Dorf hatte genug von Glücksrittern und Abenteurern, die bringen ja nur Chaos. Da ist etwas dran.“ |
 | Balestrina | Halter am Schreibtisch | „Leise, höflich und sehr überzeugend. Bitte zurückbringen.“ |
 | Rapier | über dem Kamin | „Für Gespräche, die sich nicht vermeiden lassen.“ |
 | Amulett des Wahnsinns | verschlossenes Glas in der Vitrine | „Nicht umhängen. Auch nicht ganz kurz. Es hat genug Ärger gemacht.“ |
 | Würfelschlüssel aus Bismut | Vitrine | „Einer der Schlüssel zum Quell der Wünsche. Die anderen sucht bitte selbst.“ |
 | Magische Handschuhe | Vitrine, auf zwei Holzhänden | „Sie zeigen euch, was ihr sehen wollt. Traut keinem davon.“ |
-| Ouos Dolch | Vitrine | „Heilig. Kein Brotmesser, Rotzfratz!“ |
-| Vogelmaske aus Maraskan | Vitrine | „Von innen ist sie noch unbequemer, als sie aussieht.“ |
+| Ouos Dolch | Vitrine | „Die Heilige Klinge mit der wir der Schlafenden Kaiserin ein für alle Mal ein Ende bereiten konnten.“ |
+| Vogelmaske aus Maraskan | Vitrine | „Meine erste Inspiration für mein späteres Doppelleben als La Fenice Stellare“ |
 
 ### Balestrina und Rapier
 
@@ -1073,9 +1126,44 @@ Alle Werte stehen in `balance.gd` und lassen sich in `balance.txt` ändern: `bal
 
 ### Das letzte Fest
 
-Die Tafel ist gedeckt und leer wie auf deinem Bild. Mit **E** setzt ihr euch auf einen der 14 Plätze, jede Bewegungstaste lässt euch wieder aufstehen. Sitzen alle Runner, hebt ihr gemeinsam die Gläser, und über den Dächern läuten die Glocken von Vinsalt. Spielst du allein, genügt es, dass du sitzt.
+Die Tafel ist gedeckt und leer wie auf deinem Bild. Mit **E** setzt ihr euch auf einen von neun Plätzen, jede Bewegungstaste lässt euch wieder aufstehen. Fünf weitere Stühle am Kopfende bleiben immer frei, kleine Namenskarten am Gedeck sagen, für wen. Sitzen alle Runner, hebt ihr gemeinsam die Gläser, und über den Dächern läuten die Glocken von Vinsalt. Spielst du allein, genügt es, dass du sitzt.
 
 Den Trinkspruch hast du selbst geschrieben: „Auf Nonica Brigonetti! Auf dass ihr Stern auf ewig an Phex' Seite strahlt!“ Er steht in `feast.gd` unter `WORDS`.
+
+### Nonicas Gäste (gebaut am 30.12.2026, dein Eindruck steht aus)
+
+Mit dem Trinkspruch kommen alle, die Nonica begleitet haben. Sie sammeln sich aus leuchtendem Staub, bleiben durchscheinend und heben ihre Gläser mit euch. Grundlage waren deine Bilder `Figur_*` in `fps/easteregg`, sie bleiben wie die anderen auf deinem PC.
+
+| Platz | Gast |
+|---|---|
+| Kopfende | Nonica |
+| links von ihr, erster und zweiter Platz | Belzora mit gelben Katzenaugen und Vibrissen, Alrik |
+| rechts von ihr, erster und zweiter Platz | Matteo, Valjeri |
+| zufällig auf einem freien Platz, immer dabei | der herrliche Karokkoli, Knölle Karotta, Alev, Korisande und Ouo |
+| zufällig auf allen Plätzen, die dann noch frei sind | Bery, Hybranes, Jora, Lamea, Niobara, Philomena, Yussef und Zankoku |
+| an der Tür von der Schneiderei zum Hof | Phex, neben ihm ein Fuchs |
+| auf dem Fenstersims darüber | die Eule Velora |
+
+- **Wie viele kommen:** Die Tafel hat 14 Plätze. Zu viert reicht sie genau für Nonica, ihre vier Nachbarn und die fünf, die immer dabei sind. Von den acht übrigen kommt zu dritt eine Person, zu zweit kommen zwei und allein drei. Wer das ist, entscheidet das Los.
+- **Alle sehen dieselben:** Der Host verteilt die Plätze. Setzt sich später noch ein Runner dazu, macht dort ein Gast Platz.
+- **Namen:** Schaut ihr jemanden an, steht der Name auf einem kleinen Zettel. Die Karten am Gedeck verraten schon vorher, wem die fünf freien Stühle gehören.
+- **Velora** ruft kurz nach dem Trinkspruch und danach alle 16 bis 34 Sekunden.
+- **Abschied:** Steht der letzte Runner auf, bleiben die Gäste noch 45 Sekunden. Verlasst ihr den Hof, gehen sie nach wenigen Sekunden, einer nach dem anderen.
+- **Gesichter:** Die erste Fassung hatte harte Wangenknochen und hohle Wangen. Nach deinem Hinweis sind die Köpfe aller Gäste neu geformt, mit vollen Wangen und weichen Schatten. Die Frauen haben ein schmaleres, weicheres Kinn, größere Augen, vollere Lippen und einen schlanken Hals.
+
+| Bedingung | Ergebnis |
+|---|---|
+| Kein Runner bekommt einen der fünf Plätze | Ja. Dort steht nur, wem der Stuhl gehört. |
+| Alle vier Bildschirme zeigen dieselben Gäste auf denselben Plätzen | Ja, auch wenn jemand später dazukommt oder den Platz wechselt. |
+| Die Gäste kosten nicht mehr als die Gala | Ja. Auf der Prozessorgrafik in Sparsam bei 1280 × 720 braucht die volle Tafel 14 bis 17 ms, die Gala 20 bis 25 ms. Auf der RTX 4080 in Hoch bei 1920 × 1080 sind es rund 2 ms. |
+| Nichts stockt, während sie erscheinen | Fast. Auf der RTX 4080 dauert kein Bild länger als 12 ms. Auf der Prozessorgrafik gibt es ein einzelnes Bild mit 52 ms, alle anderen bleiben unter 40 ms. |
+| Die alten Tests bestehen | Ja. Einer fand dabei ein Speicherleck: Nach dem Ende einer Runde blieben die Gäste im Speicher liegen. Das ist behoben. |
+| Jemand hat die vier neuen Klänge angehört: Erscheinen, Verschwinden und zwei Eulenrufe | **offen.** Ich habe sie nur berechnet und eingemessen. |
+| **Erkennst du deine Figuren wieder?** | **offen, das entscheidest du** |
+
+Dateien: neu `spirits.gd` für Plätze, Kommen und Gehen, `ghost.gd` und `ghost.gdshader` für das Aussehen, 21 Modelle `gast_*`, der Bildbogen `guests.webp`, vier Klänge und die Baupläne `feast.cjs`, `family.cjs`, `friends.cjs` und `phex.cjs` in `tools/people` sowie `guests.py` in `tools/vinsalt`. Geprüft wird das in `test/vinsalt.gd`, eine Rolle davon ist neu.
+
+Alle Gäste auf einen Blick zeigt `etage-66-gaeste.webp` in `fps/build/vergleich`.
 
 ### Stimmung
 
@@ -1100,7 +1188,7 @@ Neu für das Spiel ist das Kriechen aus eigener Kraft. Bisher zog euch der Decke
 | Vom Treppenhaus bis in Höhle und Hof führt ein Weg ohne Sprung im Bild | Ja. Der Test geht ihn Schritt für Schritt hin und zurück. |
 | In die Höhle kommt man nur durch den Kriechgang, auch nicht mit Springen | Ja. Das prüft der Wegetest, der alle Sprünge durchrechnet. |
 | Jedes Möbel und jeder Schatz ist auf einen Blick zu erkennen, nichts erinnert an Cyberpunk | In allen Bildern ja. Ob es für dich passt, siehst du im Spiel. |
-| Alle neun Runner tragen alle sechs Kostüme, ohne dass Haare oder Beine herausragen | Ja. 54 Anproben in fünf Haltungen, dazu Bilder beim Laufen, Ducken, Kriechen, Klettern, am Seil und am Boden. |
+| Alle Runner tragen alle sechs Kostüme, ohne dass Haare oder Beine herausragen | Ja. Seit es Typ 1 und Typ 2 gibt, sind es 102 Anproben in fünf Haltungen, dazu Bilder beim Laufen, Ducken, Kriechen, Klettern, am Seil und am Boden. |
 | Vier Bildschirme zeigen dieselben Kostüme, Puppen, Waffen und Kugeln, auch nach einem späteren Beitritt | Ja. Geht jemand mit der Balestrina aus der Runde, liegt sie wieder auf ihrem Halter. |
 | Die Balestrina löst keinen Alarm aus, scharfe Munition weiterhin schon | Ja |
 | An der Tafel sitzen alle vier auf eigenen Plätzen, und der Trinkspruch erscheint bei allen zugleich | Ja, höchstens 0,04 s auseinander |
@@ -1115,7 +1203,7 @@ Neu für das Spiel ist das Kriechen aus eigener Kraft. Bisher zog euch der Decke
 
 Gebraucht habe ich gut vier Stunden, geschätzt waren vier bis fünf.
 
-Dateien: neu `vinsalt.gd` für Räume, Licht und Himmel, `costumes.gd` und `drape.gd` für Kostüme und Stoff, `relics.gd`, `feast.gd`, `paper.gd`, die Shader `costume`, `relic` und `stars`, `soft.gdshaderinc`, die Modelle `vinsalt`, `alrik`, `valjeri`, `abenteuer`, `hexe`, `fenice`, `rotzfratz` und `nobody`, vier Bildbögen, 44 Klänge, Baupläne in `tools/vinsalt` und `tools/people` und `test/vinsalt.gd`. Dafür entfällt `vacant.gd`. Geändert unter anderem `figure.gd`, `model.gd`, `wardrobe.gd`, `weapon.gd`, `hands.gd`, `combat.gd`, `kade.gd`, `main.gd`, `run.gd`, `hud.gd`, `reticle.gd`, `mirror.gd`, `look.gd`, `lights.gd`, `paths.gd`, `air.gd`, `sound.gd` und `balance.gd`.
+Dateien: neu `vinsalt.gd` für Räume, Licht und Himmel, `costumes.gd` und `drape.gd` für Kostüme und Stoff, `relics.gd`, `feast.gd`, `paper.gd`, die Shader `relic` und `stars`, die Modelle `vinsalt`, `alrik`, `valjeri`, `abenteuer`, `hexe`, `fenice`, `rotzfratz` und `nobody`, vier Bildbögen, 44 Klänge, Baupläne in `tools/vinsalt` und `tools/people` und `test/vinsalt.gd`. Dafür entfällt `vacant.gd`. Geändert unter anderem `figure.gd`, `model.gd`, `wardrobe.gd`, `weapon.gd`, `hands.gd`, `combat.gd`, `kade.gd`, `main.gd`, `run.gd`, `hud.gd`, `reticle.gd`, `mirror.gd`, `look.gd`, `lights.gd`, `paths.gd`, `air.gd`, `sound.gd` und `balance.gd`.
 
 Bilder zeigen `etage-66-kostueme.webp` und `etage-66-schaetze-und-tafel.webp` in `fps/build/vergleich`.
 
@@ -1128,22 +1216,42 @@ Bilder zeigen `etage-66-kostueme.webp` und `etage-66-schaetze-und-tafel.webp` in
 
 Offen sind nur die Texte auf den Zetteln, sie sind Entwürfe von mir. Möchtest du Nonica selbst zu Wort kommen lassen, lege ich gern einen Brief von dir auf ihren Schreibtisch.
 
-## Hauptmenü in mehreren Stufen (Plan vom 30.12.2026, noch nicht gebaut)
+## Hauptmenü in mehreren Stufen (gebaut am 30.12.2026)
 
-Aus dem einen Menü mit zwei Kästen werden Seiten, die euch Schritt für Schritt in den Run führen. Die Crew steht dabei als echte Figuren im Bild, und jede Änderung erscheint sofort bei allen. Wie das aussehen soll, zeigt `fps/build/entwurf/hauptmenue/seiten.webp`. Die Skizzen sind im echten Spielbild gezeichnet, im Spiel selbst ist noch nichts geändert.
+Aus dem einen Menü mit zwei Kästen sind Seiten geworden, die euch Schritt für Schritt in den Run führen. Die Crew steht dabei als echte Figuren im Bild, und jede Änderung erscheint sofort bei allen. Alles aus dem Plan ist gebaut, dazu von den vier Zusatzideen die Ecke für jeden Runner. Bilder der fertigen Seiten liegen in `fps/build/entwurf/hauptmenue/fertig.webp`, daneben zeigt `ecken.webp` die acht Ecken und `seiten.webp` die Skizzen von davor.
 
 ### Das Versteck
 
 Die Crew trifft sich auf dem Dach des Hauses gegenüber, 36 m südlich des Meridian Spire und zehn Meter höher als dessen Dach. Durch die Fensterfront seht ihr das echte Gebäude mit Landekreis, Pool, Gala und Glasaufzug, davor ziehen die Leuchtkarpfen vorbei. Der Raum besteht aus alten Containern. Darin stehen ein Planungstisch mit leuchtendem Grundriss, Stadtplan und Pinnwand, eine Lochwand voller Ausrüstung, Fernrohr und Sofa.
 
-Jede Seite ist ein anderer Platz in diesem Raum. Beim Blättern geht die Kamera in etwa einer halben Sekunde hinüber.
+Jede Seite ist ein anderer Platz in diesem Raum. Beim Blättern geht die Kamera in etwa einer halben Sekunde hinüber, bis in die Container dahinter in gut einer Sekunde.
 
 | Platz | Seite |
 |---|---|
 | am Fenster | Startseite, LAN-Runde, Optionen |
-| auf dem Teppich in der Mitte | Runner, Ausrüstung und Crew |
+| auf dem Teppich in der Mitte | Crew mit Ausrüstung |
+| im Container des gewählten Runners | Runner und Ausrüstung im Einzelspiel |
 | am Planungstisch mit Blick auf den Turm | Mission |
 | vor der Lochwand | Training |
+
+### Eine Ecke für jeden Runner (Idee C, gebaut am 30.12.2026)
+
+Hinter dem Hauptraum stehen acht offene Container wie in einem Regal, vier über vier, davor ein Laufsteg mit Leiter. In jedem wohnt ein Runner. Im Einzelspiel besucht die Kamera immer den, den du gerade wählst, die Nachbarn seht ihr im Vorbeifahren.
+
+| Runner | Neonzeichen | Ecke | Haltung |
+|---|---|---|---|
+| Velvet | Kussmund | Schminktisch mit Glühbirnen, Federboa, Abendkleider | eine Hand in der Hüfte, in der anderen ein Glas Sekt |
+| Chamäleon | Chamäleon | Wand voller Masken, Perücken, Kostüme vom Pagen bis zum Arztkittel | hält eine Maske am Stab vors Gesicht und nimmt sie wieder ab |
+| Kessel | Teekessel mit Chip | Schreibtisch mit fünf Bildschirmen, zwei Serverschränke, roter Kessel | tippt auf dem Cyberdeck im Arm und schaut ab und zu auf |
+| Zephyr | Wind | Drohnenwerkbank mit Greifarm, Hexacopter unter der Decke | eine kleine Drohne schwebt über der offenen Hand |
+| Bastion | Turm mit Hörnern | Hantelbank, Boxsack, großer Einsatzschild | breiter Stand, verschränkte Arme |
+| Fizz | Feuerwerk | Kletterwand, Kiste voller Raketen, Radiorekorder | wirft eine Rauchdose hoch und fängt sie |
+| Stille | Pinselkreis | Matten, Papierwände, zwei Schwerter, Bonsai | Handflächen aneinander, die Augen meist geschlossen |
+| Ravn | Rabe | Kreidekreis, Altar mit Kerzen und Buch, ein Rabe auf der Stange | hält ein schwebendes Licht zwischen den Händen |
+
+- **Crew-Seite:** Dort stehen weiter alle vier nebeneinander auf dem Teppich, jetzt aber jeder in seiner Haltung.
+- **Kamera:** Sie fliegt in einem Bogen durch das Tor nach hinten und dann von Container zu Container. Der Test rechnet alle 132 Wege durch: höchstens 35 cm und 4 Grad von Bild zu Bild, und nirgends durch eine Wand.
+- **Im Run:** Figuren und Möbel verschwinden, sobald er beginnt. Vom Turm aus seht ihr nur den Anbau über dem Dach des Verstecks.
 
 ### Die Seiten
 
@@ -1181,17 +1289,17 @@ Grundlage ist deine Liste. **Fett** ist, was ich ergänzt habe.
 
 ### Was in deiner Liste fehlte
 
-| Lücke | Vorschlag |
+| Lücke | So gelöst |
 |---|---|
 | Einer Steam-Runde beitreten | auf der Crew-Seite, so entschieden |
-| „Sprungprobe“ und „Training / Die Keycard“ gibt es heute auch | Mit dem Schießtraining unter **Training**, sonst gingen sie verloren |
+| „Sprungprobe“ und „Training / Die Keycard“ gab es schon | mit dem Schießtraining unter **Training** |
 | Zurück, Beenden und wo man gerade ist | **Esc** geht überall eine Seite zurück, oben steht der Weg |
 | Namen im LAN | Einmal eintragen, höchstens 16 Zeichen. Steam bringt den Namen mit. Im Run steht er neben der Nummer über dem Kopf und in der Crew-Liste. |
-| Nach dem Run | Heute trennt das Spiel alle. Künftig kehrt die Crew zusammen ins Versteck zurück, mit derselben Auswahl. Der Host kann auch gleich neu starten. |
-| Vollbild | fehlt bisher ganz und kommt in die Optionen |
-| Übersicht der Tasten | zieht vom Startmenü in die Optionen |
-| „Eigene Werte aktiv“ aus `balance.txt` | bleibt auf der Startseite sichtbar |
-| Pausenmenü und Abrechnung | bekommen denselben Stil |
+| Nach dem Run | Früher trennte das Spiel alle. Jetzt kehrt die Crew zusammen ins Versteck zurück, mit derselben Auswahl. Der Host kann auch gleich neu starten. |
+| Vollbild | in den Optionen unter **Bild** |
+| Übersicht der Tasten | in den Optionen unter **Tasten** |
+| „Eigene Werte aktiv“ aus `balance.txt` | weiter auf der Startseite |
+| Pausenmenü und Abrechnung | im selben Stil |
 
 ### Weitere Verbesserungen
 
@@ -1216,13 +1324,13 @@ Grundlage ist deine Liste. **Fett** ist, was ich ergänzt habe.
 ### Von dir entschieden
 
 1. **Steam:** Einladen und Beitreten liegen auf der Crew-Seite.
-2. **Ausrüstung:** frei kombinierbar. „Freie Wahl“ entfällt, ihre neutrale Figur steht künftig auf freien Plätzen.
+2. **Ausrüstung:** frei kombinierbar. „Freie Wahl“ ist entfallen, ihre neutrale Figur steht jetzt auf freien Plätzen.
 3. **Runner:** jeder nur einmal pro Crew.
 4. **Kulisse:** ein eigenes Versteck.
 
 ### Meine Annahmen
 
-Sag Bescheid, wenn du etwas davon anders möchtest:
+So ist es gebaut. Sag Bescheid, wenn du etwas davon anders möchtest:
 
 - Der Host wählt den Zugang für alle, die anderen schlagen nur vor.
 - Der Host darf starten, auch wenn noch jemand wählt.
@@ -1233,57 +1341,615 @@ Sag Bescheid, wenn du etwas davon anders möchtest:
 
 ### Zusatzideen zum Auswählen
 
-Diese vier sind nicht eingeplant. Nenn mir einfach die Buchstaben.
+C ist gebaut und steht oben unter „Eine Ecke für jeden Runner“. Diese drei sind nicht gebaut. Möchtest du eine davon, nenn mir einfach den Buchstaben.
 
 | | Idee | Was sie bringt | Aufwand |
 |---|---|---|---|
 | A | Das eigene Paar zahlt sich aus | Mit freier Ausrüstung unterscheiden sich die Runner nur noch in Aussehen und Größe. Wer sein eigenes Paar trägt, bekäme einen kleinen Vorteil, zum Beispiel hackt Kessel schneller. Das verschiebt das Balancing, deshalb lieber erst nach deinem Spieltest. | rund 45 min |
 | B | Pinnwand mit euren Runs | Zugang, Fluchtweg, Alert und Nuyen der letzten Runs. So seht ihr, welche der je fünf Wege noch fehlen. | rund 30 min |
-| C | Eine Ecke für jeden Runner | Kessels Server, Zephyrs Drohnenwerkbank, Ravns Kreidekreis und für jeden eine eigene Haltung | rund 45 min |
 | D | Getrennte Zugänge | Zwei springen ab, zwei kommen als Catering, und ihr trefft euch drinnen. Das ändert den Run selbst und braucht viele Tests. | rund 2 h |
-
-Meine Empfehlung ist **C** gleich beim Bau des Raums.
 
 ### Technik
 
-- **Neue Phase vor dem Run:** Heute beginnt die Runde in dem Moment, in dem jemand hostet. Künftig steht zuerst nur die Verbindung. Der Host führt die Liste der Crew und schickt jede Änderung an alle. Erst **Run starten** stellt die Figuren in den Turm.
-- **Dateien:** neu `hideout.gd` für den Raum, `menu.gd` für die Seiten auf der Grundlage von `pointer.gd`, `crew.gd` für Auswahl und Bereitschaft, `finder.gd` für die Suche im LAN. `ui.gd`, `loadout.gd` und `rounds.gd` geben ihre Kästen ab und behalten ihre Funktionen.
-- **Tests:** 34 von 40 Testdateien starten Runden direkt über den Code. Dieser Weg bleibt erhalten, sonst müssten alle umgeschrieben werden.
-- **Suche im LAN:** Ein kleines Paket pro Sekunde mit Name, Belegung und Fassung, nur im eigenen Netz und nur, solange die Runde offen ist.
-- **Flugwege:** Die Skycabs der Gäste fliegen auf ihrer Bahn mehr als 12 m entfernt vorbei. Für Veyraths Flug zählt das Dach künftig mit dem Versteck darauf.
+- **Neue Phase vor dem Run:** Früher begann die Runde in dem Moment, in dem jemand hostete. Jetzt steht zuerst nur die Verbindung. Der Host führt die Liste der Crew und schickt jede Änderung an alle. Erst **Run starten** stellt die Figuren in den Turm.
+- **Dateien:** neu `hideout.gd` für den Raum und die acht Container, `manner.gd` für die Haltungen, `menu.gd` für die Seiten, `board.gd` als deren Grundlage, `crew.gd` für Auswahl und Bereitschaft, `beacon.gd` für die Suche im LAN, `tap.gd` für die angezapfte Kamera, `tools/faces.gd` für die Porträts und die Baupläne `den.cjs` und `home.cjs` in `tools/things`. `ui.gd`, `loadout.gd` und `rounds.gd` haben ihre Kästen abgegeben.
+- **Tests:** 34 von 40 Testdateien starten Runden direkt über den Code. Dieser Weg ist erhalten geblieben. Neu ist `test/menu.gd` mit fünf Rollen.
+- **Suche im LAN:** Wer die LAN-Seite offen hat, fragt einmal pro Sekunde im eigenen Netz. Offene Runden antworten mit Name, Belegung und Fassung, alle anderen senden nichts.
+- **Flugwege:** Die Skycabs der Gäste fliegen auf ihrer Bahn mehr als 12 m entfernt vorbei. Für Veyraths Flug zählt das Versteck jetzt als Gebäude, samt den acht Containern. Bis zur nächsten Fahrspur sind es dort 14 m.
 - **Alle brauchen die neue ZIP**, wie bei jeder Änderung.
 
-Ein grober Nachbau des Raums am echten Ort kostet kaum mehr als das heutige Menü. Gemessen bei 1600 × 900, Rechenzeit der Grafik je Bild:
+So viel kosten die fertigen Seiten, gemessen mit den acht Ecken und den neuen Gesichtern bei 1600 × 900. Angegeben ist die Rechenzeit der Grafik je Bild:
 
 | Bild | Prozessorgrafik, Sparsam | RTX 4080, Hoch |
 |---|---|---|
-| heutiges Menü | 21,5 ms | 1,6 ms |
-| Startseite | 21,8 ms | 1,5 ms |
-| Crew mit vier Figuren | 23,8 ms | 2,2 ms |
-| Mission | 20,3 ms | 1,5 ms |
+| früheres Menü | 21,5 ms | 1,6 ms |
+| Startseite | 22,1 ms | 1,3 ms |
+| Runner in seiner Ecke | 12,8 bis 14,1 ms | 0,7 bis 0,8 ms |
+| Crew mit vier Figuren | 24,9 ms | 1,6 ms |
+| Mission samt angezapfter Kamera | 20,6 ms | 1,4 ms |
 
-Den Raum aufzubauen dauerte 5 ms, vier Figuren 13 ms. Das zweite Bild der angezapften Kamera ist noch nicht mitgerechnet.
+Auf der RTX 4080 schwanken so kleine Werte von Messung zu Messung um einige Zehntel.
 
-### Bau in drei Teilen
+### Beim Bauen dazugekommen
 
-| Teil | Inhalt | Danach | Dauer |
+- **Grafikstufe beim ersten Start:** Die teuersten Räume kosten bis zu 1,7-mal so viel wie der Blick aus dem Versteck, das rechnet das Spiel jetzt ein. Außerdem misst es mit so vielen Pixeln, wie der ganze Bildschirm hat. Zehn von zehn Starts auf der Prozessorgrafik liefen durch.
+- **Namen und Adressen:** Wer tippt, meint das Feld, auf dem das Licht steht. **Strg + V** fügt einen kopierten Code ein. Ein getippter Name gilt auch, wenn ihr ohne **Eingabe** weiterklickt.
+- **Angezapfte Kamera:** Für ihr Bild fährt die Gondel hinunter zur Straße, wo ihr einsteigt.
+- **Musik:** Im Versteck liegt das Quartett 10 dB unter dem Regen. Mit dem Run setzt es neu ein, damit alle dieselbe Stelle hören.
+- **Runde schließen:** Sind andere dabei, fragt **Esc** auf der Crew-Seite erst nach.
+
+### Ergebnis
+
+| Fertig, wenn | Ergebnis |
+|---|---|
+| Ein Solo-Run beginnt nach dreimal **Eingabe** | Ja, von der Startseite aus. |
+| Jede Seite geht allein mit der Maus und allein mit der Tastatur | Ja. Der Test erreicht jede Schaltfläche auf 24 Seiten mit der Maus, mit den Pfeiltasten und mit **Tab**. |
+| Jede Änderung steht nach höchstens 0,2 s bei allen | Vier Fenster auf einem PC: meistens nach rund 10 ms, im schlechtesten Fall nach 26 ms. |
+| Von zwei gleichzeitigen Griffen gelingt genau einer | Ja. Wer leer ausgeht, behält seinen Runner und liest den Grund. |
+| Eine Crew spielt zwei Runs hintereinander, ohne sich neu zu verbinden | Drei Runs. Eine vierte Person kommt mitten im Run dazu. |
+| Alle Texte sind bei 1280 × 720 lesbar | Keine Schrift ist kleiner als 14 Pixel. In vier Bildformaten bis 2560 × 1080 überdeckt sich nichts, und nichts ragt hinaus. |
+| Die alten Tests bestehen | Alle 158 Prüfungen sind bestanden, darunter fünf neue. Vier Gruppen aus mehreren Fenstern brauchten unter Last einen zweiten Anlauf. |
+
+Drei alte Tests waren nicht eindeutig und fielen manchmal durch, obwohl alles stimmte. Im einen fand eine übrig gebliebene Drohne eine betäubte und meldete zu Recht Alarm. Im zweiten zielte der Client schon auf die nächste Wache. Im dritten schoss er auf einem ausgelasteten PC, bevor das gedrehte Bild gezeichnet war, und traf die Scheibe daneben. Alle drei sind berichtigt.
+
+**Das könnt nur ihr prüfen:**
+
+- Findet sich eine LAN-Runde auch zwischen zwei echten PCs von selbst? Hier liefen alle Fenster auf einem PC. Dabei fragt vielleicht die Windows-Firewall nach.
+- Klappen Einladung und Beitritt zwischen zwei Steam-Konten?
+- Wie fühlt sich der Weg vom Versteck in den Run an, und stimmt die Mischung mit Kopfhörern?
+
+## Gesichter und zwei Typen (gebaut am 30.12.2026, dein Eindruck steht aus)
+
+Die weichen Gesichter von Nonicas Gästen haben jetzt alle Personen im Spiel. Außerdem hat jeder Runner zwei Körper. Im Spiel heißen sie nur **Typ 1** und **Typ 2**.
+
+### Die Auswahl
+
+- **Umschalten:** Zwei Knöpfe stehen oben im Feld „Dein Runner“, im Einzelspiel und auf der Crew-Seite. Mit der Tastatur geht es über **T**.
+- **Jeder für sich:** Umgeschaltet wird nur der Runner, der gerade vorne steht. Das Spiel merkt sich den Typ für jeden der acht, auch nach einem Neustart. Die Porträts zeigen ihn ebenfalls.
+- **Am Anfang:** Velvet, Kessel, Zephyr und Stille beginnen als Typ 2, Chamäleon, Bastion, Fizz und Ravn als Typ 1.
+- **In der Crew:** Die anderen sehen deine Wahl sofort, im Versteck und im Run.
+- **Kein Vorteil:** Größe, Tempo und Ausrüstung sind bei beiden gleich.
+- **Kleidung:** Alle Verkleidungen, die sechs Kostüme und die Haltungen in den Containern passen beiden.
+
+### Die Gesichter
+
+- **Wer:** beide Körper aller acht Runner, die Figur ohne Datenblatt, Wachen, Portier, Personal, die Sicherheitsleute der Lobby, alle zehn Arten von Gästen auf der Gala, beide Kades und Dr. Venn. Das Eingreifteam trägt geschlossene Helme.
+- **Form:** volle Wangen, ein weicher Übergang zum Kinn und ein schlankerer Hals bei den Frauen. Kade und Venn behalten Statur, Narben, Hauer und Schaltkreise aus ihren Porträts.
+- **Bemalung:** Augen, Brauen, Lippen, Bart und Falten sind gemalt, jedes Gesicht für sich. Auf der Gala hat jede Art zwei Gesichter, zusammen also zwanzig.
+- **Aus der Ferne:** Das Spiel zeichnet Augen und Brauen dort kräftiger nach. Tuschelinien laufen nicht mehr quer über Nase und Augen.
+
+### Ergebnis
+
+| Fertig, wenn | Ergebnis |
+|---|---|
+| Niemand hat harte Wangenknochen oder hohle Wangen | In allen Bildern ja, aus der Nähe und quer durch den Saal. |
+| Typ 1 und Typ 2 sind auf einen Blick zu unterscheiden | In den Bildern ja, bei allen acht. |
+| Alle vier Bildschirme zeigen denselben Typ | Ja. Im Test mit vier Fenstern schalten zwei Personen um, und alle vier sehen dieselben Körper, im Versteck wie im Run. |
+| Kostüme und Verkleidungen sitzen bei beiden | Ja, nach zwei Korrekturen: Manche Hälse ragten durch den Kragen, und unter hellen Jacken drückte die Hose durch. |
+| Gala und Menü bleiben so schnell wie vorher | Ja. An vier Stellen im Saal vor und nach dem Umbau gemessen, bei 1600 × 900: auf der Prozessorgrafik in Sparsam beide Male 28 bis 31 ms, auf der RTX 4080 in Hoch 1,7 bis 1,9 ms. Die Werte fürs Menü stehen oben unter „Technik“. |
+| Alle automatischen Tests bestanden | Ja, alle 159. Eine fiel zuerst durch, weil sie noch nach einem alten Modellnamen fragte. Sie ist berichtigt und prüft jetzt beide Körper von Zwerg und Troll. |
+| Fertiges Paket | `Feuerprobe.zip` mit 169 statt 141 MB, vor allem durch Modelle und Bildbögen der Gäste und Gesichter. Für Runden zu mehreren brauchen alle diese neue Fassung. |
+| **Gefallen dir die Gesichter?** | **offen, das entscheidest du** |
+
+Bei den Abendkleidern endeten die Träger bisher mitten auf der Brust, jetzt laufen sie über die Schulter.
+
+Bilder zeigen `gesichter-und-typen.webp` in `fps/build/vergleich` und `ecken.webp` in `fps/build/entwurf/hauptmenue`.
+
+Dateien: 16 Modelle wie `velvet_1` und `velvet_2` statt der acht bisherigen, der Bildbogen `people.webp`, gemalt von `tools/people/people.py`, und die Köpfe in `tools/people/heads.cjs`. `loadout.gd`, `crew.gd` und `settings.gd` tragen den Typ, `menu.gd` und `hideout.gd` zeigen ihn. `soft.gdshader`, `crowd.gdshader` und `ink.gdshader` zeichnen die Gesichter. Kostüme übernimmt ebenfalls `soft.gdshader`, deshalb entfällt der Shader `costume`.
+
+## Missionsablauf · Verkleidung, Wachen und Belege (gebaut am 30. und 31.12.2026)
+
+Viele Wege führen zum Koffer, aber bis Etappe 17 stellte sich euch dabei kaum jemand in den Weg. Das ändert dieser Plan mit drei Regeln:
+
+1. **Kleidung** sagt, wo ihr sein dürft. Wachen, Kameras und Drohnen achten darauf.
+2. **Karten öffnen Türen, Belege überzeugen Menschen, Freigaben gelten auf Zeit.** Vorher ging das durcheinander.
+3. **Jeden Fehler könnt ihr einmal ausbügeln**, solange noch jemand nachsieht. Danach zählt er.
+
+Deine Wünsche sind alle eingebaut. Was ich aus den Unterlagen zum Run oder von mir aus ergänzt habe, steht als **Vorschlag** dabei. Bis zu den Ergebnissen beschreibt der Abschnitt den Plan, „heute“ meint darin also den Stand vor Etappe 18. Alle Zahlen sind Startwerte, sie kommen in `balance.gd` und lassen sich in `balance.txt` ändern.
+
+Den Lageplan dazu zeigt `fps/build/vergleich/missionsablauf-lageplan.webp`: Bereiche, Posten, Runden und Kameras auf den Grundrissen des Spiels.
+
+### Von dir entschieden am 30.12.2026
+
+1. **Talente:** Jeder Runner hat ein festes. Ausrüstung bleibt frei kombinierbar.
+2. **Einstieg:** Jeder wählt für sich, die Crew trifft sich im Haus.
+3. **Impulspistole:** Sie legt nur noch Geräte lahm. Menschen überwältigt ihr von hinten oder mit einem Betäubungspfeil.
+4. **Nur Zwerge** fahren im Speiseaufzug mit. In Schächten kriechen sie 1,2-mal so schnell wie die anderen.
+5. **Zusätzliche Ideen:** Rückführung, Monitorwand, Rollbot auf P2, Versuchungen, Veyraths Zeugnis, der Haken an der Sache und das Ende der Gala, nach **30** statt der vorgeschlagenen 20 Minuten. Nicht gewählt hast du die Vorbereitung je Runner und die alten Bekannten.
+
+### Der Ablauf in sieben Schritten
+
+| Nr. | Schritt | Wege | Hier glänzen |
 |---|---|---|---|
-| 1 | Versteck, Startseite, Runner, Mission, Training, Optionen mit Vollbild | Solo ist fertig. LAN und Steam starten noch wie heute. | 1,5 bis 2 h |
-| 2 | Crew im LAN und über Steam: live, bereit, gemeinsamer Start, Suche im LAN | Alle Wege deiner Liste gehen. | rund 1,5 h |
-| 3 | Gemeinsame Rückkehr nach dem Run, Pausenmenü, Abrechnung, Namen im Run, Klang, ganze Testreihe, README und Paket | fertig | rund 1 h |
+| 1 | Hineinkommen | Lobby als Gast, Tiefgarage als Service, Gondel als Technik, Fallschirm in eigener Kleidung, Personalgang als Schnellstart | jeder auf seinem Weg |
+| 2 | An die Ausrüstung kommen | Kiste im Materiallager auf 111 oder auf dem Dach, dazu Speiseaufzug und Servierwagen | Service |
+| 3 | Vault-Keycard | Ausgabefenster mit Schichtausweis, Kassette im Büro, Kade überreden, Kade im Rauch bestehlen | Velvet, Chamäleon, Stille |
+| 4 | Iris von Dr. Venn | Irisscanner, während sie abgelenkt ist, oder sie kommt zur Besichtigung mit | Velvet, Fizz, Service |
+| 5 | Hinunter auf 110 | Kabinettlift mit Einladung, Leiterschacht oder Gondeltür mit Technikkarte, Privatlift, Frachtaufzug mit Sonderhalt | Technik, Kessel |
+| 6 | An den Koffer | Tresortür mit Karte und Iris, Kanal M 07 mit einem von beiden, Notöffnung oder Sprengladung mit Lärm | Kessel, Ravn |
+| 7 | Hinaus | alle Fluchtwege wie heute, der Koffer reist im Servierwagen oder in der Werkzeugkiste, Gäste gehen mit der Evakuierung | Service, Zephyr, Bastion |
 
-Die Zeiten sind meine eigenen, geschätzt nach den bisherigen Etappen. Nach jedem Teil könnt ihr spielen.
+Jeder Schritt hat mindestens einen Weg ohne Talent und ohne bestimmten Runner. Allein bleibt der Run also schaffbar.
 
-**Fertig ist es, wenn**
+### Wer darf wohin
 
-- ein Solo-Run nach dreimal **Eingabe** beginnt,
-- jede Seite allein mit der Maus und allein mit der Tastatur geht,
-- bei vier Fenstern auf einem PC jede Änderung nach höchstens 0,2 s bei allen steht,
-- von zwei gleichzeitigen Griffen nach demselben Runner genau einer gelingt,
-- eine Crew zwei Runs hintereinander spielt, ohne sich neu zu verbinden,
-- alle Texte bei 1280 × 720 lesbar sind und die alten Tests bestehen.
+| Bereich | Räume | Gast | Service | Technik | Eigene Kleidung |
+|---|---|---|---|---|---|
+| **Gästebereich** | Lobby, Foyer, Gala, Salon Nord, Terrasse, Wintergarten, Bibliothek, Lounge, Sky-Terrasse, Skycab-Lobby, VIP-Vorfahrt | frei | frei | fällt auf | fällt auf |
+| **Personalbereich** | Personalgang und Personalflur, Umkleiden, Küche, Materiallager, Pantry, Servicegang, Personaltreppe, Tiefgarage | fällt auf | frei | frei | verboten |
+| **Technikbereich** | Leiterschacht, Klimazentrale, GLT, Drohnendepot, Dach | fällt auf, an der Skycab-Landezone frei | fällt auf | frei | verboten |
+| **Flure und Anlagen auf 110** | Schleuse, Sensorgang, Technikring, Technikflur, Löschzentrale, USV, Klimatechnik, Drohnenknoten, Werkstatt | nur Sensorgang, mit Einladung | verboten | frei mit **Freigabe 110**, sonst verboten | verboten |
+| **Gesperrt** | Eventbüro, Sicherheitsraum, Wachbüro, Arbeitszimmer, Suite, Atelier, Serverraum, Sensorzentrale, Sammlung | verboten | verboten | verboten | verboten |
 
-Die Runde zwischen zwei Steam-Konten könnt weiterhin nur ihr prüfen.
+- **Fällt auf** heißt: Wer euch drei Sekunden lang sieht, spricht euch an.
+- **Verboten** heißt: Nach anderthalb Sekunden wird gemeldet, ohne Gespräch.
+- **Mein Vorschlag darin:** Technik darf auch durch die Personalbereiche und aufs Dach, sonst käme sie gar nicht zu ihren Räumen. Büros und Privaträume sind für alle gesperrt, dort hilft nur Ungesehenbleiben.
+- **Anzeige:** Beim Wechsel in einen anderen Bereich blendet die Linse drei Sekunden lang eine Zeile ein, zum Beispiel „Personalbereich · als Gast fällst du auf“. Mehr steht hinter **Tab**. Die Anzeige bleibt also ruhig.
+
+### Ansprechen statt Alarm
+
+1. **Hinsehen** – Eine Wache wird aufmerksam. Wer jetzt weggeht, hat nichts verloren.
+2. **Ansprechen** – Sie kommt auf euch zu. Ihr habt sechs Sekunden für eine Antwort: **1** Beleg zeigen oder nach dem Weg fragen, **2** Kontakt nennen, **3** umkehren. Alle Antworten stehen sofort da, für Maus und Tastatur. Charme kommt mit den Talenten in Etappe 21 dazu.
+3. **Hinausbegleiten** – Ohne passenden Beleg bringt sie euch bis zur Grenze des Bereichs. Wer mitgeht, dem passiert nichts.
+4. **Melden** – Wer wegläuft, eine Waffe zeigt oder an einem verbotenen Ort steht, wird gemeldet: Alert +1. Alle Wachen der Etage suchen dann nach dieser Kleidung, sie ist **verbrannt**, bis ihr euch umzieht.
+
+Ein Gast darf sich bei jeder Wache einmal verlaufen. Service und Technik müssen ihren Beleg gleich zeigen, sie kennen das Haus ja angeblich. **Kameras** lösen keinen Alarm aus, sie schicken die nächste Wache. Nur im Eventbüro bleibt es wie heute, dort liegt schließlich die Karte. Auch **Kade** fragt wie bisher ab Alert 2 selbst nach.
+
+### Weitere Vor- und Nachteile der Verkleidungen
+
+Du hast gefragt, was noch denkbar ist. Das sind meine Vorschläge zusätzlich zu den erlaubten Bereichen:
+
+**Gast**
+
+- **Vorteile:** Dr. Venn und die Gäste reden mit euch und geben Tipps. In einer Gruppe stehen bleiben macht nach zwei Sekunden unsichtbar, auch für Verfolger. Glasaufzug, Lounge, Skycab und mit Einladung der Kabinettlift stehen offen. Bei der Evakuierung geht ihr mit den anderen hinaus.
+- **Nachteile:** Rennen, Kriechen, Klettern und jede sichtbare Waffe fallen auf. Der Personenscanner im Foyer meldet Waffen und schweres Metall still an Kade, danach behält euch eine Wache im Blick. Ihr startet ohne Ausrüstung. Und ein Gast mit Aktenkoffer fällt sofort auf, ihr müsst ihn also weitergeben.
+
+**Service**
+
+- **Vorteile:** Mit Tablett beachtet euch niemand. Der **Servierwagen** bringt Ausrüstung hinein und den Koffer hinaus, ohne dass ihn jemand sieht. Speiseaufzug und Drohnenschacht gehören zur Arbeit. Nur der Service kann Drinks reichen, auch einen mit Kamikaze. Einmal pro Run kommt er als Zimmerservice in Suite oder Arbeitszimmer, für 60 Sekunden.
+- **Nachteile:** Wer 15 Sekunden herumsteht, wird gefragt, ob er nichts zu tun hat. Küchenchef und Pförtner kennen ihre Leute, dort zählt nur der Beleg. Glasaufzug und Skycab sind für Gäste. Dr. Venn redet mit Personal nicht über Kunst.
+
+**Technik**
+
+- **Vorteile:** Werkzeug, Cyberdeck und dunkle Räume sind normal, solange ihr am Gerät arbeitet. **Ihr übernehmt Störungen selbst:** Legt jemand eine Kamera lahm und steht schon ein Techniker davor, dreht die Wache um. Der Koffer passt in die **Werkzeugkiste**, damit könnt ihr allerdings nicht rennen. Gondel, Dach und Klimazentrale gehören euch.
+- **Nachteile:** Auf der Gala beschweren sich nach zehn Sekunden die Gäste. Dort hilft nur ein **Störungsschein** für genau diesen Raum, er gilt 90 Sekunden. Überall müsst ihr den Auftrag nennen können.
+
+**Eigene Kleidung** hat nur einen Vorteil: Ihr tragt alles, auch die laute Waffe. Dafür müsst ihr schleichen, bis ihr euch umzieht. Und sie sieht gut aus.
+
+### Mehr Sicherheit im Haus
+
+Die Zahlen für vier Spieler stammen aus den Unterlagen. Für kleinere Crews sind es weniger.
+
+| Etage | Wachen bei 1 / 2 / 3 / 4 Spielern | Kameras | Drohnen im Dienst |
+|---|---|---|---|
+| 111 | 4 / 5 / 6 / 7, dazu Kade und wie heute die Wache an der Ausgabe | 5 / 7 / 9 / 10 | – |
+| 112 | 1 / 1 / 2 / 2 | 2 / 2 / 3 / 3 | – |
+| P2 | 2 / 2 / 3 / 4 | 3 / 4 / 6 / 7 | – |
+| 110 | – | 4 / 5 / 6 / 7 | Aufklärer 1 / 1 / 2 / 2, Wächter 1 / 1 / 1 / 2 |
+| Dach | – | 1 / 1 / 2 / 2 | – |
+
+- **Runden:** Jede Wache hat zwei bis sieben Haltepunkte und bleibt an jedem ein paar Sekunden stehen. Manche stehen fest, etwa am Empfang und vor dem Kabinettlift. Auf der Gala sind sie höflich, geschossen wird vor Gästen nicht.
+- **Vorfall:** Alles, was Alert kostet oder ein Gerät stört, bekommt einen Ort. Die nächste freie Wache oder Drohne der Etage geht hin und sieht sich acht Sekunden um. Findet sie nichts, geht sie zurück auf ihre Runde. Findet sie eine offene Tür, eine betäubte Person oder euch, kostet das einen weiteren Punkt.
+- **Zurückholen:** Solange nachgesehen wird, könnt ihr den Punkt einmal zurückholen: mit Charme, Einschüchtern, am Sicherheitsterminal oder mit einer übernommenen Drohne.
+- **Grenzen aus den Unterlagen:** „Die Sicherheit vergisst nicht.“ Ab Alert 2 bleibt mindestens 1, ab 4 bleiben mindestens 3, und Alert 6 bleibt. Heute sinkt der Alert nie.
+
+### Talente
+
+Jeder Runner bekommt **ein Talent** auf die Taste links neben **X**, auf deutschen Tastaturen also **Y**. Danach braucht es eine Pause. Q und C bleiben frei wählbar wie bisher.
+
+| Runner | Talent | Wirkung | Pause | Woher |
+|---|---|---|---|---|
+| Velvet | **Charme** | Eine Wache vergisst, was sie gesehen hat, Alert −1. Dr. Venn und Kade bleiben 20 Sekunden im Gespräch. | 60 s | dein Wunsch |
+| Chamäleon | **Rollentausch** | Zieht sich ungesehen in einer Sekunde um, überall. Gesucht wird weiter die alte Kleidung. | 60 s | Vorschlag |
+| Kessel | **Fehlalarm** | Am Sicherheitsterminal Alert −1. Drohnen blenden und abschalten geht auch, während sie einen Vorfall prüfen. | 90 s | dein Wunsch |
+| Zephyr | **Übernahme** | Steuert eine Drohne 30 Sekunden, schießt mit ihr oder meldet „Alles in Ordnung“, Alert −1. | 60 s | dein Wunsch |
+| Bastion | **Einschüchtern** | Menschen im Umkreis von 5 m sehen 20 Sekunden weg, auch das Personal in den Umkleiden. Eine frische Meldung wird zurückgezogen, Alert −1. Nicht bei Kade. | 60 s | dein Wunsch |
+| Fizz | **Chaos** | Champagnerturm, Buffet oder Verstärker: Alle im Umkreis sehen zwölf Sekunden dorthin. Kein Alert. | 60 s | Vorschlag nach „Hold My Beer“ |
+| Stille | **Adeptensinne** | Zeigt zwölf Sekunden lang Menschen, Drohnen und ihre Blickfelder durch Wände. Schritte und Landungen sind lautlos. | 45 s | Vorschlag |
+| Ravn | **Schleier** | Eine Person der Crew wirkt 15 Sekunden wie Personal, auch mit Koffer. Auf 110 merkt der astrale Wächter Magie nach fünf Sekunden, Alert +1. | 60 s | Vorschlag |
+
+- **Sicherheitsterminals** gibt es drei: im Sicherheitsraum auf 111, in der GLT auf P2 und im Serverraum auf 110.
+- **Bastion** kriecht als Troll nicht durch Schächte, weder an der Decke noch im Kanal zum Tresor. Rotzfratz’ Höhle bleibt für ihn offen, ebenso die Steigleiter. Dafür drückt er verschlossene Türen ein (Alert +1).
+- **Kessel** passt als einziger Zwerg in den Speiseaufzug. Gegenstände verschickt dort weiter jeder. In Schächten kriecht er 1,2-mal so schnell.
+- **Cyberdeck und Mikrodrohne** bleiben Gegenstände für alle. Den Alert am Terminal senken kann aber nur Kessel, und fremde Drohnen selbst fliegen nur noch Zephyr. Heute geht das mit jedem Deck.
+- **Ravns Magie und alle Talente** sind immer dabei, auch beim Einstieg ohne Ausrüstung.
+
+### Einstiege
+
+| Einstieg | Kleidung | Dabei | Ausrüstung | Besonders |
+|---|---|---|---|---|
+| **Lobby** | Gast | **Einladung**, auch für die Besichtigung | keine, sie wartet in der Kiste der Crew | Der Kabinettlift nach 110 steht euch offen |
+| **Gondel** | Technik | Wartungsauftrag | vollständig, ohne laute Waffe | Schleuse auf 110 oder Dach, künftig beides ohne Alert |
+| **Fallschirm** | eigene | nichts | vollständig, mit lauter Waffe | Absprung 500 statt 115 m über dem Dach, gut zehn statt knapp vier Sekunden freier Fall |
+| **Catering** | Service | Schichtausweis | im Servierwagen, auch die laute Waffe und Pakete für andere | Start in der Tiefgarage |
+| **Personalgang** | Service | Schichtausweis | vollständig, ohne laute Waffe | bleibt der Schnellstart, Kleidung ist mein Vorschlag |
+
+- **Jeder für sich:** Auf der Missionsseite wählt jeder seinen Einstieg, die Karte im Versteck zeigt alle vier. Der Run beginnt für alle zugleich. Ist jemand noch unterwegs, zeigt die Linse nur seinen Ort. Allein wählst du wie heute einen.
+- **Kiste der Crew:** Sie steht im Materiallager auf 111, eine zweite auf dem Dach. Darin liegt für jeden Gast ein Paket mit Waffe und beiden Gegenständen. Ein Paket trägt man in der Hand. Es passt in den Speiseaufzug, den Servierwagen und unter Ravns Schleier.
+- **Gondeltür auf 110:** Zwischen Schleuse und Technikflur kommt eine Stahltür, die bei jedem Einstieg geschlossen ist. Sie hat einen Kartenleser für die Technikkarte. Das Cyberdeck öffnet sie für einen Alert-Punkt, von innen geht sie immer auf.
+- **Einladung am Kabinettlift:** Eine Wache steht davor und lässt Gäste mit Einladung durch. Unten dürft ihr in Sensorgang und Tresorvorraum. Ohne Dr. Venn fragt euch nach 90 Sekunden eine Drohne, auf wen ihr wartet.
+
+### Waffen und Werkzeuge
+
+| Waffe | Wer | Wofür | Lärm |
+|---|---|---|---|
+| **Impulspistole** | alle, leise Waffe | Schaltet Kameras, Leser, Sensoren, Lampen und Drohnen 20 Sekunden ab. Kein Alert, aber jemand sieht nach. | keiner |
+| **Schallgedämpfte Pistole** | alle, statt der Impulspistole | Zerstört Kameras, Lampen und Schlösser dauerhaft. Acht Schuss. Menschen werden wirklich verletzt, dann gibt es höchstens 3 Nuyen. | nur bis 8 m |
+| **Sturmgewehr**, die heutige scharfe Waffe | alle, laute Waffe | Eingreifteams, Kade, Drohnen | erster Schuss Alert 4 |
+| **Sturmkanone** | nur Bastion, statt Sturmgewehr | Durchschlägt leichte Türen und Deckung, wirft Eingreifteams zurück, schießt langsam | erster Schuss Alert 4 |
+
+**X** wechselt zwischen leise und laut. Balestrina und Rapier bleiben, wie sie sind.
+
+**Vorschlag zur Impulspistole:** Auch Waffen und Visiere sind Geräte. Ein Treffer auf eine Einsatzkraft oder Kade macht die Waffe vier Sekunden lang unbrauchbar. Betäubt ist niemand, aber ihr kommt aus der Schusslinie.
+
+**Menschen ausschalten** geht leise nur noch von Hand: von hinten **überwältigen** (zwei Sekunden, danach 60 Sekunden bewusstlos) oder mit dem Betäubungspfeil. Wird jemand gefunden, kostet das einen Punkt. Bewusstlose könnt ihr langsam in eine Ecke ziehen, in die niemand schaut.
+
+Neue Gegenstände für Q und C:
+
+| Gegenstand | Wirkung |
+|---|---|
+| **Irisscanner** | Kopiert die Iris von Dr. Venn: vier Sekunden aus höchstens 1,5 m, solange sie abgelenkt, betäubt oder im Gespräch ist. |
+| **Seilwinde** | Vier Sekunden zum Anbringen an markierten Ankern: Glaspyramide, Wintergartenluke, Sky-Terrasse, Treppenhaus. Danach nutzt sie die ganze Crew. Sie lässt sich wieder abnehmen und mitnehmen. |
+| **Kamikaze** | Zwei Dosen. Für einen Drink oder für euch selbst, siehe unten. |
+| **Betäubungspfeile** | Drei Stück, lautlos, bis 10 m. Eine Person schläft 45 Sekunden. |
+
+Der Gegenstand „Kontakt“ geht in Charme auf. Alles andere bleibt.
+
+### Dr. Venn
+
+Heute genügt ein Satz, und die Iris gehört der Crew. Künftig gibt es zwei Wege:
+
+- **Irisscanner:** eine Kopie ihrer Iris. Sie merkt davon nichts, wenn ihr es richtig macht.
+- **Besichtigung:** Sie führt Gäste mit Einladung selbst nach 110 und bestätigt am Leser. Der Bildschirm zeigt dann „Physischer Faktor ausstehend“. Zieht jetzt ein Gast die Karte, ruft sie nach 15 Sekunden Kade an, außer ihr habt Kades Wort, Charme oder eine Ablenkung.
+
+**So lässt sie sich ablenken, außer durch Nebel:**
+
+| Ablenkung | Wer | Dauer | Was ihr davon habt |
+|---|---|---|---|
+| **Kunstgespräch** | jeder Gast | 30 s | Drei Fragen zu ihren Stücken, die Antworten stehen auf den AR-Tafeln der Galerie. Danach scannt jemand anderes. |
+| **Charme** | Velvet | 20 s | Dasselbe, sofort und ohne Fragen. |
+| **Klimafehler** | Pult auf 112 oder Technik | 40 s | Kaltluft an einer Vitrine. Sie beugt sich über das Stück und achtet auf nichts anderes. |
+| **Falsche Sicherheitsmeldung** | Cyberdeck oder Drohne | 15 s | Sie liest ihr Tablet, der Scanner reicht dann von vorn. |
+| **Verschüttetes Tablett** | Service | 30 s | Sie geht zum Spiegel im Gäste-WC. Der Scanner funktioniert auch über den Spiegel. |
+| **Kamikaze-Schlägerei** | Service oder unbeobachtet an der Bar | 25 s | Eine Wache bringt sie in den Wintergarten und lässt sie dort allein. |
+| **Rede auf der Bühne** | jeder Gast am Mikrofon | 40 s | Sie wird angesagt, steht im Licht und blickt geradeaus. |
+| **Ihre eigene Pause** | niemand nötig | 60 s | Alle vier Minuten geht sie allein in den Wintergarten oder in die Privaträume. Dort stört euch niemand, und im Wintergarten hängt keine Kamera. |
+
+| Was ihr passiert | Folge |
+|---|---|
+| Sie wird getäuscht, abgelenkt oder gescannt | keine |
+| Sie wird betäubt | leichtes Vergehen: −1 Nuyen, und Veyrath bleibt skeptisch |
+| Sie wird verletzt | höchstens 3 Nuyen wie bei jedem Gast |
+| Sie stirbt | **Vertragsbruch**, kein Honorar, Veyrath lehnt die Crew ab |
+
+### Kade und die Karte
+
+- **Im Rauch:** In Rauch oder Nebel sieht er euch nicht kommen. Geduckt nehmt ihr ihm Keycard oder Direktionskarte ab, von jeder Seite, in zweieinhalb Sekunden. Wer rennt oder ihn anstößt, verrät sich: Alert +1. Den Rauch liefern die Granate, ein zerschossener Feuerlöscher oder der Nebel vom Pult auf 112.
+- **Damit es sich lohnt:** Heute trägt er die Karte nur auf jeder vierten Runde. Künftig nimmt er sie auch nach jedem Vorfall am Eventbüro für zwei Runden an sich. Jede zweite seiner Kartenrunden wird außerdem zur Rückführung, siehe unten.
+- **Wie heute** bleiben Überreden mit Beleg, Funkspruch und der Griff von hinten.
+
+### Kamikaze
+
+**Im Drink eines Gasts.** Der Service reicht das Glas, alle anderen brauchen einen unbeobachteten Moment an der Bar.
+
+1. Nach 20 Sekunden wirft der Gast sein Glas an die Wand und schlägt 25 Sekunden lang um sich. Wer getroffen wird, geht zu Boden und steht später wieder auf. Das zählt nicht als Verletzung durch die Crew.
+2. Alle Wachen der Gala und Kade laufen hin, Dr. Venn wird weggebracht. Alert +1.
+3. Personalflur, Eventbüro und Kabinettlift sind so lange unbewacht. Danach überwältigen sie ihn.
+
+„Als auch Vren, um die Karte zu nehmen“ habe ich so verstanden: Kade hat die Karte, Dr. Venn die Iris. Das Manöver lenkt beide ab.
+
+**Selbst genommen.** Zwölf Sekunden lang geht ihr nicht zu Boden, lauft schneller und überwältigt auch von vorn. Dafür seht ihr nicht mehr, wer Freund und wer Feind ist, alle Namen verschwinden. Danach seid ihr 15 Sekunden erschöpft: kein Rennen, unscharfer Blick. Gedacht ist das für den Lockdown, vorher fliegt damit jede Tarnung auf.
+
+### Der Kanal M 07
+
+Heute reicht ein Schalter an der USV. Danach kostet das Gitter einen Alert-Punkt, und nach fünf Sekunden Kriechen steht ihr neben dem Koffer, ganz ohne Karte und Iris. Diese Hürden schlage ich vor, jede lässt sich anders lösen:
+
+| Nr. | Hürde | Was passiert | So kommt ihr vorbei |
+|---|---|---|---|
+| 1 | **Enge** | 60 × 60 cm, Bastion passt nicht hinein | alle anderen kriechen, Kessel 1,2-mal so schnell |
+| 2 | **Vibrationskontakt am Gitter** | Aufbrechen kostet weiter vier Punkte, leise Lösen einen | Impulspistole oder Deck auf den Kontakt, dann in acht Sekunden ohne Alert lösen |
+| 3 | **Lebendes Gewebe** | Die Wände atmen. Wer sich bewegt, während sie sich zusammenziehen, löst ein Zucken aus: Alert +1, und Veyrath sieht die Spur. | im Takt kriechen, rund 15 statt 5 Sekunden, oder das Gewebe betäuben, indem ihr das Klimagerät daneben auf Kälte stellt |
+| 4 | **Manabarriere am Ausstieg** | Sie schließt den Kanal von innen | Einer der beiden Faktoren liegt im Leser der Tresortür. Dann gibt die Barriere 90 Sekunden nach. Ravn hält sie zehn Sekunden auch ohne Faktor offen. |
+| 5 | **Gewichtsplatte unter dem Koffer** | Nur beide Faktoren zusammen schalten sie ab. Sonst Alarm beim Anheben. | in der Sensorzentrale abschalten oder ein Gegengewicht auflegen, zum Beispiel einen Bildband aus der Bibliothek |
+| 6 | **Kontrolle an der USV** | 20 Sekunden nach dem Abschalten kommt eine Drohne nachsehen | abfangen, übernehmen oder schneller sein |
+
+Der Kern ist Nummer 4: **Der Kanal ersetzt künftig nur den Faktor, der euch fehlt, nicht beide.** Ein Teil der Gala lohnt sich dadurch immer. Ich empfehle alle sechs. Sie liegen an verschiedenen Orten, sodass kein einzelner Moment überladen ist.
+
+### Lockdown
+
+- **Wellen:** Heute kommen zwei Einsatzkräfte. Künftig sind es bei vier Spielern zwei nach 45 Sekunden durch den Glasaufzug, zwei nach 90 über die Treppe, zwei nach 150 vom Dach und danach jede Minute zwei weitere. Gleichzeitig sind höchstens acht im Haus, allein höchstens drei.
+- **Stürmen:** Sie sichern Raum für Raum. Wo Gäste fort sind, rückt ein Team nach.
+- **Evakuierung nach und nach:** Alle acht Sekunden bricht eine der 16 Gästegruppen auf, zum Glasaufzug oder zur Treppe. Nach gut zwei Minuten ist die Gala leer. Heute gehen alle 80 zugleich.
+- **Mit hinaus:** Wer als Gast gekleidet ist und keinen Koffer trägt, kann in einer Gruppe mitgehen und entkommt mit ihr.
+
+### Karten, Belege, Freigaben und Dokumente
+
+Heute heißt derselbe Zettel im Spiel Schichtauftrag, Dienstauftrag und Dienstausweis, und Papiere öffnen Türen. **Das alles gibt es schon, und das wird daraus:**
+
+| Heute im Spiel | Wozu heute | Künftig |
+|---|---|---|
+| Vault-Keycard | erster Faktor am Tresor | bleibt |
+| Venns Freigabe | zweiter Faktor, dazu Nachweis für Gäste und kostenloses Skycab | Iris-Kopie vom Scanner oder Besichtigung mit ihr |
+| Schichtauftrag 04, auch Dienstauftrag oder Dienstausweis | Ausgabefenster, Dachtür, Sensorzentrale, Gespräch mit Dr. Venn | **Schichtausweis**, überzeugt nur noch Menschen |
+| Lieferauftrag | Frachtaufzug, Scanner im Treppenhaus, Nachweis für Service | **Lieferschein**, nur noch für den Frachtaufzug |
+| Wartungsauftrag | Gondel, Wartungstür und Sensorzentrale auf 110 | bleibt als Beleg der Technik, öffnet aber keine Türen mehr |
+| Transponder ID 04 | Drohnen in Ruhe lassen, Nachweis für Technik | bleibt, nur noch für Drohnen |
+| Technikkarte | Leiterschacht und Sensorzentrale | bleibt und öffnet mehr |
+| Direktionskarte | Leiterschacht, Arbeitszimmer, Suite | bleibt, dazu Kabinettlift |
+| Einladung | nur ein Satz im Glasaufzug | wird der Beleg für Gäste, samt Besichtigung |
+| Kades persönliche Freigabe | 75 Sekunden lang Ausgabefenster | heißt **Kades Wort** und überzeugt auch Dr. Venn |
+| Skycab-Buchung, Sonderhalt 110 | Flug vom Dach, Halt des Frachtaufzugs | bleiben |
+| Kontakt, ein Gegenstand | bürgt 35 Sekunden bei Kade | wird Velvets Talent Charme |
+
+Künftig gibt es vier Arten, jede mit einem Zweck.
+
+**Karten öffnen Türen.** Man kann sie nehmen, weitergeben, verlieren und verschicken.
+
+| Karte | Wo | Öffnet |
+|---|---|---|
+| **Vault-Keycard** | Kassette im Eventbüro oder bei Kade | den ersten Faktor am Tresor |
+| **Technikkarte** | Halter im Sicherheitsraum auf 111, **neu** eine zweite im Wachbüro auf P2 | Leiterschacht, Gondeltür und Wartungstür auf 110, Sensorzentrale, Dachtür |
+| **Direktionskarte** | Kades Gürtel | Arbeitszimmer, Suite, Leiterschacht, **neu** Kabinettlift |
+
+**Belege überzeugen Menschen.** Jede Verkleidung hat genau einen, er gehört einer Person.
+
+| Beleg | Für | Woher |
+|---|---|---|
+| **Einladung** | Gast | Start in der Lobby. Wer sich erst im Haus umzieht, nennt einen Namen von der Gästeliste. |
+| **Schichtausweis** | Service | Start mit Catering oder im Personalgang, sonst am Terminal „Schicht 04“ im Personalgang auf 111 |
+| **Wartungsauftrag** | Technik | Start mit der Gondel, sonst am GLT-Terminal auf P2 |
+
+**Freigaben gelten auf Zeit oder für einen Ort.**
+
+| Freigabe | Wofür | Woher |
+|---|---|---|
+| **Freigabe 110** (neu) | Technik darf sich in den Fluren und Anlagen von 110 bewegen, bis Alert 4 | drei Wege, siehe unten |
+| **Besichtigung** | Dr. Venn führt euch zum Tresor und bestätigt ihre Iris | Gespräch mit ihr, mit Einladung |
+| **Iris-Kopie** | zweiter Faktor, für die ganze Crew | Irisscanner |
+| **Kades Wort** | 75 Sekunden: Ausgabefenster und Dr. Venn glauben euch | Gespräch mit Kade, mit Beleg |
+| **Störungsschein** (neu) | Technik darf 90 Sekunden in einen Gästeraum | Klimazentrale oder GLT, wenn dort wirklich etwas gestört ist |
+| **Lieferschein** | Frachtaufzug für die Crew | Servierwagen und Pförtner auf P2 |
+| **Sonderhalt 110** | Der Frachtaufzug hält auf 110 | GLT auf P2 |
+| **Skycab-Buchung** | Flug vom Dach | Empfang auf 112, mit Einladung kostenlos, sonst Alert +1 |
+| **Transponder** | Nur Drohnen lassen euch in Ruhe, in jeder Kleidung | Drohnenwerkstatt auf 110 |
+
+**Freigabe 110 für die Technik** bekommt ihr auf drei Wegen:
+
+1. **Kade unterschreibt**, wenn auf 110 wirklich etwas gestört ist. Jemand legt also ein Gerät lahm oder schaltet an der USV den Strom ab, danach fragt ihr ihn mit dem Wartungsauftrag.
+2. **Am Sicherheitsterminal** tragt ihr sie mit dem Cyberdeck selbst ein. Der Raum ist allerdings gesperrt.
+3. **Dr. Venn** bittet um eine Klimaprüfung, wenn an einem Stück die Temperatur abweicht. Dann kommt sie sogar mit hinunter.
+
+**Dokumente machen den Run leichter, aber nie erst möglich.** Alle sind neu, man liest sie im Vorbeigehen, und sie belegen keinen Platz.
+
+| Dokument | Wo | Nutzen |
+|---|---|---|
+| **Gästeliste** | Empfang im Foyer auf 111 | Ein Name daraus ersetzt einmal die Einladung |
+| **Dienstplan** | Umkleide oder Wachbüro auf P2 | Die Linse zeichnet die Runden aller Wachen einer Etage ein |
+| **Kades Rundenplan** | Sicherheitsraum auf 111 | Zeigt, wann er die Karte trägt und wo er dann ist |
+| **Rückführungsliste** | Atelier auf 110 oder Eventbüro | Zeigt, wann die nächste Rückführung beginnt und wo der Kunstwagen dann steht |
+| **Notizbuch** | Arbeitszimmer auf 111 | Nur Geschichte: Mr. Johnsons Handschrift und eine Spur zu Veyrath. Zählt nicht als Beute, wenn ihr es liegen lasst. |
+
+**Welche Tür braucht was?**
+
+| Tür | Mit Karte oder Freigabe | Ohne |
+|---|---|---|
+| Leiterschacht auf 111 | Technikkarte, Direktionskarte | Einbruchswerkzeug, Cyberdeck, Bastion +1 |
+| Gondeltür auf 110 (neu) | Technikkarte | Cyberdeck +1, von innen frei |
+| Wartungstür zum Sensorgang | Technikkarte | Host im Serverraum, sonst +1 |
+| Sensorzentrale | Technikkarte | Einbruchswerkzeug, Host im Serverraum, sonst +1 |
+| Kabinettlift | Einladung, Freigabe 110, Direktionskarte | Wache ablenken |
+| Arbeitszimmer | Direktionskarte | Einbruchswerkzeug, Bibliothekstür, über den Balkon |
+| Suite | Direktionskarte | Einbruchswerkzeug, Wendeltreppe, Zimmerservice |
+| Dachtür | Technikkarte | +1, oder außen herum über die Skycab-Treppe |
+| Brandschutztür auf 110 | – | +2 |
+| Frachtaufzug | Lieferschein | Rückfrage beim Pförtner, Transportkiste |
+| Eventbüro | keine nötig | Wache und Kamera sehen hin |
+| Tresor | Vault-Keycard und Iris | Kanal M 07 mit einem Faktor, Notöffnung, Sprengladung |
+
+Hinter **Tab** steht künftig eine Seite dafür: was die Crew hat, wer es trägt und welche Tür damit aufgeht.
+
+### Rückführung mit dem Kunstwagen
+
+Heute trägt Kade die Karte auf jeder vierten Runde spazieren, ohne dass etwas passiert. Künftig wird jede zweite dieser Runden zur Rückführung, also etwa alle acht Minuten. Kade holt die Karte, Dr. Venn wählt ein Stück aus der Galerie, und eine Wache schiebt den Kunstwagen. Zu dritt fahren sie mit dem Kabinettlift nach 110, öffnen den Tresor für 45 Sekunden und kommen zurück. Karte und Iris sind dabei am selben Ort.
+
+- **Im Wagen:** Er steht vorher 30 Sekunden in der Galerie. Wer unbeobachtet hineinklettert, rollt bis in die Sammlung. Bastion passt nicht hinein. Danach seid ihr eingeschlossen: Hinaus geht es durch den Kanal M 07 oder bei der nächsten Rückführung.
+- **Im Lift:** Gäste mit Einladung fahren mit. In der engen Kabine ist beides in Reichweite, Kades Gürtel und Dr. Venns Auge.
+- **Hinterher:** Solange die Tür offen steht, ist auch die Gewichtsplatte aus. Technik mit Freigabe 110 kommt bis vor die Tür, der letzte Schritt braucht Rauch oder eine Ablenkung.
+
+### Monitorwand
+
+Am Sicherheitsterminal auf 111 seht ihr alle Kameras der Etage, eine davon groß und live. Wer dort sitzt, markiert Personen für die ganze Crew und schickt eine Kamera für 20 Sekunden in eine Schleife. Die Kameras von P2 zeigt die GLT, die von 110 der Serverraum. Der Preis: Euer Körper sitzt so lange ungeschützt in einem gesperrten Raum.
+
+### Rollbot auf P2
+
+Er fährt alle vier Minuten vom Drohnendepot durch die Tiefgarage und zurück. Wem er auf drei Meter nahe kommt, dessen Ausweis liest er. Ohne passenden Beleg ruft er eine Wache. Cyberdeck und Zephyr kommen mit ihm zurecht wie mit jeder Drohne.
+
+### Versuchungen in der Sammlung
+
+| Runner | Was reizt | Woher |
+|---|---|---|
+| Velvet | Akten, die den Galerie-Skandal aufklären | Vorschlag |
+| Chamäleon | ein Kästchen mit echten Konzernsiegeln, jede Rolle wäre perfekt | Vorschlag |
+| Kessel | die Prothesensteuerung, auf die Kessels Schwester wartet | Unterlagen |
+| Zephyr | ein Modul, das das Control Rig von der Armee löst | Vorschlag |
+| Bastion | kein Stück. Veyrath achtet darauf, ob Bastion auf Gewalt verzichtet, wo sie einfacher wäre | Unterlagen |
+| Fizz | die Schatulle mit Edelsteinen, sie steht schon heute dort | Unterlagen |
+| Stille | kein Stück. Vor der Tresortür zeigt eine Vision einen gewaltigen Schatten, der über die Fassade gleitet | Unterlagen |
+| Ravn | die magische Antiquität. Ravn erkennt außerdem, dass niemand so eine Hülle nur für Kunst züchtet | Unterlagen, das Stück als Vorschlag |
+
+- **Mitnehmen** kostet wie heute 1 Nuyen und bricht den Vertrag. Das Stück steht danach in eurer Ecke im Versteck.
+- **Liegen lassen (Vorschlag):** Wer das eigene Stück ansieht und stehen lässt, bekommt es nach einem ruhigen Run von Veyrath geschenkt. So zahlt sich Anstand aus.
+
+### Ende der Gala
+
+- **Uhrzeit:** Der Run beginnt um 2:30 Uhr, die Gala endet um 3:00 Uhr. Das Ende um drei steht so in den Unterlagen, die 30 Minuten sind von dir.
+- **Ankündigung:** Nach 20 und nach 25 Minuten kommt eine Durchsage, dann spielt das Quartett sein letztes Stück. Eine Uhr läuft nicht mit, die Zeit steht hinter **Tab**.
+- **Um drei:** Dr. Venn fliegt mit einem Skycab ab. Wer noch keine Iris-Kopie hat, bekommt keine mehr. Kade trägt die Karte ab jetzt immer bei sich.
+- **Danach:** Die Gäste gehen in Ruhe, und Gästekleidung fällt überall auf. Service und Technik räumen noch auf. Schaffbar bleibt der Run: Kade bestehlen und mit der Karte durch den Kanal, oder eben laut.
+- **Abschaltbar** auf der Missionsseite, der Host entscheidet.
+
+### Veyraths Zeugnis
+
+Nach dem Run vergibt er vier Noten, jede mit ein bis fünf goldenen Schuppen und einem Satz dazu. Am Honorar ändern sie nichts.
+
+| Note | Zählt |
+|---|---|
+| **Disziplin** | Koffer versiegelt, nichts mitgenommen, niemand verletzt, Dr. Venn unbehelligt |
+| **Kreativität** | wie viele verschiedene Kniffe gelingen: Umziehen, Ablenkungen, Dokumente, Schächte. Wiederholungen zählen nicht. |
+| **Zusammenspiel** | was nur zu zweit klappt: eine Person lenkt ab, die andere greift zu, dazu geteilte Faktoren, Pakete und Hilfe am Boden. Allein entfällt diese Note. |
+| **Umgang mit dem Alarm** | der höchste Alert und wie viele Vorfälle ihr zurückgeholt habt |
+
+### Der Haken an der Sache
+
+In jedem Run gilt zufällig einer der fünf Dragon’s Deals aus den Unterlagen. Jeder gibt euch etwas und verlangt etwas dafür:
+
+| Deal | Das bekommt ihr | Das kostet er |
+|---|---|---|
+| **Echte Einladung** | Gäste kommen ohne Fragen bis zum Kabinettlift | Nach fünf Minuten erkennt jemand den Namen, und Kade sucht diesen Gast |
+| **Perfekter Scan** | Der Irisscanner braucht zwei statt vier Sekunden | Dr. Venn merkt sich das Gesicht und meldet die Person beim nächsten Wiedersehen |
+| **Stille Drohne** | Auf 110 fehlt ein Aufklärer | Sein letzter Datenburst ist schon raus: Die übrigen Drohnen sind von Anfang an auf der Suche |
+| **Punktgenaue Gondel** | In der Gondel liegt eine Technikkarte | Nach der ersten Fahrt verriegelt sie sich außen und fällt für die Flucht aus |
+| **Freie Bahn** | Die Lichtschranken vor dem Tresor sind aus | Die Tresortür schließt sich hinter der ersten Person. Hinaus geht es durch M 07 oder mit Hilfe von außen. |
+
+Der Deal steht vor dem Start als Gerücht auf der Missionsseite, damit ihr ihn einplanen könnt. Dort lässt er sich auch abschalten. Das ist mein Vorschlag.
+
+### Etappen 18 bis 26
+
+| Nr. | Etappe | Danach spielbar | Braucht |
+|---|---|---|---|
+| 18 | Wachen und Verkleidung, **gebaut am 30.12.2026** | Bereiche, Runden, Kameras, Rollbot, Ansprechen, Kontrolle nach jedem Vorfall, Alert sinkt am Sicherheitsterminal | – |
+| 19 | Karten und Belege, **gebaut am 31.12.2026** | vier klare Arten, Freigabe 110, Dokumente, neue Seite hinter Tab, Gondeltür, Monitorwand | 18 |
+| 20 | Einstiege und Pakete, **gebaut am 31.12.2026** | jeder wählt seinen Einstieg, dazu eigene Kleidung, Kiste der Crew und hoher Fallschirmsprung | 19 |
+| 21 | Talente, Waffen und Werkzeuge, **gebaut am 31.12.2026** | acht Talente, vier Waffen, Überwältigen, Seilwinde, Betäubungspfeile, Schächte nach Körpergröße | 18 |
+| 22 | Dr. Venn, Kade und Kamikaze, **gebaut am 31.12.2026** | Tagesablauf, Irisscanner, acht Ablenkungen, Besichtigung, Diebstahl im Rauch, Schlägerei | 19, 21 |
+| 23 | 110 und der Kanal, **gebaut am 31.12.2026** | Drohnen im Dienst, sechs Hürden in M 07, Servierwagen und Werkzeugkiste für den Koffer | 19, 21 |
+| 24 | Rückführung und Sammlung, **gebaut am 31.12.2026** | Kunstwagen nach 110, Versteck im Wagen, Versuchungen für jeden Runner | 22, 23 |
+| 25 | Lockdown und Ende der Gala, **gebaut am 31.12.2026** | Wellen, Evakuierung nach und nach, Schluss um drei Uhr | 22 |
+| 26 | Zeugnis, Haken und Feinschliff, **gebaut am 31.12.2026** | vier Noten, fünf Dragon’s Deals, Balancing, README, ganze Testreihe | alle |
+
+Gerechnet hatte ich mit dreizehn bis achtzehn Stunden für alle neun. Die Etappen 19 bis 26 entstanden auf deinen Wunsch in einem Zug und haben zusammen knapp fünf Stunden gebraucht. Etappe 18 kam zuerst, weil Kleidung ohne Wachen nichts wert ist.
+
+### Ergebnis von Etappe 18 (gebaut am 30.12.2026, dein Eindruck steht aus)
+
+Alle Regeln und Tasten stehen im [README](README.md) unter „Verkleidung und Kontrolle“. Hier steht, was gegenüber dem Plan dazukam oder anders ist.
+
+**Gebaut wie geplant**
+
+- **Bereiche** für jeden Raum und jede Kleidung, mit einer Zeile unter dem Ortsnamen, die nach drei Sekunden wieder verschwindet
+- **13 Wachen** auf 111, 112 und P2, davon je nach Größe der Crew 7 bis 13 im Dienst. Sie gehen Runden, machen um Gästegruppen einen Bogen und schalten unterwegs das Licht ein.
+- **28 Kameras** auf allen fünf Etagen, davon 14 bis 28 eingeschaltet
+- **Ansprechen, Hinausbegleiten, Melden und Verfolgen**, dazu verbrannte Kleidung
+- **Kontrolle nach jedem Vorfall** durch die nächste freie Wache, auf 110 und dem Dach durch einen Aufklärer
+- **Rollbot** in der Tiefgarage, auch für Cyberdeck, Impuls und Schüsse
+- **Drei Sicherheitsterminals**, an denen der Alert um eins sinkt, mit den Grenzen aus den Unterlagen
+- **Eigenheiten der Kleidung:** Gäste tauchen in einer Gruppe unter und dürfen weder rennen noch sich ducken. Der Service soll nicht herumstehen, und über die Technik beschweren sich auf der Gala die Gäste. Tablett, Servierwagen, Werkzeugkiste und Störungsschein kamen mit den Etappen 19 bis 26 dazu.
+
+**Von mir entschieden, sag mir gern, wenn du es anders willst**
+
+- **Personalgang:** Dort startet ihr jetzt in Servicekleidung statt in eigener, denn die wäre im Personalbereich verboten. Den Beleg holt ihr am Terminal nebenan.
+- **Goldene Leuchtbinden** an beiden Armen kennzeichnen jede Wache. Ohne sie waren die Wachen im Anzug auf der Gala kaum von Gästen zu unterscheiden. Rot heißt, sie ist hinter jemandem her.
+- **Betäubte Wachen** lösen vor dem Alarm nicht mehr sofort Alarm aus, wenn jemand sie findet. Das kostet einen Punkt. Findet sie niemand, melden sie sich beim Aufwachen selbst, das kostet genauso viel.
+- **Sicherheitsterminal:** Einen laufenden Alarm beendet es nicht. Seit Etappe 21 senkt nur Kessel dort den Alert.
+- **Nach dem Alarm** fragt und funkt keine Wache mehr, und niemand achtet auf die Kameras. Eine Wache verfolgt euch, ab drei Runnern sind es zwei. Sie betäubt niemanden, hinter dem gerade das Eingreifteam oder Kade her ist.
+- **Kameraschleifen** bemerkt niemand. Legt ein Impuls ein Gerät lahm, sieht seit Etappe 21 jemand nach.
+
+**Gemessen und geprüft**
+
+Die erste Fassung war nach dem Alarm viel zu hart: Zu zweit ging jemand auf der lauten Flucht im Schnitt 7,5-mal zu Boden, ohne Wachen 0,8-mal. Die Wachen funkten den Verfolgern ständig euren Ort durch, und eine Betäubung fiel oft genau in den Moment, in dem das Eingreifteam schoss. Deshalb gelten nach dem Alarm jetzt die Regeln oben. Die Tabelle zeigt, wie oft jemand auf dem Weg vom Tresor zum Glasaufzug zu Boden geht. Jeder Wert ist der Schnitt aus zwölf simulierten Fluchten ungeübter Runner mit Impulspistole und schwankt entsprechend.
+
+| Runner | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|
+| Ohne Wachen | 0,7 | 0,8 | 0,8 | 0,4 |
+| Mit Wachen, erste Fassung | 1,8 | 7,5 | 5,9 | 9,5 |
+| Mit Wachen, jetzt | 0,5 | 1,7 | 0,7 | 2,5 |
+| Dauer ohne Wachen | 83 s | 86 s | 82 s | 81 s |
+| Dauer jetzt | 82 s | 103 s | 87 s | 86 s |
+
+- **Die drei Strategien** gelangen damals zu zweit auch mit Wachen. Seit den Etappen 19 bis 26 gehen sie andere Wege, die neuen Werte stehen im nächsten Ergebnis.
+- **Behobener Fehler:** Verließ jemand die Runde, brach bei den Mitspielern das Aufräumen mit einer Fehlermeldung ab.
+- **Rechenzeit:** 0,5 bis 0,7 ms mehr je Schritt, davon gibt es 60 in der Sekunde. Auf der integrierten Grafik ändert sich nichts Messbares: im Foyer 24,1 ms je Bild mit und 24,2 ms ohne Wachen, im Personalgang 37,5 und 37,6 ms.
+- **Tests:** zehn neue Rollen mit 248 Prüfungen, darunter eine Runde mit zwei Instanzen
+
+### Ergebnis der Etappen 19 bis 26 (gebaut am 31.12.2026, dein Eindruck steht aus)
+
+Alle Regeln und Tasten stehen im [README](README.md), von „Talente“ bis „Veyraths Zeugnis“. Du wolltest die Etappen ohne Pause hintereinander, deshalb gibt es ein gemeinsames Ergebnis.
+
+**Gebaut wie geplant**
+
+- **19 · Karten und Belege:** drei Karten, drei Belege, Freigaben auf Zeit und fünf Dokumente, dazu eine eigene Seite hinter **Tab**. Zwischen Gondelschleuse und Technikflur steht eine Stahltür. Im Sicherheitsraum zeigt die Monitorwand die Bilder der Kameras.
+- **20 · Einstiege und Pakete:** Jeder wählt seinen Einstieg, Kleidung und Beleg passen dazu. Was jemandem fehlt, liegt als Paket in der Kiste der Crew im Materiallager oder auf dem Dach. Der Absprung beginnt 500 m über dem Turm.
+- **21 · Talente, Waffen und Werkzeuge:** acht Talente auf **Y**, vier Waffen, Überwältigen und Wegziehen, Irisscanner, Seilwinde und Betäubungspfeile. Trolle passen in keinen Schacht, Kessel kriecht 1,2-mal so schnell. Dazu Stilles Weg an der Decke von 110, über die neuen Bodensensoren im Sensorgang hinweg.
+- **22 · Dr. Venn, Kade und Kamikaze:** ihr Abend mit eigener Pause, acht Ablenkungen, die Besichtigung bis zum Leser am Tresor, der Diebstahl im Rauch und die Schlägerei auf der Gala.
+- **23 · 110 und der Kanal:** Drohnen im Dienst, alle sechs Hürden in M 07, der Koffer in Werkzeugkiste oder Servierwagen.
+- **24 · Rückführung und Sammlung:** der Kunstwagen mit Kade, Dr. Venn und einer Wache, das Versteck darin, sechs Stücke als Versuchung und eigene Eindrücke für Stille und Ravn.
+- **25 · Lockdown und Ende der Gala:** Verstärkung in Wellen, Räumung Gruppe für Gruppe, Entkommen zwischen den Gästen und Schluss um drei Uhr, also nach 30 Minuten.
+- **26 · Zeugnis und Haken:** vier Noten in Schuppen und fünf Gerüchte auf der Missionsseite, auf Wunsch abschaltbar.
+
+**Erst beim Abgleich mit dem Plan nachgebaut**
+
+- **Tablett:** Der Service holt es sich in der Küche oder an einer Bar. Damit achtet niemand auf ihn, und mit **G** wird daraus eine Ablenkung.
+- **Zimmerservice:** Mit Tablett öffnet sich einmal pro Run Arbeitszimmer oder Suite, für 60 Sekunden ohne Fragen.
+- **Personenscanner:** Ein schmaler Rahmen zwischen Foyer und Gala. Ein Gast mit Waffe oder Koffer bekommt 40 Sekunden lang eine Wache als Schatten, ohne Alert.
+- **Klimaprüfung mit Dr. Venn:** Strömt Kaltluft in die Gala, geht sie mit der Technik nach unten und bestätigt am Tresor.
+
+**Nicht gebaut** ist der Küchenchef, der seine Leute kennt. Er war mein eigener Vorschlag. In der Küche zählt wie überall sonst die Kleidung.
+
+**Von mir entschieden, sag mir gern, wenn du es anders willst**
+
+- **Gästeliste:** Ein Name daraus gilt für jeden einmal, auch bei der Buchung des Skycabs.
+- **Stumme Leser:** Ein Impuls öffnet keine Tür. Er macht den Leser 20 Sekunden stumm, dann zieht ihr die Tür in fünf Sekunden von Hand auf.
+- **Kabinettlift:** Die Wache davor fragt nur, wenn sie auch hinsieht.
+- **Laute Waffe:** Außer beim Fallschirmsprung liegt sie immer in der Kiste. Sonst wäre jede Verkleidung wertlos.
+- **Betäubungspfeile:** Kade schläft davon nur 15 statt 45 Sekunden. Einen Funkspruch hält nur ein Pfeil, ein Griff oder ein Treffer auf, ein Impuls nicht.
+- **Kunstwagen:** Er fährt höchstens dreimal pro Run, damit Kade nicht ständig mit der Karte unterwegs ist.
+- **Freie Bahn:** Wer hinter der zugefallenen Tresortür steht, kommt mit einer Notentriegelung allein hinaus, für zwei Punkte. Ohne sie wäre ein Run allein verloren gewesen.
+- **Nach drei Uhr** ist der Run weiter zu schaffen: Kade trägt die Keycard dann immer bei sich, und die Karte allein reicht für den Kanal.
+- **Noten:** Kreativität zählt verschiedene Kniffe, die Stufen beginnen bei 2, 4, 6 und 9. Beim Zusammenspiel sind es 1, 2, 3 und 4. Beim Alarm gilt der höchste Alert, und bis zu zwei zurückgeholte Punkte bessern die Note. Das Honorar ändert sich dadurch nicht.
+
+**Gemessen und geprüft**
+
+Die drei Strategien im README sind neu geschrieben und gelingen zu zweit mit allen Wachen:
+
+| Strategie | Runner | Einstieg | Flucht | Alert | Honorar | Dauer im Test |
+|---|---|---|---|---|---|---|
+| Gästeliste | Velvet, Ravn | Lobby | Skycab | 0 | 6 | 185 s |
+| Stromausfall | Kessel, Ravn | Wartungsgondel | Gondel | 0 | 6 | 125 s |
+| Frontal | Bastion, Stille | Fallschirm | Glasaufzug | 6 | 3 | 138 bis 197 s |
+
+Der Test kennt jeden Weg auswendig und zögert nie. Ihr braucht also länger.
+
+Bei „Frontal“ verläuft jeder Kampf anders. Beim Wiederholen scheiterten vier von vierzehn Läufen: Die beiden Testfiguren standen sich an einem Wegpunkt oder in der Aufzugtür gegenseitig im Weg, einmal fuhr der Glasaufzug mit den Gästen und nur einem der beiden nach unten. Seit die Figuren einander ausweichen und selbst wieder hochfahren, gelangen acht von acht. Am Spiel hat sich dabei nichts geändert.
+
+- **Rechenzeit:** Mit vier Runnern kostet ein Schritt des Hosts im ruhigen Haus 0,95 ms und mitten im Lockdown 1,00 ms. Ohne Wachen sind es 0,22 ms. In der Sekunde gibt es 60 Schritte, dafür stehen je 16,7 ms bereit. Bilder je Sekunde habe ich auf der integrierten Grafik diesmal nicht gemessen.
+- **Tests:** 20 neue Rollen, mit `-MissionOnly` alle auf einmal. Die ganze Reihe lief wie gewünscht nur einmal. Was dabei nicht bestand, ist behoben und einzeln wiederholt.
+
+**Unterwegs gefunden und behoben**
+
+- Die Anzeige im Übungsraum brach bei jedem Bild ab.
+- Eine beendete Runde blieb im Speicher liegen, auch wenn schon die nächste lief.
+- Beim Blick nach unten stand der eigene Körper auf dem Kopf.
+- Geliehene Waffen und Werkzeuge wurden falsch beleuchtet.
+- Eine Wache blieb auf ihrer Runde an einem Kunstwerk hängen.
+- Die Gondeltür ließ sich weder von Hand aufziehen noch eindrücken.
+- Sprachen Gäste über ein Kostüm aus Nonicas Schneiderei, blieb ihr Ablauf stehen.
+
+### Meine Annahmen
+
+- **„Dr. Vren“** ist Dr. Amara Venn, und „am Spieltisch passiert“ meint eure Runde am Tisch.
+- **Trolle** dürfen weiter die Steigleiter hinauf und hinunter, sie ist breit genug. Nur Kriechwege sind zu eng.
+- **Die Seilwinde im Treppenhaus** gehört auch zu den Winden, die ihr selbst anbringt. Ihre Liste mit allen Stopps bleibt, wie sie dir gefällt. Ohne Winde kommt ihr nur zu Fuß durchs Treppenhaus, auch nach 66.
+- **Eine betäubte Dr. Venn kostet 1 Nuyen.** Du nennst es ein leichtes Vergehen, die Zahl ist mein Startwert.
+- **Die laute Waffe** passt zu keiner Verkleidung. Sie liegt beim Start als Gast, Service oder Technik in der Kiste der Crew.
+- **Die drei Strategien im README** sind neu geschrieben, weil sich ihre Wege geändert haben. „Stromausfall“ braucht durch den besser gesicherten Kanal jetzt einen der beiden Faktoren oder Ravn, „Frontal“ verlässt sich nicht mehr auf Impulse gegen Menschen.
+
+### Technik
+
+- **Bereiche:** eine Tabelle je Raum neben `lights.gd`, das jeden Raum schon kennt. Der Lageplan liest dieselben Räume.
+- **Wachen:** Runden über das vorhandene Wegnetz in `paths.gd`, Sicht über `senses.gd`. `drones.gd` schickt heute schon ab Alert 2 einen Aufklärer zu jedem Vorfall, darauf baut die Kontrolle auf.
+- **Monitorwand:** Nur ein Bild läuft live, wie heute bei den Spiegeln. Die übrigen sind Standbilder, die sich reihum erneuern. Das hält die Kosten klein.
+- **Host entscheidet:** Runden, Vorfälle, Gespräche und Alert rechnet nur der Host, wie bisher.
+- **Einstieg je Runner:** `crew.gd` überträgt ihn je Platz wie Runner und Ausrüstung, `main.gd` und `transit.gd` setzen jeden an seinen Start.
+- **Prüfungen:** Die älteren Rollen laufen teils mitten durch bewachte Räume, deshalb laufen sie seit Etappe 18 ohne Runden. 30 neue Rollen prüfen Wachen und Missionsablauf selbst.
 
 ## Risiken
 
@@ -1297,11 +1963,14 @@ Die Runde zwischen zwei Steam-Konten könnt weiterhin nur ihr prüfen.
 | Steam zwischen zwei Konten ist ungetestet | Anmeldung, Raum und Übertragung laufen auf einem PC mit der echten Bibliothek. Klappt der Beitritt bei euch nicht, reicht mir der Satz, den das Spiel dann zeigt. Das LAN bleibt als Ausweg. |
 | Die Kennung 480 gehört Valve | nur für private Runden, vor einer Veröffentlichung eine eigene |
 | Röcke und Umhänge ragen durch Wände oder Möbel | Beinen und Körper weichen sie aus, Wänden und Möbeln nicht. In engen Ecken kann deshalb Stoff hindurchragen. Stört es irgendwo, markiere die Stelle mit M. |
-| Der Plan verrät das Easter Egg | Dieses Repo ist öffentlich. Vor dem nächsten Push entscheidest du, ob der Abschnitt darin bleibt oder nur auf deinem PC liegt. |
+| Der Plan verrät das Easter Egg | Dieses Repo ist öffentlich. Du hast am 30.12.2026 entschieden, dass der Abschnitt darin bleiben darf. Im README, im Menü und auf den Schildern steht weiter nichts davon. |
 | Namen aus „Das Schwarze Auge“ | Wie Shadowrun gehört diese Welt einem Verlag. Das Spiel bleibt privat und ohne Verkauf. Ein Hinweis steht in der Lizenzdatei des Pakets, nicht im README, damit er nichts verrät. |
-| Das neue Menü ändert den Start aller gemeinsamen Runden | Der bisherige direkte Start bleibt im Code erhalten und wird weiter geprüft. Gebaut wird in drei Teilen, jeder ist für sich spielbar. |
+| Das neue Menü ändert den Start aller gemeinsamen Runden | Der direkte Start ist im Code erhalten und wird weiter geprüft. Den Weg über das Menü spielen vier Fenster auf einem PC durch. Zwischen zwei echten PCs müsst ihr ihn ausprobieren. |
+| Wachen machen den Run allein zu schwer | Weniger Wachen für kleine Crews, und jeder Schritt hat einen Weg ohne Talent. Ob es sich fair anfühlt, zeigt erst dein Spieltest. Alle Zahlen stehen in `balance.txt`, und auf der Missionsseite lassen sich Gala-Ende und Haken abschalten. |
+| Mehr Wachen kosten Bildrate in der Gala | In Sparsam ist dort kaum Reserve. Mit Etappe 18 änderte sich nichts Messbares. Seit den Etappen 19 bis 26 ist nur die Rechenzeit gemessen, das Bild auf schwacher Grafik nicht. |
+| Die Anzeige wird wieder voll | Beim Bereichswechsel erscheint kurz eine Zeile, alles andere steht hinter Tab. |
 | Schulterkamera stört in engen Räumen | automatischer Wechsel in die Ego-Sicht, V schaltet jederzeit um |
 
 ## Nicht enthalten
 
-Realistische Grafik, gekaufte Modelle, aufgenommene Stimmen, Speicherstände, Manabarriere, begrenzte scharfe Munition und eine Übersichtskarte.
+Realistische Grafik, gekaufte Modelle, aufgenommene Stimmen, Speicherstände, begrenzte Munition für die laute Waffe und eine Übersichtskarte. Die Manabarriere gibt es seit Etappe 23.

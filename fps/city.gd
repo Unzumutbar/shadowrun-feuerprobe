@@ -6,6 +6,7 @@ extends RefCounted
 const Size = preload("res://size.gd")
 const Furniture = preload("res://furniture.gd")
 const Entrance = preload("res://entrance.gd")
+const Hideout = preload("res://hideout.gd")
 const AREA := AABB(Vector3(-330,-460,-330),Vector3(690,560,660))
 const HOME := Rect2(-7.25,-19.5,46,34) # The own tower.
 const CENTER := Vector3(15.75,0,-2.5)
@@ -16,6 +17,7 @@ const GAP := 15.0 # Lanes keep away from the own windows.
 const NEARBY := 65.0
 const CARPS := [{ring=42.0,high=3.4,pace=3.6,off=0.0,long=15.0,hue="ff6a2e"},{ring=39.5,high=9.6,pace=-3.0,off=2.6,long=11.0,hue="27e6ff"}]
 const STREET := -444.0
+const SUBURB := -210.0 # The roofs further out are lower than those next door.
 const LANES := [[Entrance.ROAD-2.0,1.0,11.0],[Entrance.ROAD+2.0,-1.0,9.0]] # In front of the entrance hall: z, direction and pace.
 const BOARDS := ["board_aura","board_koi","board_sky","board_ramen","board_eye","board_synth","board_oni","board_cola"]
 var s
@@ -28,6 +30,7 @@ var road := MultiMeshInstance3D.new() # Down on the street.
 var carps := []
 var steam := MultiMeshInstance3D.new()
 var beams := MultiMeshInstance3D.new()
+var suburb := MeshInstance3D.new() # What lies around, for whoever comes by parachute.
 var level := -1
 var fine: Mesh # A car from close by,
 var plain: Mesh # and one from afar, which weak graphics use for all.
@@ -45,6 +48,7 @@ func _init(stage,top):
 	swim()
 	smoke(rng)
 	search(rng)
+	spread()
 
 # How far is a line at this height from the nearest tower?
 func room(axis: int,across: float,high: float) -> float:
@@ -175,7 +179,11 @@ func warn(rng: RandomNumberGenerator):
 		var far := Vector2(t[0].x-CENTER.x,t[0].z-CENTER.z).length()
 		if t[0].y>-70 and far<230:
 			for k in ([[-1,-1],[1,1]] if far<130 else [[1,-1]]):
-				spots.append(t[0]+Vector3(k[0]*(t[1]/2-0.4),0.7,k[1]*(t[1]/2-0.4)))
+				var at: Vector3 = t[0]+Vector3(k[0]*(t[1]/2-0.4),0.7,k[1]*(t[1]/2-0.4))
+				if Hideout.SHELF.grow(0.6).has_point(at):
+					# On top of the containers, not in somebody's home.
+					at.y = Hideout.SHELF.end.y+0.5
+				spots.append(at)
 	var box := BoxMesh.new()
 	box.size = Vector3(0.55,0.75,0.55)
 	var mesh := MultiMesh.new()
@@ -253,6 +261,18 @@ func search(rng: RandomNumberGenerator):
 		mesh.set_instance_custom_data(i,Color(rng.randf(),i%2,0))
 	dress(beams,mesh,"res://search.gdshader")
 
+# From inside the house nobody sees where the towers end. From an aeroplane the
+# city has to go on as far as the haze.
+func spread():
+	var mesh := PlaneMesh.new()
+	mesh.size = Vector2(4600,4600)
+	suburb.mesh = mesh
+	suburb.material_override = paint("res://suburb.gdshader")
+	suburb.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	suburb.position = CENTER+Vector3.UP*SUBURB
+	suburb.visible = false
+	sky.add_child(suburb)
+
 func follow(time: float):
 	for i in carps.size():
 		var now := path(CARPS[i],time)
@@ -271,8 +291,13 @@ func update(game):
 	var eye: Vector3 = game.cam.position
 	# Nobody sees the city from the garage, from the stairs and from another world.
 	sky.visible = eye.y> -470 and not game.mission.stairs.blind(eye) and not game.mission.vinsalt.inside(eye)
-	# Nobody else is on the road while the van leaves its tunnel.
-	road.visible = eye.y< -200 and game.mission.state.flight.via!="P2"
+	# Nobody else is on the road while the van leaves its tunnel. The menu may look
+	# at it through a camera down there.
+	road.visible = (eye.y< -200 and game.mission.state.flight.via!="P2") or game.tap.deep()
+	var share := smoothstep(24.0,110.0,eye.y)
+	suburb.visible = share>0
+	if share>0:
+		suburb.material_override.set_shader_parameter("share",share)
 	for carp in carps:
 		carp.visible = eye.y> -60
 	if eye.y> -60:

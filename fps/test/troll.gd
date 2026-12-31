@@ -241,7 +241,8 @@ func dine(role: int):
 	await begin(role)
 	var m = game.mission
 	var w = m.state
-	approach(4,Feast.aside(4))
+	# Next to the chairs of her closest friends.
+	approach(3,Feast.aside(3))
 	await ticks(3)
 	game.send_action("seat")
 	verify(await within(9,func(): return m.feast.since>=Feast.LIFT+0.3),NAMES[role]+" takes a seat and raises his glass")

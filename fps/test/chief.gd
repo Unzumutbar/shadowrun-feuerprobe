@@ -140,8 +140,7 @@ func duel():
 	w.people[1].down = 0.0
 	w.people[1].grace = 0.0
 	w.people[1].injury = 0.0
-	w.iris = true
-	w.people[1].outfit = 3
+	w.people[1].merge({outfit=3,invite=true},true)
 	post(w,HALL+Vector3.RIGHT*5,PI/2)
 	pass_time(1)
 	verify(w.kade.target==0,"a documented disguise still works")
@@ -169,14 +168,14 @@ func wounds():
 	var hit: Dictionary = m.combat.trace(m,eye(),beam,false)
 	verify(hit.kind=="guard" and hit.index==m.response.CHIEF,"after it a pulse counts as well")
 	post(w,spot,PI/2)
-	m.response.strike(m,1,m.response.CHIEF,false)
-	verify(is_equal_approx(w.kade.stun,Balance.pulse_kade) and w.people[1].note.contains("Kade"),"it stops him for %s s"%Balance.say(Balance.pulse_kade))
+	m.response.jam(m,1,m.response.CHIEF)
+	verify(w.kade.jam>Balance.pulse_jam-0.1 and w.kade.stun==0 and w.people[1].note.contains("Kade"),"it only jams his weapon, for %s s (%s)"%[Balance.say(Balance.pulse_jam),w.people[1].note])
 	pass_time(1)
-	verify(w.kade.target==0 and w.kade.at.distance_to(spot)<0.01,"he neither walks nor aims")
-	verify(pass_time(Balance.pulse_kade,func(): return w.kade.stun==0),"then he gets up")
-	m.response.strike(m,1,m.response.CHIEF,false)
-	verify(is_equal_approx(w.kade.stun,Balance.pulse_kade*Balance.pulse_wear),"the next one lasts half as long")
-	w.kade.stun = 0.0
+	verify(w.kade.aim==0 and w.people[1].injury==0,"meanwhile he cannot shoot")
+	verify(pass_time(Balance.pulse_jam,func(): return w.kade.jam<=0),"then it works again")
+	w.people[1].merge({injury=0.0,down=0.0,shock=0.0,grace=99.0},true)
+	# With the alarm he is on his way to Dr. Venn.
+	post(w,spot,PI/2)
 	var shots := 0
 	while not w.kade.out and shots<20:
 		m.response.wound(m,1,m.response.CHIEF,Balance.gun_damage)
@@ -201,10 +200,10 @@ func belt():
 	stand(w.kade.at-Vector3.FORWARD.rotated(Vector3.UP,w.kade.yaw)*1.2)
 	look = aim_at(w.kade.at+m.kade.HEAD)
 	verify(m.focus(1,look)=="pickpocket","from behind it is still possible")
-	m.response.strike(m,1,m.response.CHIEF,false)
+	m.response.sleep(m,1,m.response.CHIEF,Balance.dart_chief,"schläft")
 	stand(w.kade.at+Vector3.FORWARD.rotated(Vector3.UP,w.kade.yaw)*1.2)
 	look = aim_at(w.kade.at+Size.UP*0.9)
-	verify(m.focus(1,look)=="pickpocket","from everywhere while he kneels")
+	verify(m.focus(1,look)=="pickpocket","from everywhere while he sleeps (%s)"%m.focus(1,look))
 	m.act(1,"pickpocket",look)
 	verify(w.owner==1 and not w.escorted,"and then the runner has it")
 	w = await begin()
@@ -328,8 +327,7 @@ func pair(kind: String):
 		verify(await wait_for(func(): return w.kade.target==other,8),"he sees the client")
 		verify(await wait_for(func(): return w.people[other].injury>0,8),"and hits")
 		w.people[other].grace = 9999.0
-		verify(await wait_for(func(): return w.kade.stun>0,12),"a pulse of the client stops him")
-		w.kade.stun = 0.0
+		verify(await wait_for(func(): return w.kade.jam>0,12),"a pulse of the client jams his weapon")
 		verify(await wait_for(func(): return w.kade.out,14),"live rounds put him out")
 		await create_timer(3.0).timeout
 		return
@@ -345,8 +343,7 @@ func pair(kind: String):
 	verify(await wait_for(func(): return m.state.kade.target==id,30),"he is after this client")
 	verify(await wait_for(func(): return m.kade.beam.visible and m.kade.gun.visible,3),"with a red beam")
 	verify(await wait_for(func(): return m.state.people[id].injury>0,8),"which ends in a shot")
-	verify(await shoot(id,false,func(): return m.state.kade.stun>0),"the client stuns him")
-	await wait_for(func(): return m.state.kade.stun==0,4)
+	verify(await shoot(id,false,func(): return m.state.kade.jam>0),"the client jams his weapon")
 	verify(await shoot(id,true,func(): return m.state.kade.out),"and puts him out")
 	await create_timer(1.0).timeout
 	verify(m.kade.actor.fell>0.9 and m.state.hurt.has(102),"he lies there and needs help")

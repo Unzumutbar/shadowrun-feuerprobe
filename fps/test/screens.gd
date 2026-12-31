@@ -471,11 +471,12 @@ func cast_shots():
 	m.gala.count = 0
 	w.kade.at = Vector3(33.0,0,-0.75)
 	var row := []
-	for i in Figure.HULLS.size()+1:
+	var names: Array = Figure.bodies()+["team"]
+	for i in names.size():
 		var figure = Figure.new()
 		game.stage.add_child(figure)
-		figure.build(game.stage,(Figure.HULLS+["team"])[i],["60f5ee","ffd166","ff8bd0","c3b1ff"][i%4],i<9)
-		figure.position = Vector3(8.0+0.98*i,0,-0.9)
+		figure.build(game.stage,names[i],["60f5ee","ffd166","ff8bd0","c3b1ff"][i%4],i<names.size()-1)
+		figure.position = Vector3(8.0+0.98*(i/2)+0.49*(i%2),0,-0.9-1.1*(i%2))
 		figure.rotation.y = PI
 		for tick in 60:
 			figure.pose(1/60.0,Vector3.ZERO,false,0.0,false)
@@ -740,6 +741,11 @@ func ride_shots():
 		var name := "glass" if kind==game.UI.Entry.GUEST else "gondola"
 		var cab = game.mission.transit.cabs[name]
 		await shot(name+"_street")
+		if name=="glass":
+			game.place(game.runners[1],cab.stops[0]+Vector3(-0.46,0,-0.46))
+			game.look = Vector2(PI,0)
+			await physics_frame
+			await physics_frame
 		game.send_action("ride")
 		game.send_action("bluff")
 		await wait_for(func(): return cab.left>0)

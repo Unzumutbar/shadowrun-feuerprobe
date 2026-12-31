@@ -6,24 +6,36 @@ So geht es los
    Ordner bleiben.
 2. Steam starten und anmelden. Nur wer allein oder im LAN spielt, braucht
    kein Steam.
-3. Feuerprobe.exe starten und "Über Steam spielen" wählen.
+3. Feuerprobe.exe starten und "Mehrspieler - Steam" wählen.
 
 Selbst eine Runde öffnen
-- Den Einstieg wählen und "Runde hosten" drücken.
-- Esc drücken. Rechts stehen die Freunde, die gerade online sind. Ein Klick
-  lädt sie ein. Darüber steht der Code der Runde zum Weitergeben.
+- Die Runde ist sofort offen. Rechts stehen die Freunde, die gerade online
+  sind. Ein Klick lädt sie ein. Darüber steht der Code zum Weitergeben.
+- Runner und Ausrüstung wählen, dann "Bereit". Auf der nächsten Seite wählt
+  jeder seinen Zugang, und wer die Runde geöffnet hat, startet den Run.
 
 Bei jemandem mitspielen
-- Runden von Freunden und Einladungen erscheinen von selbst auf der Seite.
-  Ein Klick genügt.
-- Oder den Code des Hosts eintippen und "Beitreten" drücken.
+- Runden von Freunden und Einladungen erscheinen rechts von selbst. Ein Klick
+  genügt.
+- Oder den Code des Hosts eintippen und Eingabe drücken.
+
+Im selben Netz, ohne Steam
+- "Mehrspieler - LAN" wählen. Einer öffnet die Runde, bei den anderen
+  erscheint sie von selbst.
+- Fragt Windows nach der Firewall, private Netze erlauben.
+- Bleibt die Liste leer, die Adresse des Hosts eintippen. Sie steht bei ihm
+  auf der Crew-Seite.
+
+Nach dem Run
+- "Alle ins Versteck" bringt die ganze Crew zurück, "Noch einmal" startet
+  sofort neu. Niemand muss sich neu verbinden.
 
 Gut zu wissen
 - Alle brauchen dieselbe Fassung des Spiels, also dieselbe ZIP-Datei.
 - In der Freundesliste steht "Spacewar". So heißt die Kennung, die Valve zum
   Testen bereitstellt.
 - Eine Einladung im Steam-Chat erst annehmen, wenn das Spiel läuft und
-  "Über Steam spielen" offen war. Sonst startet Steam ein anderes Spiel.
+  "Mehrspieler - Steam" offen war. Sonst startet Steam ein anderes Spiel.
 - Beim ersten Start warnt Windows vielleicht vor einer unbekannten App, weil
   die EXE nicht signiert ist. Startet sie nur, wenn die ZIP-Datei direkt von
   uns kommt.
@@ -31,9 +43,13 @@ Gut zu wissen
   das Spiel.
 - Schließt sich das Spiel auf AMD-Prozessorgrafik gleich nach dem Start, dann
   noch einmal öffnen.
+- Vollbild, Grafikstufe, Ton und euer Name stehen unter "Optionen".
 
 Tasten
+Im Menü geht alles mit der Maus oder mit Pfeiltasten, Eingabe und Esc.
 WASD Laufen, Shift Sprint, Strg Schleichen, Leertaste Springen
-Linke Maustaste Feuern, rechte Zielen, X Modus, E Bedienen, F Tür
-Q und C Ausrüstung, T Fund aus dem Versteck der Crew, U Kleidung
+Linke Maustaste Feuern, rechte Zielen, X leise oder laute Waffe
+E Bedienen, F Tür, G Ablegen, U Kleidung
+Q und C Ausrüstung, Y Talent (die Taste links neben X)
+T Fund aus dem Versteck im Turm
 V Ansicht, B Schulter, Tab Details, Esc Menü

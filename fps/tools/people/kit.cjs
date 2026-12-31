@@ -105,7 +105,7 @@ function glb(file,figure,levels){
 	const told=[];
 	levels.forEach((all,level)=>{
 		// A crowd is drawn as one mesh for every kind of guest and level.
-		const groups=figure.crowd?{all:Object.values(all).reduce((a,g)=>{const n=a.pos.length;for(const k of ["pos","nor","col","bone"])for(const x of g[k])a[k].push(x);for(const i of g.idx)a.idx.push(i+n);return a},{pos:[],nor:[],col:[],bone:[],idx:[]})}:all;
+		const groups=figure.crowd?{all:Object.values(all).reduce((a,g)=>{const n=a.pos.length;for(const k of ["pos","nor","col","bone","trace"])for(const x of g[k])a[k].push(x);for(const i of g.idx)a.idx.push(i+n);return a},{pos:[],nor:[],col:[],bone:[],trace:[],idx:[]})}:all;
 		for(const [name,g] of Object.entries(groups)){
 		const n=g.pos.length,P=new Float32Array(n*3),N=new Float32Array(n*3),C=new Uint8Array(n*4),B=new Uint8Array(n*4),W=new Uint8Array(n*4),X=new Float32Array(n*2),big=n>65535,I=big?new Uint32Array(g.idx.length):new Uint16Array(g.idx.length),lo=[9,9,9],hi=[-9,-9,-9];
 		g.pos.forEach((p,i)=>{P.set(p,i*3);N.set(V.norm(g.nor[i]),i*3);const c=g.col[i];C.set([0,1,2].map(k=>Math.round(clamp(c[k],0,1)*255)).concat(Math.round(code(c[3])/CODE*255)),i*4);let rest=255;g.bone[i].forEach(([b,w],k)=>{const s=Math.min(rest,Math.round(w*255));B[i*4+k]=b;W[i*4+k]=s;rest-=s});W[i*4]+=rest;
@@ -114,9 +114,9 @@ function glb(file,figure,levels){
 		// Front faces run counterclockwise.
 		for(let f=0;f<g.idx.length;f+=3){const [a,b,c]=[g.idx[f],g.idx[f+1],g.idx[f+2]],k=V.dot(V.cross(V.sub(g.pos[b],g.pos[a]),V.sub(g.pos[c],g.pos[a])),V.add(g.nor[a],V.add(g.nor[b],g.nor[c])))>=0;I.set(k?[a,b,c]:[a,c,b],f)}
 		const attributes={POSITION:put(P,"VEC3",5126,n,{min:lo,max:hi},34962),NORMAL:put(N,"VEC3",5126,n,{},34962),COLOR_0:put(C,"VEC4",5121,n,{normalized:true},34962),JOINTS_0:put(B,"VEC4",5121,n,{},34962),WEIGHTS_0:put(W,"VEC4",5121,n,{normalized:true},34962)};
-		if(figure.crowd){attributes.TEXCOORD_0=put(new Float32Array(n*2),"VEC2",5126,n,{},34962);attributes.TEXCOORD_1=put(X,"VEC2",5126,n,{},34962)}
-		// Where on the skin a point lies, for the patterns of the shader.
+		// Where on the skin a point lies, for painted faces and the patterns of the shader.
 		if(g.trace)attributes.TEXCOORD_0=put(Float32Array.from(g.trace.flat()),"VEC2",5126,n,{},34962);
+		if(figure.crowd)attributes.TEXCOORD_1=put(X,"VEC2",5126,n,{},34962);
 		// Joints and meshes must not share a name.
 		const title=figure.crowd?figure.name+level:name+"Mesh";
 		json.meshes.push({name:title,primitives:[{attributes,indices:put(I,"SCALAR",big?5125:5123,I.length,{},34963),material:0}]});

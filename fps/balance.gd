@@ -18,10 +18,12 @@ static var pulse_cells := 4.0 # Charges of a full weapon.
 static var pulse_refill := 8.0 # One charge comes back in this time.
 static var pulse_pause := 0.42 # Between two pulses.
 static var pulse_range := 9.6 # [12]
-static var pulse_guard := 12.0 # So long the first pulse knocks out a guard
-static var pulse_drone := 16.0 # and a drone.
-static var pulse_kade := 8.0 # Kade has a thicker skin.
-static var pulse_wear := 0.5 # Each further one on the same target lasts this share of the one before.
+static var pulse_off := 20.0 # So long a camera, a reader, a light barrier or a lamp is out,
+static var pulse_drone := 20.0 # and so long a drone.
+static var pulse_jam := 4.0 # Whoever was hit cannot use their weapon for this time.
+static var pulse_pry := 5.0 # Pulling a door open by hand while its reader is silent.
+static var push_time := 1.6 # The shoulder of a troll against a locked door.
+static var pulse_wear := 0.5 # Each further one on the same drone lasts this share of the one before.
 static var pulse_forget := 45.0 # After this time on its feet the first one counts again.
 static var find_range := 11.0 # [14] From here somebody notices a colleague on the floor
 static var find_time := 3.0 # and reports it after this time.
@@ -34,6 +36,89 @@ static var gun_range := 45.0 # [56]
 static var gun_damage := 24.0
 static var gun_head := 2.5 # Times the damage.
 static var gun_spoil := 0.02 # Seconds of aim that a guard loses for every point of damage.
+
+# ---- The silenced pistol, for whoever leaves the pulse at home
+static var quiet_rounds := 8 # There are no others.
+static var quiet_pause := 0.34
+static var quiet_range := 26.0 # [33]
+static var quiet_damage := 45.0
+static var quiet_ears := 6.4 # [8] So far away somebody hears it.
+
+# ---- The cannon of the troll
+static var cannon_rounds := 5
+static var cannon_pause := 1.1
+static var cannon_reload := 2.6
+static var cannon_range := 36.0 # [45]
+static var cannon_damage := 115.0
+static var cannon_through := 0.5 # [0.6] Cover thinner than this does not help.
+static var cannon_floor := 2.5 # Whoever is still able to gets up after this time.
+
+# ---- By hand and with a dart
+static var grab_time := 2.0 # Behind somebody's back.
+static var grab_sleep := 60.0
+static var dart_sleep := 45.0
+static var dart_range := 8.0 # [10]
+static var dart_count := 3
+static var dart_chief := 15.0 # Kade has seen worse.
+static var drone_sleep := 12.0 # After the shot of a drone that the crew flies.
+
+# ---- What only one runner can do, see talents.gd. In the order of loadout.gd,
+# number 0 is nobody.
+static var talent_rest: Array[float] = [0.0,60.0,60.0,90.0,60.0,60.0,60.0,45.0,60.0]
+static var talent_link := 12.0 # [15] To a drone or to somebody of the crew.
+static var charm_range := 3.2 # [4]
+static var charm_time := 20.0
+static var swap_time := 1.0
+static var scare_range := 4.0 # [5]
+static var scare_time := 20.0
+static var chaos_time := 12.0
+static var chaos_range := 9.0 # [11]
+static var sense_time := 12.0
+static var veil_time := 15.0
+static var veil_sense := 5.0 # So long the guardian on 110 needs to notice magic.
+static var alert_fresh := 30.0 # So long the crew can take back a point.
+static var plate_rest := 8.0 # Until a plate in the floor on 110 reports the next step.
+static var convoy_every := 2 # Every second round with the card is for the collection.
+static var convoy_load := 30.0 # So long the cart stands open in the gallery,
+static var convoy_open := 45.0 # and the vault on 110.
+static var convoy_calm := 2.5 # Before Kade presses the button everybody stands still.
+static var convoy_pace := 1.35
+static var duty_scouts := [1,1,2,2] # Drones that are always on their way on 110.
+static var duty_guards := [1,1,1,2] # The one in front of the vault included.
+static var duty_supply := 90.0 # Until another one takes the place of one that was lost.
+static var power_check := 20.0 # Then a drone sets out to the switch of the power supply.
+static var grate_time := 8.0 # To loosen the hatch of the duct while its contact is dead.
+static var duct_chill := 6.0 # Until its walls fall asleep in the cold,
+static var duct_cold := 150.0 # and for how long.
+static var mana_hold := 10.0 # So long Ravn keeps the barrier open.
+static var filch_time := 2.5 # A hand at Kade's belt, in the smoke.
+static var filch_wait := 8.0 # So long he stands still in one cloud.
+static var dwarf_crawl := 1.2 # Kessel in a duct.
+
+# ---- Dr. Venn, see curator.gd
+static var scan_range := 1.2 # [1.5] For the iris scanner.
+static var venn_walk := 1.25
+static var venn_first := 120.0 # Until her first break,
+static var venn_every := 240.0 # from one to the next
+static var venn_break := 60.0 # and how long it is.
+static var venn_again := 90.0 # The same trick works again after this time.
+static var venn_talk := 30.0
+static var venn_cold := 40.0
+static var venn_report := 15.0
+static var venn_spill := 30.0
+static var venn_speech := 40.0
+static var venn_brawl := 25.0
+static var venn_calm := 25.0 # After an alarm, with a kind word.
+static var venn_wait := 25.0 # She waits for her guests in the cabin
+static var venn_tour := 100.0 # and in front of the vault.
+static var venn_call := 15.0 # Until she calls Kade about his card.
+
+# ---- Kamikaze, see brawl.gd
+static var rage_after := 20.0 # From the glass to the first blow.
+static var rage_time := 25.0
+static var rage_floor := 6.0 # Whoever is hit stays down for this time.
+static var rush_tired := 15.0 # Afterwards somebody of the crew cannot run,
+static var rush_pace := 1.25 # but before that they do.
 
 # ---- The two weapons from storey 66. Nobody hears them, and nobody knows about
 # it before somebody finds whom they have hit.
@@ -115,11 +200,12 @@ static var deck_shot := 18.0 # [23] A guardian in the hands of the crew stuns up
 static var deck_loop := 15.0 # Camera in the office.
 static var deck_beams := 20.0 # Light barriers on 110.
 
-# ---- Equipment: nothing, contact, mask, cyberdeck, micro drone, shield, lure,
-# danger sense, astral sight, medkit, smoke, charge, picks
-static var gear_lasts: Array[float] = [0.0,35.0,12.0,16.0,20.0,12.0,10.0,15.0,15.0,0.0,12.0,0.0,8.0]
-static var gear_rest: Array[float] = [0.0,70.0,36.0,32.0,42.0,38.0,38.0,30.0,30.0,20.0,34.0,0.0,0.0] # Until it can be used again.
-static var gear_mass: Array[int] = [0,1,1,2,2,2,1,1,1,1,1,2,1] # More than two slow a runner down.
+# ---- Equipment: nothing, winch, mask, cyberdeck, micro drone, shield, lure,
+# danger sense, astral sight, medkit, smoke, charge, picks, darts, iris scanner,
+# kamikaze
+static var gear_lasts: Array[float] = [0.0,4.0,12.0,16.0,20.0,12.0,10.0,15.0,15.0,0.0,12.0,0.0,8.0,0.0,4.0,12.0]
+static var gear_rest: Array[float] = [0.0,0.0,36.0,32.0,42.0,38.0,38.0,30.0,30.0,20.0,34.0,0.0,0.0,0.8,0.0,0.0] # Until it can be used again.
+static var gear_mass: Array[int] = [0,2,1,2,2,2,1,1,1,1,1,2,1,1,1,1] # More than two slow a runner down.
 static var gear_shield := 5.0 # [6]
 static var gear_leash := 18.0 # [23] Of the micro drone.
 static var smoke_radius := 3.4 # [4]
@@ -171,6 +257,59 @@ static var kade_cleared := 75.0
 static var kade_away := 12.0 # Distracted by a radio call,
 static var kade_again := 45.0 # and until the next one works.
 
+# ---- Guards on their rounds, see patrol.gd
+static var patrol_111: Array[int] = [4,5,6,7] # Besides Kade and the guard behind the hatch.
+static var patrol_112: Array[int] = [1,1,2,2]
+static var patrol_p2: Array[int] = [2,2,3,4]
+static var patrol_walk := 1.15 # On the round,
+static var patrol_rush := 2.4 # to an incident
+static var patrol_run := 3.4 # and after somebody.
+static var patrol_sight := 9.0 # [11]
+static var patrol_ask := 3.0 # In sight until a guard speaks to somebody who stands out,
+static var patrol_report := 1.5 # and until he reports somebody who must not be there.
+static var patrol_answer := 6.0 # So long he waits for an answer.
+static var patrol_alone := 12.0 # A guest who got lost for the first time finds the way back alone in this time.
+static var patrol_lead := 25.0 # Whoever is led out may lag behind for this time.
+static var patrol_radio := 1.5 # From the hand at the radio to the report.
+static var patrol_excuse := 60.0 # A valid pass counts so long for everybody.
+static var patrol_again := 40.0 # Reports of the same runner raise the alert at most this often.
+static var patrol_look := 8.0 # He looks around at the place of an incident for this time.
+static var patrol_mingle := 2.0 # Whoever stands among guests for this time is one of them.
+static var patrol_idle := 15.0 # Service that stands around gets asked after this time,
+static var patrol_bother := 10.0 # and guests complain about a technician after this one.
+static var patrol_chase: Array[int] = [1,1,2,2] # So many go after the crew at the same time.
+static var patrol_lose := 4.0 # Out of sight for this time they lose a runner.
+static var patrol_aim := 2.4 # With the red beam on a runner until the stun,
+static var patrol_stun := 1.8 # which lasts this long.
+static var patrol_health := 90.0
+
+# ---- Cameras, without the one in the office
+static var camera_111: Array[int] = [4,6,8,9]
+static var camera_112: Array[int] = [2,2,3,3]
+static var camera_roof: Array[int] = [1,1,2,2]
+static var camera_110: Array[int] = [4,5,6,7]
+static var camera_p2: Array[int] = [3,4,6,7]
+static var camera_sight := 8.0 # [10]
+static var camera_cone := 0.62 # Radians to each side.
+static var camera_ask := 3.5 # In the picture until somebody comes to look,
+static var camera_report := 2.0 # sooner where nobody has any business.
+static var camera_rest := 20.0 # Afterwards it sends nobody else for this time.
+
+# ---- Security terminals and the robot on P2
+static var desk_link := 4.0 # Seconds to call off an alert.
+static var desk_rest := 90.0 # Until the terminals work again.
+static var desk_loop := 20.0 # A camera plays its last pictures for this time.
+static var desk_mark := 20.0 # Everybody in the crew sees marked people for this time.
+static var roller_every := 240.0 # Seconds from one round of the robot to the next.
+static var roller_reach := 2.4 # [3] It reads passes up to here
+static var roller_time := 1.5 # within this time.
+
+# ---- Papers and permits, see papers.gd
+static var patrol_gate := 6.0 # [7.5] A guard this close asks who takes the cabinet lift.
+static var permit_slip := 90.0 # So long technicians may work in one room for guests.
+static var guest_wait := 90.0 # Guests may stand in front of the vault for this time until the guardian asks,
+static var guest_answer := 20.0 # and it waits so long for an answer.
+
 # ---- Climate centre on 112
 static var air_fog := 25.0 # So long fog comes out of the vents of the gala or of the lounge.
 static var air_veil := 3.2 # [4] So much of it between two people hides them.
@@ -181,6 +320,27 @@ static var air_rest := 45.0 # Until the vents work again.
 # ---- Rope winch: top speed, acceleration and brake
 static var winch_down: Array[float] = [28.0,8.0,12.0]
 static var winch_up: Array[float] = [13.0,5.0,9.0]
+
+# ---- Reinforcements, the way home of the guests, and the end of the gala
+static var wave_at: Array[float] = [90.0,150.0] # After the alarm. The response team itself comes first.
+static var wave_every := 60.0 # From then on.
+static var wave_size: Array[int] = [1,1,2,2]
+static var wave_most: Array[int] = [3,5,6,8] # So many are in the house at the same time, with the team.
+static var wave_pace := 2.3
+static var wave_look := 4.0 # In every room.
+static var exodus_every := 8.0 # From one group of guests to the next.
+static var exodus_calm := 1.25 # Their pace when nothing has happened.
+static var closing: Array[float] = [1200.0,1500.0,1800.0] # Two announcements, and then it is three o'clock.
+
+# ---- The five deals, see deals.gd
+static var tray_again := 45.0 # Until the kitchen has set out the next tray.
+static var tray_serves := 60.0 # So long nobody asks about room service.
+static var arch_tail := 40.0 # A guard follows somebody with metal for this time.
+static var deal_name := 300.0 # Until somebody knows the name on the invitation.
+static var deal_scan := 0.5 # Share of the usual time for the perfect scan.
+static var deal_face := 25.0 # Until Dr. Venn could recognise that face again,
+static var deal_stare := 1.2 # and so long she has to look at it
+static var deal_sight := 6.5 # from no more than this distance.
 
 # ---- Reading
 

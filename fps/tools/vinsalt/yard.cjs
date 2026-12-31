@@ -7,8 +7,10 @@ const W=4.6,E=18.1,N=-16.6,S=-3.6,{north,south,west,east}=R;
 const GATE=[15.0,16.1],WALL=2.6,BEND=-10.9; // Gate in the garden wall, its height, where the last house begins.
 
 // ---- The ground
-const ground=t=>{t.reach=0.3;t.as("stone","4b4636").sheet(20,20,(u,v)=>[W-0.3+(E-W+0.6)*u,-0.03,S+0.3-(S-N+1.6)*v],{both:false,uv:false,tint:p=>V.mix(rgb("4b4636"),rgb("46502f"),step(0.4,0.7,noise(p[0]*0.8,p[2]*0.8,3)))});
+const ground=t=>{t.reach=0.3;t.as("stone","4b4636").sheet(20,20,(u,v)=>[W-0.3+(E-W+0.6)*u,-0.03,S+0.3-(S-N+2.8)*v],{both:false,uv:false,tint:p=>V.mix(rgb("4b4636"),rgb("46502f"),step(0.4,0.7,noise(p[0]*0.8,p[2]*0.8,3)))});
 	slabs(t,W-0.05,E+0.05,N-0.7,S+0.05,{size:0.54,hex:["a59b8c","8d8a86","b5a78f","7f8088","a8937a","9a968c"],gap:0.028,rise:0.045});
+	// The archway of the lower house is paved as well, behind a sill of stone.
+	slabs(t,9.9,11.2,N-2.2,N-0.72,{size:0.44,hex:["8d8a86","7f8088","968c80","88817a"],gap:0.028,rise:0.04});stone(t,0.25).box(10.55,0.018,N-0.76,1.34,0.07,0.3,{r:0.014,skip:"-y"});
 	// Two steps of stone at the door and grass in the joints.
 	const d=R.DOOR.yard;stone(t,0.1).box(W+0.17,0.012,(d[0]+d[1])/2,0.42,0.06,d[1]-d[0]+0.34,{r:0.014,skip:"-y"});
 	for(let i=0;i<230;i++){const x=W+t.rnd()*(E-W),z=N+t.rnd()*(S-N),edge=min(x-W,E-x,z-N,S-z);if(edge>1.1&&t.rnd()<0.62)continue;const n=4+floor(t.rnd()*4),h=0.05+t.rnd()*0.09*(edge<0.6?1.6:1);for(let k=0;k<n;k++){const a=t.rnd()*TAU,r=0.03*t.rnd(),b=[x+cos(a)*r,-0.01,z+sin(a)*r],q=[b[0]+cos(a)*h*0.6,h*(0.7+0.5*t.rnd()),b[2]+sin(a)*h*0.6],s=[-sin(a)*0.008,0,cos(a)*0.008];for(const m of [1,-1])t.as("leaf",["5a7a3c","6b8a48","4a6b34"][k%3]).raw([V.add(b,s),V.sub(b,s),q],Array(3).fill(V.norm([cos(a)*m,0.7,sin(a)*m])),[[0,1,2]])}}};
@@ -41,6 +43,8 @@ const back=t=>{t.reach=0.4;north(t,N,q=>{const H=8.3,x0=W,x1=9.5,win=[[5.25,3.65
 	const M=N-0.75;north(t,M,q=>{const H=5.6,x0=9.5,x1=13.0,win=[[10.05,3.55,10.7,4.6],[11.65,3.55,12.3,4.6]],d=[9.95,0,11.15,2.25];plaster(q,x0,0,x1,H,{holes:[...win,d],hex:["bcae95","978a74"],seed:44,rough:0.014,cell:0.45,dirt:0.5});window(q,win[0],{lit:false,shut:false,seed:31});window(q,win[1],{lit:false,shut:false,box:true,seed:32});
 		arch(q,10.55,0,1.2,2.25,{d:1.4,wall:"a99c84"});q.as("plain","14141f").raw([[9.95,0,-1.35],[11.15,0,-1.35],[11.15,2.25,-1.35],[9.95,2.25,-1.35]],Array(4).fill([0,0,1]),[[0,1,2,3]]);bricks(q,11.2,2.85,1.5,0.8,{seed:19,z:0.008});rubble(q,12.4,1.1,1.0,1.7,{seed:21});quoins(q,x1-0.02,0,H-0.1,-1,{z:0.03});eaves(q,x0,x1,H,2.8,1.45,{pipe:1,ends:[0,0.25],over:0.42});chimney(q,11.6,H+0.75,-1.7,{h:1.0,w:0.42})});
 	t.at(13.0,0,M,{yaw:90},q=>side(q,0,2.8*2,5.6,1.45,{hex:["b3a68f","8f826d"],seed:45}));
+	// The garden wall begins with a corner that reaches back to it.
+	east(t,12.9,q=>{plaster(q,M-0.03,0,N+0.01,WALL,{hex:["b5a88f","8d816c"],seed:53,rough:0.018,cell:0.35,dirt:0.55});quoins(q,N,0,WALL-0.1,-1,{z:0.03});coping(q,M-0.1,N+0.02,WALL)});
 	wall(t)};
 // The wall of the garden, its gate and a niche. From above a row of tiles keeps the rain off.
 const coping=(t,x0,x1,y)=>{for(const k of [1,-1])t.at(0,y+0.2,0,{yaw:k>0?0:180},q=>q.at(0,-0.16,0.31,{pitch:28-90},u=>{const [a,b]=k>0?[x0,x1]:[-x1,-x0];tiles(u,a,b,0,0.36,{w:0.18,l:0.34})}));ridge(t,[x0,y+0.2,0],[x1,y+0.2,0],{r:0.085,l:0.3});stone(t,0.6).box((x0+x1)/2,y+0.01,0,x1-x0,0.07,0.46,{r:0.01})};

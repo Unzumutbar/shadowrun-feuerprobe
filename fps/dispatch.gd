@@ -3,6 +3,7 @@ extends RefCounted
 const Cargo = preload("res://cargo.gd")
 const Penthouse = preload("res://penthouse.gd")
 const Wardrobe = preload("res://wardrobe.gd")
+const Locks = preload("res://locks.gd")
 const PORTS := ["depot_port","kitchen_port","roof_port","kitchen_lift","pantry_lift"]
 const CRAWL := ["staff_void","store_void"]
 const RIDES := ["staff_void","store_void","crate","kitchen_lift","pantry_lift"]
@@ -14,6 +15,8 @@ const TITLES := {
 }
 # How one says that somebody goes there.
 const BOUND := {staff_void="Zur Umkleide",store_void="Zum Materiallager"}
+const SENDS := {"bluff":"1","divert":"2","bundle":"5","open_case":"O"}
+const PARCEL := -1 # Nobody has this card right now, it is on its way.
 const OFFICE := Vector3(1.5,0,2.8)
 const CLIMB := 4.0 # To the office,
 const THROUGH := 6.4 # or past the hatch above it to the other end.
@@ -168,11 +171,14 @@ func interact(m,id: int,key: String,here: String) -> bool:
 	if key=="next_stop" and here in PORTS:
 		p.alternate = not p.alternate
 		return true
-	if key not in ["bluff","divert","bundle"]:
+	if key not in SENDS:
 		return false
 	p.choice = ""
+	var access: int = pack(w,id).get(SENDS[key],0) if here in PORTS else 0
 	if here in CRAWL:
-		if key=="bluff":
+		if p.role==5 and w.rounds and key in ["bluff","divert"]:
+			m.notice(id,"Da passt kein Troll hinein.")
+		elif key=="bluff":
 			ride(m,id,here,OFFICE,CLIMB)
 		elif key=="divert":
 			ride(m,id,here,SLOTS[beyond(here)],THROUGH)
@@ -185,10 +191,13 @@ func interact(m,id: int,key: String,here: String) -> bool:
 			cargo.enter(m,id)
 		return true
 	var dest: String = options(here)[int(p.alternate)]
+	var bag: int = m.crates.carried(w,id)
 	if not w.parcel.is_empty() or (here.ends_with("_lift") and w.people.values().any(func(peer): return peer.route in PORTS)):
 		m.notice(id,"Transport unterwegs. Kurz warten.")
 	elif dest=="ride":
-		if w.carrier==id:
+		if w.rounds and p.role!=3:
+			m.notice(id,"Nur ein Zwerg passt in den Speiseaufzug. Gegenstände verschickt jeder.")
+		elif w.carrier==id:
 			m.notice(id,"Mit Koffer zu eng.")
 		elif absf(cargo.level-Cargo.LIFTS.find(here))>0.01:
 			m.notice(id,"Kabine kommt.")
@@ -196,6 +205,15 @@ func interact(m,id: int,key: String,here: String) -> bool:
 			p.alternate = true
 		elif key=="bluff" and ride(m,id,here,exits[options(here)[0]],Cargo.RIDE):
 			m.escalate(1)
+	elif bag!=0 and here.ends_with("_lift"):
+		# With a bag in the hand there is nothing else to send.
+		m.crates.ship(m,bag)
+		send(m,id,dest,{bag=bag})
+	elif access>0:
+		w.passes[w.passes.keys().filter(func(kind): return w.passes[kind].by==id and (kind==access or access==Locks.TECH and kind==Locks.SPARE))[0]].by = PARCEL
+		send(m,id,dest,{door=access})
+	elif key=="open_case":
+		return true
 	elif key=="bluff" and w.owner!=id:
 		m.notice(id,"Vault-Keycard fehlt.")
 	elif key=="divert" and not p.transponder:
@@ -217,11 +235,25 @@ func interact(m,id: int,key: String,here: String) -> bool:
 			p.bundle = 0
 		else:
 			p.transponder = false
-		w.parcel = {to=dest,time=3.0,card=card,wear=wear}
-		if dest in Cargo.LIFTS:
-			w.meal = Cargo.LIFTS.find(dest)
-		m.notice(id,"Unterwegs nach "+TITLES[dest])
+		send(m,id,dest,{card=card,wear=wear})
 	return true
+
+func send(m,id: int,dest: String,what: Dictionary):
+	var w: Dictionary = m.state
+	w.parcel = {to=dest,time=3.0,card=false,wear=0,door=0,bag=0}.merged(what,true)
+	if dest in Cargo.LIFTS:
+		w.meal = Cargo.LIFTS.find(dest)
+	m.notice(id,"Unterwegs nach "+TITLES[dest])
+
+# Cards for doors take the keys that nothing else needs right now.
+static func pack(w: Dictionary,id: int) -> Dictionary:
+	var p: Dictionary = w.people[id]
+	var free := ["1","2","5","O"].filter(func(key): return not ((key=="1" and w.owner==id) or (key=="2" and p.transponder) or (key=="5" and p.bundle>0)))
+	var list := {}
+	for kind in Locks.pocket(w,id):
+		if not free.is_empty():
+			list[free.pop_front()] = kind
+	return list
 
 func riding(w: Dictionary) -> bool:
 	return w.people.values().any(func(peer): return peer.route in Cargo.LIFTS)
@@ -304,13 +336,20 @@ func step(m,dt: float):
 		return
 	w.parcel.time = maxf(0,w.parcel.time-dt)
 	if w.parcel.time<=0:
-		var label: String = "Keycard" if w.parcel.card else ("Transponder" if w.parcel.wear==0 else Wardrobe.NAMES[w.parcel.wear]+"-Set")
+		var label: String = "Paket für "+m.game.crew.title(w.parcel.bag) if w.parcel.bag!=0 else "Keycard" if w.parcel.card else (Locks.NAMES[w.parcel.door] if w.parcel.door>0 else ("Transponder" if w.parcel.wear==0 else Wardrobe.NAMES[w.parcel.wear]+"-Set"))
 		for peer in w.people:
 			m.notice(peer,label+" abholbereit · "+TITLES[w.parcel.to])
-		if w.parcel.card:
+		if w.parcel.bag!=0:
+			if w.packs.has(w.parcel.bag):
+				m.crates.put_down(m,w.parcel.bag,trays[w.parcel.to])
+		elif w.parcel.card:
 			w.card = trays[w.parcel.to]
 			w.dropped = true
 			w.shipping = false
+		elif w.parcel.door>0:
+			for kind in w.passes:
+				if w.passes[kind].by==PARCEL:
+					m.locks.fall(w,kind,trays[w.parcel.to])
 		elif w.parcel.wear>0:
 			w.laundry[w.parcel.to] = w.parcel.wear
 		else:
@@ -375,13 +414,20 @@ func hud(ui,w: Dictionary,p: Dictionary,action: String) -> bool:
 			if to=="ride":
 				answers = [["1","Mitfahren (+1 Alert)"],["4","Fracht schicken"]]
 			else:
-				line = "Ziel: %s. Keycard, Transponder und Kleidungssets passen hinein."%TITLES[to]
-				if w.people.values().any(func(peer): return is_same(peer,p) and w.owner==w.people.find_key(peer)):
+				var me = w.people.keys().filter(func(peer): return is_same(w.people[peer],p))[0]
+				line = "Ziel: %s. Karten, Transponder und Kleidungssets passen hinein."%TITLES[to]
+				var bag: int = ui.game.mission.crates.carried(w,me)
+				if bag!=0 and meal:
+					answers.append(["1","Paket für %s schicken"%ui.game.crew.title(bag)])
+				if w.owner==me and answers.is_empty():
 					answers.append(["1","Keycard schicken"])
 				if p.transponder:
 					answers.append(["2","Transponder schicken"])
 				if p.bundle>0:
 					answers.append(["5","%s-Set schicken"%Wardrobe.NAMES[p.bundle]])
+				var cards := pack(w,me)
+				for slot in cards:
+					answers.append([slot,Locks.NAMES[cards[slot]]+" schicken"])
 				answers.append(["4","Selbst mitfahren" if meal else "Ziel wechseln"])
 		ui.ask(title,line,answers+[["3","Zurück"]])
 	else:

@@ -135,11 +135,11 @@ func draw():
 	blocker.collision_layer = 2|scene.VEIL if watchman.home(state) else 0
 	var busy := "LICHT?" if not watchman.home(state) and not state.guard.back else "SECURITY"
 	display.text = "ALARM" if state.alarm else ("IM GESPRÄCH" if state.talk>0 else ("HÖRT ETWAS" if state.attention>0 else busy))
-	lamp.material_override = scene.paint(scene.ICE if state.loop>0 else "ff4242",true)
+	lamp.material_override = scene.paint(scene.ICE if state.loop>0 or state.get("dead",{}).has(90) else "ff4242",true)
 	console_lamp.material_override = lamp.material_override
 	if state.alarm!=alerted:
 		alerted = state.alarm
-		guard.paint("signal",Color("ff6544" if alerted else scene.ICE))
+		guard.paint("signal",Color("ff6544" if alerted else "ffc04a"))
 	if lights:
 		lights.draw(self)
 
@@ -172,10 +172,10 @@ func brief(id: int) -> Array:
 	if state.dropped:
 		return ["KEYCARD","Die Karte vom Boden aufheben",state.card]
 	if state.people[id].badge:
-		return ["DIENSTAUSWEIS 04","Am Ostende des Gangs zur Ausgabe",watchman.eyes(state)]
+		return ["SCHICHTAUSWEIS","Am Ostende des Gangs zur Ausgabe",watchman.eyes(state)]
 	if state.loop>0:
 		return ["EVENTBÜRO","Karte aus der Kassette am Fenster nehmen",state.card]
-	return ["KEYCARD","Am Terminal die Kameraschleife starten",TERMINAL,"Oder den Schichtauftrag im Westgang holen und an der Ausgabe bluffen."]
+	return ["KEYCARD","Am Terminal die Kameraschleife starten",TERMINAL,"Oder im Westgang den Schichtausweis drucken und an der Ausgabe bluffen."]
 
 func target(id: int) -> Vector3:
 	return brief(id)[2]
@@ -276,11 +276,11 @@ func act(id: int, action: String, aim: Vector2):
 			if state.escorted:
 				notice(id,"„Kade hat die Karte. Er ist auf dem Weg zum Kabinettlift.“")
 			elif not p.badge and p.get("clearance",0.0)<=0:
-				notice(id,"„Ohne Dienstauftrag keine Ausgabe.“")
+				notice(id,"„Ohne Schichtausweis keine Ausgabe.“")
 			elif state.alarm or state.owner!=0 or state.dropped or state.shipping:
 				notice(id,"„Die Ausgabe ist gesperrt.“")
 			else:
-				take(id,"Freigabe" if p.get("clearance",0.0)>0 else "Dienstauftrag")
+				take(id,"Kades Wort" if p.get("clearance",0.0)>0 else "Schichtausweis")
 		else:
 			state.talk = Balance.guard_talk
 			state.speaker = id
@@ -300,7 +300,7 @@ func act(id: int, action: String, aim: Vector2):
 			take(id,"Geborgen" if state.dropped else "Kassette")
 		"badge":
 			p.badge = true
-			notice(id,"Gefälschter Dienstausweis · Schicht 04 · Kades Auftrag")
+			notice(id,"Schichtausweis 04 gedruckt · Er überzeugt Menschen, Türen öffnet er nicht.")
 		"loop":
 			if state.cooldown<=0:
 				state.loop = Balance.house_loop
@@ -317,7 +317,7 @@ func guard_sees(target: Vector3, seen := 1.0) -> bool:
 func camera_sees(target: Vector3, seen := 1.0) -> bool:
 	var cam: Dictionary = scene.plan.sensor
 	var delta := Vector2(target.x-sensor.x,target.z-sensor.z)
-	return state.loop<=0 and delta.length()<=Senses.reach(cam.range,seen) and absf(delta.angle_to(Vector2.RIGHT.rotated(deg_to_rad(cam.angle))))<deg_to_rad(cam.spread) and seen_between(sensor,target)
+	return state.loop<=0 and state.get("dead",{}).get(90,0.0)<=0 and delta.length()<=Senses.reach(cam.range,seen) and absf(delta.angle_to(Vector2.RIGHT.rotated(deg_to_rad(cam.angle))))<deg_to_rad(cam.spread) and seen_between(sensor,target)
 
 func step(dt: float):
 	if state.done:
@@ -332,7 +332,7 @@ func step(dt: float):
 		var r: Dictionary = game.runners[id]
 		var p: Dictionary = state.people[id]
 		var pos: Vector3 = r.body.position
-		p.low = r.low
+		p.low = r.low or r.cling
 		p.ttl = maxf(0,p.ttl-dt)
 		p.flash = maxf(0,p.flash-dt)
 		if pos.distance_to(GUARD)>2.7:

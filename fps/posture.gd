@@ -6,6 +6,7 @@ const Size = preload("res://size.gd")
 const Motion = preload("res://motion.gd")
 const Dispatch = preload("res://dispatch.gd")
 const Vinsalt = preload("res://vinsalt.gd")
+const Ceiling = preload("res://ceiling.gd")
 const CLIFF := 14.7 # Seconds left when the crew leaves the southern edge.
 const OPEN := 8.8 # And when the canopies open.
 
@@ -30,11 +31,12 @@ static func apply(game,id: int,r: Dictionary,yaw: float,dt: float):
 	var before: String = f.stance
 	f.stance = ""
 	f.held = false
+	f.ceiling = 0.0
 	f.loading = r.load
 	f.sights = r.ads
 	if not m.training and m.state.people.has(id):
 		# The own hands are ahead of the host.
-		f.take(game.weapon.tool if id==game.multiplayer.get_unique_id() else m.state.people[id].get("tool",0))
+		f.take(game.weapon.kind() if id==game.multiplayer.get_unique_id() else m.state.people[id].get("tool",0))
 	f.laden = false
 	# Whoever moves a runner knows the floor and tells everybody else.
 	f.loose = r.free and r.air
@@ -61,7 +63,9 @@ static func apply(game,id: int,r: Dictionary,yaw: float,dt: float):
 	var w: Dictionary = m.state
 	var p: Dictionary = w.people[id]
 	var pos: Vector3 = r.body.position
-	f.laden = w.carrier==id
+	f.laden = w.carrier==id and w.cover!=2
+	f.cover = w.cover if w.carrier==id else 0
+	f.serves = p.tray
 	f.cheer = 0.0
 	if m.veyrath.seated(id):
 		f.stance = "sit" if m.veyrath.sitting() else ""
@@ -94,6 +98,11 @@ static func apply(game,id: int,r: Dictionary,yaw: float,dt: float):
 			f.stance = "aid" if p.aid!=0 else "drag"
 			f.reach = Vector2(way.x,way.z).length()/Size.K
 			to = atan2(-way.x,-way.z)
+	elif p.grab>=0 or p.haul>=0:
+		var way: Vector3 = m.response.position(w,maxi(p.grab,p.haul))-pos
+		f.stance = "grab" if p.grab>=0 else "drag"
+		f.reach = Vector2(way.x,way.z).length()/Size.K
+		to = atan2(-way.x,-way.z)
 	elif p.phase in ["free","glide"] or p.route=="basejump":
 		if p.phase=="glide" or (p.route=="basejump" and p.transit<OPEN):
 			f.stance = "canopy"
@@ -107,6 +116,14 @@ static func apply(game,id: int,r: Dictionary,yaw: float,dt: float):
 		f.reach = f.ROPE
 	elif p.phase!="" or p.route!="":
 		to = climb(m,p,f,pos,yaw)
+	elif r.free and r.cling:
+		# Like a spider, with the back to the floor.
+		f.stance = "crawl"
+		f.reach = 0.0
+		f.climb = (pos.x-pos.z)/Size.K
+		f.ceiling = Ceiling.HIGH/Size.K
+	elif f.cover==2 and not r.armed:
+		f.stance = "push"
 	elif game.crawling(r):
 		# The body lies along the crawlway, wherever the eyes look.
 		f.stance = "crawl"

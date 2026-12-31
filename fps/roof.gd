@@ -34,6 +34,7 @@ var bolt := 0 # Number of the last one and how strong it was, for the thunder.
 var force := 0.0
 var towers := [] # Middle of every roof around and its width.
 var outer := ShaderMaterial.new() # Glass in the rain.
+var calm: StandardMaterial3D # Lamps close to this one leave no glare.
 var arc := Node3D.new()
 var sky := Node3D.new()
 var rope: MeshInstance3D
@@ -60,6 +61,9 @@ func _init(stage):
 	glass.roughness = 0.18
 	glass.metallic = 0.22
 	s.glass = glass
+	calm = glass.duplicate()
+	calm.metallic = 0
+	calm.metallic_specular = 0.1
 	outer.shader = preload("res://pane.gdshader")
 	s.add_child(sky)
 	s.add_child(arc)
@@ -83,13 +87,17 @@ static func indoors(at: Vector3) -> bool:
 		return Rect2(-6.9,-13.6,45.3,27.7).has_point(spot)
 	return Rect2(6.1,-13.6,19.3,20.2).has_point(spot) or Rect2(26.1,-9.6,12.3,23.7).has_point(spot) or Rect2(-6.9,-13.6,12.3,27.7).has_point(spot)
 
+# Behind this glass lies the garden, and it does not rain in there.
+static func planted(at: Vector3) -> bool:
+	return at.y>3.9 and at.y<7.7 and Rect2(26.1,-19.1,12.3,9.3).has_point(Vector2(at.x,at.z))
+
 # Glass that stops everybody. Where nobody can fall, a shot breaks it.
 func pane(pos: Vector3, size: Vector3, frail := false) -> StaticBody3D:
 	var body: StaticBody3D = s.solid(pos,size,DARK)
 	body.set_meta("stuff",s.Matter.GLASS)
 	if size.y<minf(size.x,size.z):
 		body.set_meta("flat",true)
-	body.get_child(1).material_override = glass if indoors(pos) else outer
+	body.get_child(1).material_override = calm if planted(pos) else (glass if indoors(pos) else outer)
 	if frail:
 		s.panes.append({body=body,size=size})
 	return body

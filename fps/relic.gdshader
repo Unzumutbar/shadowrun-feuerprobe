@@ -1,10 +1,10 @@
 shader_type spatial;
-// A borrowed weapon from Nonica's room in front of the own eyes. Painted like
-// the furniture, see thing.gdshader, but with the field of view of the hands
-// and in front of every wall.
+// A weapon in front of the own eyes. Painted like the furniture, see
+// thing.gdshader, but with the field of view of the hands and in front of every
+// wall.
 uniform sampler2D pictures : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform float field = 60.0;
-const float CLOTH = 1.0, WOOD = 3.0, METAL = 4.0, GLOSS = 6.0, PICTURE = 10.0, GOLD = 15.0;
+const float CLOTH = 1.0, WOOD = 3.0, METAL = 4.0, CHROME = 5.0, GLOSS = 6.0, LAMP = 7.0, PICTURE = 10.0, GOLD = 15.0;
 varying flat float kind;
 
 float hash(vec2 p) {
@@ -40,7 +40,7 @@ void fragment() {
 	// Dark and light bands wander over the metal while the hand moves.
 	vec3 r = (INV_VIEW_MATRIX * vec4(reflect(-VIEW, NORMAL), 0.0)).xyz;
 	float band = smoothstep(-0.12, 0.10, sin(r.y * 5.2 + r.x * 1.9)) * 0.6 + smoothstep(0.62, 0.84, sin(r.y * 4.1 - r.x * 2.4 + 1.0)) * 0.8;
-	if (kind == METAL || kind == GOLD) {
+	if (kind == METAL || kind == GOLD || kind == CHROME) {
 		c *= mix(1.0, 0.2 + band, kind == GOLD ? 0.6 : 0.42);
 		own = c * band * (kind == METAL ? 0.06 : 0.14);
 		rough = 0.34;
@@ -60,6 +60,8 @@ void fragment() {
 		vec4 seen = texture(pictures, UV);
 		c = mix(c * 0.96, seen.rgb, seen.a);
 		own = c * 0.08;
+	} else if (kind == LAMP) {
+		own = c * 1.7;
 	}
 	ALBEDO = c;
 	ROUGHNESS = rough;

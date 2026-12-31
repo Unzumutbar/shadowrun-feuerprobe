@@ -6,6 +6,11 @@ const Posture = preload("res://posture.gd")
 const H = Roof.H
 const FALL := ["free","glide"]
 const DESCENT := ["rope","ladder"]
+const HIGH := 400.0 # [500] The aeroplane above the roof,
+const AWAY := 62.0 # and how far to the south of the target it lets go.
+const OPENS := 33.0 # [41] Here the canopy opens on its own at the latest.
+const FASTEST := 43.0 # Free fall,
+const JERK := 68.0 # and how hard the canopy ends it.
 var roof: Roof
 var game
 var enabled := false
@@ -24,7 +29,7 @@ func add(id: int, p: Dictionary):
 	r.rig = roof.canopy(r.body)
 	r.rig.scale = Vector3.ONE*Size.K
 	air[id] = {elapsed=0.0,from=Vector3.ZERO,to=Vector3.ZERO,speed=Vector3.ZERO}
-	if enabled:
+	if enabled or (not practice and game.mode!="join" and game.mission.way_in(id)==game.UI.Entry.ROOF):
 		prepare(id,p)
 	elif r.body.position.y>H+10:
 		r.aim = Vector2(0,-1.18)
@@ -37,7 +42,7 @@ func prepare(id: int, p: Dictionary):
 	r.shift = false
 	r.body.velocity = Vector3.ZERO
 	p.ttl = 0.0
-	r.body.position = roof.target+Vector3(-10.8+1.2*r.slot,92,29)
+	r.body.position = roof.target+Vector3(-10.8+1.2*r.slot,HIGH,AWAY)
 	r.goal = r.body.position
 	r.aim = Vector2(0,-1.18)
 	if id==game.multiplayer.get_unique_id():
@@ -77,6 +82,9 @@ func action(id: int, p: Dictionary, key: String) -> bool:
 	var station := roof.ladder if via_ladder else roof.hatch
 	if key=="hatch" and world.lid<1.0:
 		world.releasing = true
+		return true
+	if key=="hatch" and not game.mission.Ropes.on(world,"hatch"):
+		game.mission.notice(id,"Hier fehlt noch ein Seil. Es braucht eine Seilwinde.")
 		return true
 	if key in ["ladder","hatch"]:
 		var route := "ladder" if via_ladder else "rope"
@@ -149,7 +157,7 @@ func land(id: int,p: Dictionary,r: Dictionary):
 func flight(id: int, r: Dictionary, p: Dictionary, dt: float):
 	var a: Dictionary = air[id]
 	var body: CharacterBody3D = r.body
-	if body.position.y-H<=33:
+	if body.position.y-H<=OPENS:
 		p.phase = "glide"
 	var deployed: bool = p.phase=="glide"
 	var braking: bool = deployed and r.shift
@@ -163,13 +171,15 @@ func flight(id: int, r: Dictionary, p: Dictionary, dt: float):
 	var v: Vector3 = a.speed
 	v.x = move_toward(v.x,desired.x,dt*6.0)
 	v.z = move_toward(v.z,desired.z,dt*6.0)
-	v.y = move_toward(v.y,(-2.2 if braking else -4.5) if deployed else -26.0,dt*(25 if deployed else 9.8))
+	# The canopy opens with a jerk, afterwards it obeys more gently.
+	v.y = move_toward(v.y,(-2.2 if braking else -4.5) if deployed else -FASTEST,dt*((JERK if v.y< -9 else 25.0) if deployed else 9.8))
 	a.speed = v
 	var next := body.position+v*dt
 	var xy := Vector2(next.x,next.z)
 	# Stop a missed approach before the runner passes through the skyline,
 	# glass pyramid or antenna. The winch can recover from any altitude.
-	var beyond := not Rect2(-20,-34,68,73).has_point(xy)
+	# High above the city there is more room to the sides.
+	var beyond := not Rect2(-20,-34,68,73).grow(clampf((next.y-H-24)*0.3,0,90)).has_point(xy)
 	var dome := next.y<H+4.4 and roof.atrium.grow(0.45).has_point(xy)
 	var aerial := next.y<H+9.6 and xy.distance_to(Vector2(roof.mast.x,roof.mast.z))<1.6
 	if beyond or dome or aerial:
@@ -250,7 +260,7 @@ func hud(ui, id: int, p: Dictionary, pos: Vector3) -> bool:
 			ui.order(["ANFLUG","Mit WASD zur türkisen Fläche steuern",roof.target],true)
 			ui.gauge("Höhe über dem Dach %d m"%Size.felt(maxf(0,pos.y-H)))
 			if p.phase=="free":
-				ui.hint("Schirm öffnen","Leertaste","Automatik bei 41 m")
+				ui.hint("Schirm öffnen","Leertaste","Automatik bei %d m"%Size.felt(OPENS))
 			else:
 				ui.hint("Bremsen","Umschalt","Schirm offen")
 		"edge":
@@ -265,6 +275,10 @@ func hud(ui, id: int, p: Dictionary, pos: Vector3) -> bool:
 			elif focus(pos)=="hatch":
 				if world.releasing and world.lid<1:
 					ui.hint("Luke öffnet sich","","",roof.hatch)
+				elif not world.releasing:
+					ui.hint("Klemmende Luke lösen")
+				elif game.mission.Ropes.on(world,"hatch"):
+					ui.hint("In den Wintergarten abseilen")
 				else:
-					ui.hint("In den Wintergarten abseilen" if world.releasing else "Klemmende Luke lösen")
+					ui.hint("Luke offen","","Zum Abseilen fehlt eine Seilwinde",roof.hatch)
 	return true

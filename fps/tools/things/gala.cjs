@@ -31,6 +31,9 @@ const fiddle=(t,L,{wide=1,deep=0.10,neck=0.36,body="b8722e",top="d8953e",pin=0}=
 		q.as("light","ffe2b0");for(let i=0;i<4;i++){const x=(i-1.5)*L*0.020;q.tube([[x*1.2,L*0.28,z+L*0.004],[x*1.5,L*0.45,z+L*0.040],[x,end,z+L*0.018]],L*0.0032,{seg:4})}
 		if(pin)q.as("chrome",N.CHROME).rod([0,L*0.01,0],[0,-pin,0],0.008,{seg:7})})};
 module.exports={flute,things:{
+	// For whoever welcomes the guests. Its head leans towards -z.
+	mic_stand:t=>{t.reach=0.2;t.as("metal",N.BLACK).lathe(0,0,0,[[0,0],[0.135,0],[0.135,0.014],[0.05,0.026],[0.014,0.030],[0,0.030]],{seg:28,crease:40});t.as("light",N.PINK).tube(oval(0.128,0.128,{y:0.0165,n:28}),0.003,{closed:true,seg:5});t.as("chrome",N.CHROME).rod([0,0.028,0],[0,1.02,0],0.0095,{seg:10});t.as("metal",N.BLACK).cyl(0,0.72,0,0.0165,0.06,{seg:12});
+		t.at(0,1.01,0,{pitch:-28},q=>{q.as("metal",N.INK).cyl(0,0,0,0.015,0.15,{r2:0.021,seg:14});q.as("light",N.CYAN).tube(oval(0.0225,0.0225,{y:0.148,n:16}),0.003,{closed:true,seg:5});q.as("chrome",N.CHROME).ball(0,0.180,0,0.034,{sy:1.12,seg:16,rows:10})})},
 	// Carried on one hand, therefore without a floor below.
 	tray:t=>{t.floor=false;salver(t);for(const [x,z,hex] of DRINKS)flute(t,x,0.006,z,hex)},
 	// It lies on the floor after somebody has dropped it.

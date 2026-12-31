@@ -559,9 +559,12 @@ func pair(hosting: bool):
 		verify(await wait_for(func(): return figure.gun.visible,8),"host sees the drawn weapon")
 		verify(await wait_for(func(): return m.state.team.crew.any(func(g): return g.health<m.response.health(m)),8),"shots from the shoulder count")
 		verify(await wait_for(func(): return m.state.team.crew.any(func(g): return g.out),9),"client puts a guard out")
-		var goal := 0 if m.state.team.crew[0].out else 1
-		var way: Vector3 = m.response.position(m.state,goal)-HALL
-		verify(absf(wrapf(game.runners[mate].body.rotation.y-atan2(-way.x,-way.z),-PI,PI))<0.12,"and faces its target on the host")
+		# The next one may already be in its sights.
+		var off := INF
+		for i in 2:
+			var way: Vector3 = m.response.position(m.state,i)-HALL
+			off = minf(off,absf(wrapf(game.runners[mate].body.rotation.y-atan2(-way.x,-way.z),-PI,PI)))
+		verify(off<0.12,"and faces its target on the host, off by %.2f"%off)
 		verify(await wait_for(func(): return figure.loading,6),"host sees the change of the magazine")
 		await wait_for(func(): return not game.runners[mate].armed,8)
 		m.rescue.fall(m,mate)

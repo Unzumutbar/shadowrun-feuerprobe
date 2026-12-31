@@ -54,10 +54,11 @@ func clothes():
 	choose("wardrobe",SOUTH,"bluff")
 	for tick in 130:
 		await physics_frame
-	verify(p.outfit==1 and not m.Wardrobe.proof(w,p),"service coat alone is not proof")
+	p.badge = false
+	verify(p.outfit==1 and not m.Wardrobe.proof(p),"service coat alone is not proof")
 	r.body.position = Vector3(-4.65,0,-0.75)
 	choose("badge",Vector2.ZERO)
-	verify(m.Wardrobe.proof(w,p),"forged order supports service cover")
+	verify(m.Wardrobe.proof(p),"forged badge supports service cover")
 	w.shift = 5.6
 	r.body.position = Vector3(7.08,-480,-9)
 	r.aim = Vector2.ZERO
@@ -68,14 +69,14 @@ func clothes():
 	choose("wardrobe",r.aim,"divert")
 	for tick in 130:
 		await physics_frame
-	verify(p.outfit==2 and not m.Wardrobe.proof(w,p),"P2 technician needs separate proof")
-	p.transponder = true
-	verify(m.Wardrobe.proof(w,p),"transponder supports cover")
+	verify(p.outfit==2 and not m.Wardrobe.proof(p),"P2 technician needs separate proof")
+	p.order = true
+	verify(m.Wardrobe.proof(p),"a work order supports cover")
 	choose("wardrobe",r.aim,"next_stop")
 	m.wardrobe.step(m,2.1)
-	verify(p.outfit==3 and not m.Wardrobe.proof(w,p),"gala attire needs Venn")
-	w.iris = true
-	verify(m.Wardrobe.proof(w,p),"Venn vouches for guest")
+	verify(p.outfit==3 and not m.Wardrobe.proof(p),"gala attire needs an invitation")
+	p.invite = true
+	verify(m.Wardrobe.proof(p),"and is worth something with it")
 
 func patrol():
 	var m = game.mission
@@ -125,7 +126,7 @@ func questions():
 	var p = w.people[1]
 	var r = game.runners[1]
 	p.outfit = 2
-	p.transponder = false
+	p.order = false
 	p.clearance = 0
 	w.alert = 2
 	w.kade.at = Vector3(18,0,-0.75)

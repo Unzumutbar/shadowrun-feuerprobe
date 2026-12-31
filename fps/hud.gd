@@ -78,6 +78,10 @@ var since := 0.0
 var told := "" # The one on the lens.
 var stay := 0.0
 var spell := 0.0
+var fits := "" # What these clothes mean in this area,
+var worn := 0.0 # for how long that has been so
+var fitted := "" # and what the lens has said about it last.
+var tidings := 0.0
 var lines := 0 # What the head shows: nothing, the place, or the order as well.
 var known := {} # Keys that somebody has used, and for how long each was explained.
 var had := {} # State of the last tick, to see which keys were used and what broke in.
@@ -157,6 +161,10 @@ func reset():
 	told = ""
 	stay = 0.0
 	spell = 0.0
+	fits = ""
+	worn = 0.0
+	fitted = ""
+	tidings = 0.0
 	lines = 0
 	for layer in [head,bell,eye]:
 		layer.modulate.a = 0.0
@@ -186,12 +194,16 @@ func fresh(key: String) -> bool:
 # ---- What the rules hand over
 
 func clear():
-	sheet = {place="",order=[],keep=false,more=[],facts=[],gauges=[],hint={},ask={},pick={},say="",busy={},tools={},result={},
+	sheet = {place="",belong=[],order=[],keep=false,more=[],facts=[],gauges=[],hint={},ask={},pick={},say="",busy={},tools={},result={},papers=[],screens=[],channel=-1,
 		load="",crew=[],away=false,afoot=false,sneak={},gun={},stage=0,alert=0,watch=[],marks=[],flee=false,thought={},offer=[],step=[]}
 
 # Room or part of the building.
 func place(text: String):
 	sheet.place = text
+
+# May somebody in these clothes be here? One line below the name of the place.
+func belong(text: String,tone := CALM):
+	sheet.belong = [] if text=="" else [text,tone]
 
 # Title, one short sentence, where it leads and what else helps. One to keep
 # does not leave again as long as it is true.
@@ -249,12 +261,22 @@ func progress(text: String,seconds := 0.0,share := -1.0,sub := ""):
 func tools(role: String,cover: String,slots: Array,cargo := "",proven := true):
 	sheet.tools = {role=role,cover=cover,slots=slots,cargo=cargo,proven=proven}
 
-func result(title: String,rows: Array):
-	sheet.result = {title=title,rows=rows}
+# Everything the crew has got hold of, as [group, name, who has it, its use].
+func papers(rows: Array):
+	sheet.papers = rows
+
+# Small pictures of all cameras of a storey, and which of them fills the view.
+func screens(list: Array,channel: int):
+	sheet.screens = list
+	sheet.channel = channel
+
+func result(title: String,rows: Array,marks := []):
+	sheet.result = {title=title,rows=rows,marks=marks}
 
 # Everything in words, for the checks.
 func text() -> String:
 	var all := [sheet.place,sheet.say]
+	all.append_array(sheet.belong.slice(0,1))
 	all.append_array(sheet.order.filter(func(part): return part is String))
 	all.append_array(sheet.more)
 	all.append_array(sheet.gauges.map(func(row): return row[0]))
@@ -265,6 +287,7 @@ func text() -> String:
 	all.append_array(sheet.ask.get("options",[]).map(func(pair): return "%s %s"%pair))
 	all.append_array(sheet.pick.get("rows",[]).map(func(row): return row.name+" "+row.place))
 	all.append_array(sheet.result.get("rows",[]).map(func(pair): return "%s %s"%pair))
+	all.append_array(sheet.papers.map(func(row): return "%s %s %s"%row.slice(1)))
 	return "\n".join(all.filter(func(line): return line!=""))
 
 # ---- What the world tells by itself
@@ -276,7 +299,7 @@ func gather(m,id: int,action: String,aim: Vector2):
 	var pos: Vector3 = r.body.position
 	sheet.away = not m.training and Vinsalt.inside(pos)
 	var now: int = w.get("alert",0)
-	if w.alarm:
+	if w.alarm and not w.get("rang",false):
 		now = maxi(now,4)
 	if alert>=0 and now>alert:
 		bulge = BRIEF
@@ -303,16 +326,20 @@ func gather(m,id: int,action: String,aim: Vector2):
 	var gun = game.weapon
 	if gun.ready>0.05 and gun.usable:
 		sheet.gun = {near=not game.view.outside,live=gun.live,rounds=gun.rounds,cells=snappedf(gun.cells,0.05),load=snappedf(1-gun.reload/gun.span,0.05) if gun.reload>0 else -1.0,
-			tool=gun.tool,balls=gun.balls,next=follower(gun)}
+			tool=gun.tool,balls=gun.balls,next=follower(gun),kind=gun.kind(),left=gun.left(),full=gun.full()}
 
 # What the X key brings.
 static func follower(gun) -> String:
-	var ways: Array = [0,1]+gun.owned
-	var next: int = ways[(ways.find(gun.kind())+1)%ways.size()]
-	return ["Impuls","scharf","Balestrina","Rapier"][next]
+	var ways: Array = gun.own+gun.owned
+	if ways.size()<2:
+		return ""
+	return ["Impulspistole","Sturmgewehr","Balestrina","Rapier","Leise Pistole","Sturmkanone"][ways[(ways.find(gun.kind())+1)%ways.size()]]
 
 # Everything that floats at its own place.
 func point_out(m,id: int,w: Dictionary):
+	if w.people[id].get("rush",0.0)>0:
+		# Friend or enemy? Nobody knows that any more.
+		return
 	var goal: Vector3 = sheet.order[2] if sheet.order.size()>2 else Vector3.INF
 	var name: String = sheet.order[0] if goal.is_finite() else ""
 	if goal.is_finite():
@@ -326,9 +353,19 @@ func point_out(m,id: int,w: Dictionary):
 		sheet.marks.append({kind="goal",at=goal,tint=GOLD,name=name})
 	for i in sheet.crew.size():
 		var row: Dictionary = sheet.crew[i]
-		sheet.marks.append({kind="mate",at=game.runners[row.id].body.position,high=Size.UP*2.05*game.stature(row.id),tint=Color(game.TINTS[row.slot]),slot=row.slot+1,word=row.word if row.tone!=CALM else "",tone=row.tone})
+		if row.health==2 and not w.people[row.id].get("landed",true):
+			# Still on the way. The list of the crew says where.
+			continue
+		sheet.marks.append({kind="mate",at=game.runners[row.id].body.position,high=Size.UP*2.05*game.stature(row.id),tint=Color(game.TINTS[row.slot]),slot=row.slot+1,name=game.crew.called(row.id),word=row.word if row.tone!=CALM else "",tone=row.tone})
 	for charge in w.get("charges",[]):
 		sheet.marks.append({kind="charge",at=charge.at,tint=RED,left=charge.left})
+	if "desk" in m: # Not in the training room.
+		for row in m.desk.marked(m):
+			sheet.marks.append({kind="tag",at=row[1]+Size.UP*0.7,tint=AMBER,name=row[2]})
+		for row in m.talents.felt(m,id):
+			sheet.marks.append({kind="tag",at=row[0]+Size.UP*0.7,tint=ICE,name=row[1]})
+		for row in m.crates.signs(m,id):
+			sheet.marks.append({kind="tag",at=row[0],tint=ICE,name=row[1]})
 	sheet.flee = m.fleeing()
 	for exit in m.exits():
 		sheet.marks.append({kind="exit",at=exit[1],tint=ICE,name=exit[0],goal=goal.is_finite() and goal.distance_to(exit[1])<1})
@@ -359,11 +396,13 @@ static func loud(m,id: int) -> int:
 	return 0 if noise<=0 else (3 if noise<1.2 else (4 if noise<2 else 5))
 
 func member(w: Dictionary,p: Dictionary,peer: int,r: Dictionary) -> Dictionary:
-	var row := {id=peer,slot=r.slot,name="Runner %02d"%(r.slot+1),health=2,word="",tone=CALM}
+	var row := {id=peer,slot=r.slot,name=game.crew.title(peer),health=2,word="",tone=CALM}
 	if p.get("down",0.0)>0:
 		row.merge({health=0,word="am Boden · %d s"%ceili(p.down),tone=DANGER},true)
 	elif p.get("injury",0.0)>0:
 		row.merge({health=1,word="verletzt",tone=WATCH},true)
+	elif not p.get("landed",true):
+		row.word = game.mission.Crates.COMING.get(int(p.get("way",0)),"unterwegs")
 	elif w.get("carrier",0)==peer:
 		row.word = "trägt den Koffer"
 	elif w.owner==peer:
@@ -419,6 +458,13 @@ func herald(dt: float):
 	if sheet.place!="" and not rooms.has(sheet.place) and since>=SURE:
 		rooms[sheet.place] = true
 		spell = BRIEF
+	# Another area is news every time, but not for whoever only crosses it.
+	var line_now: String = sheet.belong[0] if not sheet.belong.is_empty() else ""
+	worn = worn+dt if line_now==fits else 0.0
+	fits = line_now
+	if fits!="" and fits!=fitted and worn>=SURE:
+		fitted = fits
+		tidings = BRIEF
 
 # Keys explain themselves until somebody has used them once.
 func study(dt: float):
@@ -457,7 +503,7 @@ func commit(dt := 1.0/60):
 	study(dt)
 	var clock: Array = sheet.facts.map(func(row): return [row[0],row[1],ceili(row[2])])
 	var slots: Array = sheet.tools.get("slots",[]).map(func(slot): return [slot[0],slot[1],ceili(slot[2]*4),ceili(slot[3]*2)])
-	var now := hash([size,glass.plain,open,quiet(),sheet.gauges,clock,sheet.ask,sheet.say,sheet.tools.get("role",""),sheet.tools.get("cover",""),sheet.tools.get("proven",true),
+	var now := hash([size,glass.plain,open,quiet(),sheet.papers,sheet.gauges,clock,sheet.ask,sheet.say,sheet.tools.get("role",""),sheet.tools.get("cover",""),sheet.tools.get("proven",true),
 		sheet.tools.get("cargo",""),slots,sheet.result,sheet.crew,sheet.afoot,sheet.sneak.is_empty(),sheet.gun.get("near",true),sheet.gun.get("live",false),sheet.gun.get("tool",0),sheet.gun.get("next",""),sheet.gun.get("balls",0),sheet.gun.is_empty(),
 		sheet.alert,sheet.load,keys(),answers.at,answers.hold>0,fresh("Antwort")])
 	if now!=printed:
@@ -516,14 +562,15 @@ func jot():
 func fade(dt: float):
 	stay -= dt
 	spell -= dt
+	tidings = maxf(0,tidings-dt)
 	bulge = maxf(0,bulge-dt)
 	var blank: bool = not sheet.result.is_empty() or sheet.load!=""
-	var want := 2 if not sheet.order.is_empty() and (open or sheet.keep or stay>0) else (1 if (spell>0 or open) and sheet.place!="" else 0)
+	var want := 2 if not sheet.order.is_empty() and (open or sheet.keep or stay>0) else (1 if (spell>0 or tidings>0 or open) and sheet.place!="" else 0)
 	if blank or quiet():
 		want = 0
 	if want>0:
 		# The distances behind the Tab key change with every step.
-		var now := hash([want,glass.plain,open,sheet.place,sheet.order,sheet.more,fresh("Tab"),size,Engine.get_process_frames()/6 if open else 0])
+		var now := hash([want,glass.plain,open,sheet.place,sheet.belong,tidings>0,sheet.order,sheet.more,fresh("Tab"),size,Engine.get_process_frames()/6 if open else 0])
 		if now!=printed_head:
 			printed_head = now
 			lines = want
@@ -664,9 +711,18 @@ func details() -> Array:
 func card():
 	var x := EDGE+12
 	var y := EDGE+24
+	var wide := span(sheet.place,14,caps)
 	write(head,sheet.place,Vector2(x,y),14,ICE,caps)
+	if not sheet.belong.is_empty() and (open or tidings>0):
+		var tone: int = sheet.belong[1]
+		var from := x+(17 if tone!=CALM else 0)
+		y += 21
+		if tone!=CALM:
+			badge(head,Vector2(x+5,y-5),tone,5)
+		write(head,sheet.belong[0],Vector2(from,y),15,PAPER if tone==CALM else TONES[tone])
+		wide = maxf(wide,from-x+span(sheet.belong[0],15))
 	if lines<2 or sheet.order.is_empty():
-		panels.head = Rect2(EDGE,EDGE+8,span(sheet.place,14,caps)+24,24)
+		panels.head = Rect2(EDGE,EDGE+8,wide+24,y-EDGE)
 		return
 	var line: String = sheet.order[1]
 	paragraph(head,line,Vector2(x,y+7),25,CARD,PAPER,thin)
@@ -733,7 +789,7 @@ func clock():
 # ---- The still part
 
 func compose():
-	for name in ["gauge","deadline","list","crew","sneak","ask","say","result"]:
+	for name in ["gauge","deadline","list","crew","papers","sneak","ask","say","result"]:
 		panels.erase(name)
 	if game==null:
 		return
@@ -748,6 +804,8 @@ func compose():
 	if open:
 		list()
 		crew()
+		if sheet.ask.is_empty():
+			page()
 	if not sheet.sneak.is_empty() and not quiet():
 		panels.sneak = socket()
 	talk()
@@ -848,6 +906,62 @@ func crew():
 		y += 25
 	panels.crew = Rect2(EDGE,top,widest,y-top)
 
+# Cards, papers, permits and documents of the whole crew, in the middle. Many of
+# them share one line each, few have a second one for what they are good for.
+func page():
+	if sheet.papers.is_empty():
+		return
+	var rows := []
+	for row in sheet.papers:
+		var twin := rows.filter(func(other): return other[0]==row[0] and other[1]==row[1] and other[3]==row[3])
+		if twin.is_empty():
+			rows.append(row.duplicate())
+		elif row[2] not in twin[0][2].split(", "):
+			twin[0][2] += ", "+row[2]
+	var short: bool = rows.size()>10
+	var groups := {}
+	for row in rows:
+		groups[row[0]] = true
+	var line := 21.0 if short else 36.0
+	var x := size.x/2-118
+	var wide := 372.0
+	var y := EDGE+58.0
+	var high: float = rows.size()*line+groups.size()*24
+	var rect := Rect2(x,y-14,wide,high+8)
+	ground(still,rect,0.9)
+	panels.papers = rect
+	var group := ""
+	for row in rows:
+		if row[0]!=group:
+			group = row[0]
+			write(still,group,Vector2(x,y+9),13,GOLD,caps)
+			still.draw_line(Vector2(x+span(group,13,caps)+10,y+4),Vector2(x+wide,y+4),Color(GOLD,0.4),1.0,true)
+			y += 24
+		write(still,row[1],Vector2(x,y+8),16)
+		write(still,row[2],Vector2(x+wide,y+8),14,ICE,face,1)
+		if not short:
+			var text: String = row[3]
+			while span(text,13)>wide and " " in text:
+				text = text.left(text.rfind(" "))+" …" if not text.ends_with(" …") else text.trim_suffix(" …").left(text.trim_suffix(" …").rfind(" "))+" …"
+			write(still,text,Vector2(x,y+24),13,MUTED)
+		y += line
+
+# The small pictures in a row below the upper edge.
+func channels():
+	if sheet.screens.is_empty():
+		return
+	var many: int = sheet.screens.size()
+	var one := Vector2(112,63)
+	var x := size.x/2-(many*(one.x+7)-7)/2
+	for i in many:
+		var rect := Rect2(Vector2(x+i*(one.x+7),EDGE+72),one)
+		live.draw_rect(rect.grow(2),Color(DARK,0.8))
+		if sheet.screens[i]!=null:
+			live.draw_texture_rect(sheet.screens[i].get_texture(),rect,false,Color(1.25,1.3,1.35) if i==sheet.channel else Color(0.75,0.8,0.85))
+		live.draw_rect(rect.grow(1),GOLD if i==sheet.channel else Color(ICE,0.45),false,2.0 if i==sheet.channel else 1.0)
+		write(live,str(i+1),rect.position+Vector2(6,15),13,GOLD if i==sheet.channel else PAPER,bold)
+	panels.screens = Rect2(x,EDGE+70,many*(one.x+7),one.y+4)
+
 # Two signs in the lower left. Names and words only come with Tab.
 func kit():
 	var data: Dictionary = sheet.tools
@@ -866,9 +980,9 @@ func kit():
 		var tint := GOLD if on else (Color(MUTED,0.75) if cool>0 else ICE)
 		var share := 1.0
 		if on:
-			share = slot[2]/maxf(slot[2],Balance.gear_lasts[item])
+			share = slot[2]/maxf(slot[2],slot[5] if slot.size()>5 else Balance.gear_lasts[item])
 		elif cool>0:
-			share = 1-cool/maxf(cool,Balance.gear_rest[item])
+			share = 1-cool/maxf(cool,slot[6] if slot.size()>6 else Balance.gear_rest[item])
 		dial(belt,at,17,share,tint,3.4 if on else 1.5)
 		belt.draw_set_transform(at,0,Vector2.ONE*0.78)
 		symbol(belt,item,Vector2.ZERO,tint)
@@ -913,11 +1027,74 @@ func cargo(name: String,at: Vector2):
 # Small signs out of a few strokes.
 func symbol(on: Control,item: int,c: Vector2,tint: Color):
 	match item:
-		1: # A call
-			on.draw_arc(c+Vector2(0,-1),9,0,TAU,24,tint,2,true)
-			on.draw_line(c+Vector2(-6,6),c+Vector2(-9,12),tint,2,true)
-			for i in 3:
-				on.draw_circle(c+Vector2((i-1)*4.6,-1),1.4,tint,true,-1,true)
+		1: # A drum of rope with its hook
+			on.draw_arc(c+Vector2(-2,-3),7.6,0,TAU,24,tint,2,true)
+			on.draw_circle(c+Vector2(-2,-3),2,tint,true,-1,true)
+			on.draw_line(c+Vector2(5.6,-3),c+Vector2(5.6,6),tint,2,true)
+			on.draw_arc(c+Vector2(8.4,7),2.9,0.1,PI,10,tint,2,true)
+		13: # A dart
+			on.draw_line(c+Vector2(-7,7),c+Vector2(9,-9),tint,2.2,true)
+			on.draw_line(c+Vector2(-7,7),c+Vector2(-11,6),tint,2,true)
+			on.draw_line(c+Vector2(-7,7),c+Vector2(-6,11),tint,2,true)
+			on.draw_line(c+Vector2(-3.6,3.6),c+Vector2(-7.6,2.6),tint,2,true)
+			on.draw_line(c+Vector2(-3.6,3.6),c+Vector2(-2.6,7.6),tint,2,true)
+			on.draw_circle(c+Vector2(2.4,-2.4),2.6,tint,true,-1,true)
+		14: # An eye in a frame
+			for way in [Vector2(1,1),Vector2(1,-1),Vector2(-1,1),Vector2(-1,-1)]:
+				on.draw_polyline(PackedVector2Array([c+way*Vector2(11,6),c+way*Vector2(11,10),c+way*Vector2(6,10)]),tint,1.8,true)
+			on.draw_arc(c+Vector2(0,5),9.6,PI*1.2,PI*1.8,14,tint,1.9,true)
+			on.draw_arc(c+Vector2(0,-5),9.6,PI*0.2,PI*0.8,14,tint,1.9,true)
+			on.draw_circle(c,2.7,tint,true,-1,true)
+		15: # A can with a flash
+			on.draw_rect(Rect2(c+Vector2(-6,-8),Vector2(12,18)),tint,false,2)
+			on.draw_line(c+Vector2(-4,-11),c+Vector2(4,-11),tint,2,true)
+			on.draw_polyline(PackedVector2Array([c+Vector2(2,-5),c+Vector2(-2.6,1.4),c+Vector2(2.4,1.4),c+Vector2(-2,7.4)]),tint,1.9,true)
+		101: # Charme: a word with a smile
+			on.draw_arc(c+Vector2(0,-1),10,PI*0.62,PI*2.42,28,tint,2,true)
+			on.draw_polyline(PackedVector2Array([c+Vector2(-3.6,8.2),c+Vector2(-6,12),c+Vector2(1.6,8.8)]),tint,2,true)
+			on.draw_arc(c+Vector2(0,-1),4.6,0.25,PI-0.25,12,tint,1.9,true)
+			for side in [-1,1]:
+				on.draw_circle(c+Vector2(side*3.4,-4.2),1.4,tint,true,-1,true)
+		102: # Rollentausch: two arrows after each other
+			for turn in [0.0,PI]:
+				on.draw_arc(c,9,turn+0.35,turn+PI-0.35,16,tint,2.1,true)
+				var tip := c+Vector2.RIGHT.rotated(turn+PI-0.35)*9
+				var way := Vector2.RIGHT.rotated(turn+PI-0.35+PI/2)
+				on.draw_line(tip+way*1.5,tip+way.rotated(2.5)*5.4,tint,2.1,true)
+				on.draw_line(tip+way*1.5,tip+way.rotated(-2.5)*5.4,tint,2.1,true)
+		103: # Fehlalarm: a bell, crossed out
+			on.draw_polyline(PackedVector2Array([c+Vector2(-9,6),c+Vector2(-6,2),c+Vector2(-6,-3),c+Vector2(-3,-8),c+Vector2(3,-8),c+Vector2(6,-3),c+Vector2(6,2),c+Vector2(9,6),c+Vector2(-9,6)]),tint,2,true)
+			on.draw_arc(c+Vector2(0,7),2.8,0.1,PI-0.1,8,tint,2,true)
+			on.draw_line(c+Vector2(-11,-10),c+Vector2(11,11),tint,2.2,true)
+		104: # Übernahme: a drone with somebody's hand on it
+			for side in [-1,1]:
+				on.draw_line(c+Vector2(side*3,-3),c+Vector2(side*9,-6),tint,2,true)
+				on.draw_line(c+Vector2(side*5,-8),c+Vector2(side*13,-8),tint,1.9,true)
+			on.draw_circle(c+Vector2(0,-2),3.4,tint,true,-1,true)
+			on.draw_arc(c+Vector2(0,-2),7.6,0.5,PI-0.5,14,tint,1.9,true)
+			on.draw_line(c+Vector2(0,6),c+Vector2(0,11),tint,2,true)
+		105: # Einschüchtern: a shout in a jagged frame
+			var jag := PackedVector2Array()
+			for i in 17:
+				jag.append(c+Vector2.UP.rotated(i*TAU/16)*(11.5 if i%2==0 else 8.0))
+			on.draw_polyline(jag,tint,1.8,true)
+			on.draw_line(c+Vector2(0,-5.4),c+Vector2(0,1.4),tint,2.8,true)
+			on.draw_circle(c+Vector2(0,5),1.7,tint,true,-1,true)
+		106: # Chaos: a glass that falls over
+			on.draw_polyline(PackedVector2Array([c+Vector2(-10,-4),c+Vector2(-3,-10),c+Vector2(2,-1),c+Vector2(-3,1.4),c+Vector2(-10,-4)]),tint,2,true)
+			on.draw_line(c+Vector2(-0.4,0.4),c+Vector2(5,6),tint,2,true)
+			on.draw_line(c+Vector2(2,9),c+Vector2(8.4,3),tint,2,true)
+			for way in [Vector2(6,-9),Vector2(10,-4),Vector2(1,-12)]:
+				on.draw_line(c+way*0.72,c+way*1.06,tint,1.9,true)
+		107: # Adeptensinne: waves around an open eye
+			on.draw_circle(c,2.8,tint,true,-1,true)
+			for i in 2:
+				for side in [0.0,PI]:
+					on.draw_arc(c,6.6+i*4.2,side-0.85,side+0.85,12,tint,2,true)
+		108: # Schleier: a hood without a face
+			on.draw_polyline(PackedVector2Array([c+Vector2(-9,10),c+Vector2(-7,-2),c+Vector2(-3,-9),c+Vector2(0,-11),c+Vector2(3,-9),c+Vector2(7,-2),c+Vector2(9,10)]),tint,2,true)
+			on.draw_arc(c+Vector2(0,-1),4,PI*0.95,TAU+0.15,12,tint,1.8,true)
+			on.draw_polyline(PackedVector2Array([c+Vector2(-9,10),c+Vector2(-4,7.4),c+Vector2(0,10),c+Vector2(4,7.4),c+Vector2(9,10)]),tint,1.8,true)
 		2: # Mask
 			on.draw_polyline(PackedVector2Array([c+Vector2(-11,-6),c+Vector2(0,-3),c+Vector2(11,-6),c+Vector2(8,5),c+Vector2(0,2),c+Vector2(-8,5),c+Vector2(-11,-6)]),tint,2,true)
 			for side in [-1,1]:
@@ -981,8 +1158,8 @@ func gun():
 	var tool: int = data.get("tool",0)
 	if data.live and tool==0 and (open or fresh("R")):
 		keys.append(["R","nachladen"])
-	if open or fresh("X"):
-		keys.append(["X",data.get("next","Impuls" if data.live else "scharf")])
+	if data.get("next","")!="" and (open or fresh("X")):
+		keys.append(["X",data.next])
 	var right := size.x-EDGE
 	var x := right
 	for pair in keys:
@@ -993,9 +1170,11 @@ func gun():
 		x -= 20
 	var top := size.y-EDGE-26
 	if open:
-		var mode := "Scharf   ·   %d von %d"%[data.rounds,roundi(Balance.gun_rounds)] if data.live else "Impuls bis %d m"%Size.felt(Balance.pulse_range)
+		var mode := "Impulspistole   ·   Geräte und Drohnen bis %d m"%Size.felt(Balance.pulse_range)
 		if tool>0:
 			mode = "Balestrina   ·   %d von %d Kugeln"%[data.balls,Balance.ball_count] if tool==2 else "Rapier   ·   von hinten dreifach"
+		elif data.get("kind",0)>0:
+			mode = "%s   ·   %d von %d"%[game.mission.Combat.TITLES[data.kind],data.left,data.full]
 		write(belt,mode,Vector2(right,top-10),15,PAPER,face,1)
 		x = minf(x+20,right-span(mode,15))-20
 		top -= 28
@@ -1073,10 +1252,22 @@ func talk():
 		paragraph(still,sheet.say,rect.position,18,wide,PAPER,face,HORIZONTAL_ALIGNMENT_CENTER)
 		panels.say = rect
 
+# One scale of a dragon, with a ridge down the middle.
+func scale_of(to: CanvasItem,at: Vector2,r: float,full: bool):
+	var edge := PackedVector2Array()
+	for p in [Vector2(-0.82,-0.5),Vector2(-0.42,-0.95),Vector2(0.42,-0.95),Vector2(0.82,-0.5),Vector2(0.72,0.25),Vector2(0,1.1),Vector2(-0.72,0.25)]:
+		edge.append(at+p*r)
+	if full:
+		to.draw_colored_polygon(edge,GOLD)
+		to.draw_colored_polygon(PackedVector2Array([edge[0],edge[1],at+Vector2(0,-0.95)*r,edge[5],edge[6]]),GOLD.lightened(0.35))
+	edge.append(edge[0])
+	to.draw_polyline(edge,GOLD if full else Color(GOLD,0.38),1.4,true)
+
 func final():
 	var data: Dictionary = sheet.result
 	var wide := maxf(500,span(data.title,34,thin))
-	var high: float = 96+data.rows.size()*30+30
+	var marks: Array = data.get("marks",[])
+	var high: float = 96+data.rows.size()*30+30+(marks.size()*30+16 if not marks.is_empty() else 0)
 	var rect := Rect2(size.x/2-wide/2,size.y/2-high/2-20,wide,high)
 	ground(still,rect.grow(80),0.86)
 	panels.result = rect
@@ -1089,19 +1280,29 @@ func final():
 		write(still,row[0],Vector2(x,y),16,MUTED)
 		write(still,row[1],Vector2(rect.end.x,y),16,PAPER,bold,1)
 		y += 30
+	if not marks.is_empty():
+		# Only his scales. The words to them stand on the page behind this one.
+		still.draw_line(Vector2(x,y-10),Vector2(rect.end.x,y-10),Color(GOLD,0.4),1.0,true)
+		y += 14
+		for mark in marks:
+			write(still,mark[0],Vector2(x,y),15,GOLD,caps)
+			for i in 5:
+				scale_of(still,Vector2(rect.end.x-9-(4-i)*21,y-5),8.0,i<mark[1])
+			y += 30
 	var from := x+cap(still,"Esc",Vector2(x,y+2),ICE)+10
 	write(still,"oder Klick",Vector2(from,y+7),15,MUTED)
-	write(still,"Zur Auswahl",Vector2(from+span("oder Klick",15)+14,y+7),15)
+	write(still,"Weiter",Vector2(from+span("oder Klick",15)+14,y+7),15)
 
 # ---- The live part
 
 func follow():
-	for name in ["hint","offer","thought","count","pick"]:
+	for name in ["hint","offer","thought","count","pick","screens"]:
 		panels.erase(name)
 	# The lens always covers the whole view, else it would only bend a part.
 	live.draw_rect(Rect2(Vector2.ZERO,size),Color(0,0,0,0))
 	if game==null or not game.connected or not sheet.result.is_empty() or sheet.load!="":
 		return
+	channels()
 	urge()
 	thought()
 	if retreat<0.5 or not quiet():
@@ -1181,6 +1382,9 @@ func places():
 				var p: Vector2 = spot("charge%.2f"%mark.at.x,mark.at+Vector3.UP*0.4,taken)[0]
 				badge(signs,p,DANGER,8)
 				write(signs,"%d"%ceili(mark.left),p+Vector2(17,8),22,RED,bold)
+			"tag":
+				if not game.cam.is_position_behind(mark.at):
+					target(mark)
 			"exit":
 				if (open or sheet.flee) and not mark.goal and not game.cam.is_position_behind(mark.at):
 					way_out(mark,middle)
@@ -1242,13 +1446,27 @@ func mate(mark: Dictionary,taken: Array,on: Control):
 	else:
 		arrow(p-Vector2(0,5),where[1],tint,on)
 	write(on,str(mark.slot),p,16,tint,bold,0.5)
-	if well:
-		return
 	var side := 1.0 if p.x>size.x*0.78 else 0.0
 	var k := -1 if side>0 else 1
+	if well:
+		# The number alone is enough for whoever is out of sight.
+		if where[1]==Vector2.ZERO:
+			write(on,mark.name,p+Vector2(k*9,0),15,Color(PAPER,0.85),face,side)
+		return
 	badge(on,p+Vector2(k*20,-5),mark.tone,5.5)
 	write(on,mark.word,p+Vector2(k*34,0),15,tint,face,side)
 	write(on,far(game.view.eye,mark.at),p+Vector2(k*34,17),14,PAPER,bold,side)
+
+# Somebody of the others whom the crew has marked: a small bracket with a name,
+# also through walls.
+func target(mark: Dictionary):
+	var pos: Vector2 = game.cam.unproject_position(mark.at)
+	if not Rect2(Vector2.ZERO,size).grow(-30).has_point(pos):
+		return
+	var p := Lens.behind(pos,size)
+	stroke(signs,[p+Vector2(-7,-5),p+Vector2(-7,-9),p+Vector2(7,-9),p+Vector2(7,-5)],mark.tint,1.8)
+	stroke(signs,[p+Vector2(-4,-3),p+Vector2(0,2),p+Vector2(4,-3)],mark.tint,1.8)
+	write(signs,mark.name,p+Vector2(12,-1),13,mark.tint)
 
 # An open door for every other way out, as soon as somebody has the case.
 func way_out(mark: Dictionary,middle: Vector2):
@@ -1415,15 +1633,15 @@ func count():
 			write(live,str(data.balls),at,18,Color(RED if data.balls<3 else PAPER,shown),bold)
 			panels.count = Rect2(at-Vector2(2,16),Vector2(44,20))
 		return
-	if data.near or not data.live:
+	if data.near or data.get("kind",0)==0:
 		return
 	if data.load>=0:
 		dial(live,size*0.5,25,data.load,AMBER,2.4)
 		return
-	var low: bool = data.rounds<=6
-	write(live,str(data.rounds),at,18,RED if low else AMBER,bold)
+	var low: bool = data.left<=data.full/5
+	write(live,str(data.left),at,18,RED if low else AMBER,bold)
 	if low:
-		badge(live,at+Vector2(span(str(data.rounds),18,bold)+12,-6),WATCH,5)
+		badge(live,at+Vector2(span(str(data.left),18,bold)+12,-6),WATCH,5)
 	panels.count = Rect2(at-Vector2(2,16),Vector2(44,20))
 
 # Which keys still explain themselves.

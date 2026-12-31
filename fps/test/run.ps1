@@ -1,4 +1,4 @@
-param([string]$Godot = "$PSScriptRoot\..\..\.godot-tools\Godot_v4.8-stable_win64_console.exe", [switch]$Quick, [switch]$SquadOnly, [switch]$MatrixOnly, [switch]$CrewOnly, [switch]$KitOnly, [switch]$GalaOnly, [switch]$RescueOnly, [switch]$PlansOnly, [switch]$FeelOnly, [switch]$RidesOnly, [switch]$LookOnly, [switch]$ShoulderOnly, [switch]$BodyOnly, [switch]$StealthOnly, [switch]$HudOnly, [switch]$DronesOnly, [switch]$CastOnly, [switch]$ArtOnly, [switch]$WreckOnly, [switch]$MarkerOnly, [switch]$MoodOnly, [switch]$VeyrathOnly, [switch]$HopOnly, [switch]$GardenOnly, [switch]$ChiefOnly, [switch]$BalanceOnly, [switch]$SteamOnly, [switch]$LastingOnly, [switch]$ClimateOnly, [switch]$VinsaltOnly, [switch]$LocksOnly)
+param([string]$Godot = "$PSScriptRoot\..\..\.godot-tools\Godot_v4.8-stable_win64_console.exe", [switch]$Quick, [switch]$SquadOnly, [switch]$MatrixOnly, [switch]$CrewOnly, [switch]$KitOnly, [switch]$GalaOnly, [switch]$RescueOnly, [switch]$PlansOnly, [switch]$FeelOnly, [switch]$RidesOnly, [switch]$LookOnly, [switch]$ShoulderOnly, [switch]$BodyOnly, [switch]$StealthOnly, [switch]$HudOnly, [switch]$DronesOnly, [switch]$CastOnly, [switch]$ArtOnly, [switch]$WreckOnly, [switch]$MarkerOnly, [switch]$MoodOnly, [switch]$VeyrathOnly, [switch]$HopOnly, [switch]$GardenOnly, [switch]$ChiefOnly, [switch]$BalanceOnly, [switch]$SteamOnly, [switch]$LastingOnly, [switch]$ClimateOnly, [switch]$VinsaltOnly, [switch]$LocksOnly, [switch]$MenuOnly, [switch]$PatrolOnly, [switch]$MissionOnly)
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path "$PSScriptRoot\..").Path
 $engine = (Get-Command $Godot).Source
@@ -20,8 +20,10 @@ $short = @(
     'flughost flugjoin',
     'annex', 'ops', 'wing', 'crate', 'feel', 'galahost galajoin', 'stealth', 'rescue', 'feelhost feeljoin', 'matrix',
     'planthost plantjoin', 'crewhost crewjoin', 'kithost kitjoin', 'kit', 'hud', 'talk', 'gala', 'look', 'cast', 'art', 'wreck', 'marker',
-    'mood', 'sound', 'chief', 'garden', 'house', 'balance', 'balancehost balancejoin', 'steam', 'steamhost steamjoin', 'lasting', 'climate', 'vinsalt', 'costumes', 'relics', 'feast', 'hush',
-    'troll', 'trollhost trolljoin', 'locks', 'lockshost locksjoin', 'clothes', 'skycabs', 'foyer'
+    'mood', 'sound', 'chief', 'garden', 'house', 'balance', 'balancehost balancejoin', 'steam', 'steamhost steamjoin', 'lasting', 'climate', 'vinsalt', 'costumes', 'relics', 'feast', 'spirits', 'hush',
+    'troll', 'trollhost trolljoin', 'locks', 'lockshost locksjoin', 'clothes', 'skycabs', 'foyer', 'menu', 'menuhost menuajoin menubjoin menucjoin',
+    'zones', 'rounds', 'patrol', 'answers', 'cameras', 'rollbot', 'vigil', 'vigilalarm', 'patrolhost patroljoin',
+    'cards', 'permits', 'screens', 'entries', 'leap', 'talents', 'tools', 'venn', 'ceiling', 'duct', 'duty', 'trip', 'stowaway', 'pieces', 'waves', 'exodus', 'closing', 'deals', 'favours', 'service'
 )
 $groups = if ($Quick) { $short } else { $long + $short }
 # These roles are not part of check.gd.
@@ -29,8 +31,9 @@ $scripts = [ordered]@{
     '^matrix' = 'matrix'; '^crew' = 'crew'; '^kit' = 'kit'; '^gala' = 'gala'; '^rescue' = 'rescue'; '^feel' = 'feel'; '^look' = 'look'
     '^(ride|climb|crate)' = 'ride'; '^(rope|storeys|descent)' = 'hoist'; '^(social|outage|assault)' = 'plans'; '^(shoulder|camera|tour)' = 'shoulder'; '^body' = 'body'
     '^stealth' = 'stealth'; '^hud' = 'hud'; '^talk' = 'talk'; '^(drones|hunt|roam|flock)' = 'drones'; '^cast' = 'cast'; '^art' = 'art'
-    '^wreck' = 'wreck'; '^marker' = 'marker'; '^hop' = 'hop'; '^ways' = 'ways'; '^(mood|sound)' = 'mood'; '^flug' = 'veyrath'; '^(garden|house)' = 'garden'; '^chief' = 'chief'; '^balance' = 'balance'; '^steam' = 'steam'; '^lasting' = 'lasting'; '^climate' = 'climate'; '^(vinsalt|costumes|relics|feast|hush|tailor)' = 'vinsalt'
-    '^troll' = 'troll'; '^(locks|clothes|skycabs|foyer)' = 'locks'
+    '^wreck' = 'wreck'; '^marker' = 'marker'; '^hop' = 'hop'; '^ways' = 'ways'; '^(mood|sound)' = 'mood'; '^flug' = 'veyrath'; '^(garden|house)' = 'garden'; '^chief' = 'chief'; '^balance' = 'balance'; '^steam' = 'steam'; '^lasting' = 'lasting'; '^climate' = 'climate'; '^(vinsalt|costumes|relics|feast|spirits|hush|tailor)' = 'vinsalt'
+    '^troll' = 'troll'; '^(locks|clothes|skycabs|foyer)' = 'locks'; '^menu' = 'menu'; '^(zones|rounds|patrol|answers|cameras|rollbot|vigil)' = 'patrol'
+    '^(cards|permits|screens)' = 'papers'; '^(entries|leap)' = 'entries'; '^(talents|tools|venn|ceiling)' = 'talents'; '^(duct|duty)' = 'channel'; '^(trip|stowaway|pieces)' = 'convoy'; '^(waves|exodus|closing)' = 'lockdown'; '^(deals|favours)' = 'deals'; '^service' = 'service'
 }
 $only = @(
     if ($SquadOnly) { 'squad' }
@@ -60,8 +63,11 @@ $only = @(
     if ($SteamOnly) { 'steam' }
     if ($LastingOnly) { 'lasting' }
     if ($ClimateOnly) { 'climate' }
-    if ($VinsaltOnly) { 'vinsalt'; 'costumes'; 'relics'; 'feast'; 'hush'; 'tailor' }
+    if ($VinsaltOnly) { 'vinsalt'; 'costumes'; 'relics'; 'feast'; 'spirits'; 'hush'; 'tailor' }
     if ($LocksOnly) { 'locks'; 'clothes'; 'skycabs'; 'foyer' }
+    if ($MenuOnly) { 'menu' }
+    if ($PatrolOnly) { 'zones'; 'rounds'; 'patrol'; 'answers'; 'cameras'; 'rollbot'; 'vigil' }
+    if ($MissionOnly) { 'cards'; 'permits'; 'screens'; 'entries'; 'leap'; 'talents'; 'tools'; 'venn'; 'ceiling'; 'duct'; 'duty'; 'trip'; 'stowaway'; 'pieces'; 'waves'; 'exodus'; 'closing'; 'deals'; 'favours'; 'service' }
     if ($PlansOnly) { 'social'; 'outage'; 'assault' }
 )
 if ($only) {

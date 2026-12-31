@@ -139,7 +139,3 @@ func preferences():
 	game.settings.values.rate = 0.0
 	game.ui.refresh(game)
 	verify(not game.ui.rate.visible,"and hidden again")
-	game.ui.setup.pressed.emit()
-	verify(game.ui.tuning.visible and not game.ui.options[0].visible,"settings open in the main menu")
-	game.ui.setup.pressed.emit()
-	verify(not game.ui.tuning.visible and game.ui.options[0].visible,"and close again")

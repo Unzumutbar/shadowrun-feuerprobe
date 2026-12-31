@@ -37,6 +37,9 @@ func answer(m,id: int,here: String,first: bool):
 			for peer in w.people:
 				m.notice(peer,"Notstrom aktiv. Leser und Sensoren laufen weiter." if w.blackout>0 else "Netzversorgung wiederhergestellt.")
 		return
+	if here=="duct" and p.role==5 and w.rounds:
+		m.notice(id,"Sechzig mal sechzig Zentimeter. Da passt kein Troll hindurch.")
+		return
 	if w.people.values().any(func(other): return other.route==here):
 		m.notice(id,"Weg gerade belegt. Kurz warten.")
 		return
@@ -55,6 +58,8 @@ func answer(m,id: int,here: String,first: bool):
 		target = scene.mouths[1 if inside else 0]+Vector3(0.65 if inside else -0.5,-1.52,0)
 	if not landing_free(m,id,target):
 		m.notice(id,"Ausstieg belegt. Die Crew muss Platz machen.")
+		return
+	if here=="duct" and w.rounds and m.channel.holds(m,id,pos.x<28.75,first):
 		return
 	if here=="duct" and not w.vent_open:
 		m.escalate(1 if first else 4)
@@ -91,7 +96,8 @@ func simulate(m,id: int,runner: Dictionary) -> bool:
 		# The standing capsule would block the hallway below the overhead duct.
 		runner.body.collision_layer = 0 if t>0.18 and t<0.82 else 2
 	var at := a.lerp(start,smoothstep(0,0.19,t))
-	at = at.lerp(end,smoothstep(0.19,0.81,t))
+	# Those who move by their own keys in there do it evenly, see channel.gd.
+	at = at.lerp(end,clampf(inverse_lerp(0.19,0.81,t),0,1) if m.state.rounds and not ladder else smoothstep(0.19,0.81,t))
 	if t>=0.81 and not landing_free(m,id,b):
 		p.transit = maxf(p.transit,(CLIMB if ladder else CRAWL)*0.19)
 		m.notice(id,"Ausstieg belegt. Bitte Platz machen.")
@@ -137,7 +143,7 @@ func objective(w: Dictionary,pos: Vector3) -> Array:
 			return ["FLUCHT","Im Technikflur nach Süden zur Gondel"]
 		if pos.x<31.75:
 			return ["TECHNIKFLUR","Durch den Nordosten zur Klimatechnik",Vector3(31.75,-2.8,-13.55),"Gondel im Süden."]
-		return ["KLIMA","Von Osten an das Gitter M 07 treten",scene.mouths[0]]
+		return ["KLIMA","Von Osten an das Gitter M 07 treten",scene.mouths[1]]
 	if w.vent_open and pos.x<28.75 and pos.z< -2.5:
 		if not w.carrier:
 			return ["SAMMLUNG","Den schwarzen Koffer bergen",w.bag]
@@ -147,7 +153,8 @@ func objective(w: Dictionary,pos: Vector3) -> Array:
 	return []
 
 func hud(ui,w: Dictionary,p: Dictionary,pos: Vector3,action: String) -> bool:
-	if w.done:
+	if w.done or p.route=="duct" and w.rounds:
+		# The way through the living duct shows itself, see channel.gd.
 		return false
 	var moving: bool = p.route in ["shaft","duct"]
 	if not moving and action not in PROMPTS:
@@ -164,10 +171,15 @@ func hud(ui,w: Dictionary,p: Dictionary,pos: Vector3,action: String) -> bool:
 				ui.ask("USV","Laufende Fahrten enden regulär, neue pausieren. Räume ohne Notlicht werden dunkel.",
 					[["1","Netz einschalten" if w.blackout>0 else "Netz für %s s trennen"%Balance.say(Balance.house_outage)],["3","Zurück"]])
 			"duct":
-				if w.vent_open:
-					ui.ask("LÜFTUNGSKANAL M 07","",[["1","Durchqueren"],["3","Zurück"]])
+				if w.rounds and p.role==5:
+					ui.ask("LÜFTUNGSKANAL M 07","Sechzig mal sechzig Zentimeter. Du passt nicht hinein.",[["3","Zurück"]])
+				elif w.vent_open:
+					ui.ask("LÜFTUNGSKANAL M 07","Die Wände leben. Kriech nur, solange sie ruhen." if w.rounds and w.duct.cold<=0 else "",[["1","Durchqueren"],["3","Zurück"]])
+				elif w.rounds and w.dead.has(140):
+					ui.ask("LÜFTUNGSKANAL M 07","Der Kontakt am Gitter ist still." if w.blackout>0 else "Der Kontakt am Gitter ist still, aber der Lüfter läuft noch.",
+						[["1","Gitter lösen (%s s)"%Balance.say(Balance.grate_time)],["2","Aufbrechen (+4 Alert)"],["3","Zurück"]])
 				else:
-					ui.ask("LÜFTUNGSKANAL M 07","" if w.blackout>0 else "Leise nur ohne Strom. Die USV steht im Westen.",
+					ui.ask("LÜFTUNGSKANAL M 07","" if w.blackout>0 and not w.rounds else ("Ein Kontakt am Rahmen meldet jedes Rütteln. Impulspistole oder Deck bringen ihn zum Schweigen." if w.rounds else "Leise nur ohne Strom. Die USV steht im Westen."),
 						[["1","Gitter leise lösen (+1 Alert)"],["2","Aufbrechen (+4 Alert)"],["3","Zurück"]])
 	else:
 		ui.hint(PROMPTS[action])

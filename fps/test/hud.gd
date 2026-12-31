@@ -112,9 +112,9 @@ func layout():
 				hud.gauge("In der Kabine 2 von 4",1)
 				for i in 7:
 					hud.fact("Personenscanner über der Lobby",i%3,12.0*i)
-				hud.tools("CHAMÄLEON","Technik · Nachweis fehlt",[["Q",7,0.0,22.0],["C",4,12.0,0.0]],"Koffer")
+				hud.tools("CHAMÄLEON","Technik · Beleg fehlt",[["Q",7,0.0,22.0],["C",4,12.0,0.0]],"Koffer")
 				if scene=="ask":
-					hud.ask("LÜFTUNGSKANAL M 07","„Die Küche vermisst eine Lieferung.“ Du wirst beobachtet. 2 s stillhalten. Kleidung und Nachweis müssen zusammenpassen.",
+					hud.ask("LÜFTUNGSKANAL M 07","„Die Küche vermisst eine Lieferung.“ Du wirst beobachtet. 2 s stillhalten. Kleidung und Beleg müssen zusammenpassen.",
 						[["1","Wartungstür und Sensorzentrale öffnen"],["2","Klimaprüfung mit Dienstausweis"],["4","Selbst mitfahren"],["3","Zurück"]])
 					hud.say("GALAGESPRÄCH\\n„Siehst du das Gold an Kades Gürtel? Er hat die Karte gerade abgeholt.“".c_unescape())
 				if scene=="result":
@@ -156,7 +156,7 @@ func layout():
 				hud.sheet.sneak = {}
 				hud.offer("Leertaste","Überspringen   3 von 4 einverstanden")
 			else:
-				hud.tools("CHAMÄLEON","Technik · Nachweis fehlt",[["Q",7,0.0,22.0],["C",4,12.0,0.0]],"Keycard")
+				hud.tools("CHAMÄLEON","Technik · Beleg fehlt",[["Q",7,0.0,22.0],["C",4,12.0,0.0]],"Keycard")
 				hud.hint("Tür öffnen","E","Nur mit Keycard")
 			await settle(hud)
 			check_panels("%s verdict %s"%[format,scene],hud,["head","ring","deadline","gauge","gun","thought"]+(["offer"] if scene=="aboard" else ["kit","cargo","sneak","hint"]))

@@ -106,6 +106,13 @@ func hide(i: int):
 		level[i] = HIDDEN
 		stale[CAST[i%CAST.size()]] = true
 
+# Gone, together with the patch on the floor.
+func vanish(i: int):
+	hide(i)
+	if ready[i]:
+		ready[i] = 0
+		shades.set_instance_transform(i,Transform3D(Basis.from_scale(Vector3.ONE*0.0001),Vector3.DOWN))
+
 func pose(i: int,at: Vector3,yaw: float,duck: float,running: float,away: float):
 	var kind: String = CAST[i%CAST.size()]
 	var old := level[i]

@@ -146,8 +146,8 @@ func gaits():
 	var deep := 0.0
 	var tight := INF
 	var where := ["","",""]
-	# The dwarf, the troll and somebody in between.
-	for who in ["frei","kessel","bastion"]:
+	# The dwarf and the troll with both of their bodies, and somebody in between.
+	for who in ["frei","kessel_1","kessel_2","bastion_1","bastion_2"]:
 		for entry in [["guard",Vector3(0,0,-1.9),false],["walk",Vector3(0,0,-4.2),false],["sprint",Vector3(0,0,-6.6),false],["sneak",Vector3(0,0,-2),true],
 				["back",Vector3(0,0,4.2),false],["right",Vector3(4.2,0,0),false],["left",Vector3(-4.2,0,0),false],["diagonal",Vector3(3,0,-3),false],["back left",Vector3(-3,0,3),false]]:
 			var figure := Figure.new()
@@ -316,10 +316,13 @@ func hidden():
 	game.mission.state.people[own].outfit = 2
 	await frames(3)
 	verify(figure.hull.parts.body.get_instance_shader_parameter("coat")==Color("d48839"),"own body wears the disguise")
-	# Another preset has another body, which is hidden in the same way.
+	# Another preset has another body, which is hidden in the same way. So is the other type.
 	game.mission.state.people[own].role = 5
 	await frames(60)
-	verify(figure.hull.key=="bastion" and headless(figure) and absf(figure.size-Size.TROLL)<0.001 and figure.tag.get_parent()==figure.torso,"troll in place of the runner, as tall as he looks to the others: %s, %.2f, headless %s, tag %s"%[figure.hull.key,figure.size,headless(figure),figure.tag.get_parent()==figure.torso])
+	verify(figure.hull.key=="bastion_1" and headless(figure) and absf(figure.size-Size.TROLL)<0.001 and figure.tag.get_parent()==figure.torso,"troll in place of the runner, as tall as he looks to the others: %s, %.2f, headless %s, tag %s"%[figure.hull.key,figure.size,headless(figure),figure.tag.get_parent()==figure.torso])
+	game.mission.state.people[own].form = 2
+	await frames(60)
+	verify(figure.hull.key=="bastion_2" and headless(figure) and absf(figure.size-Size.TROLL)<0.001,"the other type just as well: %s, headless %s"%[figure.hull.key,headless(figure)])
 
 # ---- Poses
 

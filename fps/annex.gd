@@ -88,7 +88,7 @@ func staff_floor():
 	kitchen()
 	washroom()
 	for crate in [["crate_tall",0.35,-7.27,0],["crate_stack",1.7,-7.27,180],["cases",3.0,-7.27,0],
-			["crate_stack",0.35,-3.0,90],["crate_tall",1.7,-3.0,-90],["crate_tall",3.0,-3.0,180]]:
+			["crate_stack",0.35,-3.0,90],["crate_tall",3.0,-3.0,180]]: # Between these two stands the trunk of the crew, see crates.gd.
 		s.things.stand(crate[0],Vector3(crate[1],0,crate[2]),Vector3(1.19,1.42,1.22),crate[3])
 	s.things.put("tag_skull",Vector3(1.7,0.86,-2.375),0,s.Furniture.PLAIN,Vector3(0.7,0.7,1))
 	for x in [8,13,19,23]:

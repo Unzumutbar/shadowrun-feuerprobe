@@ -155,19 +155,21 @@ func answer(m,id: int,key: String,first: bool):
 				for peer in w.people:
 					m.notice(peer,"Drohnendocks für %s Minuten gesperrt. Zugriff im Host protokolliert."%Balance.say(Balance.drone_shut/60))
 		"access110":
-			if first and not (w.work_order or p.badge or m.Locks.holds(w,id,m.Locks.TECH)):
-				m.notice(id,"Dienstausweis, Technikkarte oder Wartungsauftrag fehlt. Freigabe am Server im Westen.")
+			if first and not m.Locks.holds(w,id,m.Locks.TECH):
+				m.notice(id,"Die Technikkarte fehlt. Der Server im Westen öffnet die Tür ebenfalls.")
+			elif first:
+				m.locks.unlock(m,id,key,m.Locks.NAMES[m.Locks.TECH])
 			elif not w.sensor_open:
 				w.sensor_open = true
-				if not first:
-					m.escalate(1)
+				m.escalate(int(not m.devices.mute(m,key)),targets[key])
 		"beams":
 			w.sensor_time = Balance.house_beams if first else 0.0
+			var what := "Lichtschranken und Bodensensoren" if w.rounds else "Lichtschranken"
 			for peer in w.people:
-				m.notice(peer,"Lichtschranken in Wartung · %s Minuten"%Balance.say(Balance.house_beams/60) if first else "Lichtschranken aktiv.")
+				m.notice(peer,what+(" in Wartung · %s Minuten"%Balance.say(Balance.house_beams/60) if first else " aktiv."))
 		"tag":
 			p.transponder = first
-			m.notice(id,"Transponder aktiv. Drohnen ignorieren dich, bis du schießt." if first else "Transponder abgelegt.")
+			m.notice(id,"Transponder aktiv. Drohnen ignorieren dich in jeder Kleidung, bis du schießt." if first else "Transponder abgelegt.")
 		"foam":
 			if first:
 				w.foam_safe = true
@@ -206,9 +208,14 @@ func ask(ui,w: Dictionary,key: String):
 	var back := [["3","Zurück"]]
 	match key:
 		"host110": ui.ask("HOST 110","Der Zugriff wird protokolliert.",[["1","Wartungstür und Sensorzentrale öffnen"],["2","Drohnendocks sperren (%s Minuten)"%Balance.say(Balance.drone_shut/60)]]+back)
-		"access110": ui.ask("SENSORZENTRALE","",[["1","Ausweis oder Auftrag zeigen"],["2","Erzwingen (+1 Alert)"]]+back)
-		"beams": ui.ask("SENSORIK","Nur die Lichtschranken auf 110.",[["1","Wartung für %s Minuten"%Balance.say(Balance.house_beams/60)],["2","Aktivieren"]]+back)
-		"tag": ui.ask("TRANSPONDER","Gilt nur für dich.",[["1","Anlegen"],["2","Ablegen"]]+back)
+		"access110": ui.ask("SENSORZENTRALE","Der Leser verlangt eine Technikkarte.",[["1","Technikkarte vorhalten"],["2","Erzwingen (+1 Alert)"]]+back)
+		"beams":
+			if w.rounds:
+				ui.ask("SENSORIK","Lichtschranken und Bodensensoren im Gang, Gewichtsplatte unter dem Koffer.",[["1","Gang · Wartung für %s Minuten"%Balance.say(Balance.house_beams/60)],
+					["4","Gewichtsplatte · Wartung für %s Minuten"%Balance.say(Balance.house_beams/60)],["2","Gang wieder aktivieren"]]+back)
+			else:
+				ui.ask("SENSORIK","Nur die Lichtschranken auf 110.",[["1","Wartung für %s Minuten"%Balance.say(Balance.house_beams/60)],["2","Aktivieren"]]+back)
+		"tag": ui.ask("TRANSPONDER","Gilt nur für dich und nur bei Drohnen.",[["1","Anlegen"],["2","Ablegen"]]+back)
 		"foam":
 			if w.foam_used:
 				ui.ask("SCHAUM","Der Tank ist leer.",[["1","Sperren"]]+back)

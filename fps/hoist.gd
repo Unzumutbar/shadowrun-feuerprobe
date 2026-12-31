@@ -29,6 +29,7 @@ var game
 var rides := {} # The host keeps them in the shared state, others have a copy.
 var known: Variant = null # State that was worked off last.
 var cables: MultiMesh
+var strings: MultiMeshInstance3D # They only hang where somebody has put up the winch.
 var clamps := []
 var bulb: OmniLight3D
 
@@ -39,7 +40,8 @@ func _init(session,stairs,w: Dictionary):
 	var list := []
 	for z in ROPES:
 		list.append(Stairs.brick(Vector3(LINE,(Stairs.BOTTOM+10.7)/2,z),Vector3(0.013,10.7-Stairs.BOTTOM,0.013),"8b9bb0",0.12,4))
-	cables = stairs.pile(list,0.0,false).multimesh
+	strings = stairs.pile(list,0.0,false)
+	cables = strings.multimesh
 	engine(stairs)
 	for z in ROPES:
 		clamps.append(clamp_at(z))
@@ -89,13 +91,16 @@ func focus(m,id: int,pos: Vector3,aim: Vector2) -> String:
 	if not m.stairs.inside(pos) or not Size.on(level,pos) or pos.z>Stairs.FRONT-0.1:
 		return ""
 	var rail := Vector3(clampf(pos.x,Stairs.LEFT+0.2,Stairs.RIGHT-0.2),level+0.95,RAIL)
-	if not m.nearby(id,rail,1.6,aim):
+	if not m.Ropes.on(m.state,"stairs") or not m.nearby(id,rail,1.6,aim):
 		return ""
 	# Beside a door the straighter look decides.
 	var eye: Vector3 = game.part(id,1.65,1.65)
 	var beam := Vector3.FORWARD.rotated(Vector3.RIGHT,aim.y).rotated(Vector3.UP,aim.x)
 	var share := beam.dot((rail-eye).normalized())
 	return "hoist" if share>0.72 and share>beam.dot((Vector3(-3.97,level+1.25,Stairs.DOOR)-eye).normalized()) else ""
+
+func show_ropes(there: bool):
+	strings.visible = there
 
 # Where does the job lead?
 static func goal(m,id: int) -> int:

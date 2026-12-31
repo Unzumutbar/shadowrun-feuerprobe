@@ -35,6 +35,8 @@ func run():
 			await places()
 			await glass()
 			await manners()
+		"spirits":
+			await company()
 		"hush":
 			await lens()
 			await noises()
@@ -134,9 +136,43 @@ func burrow():
 	await ticks(20)
 	verify(not r.low and r.body.get_child(0).shape.height>1.4 and m.lights.find(pos()+Vector3.UP*0.8)=="lair" and game.style.zone(pos()+Vector3.UP)=="cave","where one can stand again")
 	verify(await path([[-1.5,-15.0],[-1.2,-16.35],[0.5,-16.35],[0.95,-15.0],[-0.7,-14.3]]),"and walk around the fire")
+	await edges()
 	verify(await path([[-0.8,-13.5],[-0.8,-12.65],[-2.7,-12.65],[-2.7,-11.4],[-2.7,-9.7]],true) and room()=="room","the same way back")
 	smooth("Crawlway")
 	r.low = false
+
+# Whoever lets go of the key on the way stands up as soon as the whole body is
+# out from under the ceiling, and never gets stuck in its edge.
+func edges():
+	var r: Dictionary = game.runners[own]
+	var space: PhysicsDirectSpaceState3D = game.get_world_3d().direct_space_state
+	for way in [[Vector3(-0.8,LOFT,-13.0),-1.0,-14.4,"cave"],[Vector3(-2.7,LOFT,-11.2),1.0,-9.7,"room"]]:
+		put(way[0])
+		r.low = true
+		await ticks(3)
+		var stood := INF
+		var inside := 0
+		for i in 400:
+			r.low = false
+			r.aim.x = 0.0 if way[1]<0 else PI
+			r.axis = Vector2.UP*0.5
+			await physics_frame
+			var shape: CapsuleShape3D = r.body.get_child(0).shape
+			if shape.height>1.4:
+				stood = minf(stood,absf(pos().z-way[0].z))
+				var query := PhysicsShapeQueryParameters3D.new()
+				query.shape = CapsuleShape3D.new()
+				query.shape.radius = 0.21
+				query.shape.height = 1.3
+				query.collision_mask = 1
+				query.transform.origin = pos()+Vector3.UP*0.75
+				inside += int(not space.intersect_shape(query,1).is_empty())
+			if (pos().z-way[2])*way[1]>0:
+				break
+		r.axis = Vector2.ZERO
+		verify((pos().z-way[2])*way[1]>0 and stood<INF and inside==0,"stands up in the %s after %.2f m and is never stuck, %d"%[way[3],stood,inside])
+	put(Vector3(-0.8,LOFT,-14.5))
+	await ticks(5)
 
 func yard():
 	var m = game.mission
@@ -225,9 +261,10 @@ func guests():
 	var w = m.state
 	var p: Dictionary = w.people[1]
 	await dress(3)
-	verify(not m.Wardrobe.proof(w,p) and m.Wardrobe.title(p).contains("Abenteurerin"),"it needs the word of Dr. Venn like the clothes of a guest")
-	w.iris = true
-	verify(m.Wardrobe.proof(w,p),"and has it with her")
+	p.invite = false
+	verify(not m.Wardrobe.proof(p) and m.Wardrobe.title(p).contains("Abenteurerin"),"it needs an invitation like the clothes of a guest")
+	p.invite = true
+	verify(m.Wardrobe.proof(p),"and is worth something with it")
 	var before: int = m.Wardrobe.look(p)
 	p.seen_coat = before
 	p.suit = 4
@@ -245,21 +282,21 @@ func guests():
 	p.outfit = 0
 	w.iris = false
 
-# Nine runners in six costumes, in every stance.
+# Everybody in six costumes, in every stance.
 func everybody():
 	var m = game.mission
 	var Figure = load("res://figure.gd")
 	put(Vector3(1.0,LOFT,-7.4))
 	var worst_wear := 0
 	var broken := []
-	for role in Figure.HULLS.size():
+	for name in Figure.bodies():
 		var figure = Figure.new()
 		game.stage.add_child(figure)
 		figure.position = Vector3(0.5,LOFT,-7.4)
-		figure.build(game.stage,Figure.HULLS[role],"60f5ee")
+		figure.build(game.stage,name,"60f5ee")
 		for i in range(1,7):
 			var t := Time.get_ticks_usec()
-			figure.wear(Figure.HULLS[role],Costumes.KEYS[i])
+			figure.wear(name,Costumes.KEYS[i])
 			worst_wear = maxi(worst_wear,Time.get_ticks_usec()-t)
 			for stance in ["","sit","crawl","lying","ladder"]:
 				figure.stance = stance
@@ -267,11 +304,11 @@ func everybody():
 					figure.pose(1/60.0,Vector3(0,0,-3) if stance=="" else Vector3.ZERO,k>6 and stance=="",0,false,false)
 				for bone in figure.hull.now:
 					if not bone.is_finite() or bone.origin.length()>3.2:
-						broken.append([Figure.HULLS[role],Costumes.KEYS[i],stance,bone.origin])
+						broken.append([name,Costumes.KEYS[i],stance,bone.origin])
 						break
 		figure.free()
 		await physics_frame
-	verify(broken.is_empty(),"54 fittings in five stances keep every joint near the body %s"%[broken.slice(0,3)])
+	verify(broken.is_empty(),"102 fittings in five stances keep every joint near the body %s"%[broken.slice(0,3)])
 	verify(worst_wear<40000,"the slowest one takes %.1f ms"%(worst_wear/1000.0))
 
 # ---- What she has kept
@@ -342,7 +379,7 @@ func loans():
 		gun.switch(game)
 		await ticks(2)
 		seen.append([gun.kind(),p.tool])
-	verify(seen==[[0,0],[1,0],[2,2],[3,3],[0,0]],"X goes through all four of them %s"%[seen])
+	verify(seen==[[0,0],[1,1],[2,2],[3,3],[0,0]],"X goes through all four of them %s"%[seen])
 	gun.switch(game,-1)
 	await ticks(2)
 	verify(gun.kind()==3,"the wheel backwards")
@@ -617,7 +654,19 @@ func places():
 	var p: Dictionary = w.people[own]
 	var bad := []
 	var rough := 0.0
-	for i in Feast.GLASSES:
+	# Coming in from the stairwell the lens needs a moment to step back.
+	put(behind(0))
+	await ticks(100)
+	for i in Feast.KEPT:
+		approach(i,Feast.aside(i) if m.feast.vacant(own,behind(i,Feast.aside(i))) else 0.0)
+		await ticks(12)
+		var hint: String = game.ui.paper.slips.get("hint",{}).get("data",{}).get("text","")
+		game.send_action("seat")
+		await ticks(3)
+		if m.feast.find(m,own,game.gaze)>=0 or m.focus(own,game.gaze)=="seat" or not w.feast.seats.is_empty() or hint!=Feast.KEPT[i]+" Platz":
+			bad.append([i,"is not kept",hint])
+	verify(bad.is_empty() and Feast.KEPT.size()==5,"nobody gets the head of the table and the two chairs on both sides of it "+str(bad))
+	for i in range(Feast.GLASSES).filter(func(i): return not Feast.KEPT.has(i)):
 		var side := 0.0
 		for option in [Feast.aside(i),-Feast.aside(i),0.0]:
 			if m.feast.vacant(own,behind(i,option)):
@@ -642,7 +691,7 @@ func places():
 		await ticks(4)
 		if p.phase!="" or not w.feast.seats.is_empty() or absf(pos().y-FLOOR)>0.06 or not m.feast.vacant(own,pos()):
 			bad.append([i,"did not get up",pos()-Vector3.UP*FLOOR])
-	verify(bad.is_empty(),"all fourteen places can be taken and left "+str(bad))
+	verify(bad.is_empty(),"the nine others can be taken and left "+str(bad))
 	verify(rough<0.06,"without a jump, at most %.3f m in a tick"%rough)
 	# From the other side of the table nobody climbs over it.
 	approach(3,0.0)
@@ -656,7 +705,7 @@ func glass():
 	var w = m.state
 	var r: Dictionary = game.runners[own]
 	var p: Dictionary = w.people[own]
-	approach(4,Feast.aside(4))
+	approach(3,Feast.aside(3))
 	await ticks(3)
 	verify("Platz nehmen" in game.ui.hud.text(),"the hint: "+game.ui.hud.text().replace("\n"," | "))
 	# Whoever still holds the key that has brought them here stays seated.
@@ -672,14 +721,14 @@ func glass():
 	var miss: float = r.figure.arms[1][2].global_position.distance_to(m.feast.hand(own)[1])
 	verify(miss<0.07,"the hand reaches the glass on the table, %.2f m beside"%miss)
 	verify(await within(3,func(): return m.feast.since>=2.4),"the toast goes on")
-	verify(m.feast.held.get(4,0.0)>0.99 and r.figure.cheer>0.99,"the glass is in the hand")
+	verify(m.feast.held.get(3,0.0)>0.99 and r.figure.cheer>0.99,"the glass is in the hand")
 	var hand: Vector3 = r.figure.arms[1][2].global_position
 	verify(hand.distance_to(m.feast.hand(own)[1])<0.1,"which holds it up, %.2f m beside"%hand.distance_to(m.feast.hand(own)[1]))
 	verify(game.ui.paper.spoken==Feast.WORDS,"the words are there")
 	verify(Feast.SPEAK.size()==Feast.WORDS.replace("\n"," ").split(" ").size() and Feast.SPEAK[-1]+0.5<Feast.CLINK,"every word has its second, and the glasses wait for the last one")
 	verify(await within(12,func(): return w.feast.toast==Feast.TOLD),"it ends")
 	await ticks(90)
-	verify(m.feast.since<0 and m.feast.held.is_empty() and w.feast.toast==Feast.TOLD,"the glass is back, and nobody repeats it")
+	verify(m.feast.since<0 and not m.feast.held.has(3) and w.feast.toast==Feast.TOLD,"the glass is back, and nobody repeats it")
 	# Whoever gets up and sits down again may drink again.
 	game.send_action("seat")
 	verify(await within(2,func(): return p.phase==""),"E gets up as well")
@@ -693,7 +742,7 @@ func glass():
 	r.axis = Vector2.DOWN
 	verify(await within(2,func(): return p.phase==""),"nobody has to stay until the end")
 	r.axis = Vector2.ZERO
-	verify(await within(1,func(): return m.feast.held.is_empty()),"the glass goes back on its own")
+	verify(await within(1,func(): return not m.feast.held.has(9)),"the glass goes back on its own")
 
 func manners():
 	await restart()
@@ -725,6 +774,134 @@ func manners():
 	var at: Vector3 = m.feast.forget(w,own,Vector3.ZERO)
 	verify(at.distance_to(behind(2,Feast.aside(2)))<0.05 and w.feast.seats.is_empty() and p.phase=="","whoever leaves the round leaves the chair")
 
+const Spirits = preload("res://spirits.gd")
+
+# Everything that is wrong with the guests on this screen: who is missing, who sits on
+# another chair than the host says, and who is still there though nobody has asked them.
+func astray(spirits,w) -> Array:
+	var bad := []
+	var expected := {}
+	for i in w.feast.ghosts.size():
+		if w.feast.ghosts[i]>0:
+			expected[w.feast.ghosts[i]-1] = i
+	if not w.feast.ghosts.is_empty():
+		for who in Spirits.POSTS:
+			expected[who] = Spirits.POST+who
+	for who in Spirits.KEYS.size():
+		var ghost = spirits.cast[who]
+		if ghost==null:
+			bad.append([Spirits.KEYS[who],"not loaded"])
+		elif expected.has(who) and (ghost.there<1 or ghost.chair!=expected[who] or not ghost.visible):
+			bad.append([Spirits.KEYS[who],"missing",snappedf(ghost.there,0.01),ghost.chair,expected[who]])
+		elif not expected.has(who) and ghost.there>0:
+			bad.append([Spirits.KEYS[who],"too much"])
+	return bad
+
+# One to four runners on any chairs, sometimes with guests who are still there from before.
+func deal() -> Array:
+	var m = game.mission
+	var w = m.state
+	var bad := []
+	var friends := {}
+	var free := range(Feast.GLASSES).filter(func(i): return not Feast.KEPT.has(i))
+	for count in [1,2,3,4]:
+		for time in 60:
+			free.shuffle()
+			var chairs: Array = free.slice(0,count)
+			m.feast.guests = {}
+			for i in count:
+				m.feast.guests[i+1] = {at=chairs[i]}
+			var before: PackedByteArray = w.feast.ghosts if time%2 else PackedByteArray()
+			w.feast.ghosts = before
+			m.feast.spirits.invite(w)
+			var list: PackedByteArray = w.feast.ghosts
+			var there := Array(list).filter(func(g): return g>0)
+			var others := there.filter(func(g): return g-1 in Spirits.REST)
+			var twice: bool = there.any(func(g): return there.count(g)>1)
+			var hers: bool = Spirits.OWN.keys().all(func(i): return list[i]==Spirits.OWN[i]+1)
+			var sure: bool = Spirits.SURE.all(func(who): return there.has(who+1))
+			var moved := 0
+			for i in before.size():
+				moved += int(before[i]>0 and list[i]!=before[i] and not chairs.has(i) and not before[i]-1 in Spirits.REST)
+			for g in others:
+				friends[g] = true
+			if list.size()!=14 or twice or not hers or not sure or there.size()!=14-count or others.size()!=4-count or moved>0 or chairs.any(func(i): return list[i]>0):
+				bad.append([count,chairs,Array(list),moved])
+	m.feast.guests = w.feast.seats
+	w.feast.ghosts = PackedByteArray()
+	if friends.size()!=Spirits.REST.size():
+		bad.append(["never come",friends])
+	return bad
+
+func company():
+	await restart()
+	var m = game.mission
+	var w = m.state
+	var r: Dictionary = game.runners[own]
+	var p: Dictionary = w.people[own]
+	var spirits = m.feast.spirits
+	put(Vector3(1.0,FLOOR,-7.6))
+	verify(await within(12,func(): return not spirits.cast.has(null)),"they get ready while somebody is still in the shop")
+	verify(astray(spirits,w)==[] and not spirits.alive,"but nobody sees them")
+	var wrong := deal()
+	verify(wrong.is_empty(),"240 times everybody sits where they should "+str(wrong.slice(0,3)))
+	approach(1,Feast.aside(1))
+	await ticks(3)
+	game.send_action("seat")
+	verify(await within(6,func(): return m.feast.since>=0),"a toast")
+	var list: PackedByteArray = w.feast.ghosts.duplicate()
+	verify(list.size()==14 and list[1]==0 and list[12]==1,"thirteen guests are asked "+str(Array(list)))
+	await within(3,func(): return m.feast.since>=2.0)
+	var first: Array = range(21).filter(func(who): return spirits.cast[who].there>0.8)
+	verify(first==[0],"Nonica is the first "+str(first))
+	await within(8,func(): return m.feast.since>=Feast.CLINK)
+	verify(astray(spirits,w)==[],"when the glasses meet everybody is there "+str(astray(spirits,w)))
+	verify(m.feast.held.size()==14 and m.feast.held.values().min()>0.99,"with a glass in the hand, %d of 14"%m.feast.held.size())
+	var miss := 0.0
+	for i in Feast.GLASSES:
+		if i!=1:
+			miss = maxf(miss,spirits.glass(i).origin.distance_to(Feast.arc(i,Spirits.TALL,false,m.feast.since)[1]))
+	verify(miss<0.16,"and held up, at most %.2f m beside"%miss)
+	verify(await within(8,func(): return m.feast.since<0),"it ends")
+	await ticks(roundi(60*(Feast.NEWS+1)))
+	verify(w.feast.ghosts==list and astray(spirits,w)==[],"they stay as long as somebody sits here")
+	var opposite: int = list[7]-1
+	var way: Vector3 = game.cam.global_position.direction_to(spirits.cast[opposite].head_at())
+	game.look = Vector2(atan2(-way.x,-way.z),asin(way.y))
+	await ticks(20)
+	var name: String = game.ui.paper.slips.get("hint",{}).get("data",{}).get("text","")
+	verify(name==Spirits.NAMES[opposite],"whoever looks at somebody learns the name: "+name)
+	# On a chair with somebody on it.
+	r.axis = Vector2.DOWN
+	await within(2,func(): return p.phase=="")
+	r.axis = Vector2.ZERO
+	await ticks(4)
+	var who: int = list[8]-1
+	approach(8,Feast.aside(8))
+	await ticks(3)
+	game.send_action("seat")
+	verify(await within(1.6,func(): return spirits.cast[who].there<=0) and w.feast.ghosts[8]==0,"a guest makes room for a runner")
+	verify(astray(spirits,w)==[],"and nobody else moves")
+	# Somebody who joins the round now finds all of them.
+	var node := Node3D.new()
+	game.add_child(node)
+	var late := Spirits.new(game,m.feast,node)
+	for i in 30:
+		late.gather()
+		await physics_frame
+	for i in 240:
+		late.follow(w,1.0/60,-1.0)
+	verify(astray(late,w)==[],"somebody who comes later sees the same "+str(astray(late,w)))
+	node.queue_free()
+	r.axis = Vector2.DOWN
+	await within(2,func(): return p.phase=="")
+	r.axis = Vector2.ZERO
+	spirits.lonely = Spirits.LINGER-0.5
+	verify(await within(2,func(): return w.feast.ghosts.is_empty()),"some time after the last runner they leave")
+	verify(await within(11,func(): return not spirits.alive) and astray(spirits,w)==[],"one after the other, until nobody is left")
+	await ticks(30)
+	verify(m.feast.held.is_empty(),"and all glasses are back")
+
 # Four computers at one table.
 func party(kind: String):
 	var hosting := kind.ends_with("host")
@@ -737,16 +914,16 @@ func party(kind: String):
 	var w = m.state
 	var slot: int = game.runners[own].slot
 	# Two of them want the same chair.
-	var wish: int = [1,3,3,8][slot]
+	var wish: int = [0,2,2,8][slot]
 	if hosting:
 		await create_timer(1.0).timeout
 		m.state.vacant = true
 		m.state.people.values().all(func(p): p.grace = 999.0; return true)
 		for id in game.runners:
 			match game.runners[id].slot:
-				0: put(behind(1,Feast.aside(1)),id)
-				1: put(behind(3,Feast.aside(3)),id)
-				2: put(behind(3,-Feast.aside(3)),id)
+				0: put(behind(0,Feast.aside(0)),id)
+				1: put(behind(2,Feast.aside(2)),id)
+				2: put(behind(2,-Feast.aside(2)),id)
 				3: put(behind(8,Feast.aside(8)),id)
 	verify(await wait_for(func(): return pos().y< -170,6),"all on 66")
 	await create_timer(1.0).timeout
@@ -758,8 +935,8 @@ func party(kind: String):
 	verify(rough<0.12,"and the way there is smooth, %.3f m"%rough)
 	await create_timer(0.8).timeout
 	if not m.feast.guests.has(own):
-		verify(slot in [1,2] and m.feast.find(m,own,game.gaze)!=3,"the chair is taken")
-		turn_to(Feast.back(4 if slot==2 else 2))
+		verify(slot in [1,2] and m.feast.find(m,own,game.gaze)!=2,"the chair is taken")
+		turn_to(Feast.back(3 if slot==2 else 1))
 		await create_timer(0.4).timeout
 		verify(m.focus(own,game.gaze)=="seat","but there are others")
 		game.send_action("seat")
@@ -773,18 +950,23 @@ func party(kind: String):
 	print("TOAST %.3f"%(Time.get_unix_time_from_system()-m.feast.since))
 	await create_timer(1.0).timeout
 	verify(game.ui.paper.spoken==Feast.WORDS,"everybody reads the same words")
-	verify(m.feast.held.size()==4 and game.runners.values().all(func(r): return r.figure.stance=="table" and r.figure.cheer>0.9),"four glasses are up")
+	verify(taken.all(func(i): return m.feast.held.get(i,0.0)>0.99) and game.runners.values().all(func(r): return r.figure.stance=="table" and r.figure.cheer>0.9),"four glasses are up")
 	var worst := 0.0
 	for id in game.runners:
 		worst = maxf(worst,game.runners[id].body.position.distance_to(Vinsalt.seat(m.feast.guests[id].at).origin))
 	verify(worst<0.12,"everybody sits where the chair is, %.3f m"%worst)
-	verify(await wait_for(func(): return m.feast.since<0,13),"and the glasses go down again")
+	# Four runners leave ten chairs, five of them are hers.
+	verify(await wait_for(func(): return m.feast.since>=Feast.CLINK,8),"the glasses meet")
+	verify(astray(m.feast.spirits,m.state)==[] and m.feast.held.size()==14,"ten guests, everybody at the same place on every screen, fourteen glasses "+str([astray(m.feast.spirits,m.state),m.feast.held.size()]))
+	verify(range(10).all(func(who): return m.state.feast.ghosts.has(who+1)) and taken.all(func(i): return m.state.feast.ghosts[i]==0),"the ten who always come "+str(Array(m.state.feast.ghosts)))
+	verify(await wait_for(func(): return m.feast.since<0,8),"and the glasses go down again")
 	await create_timer(0.3+0.25*slot).timeout
 	game.runners[own].axis = Vector2.DOWN
 	verify(await wait_for(func(): return game.runners[own].free,3),"up again")
 	await create_timer(0.3).timeout
 	game.runners[own].axis = Vector2.ZERO
-	verify(await wait_for(func(): return m.feast.guests.is_empty(),6),"the table is empty")
+	verify(await wait_for(func(): return m.feast.guests.is_empty(),6),"no runner is at the table")
+	verify(astray(m.feast.spirits,m.state)==[],"but her guests stay for a while")
 	await create_timer(1.5 if hosting else 0.2).timeout
 
 # ---- A quiet lens and other sounds
@@ -822,7 +1004,7 @@ func lens():
 	w.alert = 0
 	w.people[own].injury = 0.0
 	# Hints and news on paper, not on the lens.
-	approach(5,Feast.aside(5))
+	approach(3,Feast.aside(3))
 	await ticks(20)
 	verify(paper.slips.has("hint") and paper.slips.hint.data.text=="Platz nehmen" and not hud.panels.has("hint"),"a hint lies on paper")
 	m.notice(own,"Eine Nachricht.")

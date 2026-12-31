@@ -1,9 +1,9 @@
 extends RefCounted
 
-# The smart SMG of the local player: trigger, magazine, spread and recoil. Runs
-# on every rendered frame, so a click is answered before the next physics tick.
-# Whoever has borrowed something in Nonica's room holds that as well, see
-# relics.gd.
+# The weapons of the local player: trigger, magazine, spread and recoil. Runs on
+# every rendered frame, so a click is answered before the next physics tick.
+# Everybody has a quiet one and a loud one, see combat.gd. Whoever has borrowed
+# something in Nonica's room holds that as well, see relics.gd.
 const Balance = preload("res://balance.gd")
 const Combat = preload("res://combat.gd")
 const Motion = preload("res://motion.gd")
@@ -15,7 +15,11 @@ const REST := 8.0 # Seconds without use before it disappears under the jacket.
 const MEMORY := 0.18 # A click shortly before the weapon is ready still counts.
 const DRIFT := 0.15 # So far the own count of the charges may be off.
 const REACHED := 0.11 # So long the point of the blade is on its way.
-var live := false
+var live := false # The loud one is in the hands.
+var own := [Combat.PULSE,Combat.LIVE] # What the runner has brought along.
+var shells := Balance.cannon_rounds
+var slugs := Balance.quiet_rounds # For the silenced pistol, counted by the host.
+var told := -1 # The last weapon that the others know about.
 var tool := 0 # Which borrowed weapon is in the hands, or 0 for the own one.
 var owned := [] # What the runner has borrowed,
 var balls := 0 # and what is left to shoot with it.
@@ -55,6 +59,10 @@ func attach(cam: Camera3D):
 
 func reset():
 	live = false
+	own = [Combat.PULSE,Combat.LIVE]
+	shells = Balance.cannon_rounds
+	slugs = Balance.quiet_rounds
+	told = -1
 	tool = 0
 	owned = []
 	lunge = 9.0
@@ -87,27 +95,53 @@ func pull(down: bool):
 
 # What the next shot is made of, see combat.gd.
 func kind() -> int:
-	return tool if tool>0 else int(live)
+	if tool>0:
+		return tool
+	return own[-1] if live else (own[0] if not own.is_empty() else Combat.PULSE)
 
-# The two modes of the own weapon, and then whatever is borrowed.
+# Shots that are left in it, and as many as fit.
+func left() -> int:
+	match kind():
+		Combat.LIVE: return rounds
+		Combat.CANNON: return shells
+		Combat.QUIET: return slugs
+		Combat.BALL: return balls
+	return floori(cells)
+
+func full() -> int:
+	match kind():
+		Combat.LIVE: return Balance.gun_rounds
+		Combat.CANNON: return Balance.cannon_rounds
+		Combat.QUIET: return Balance.quiet_rounds
+		Combat.BALL: return Balance.ball_count
+	return roundi(Balance.pulse_cells)
+
+# The quiet one, the loud one, and then whatever is borrowed.
 func switch(game,step := 1):
 	if not usable or reload>0:
 		return
-	var ways := [0,1]+owned
+	var ways: Array = own+owned
+	if ways.size()<2:
+		return
 	var next: int = ways[posmod(ways.find(kind())+step,ways.size())]
-	calm = 0.0
-	queued = 0.0
-	if next<2:
-		live = next==1
-		if tool==0:
-			twist = 1.0
-			game.sound.play("switch_live" if live else "switch_pulse",-6)
-	if tool!=(next if next>1 else 0):
-		grab(game,next if next>1 else 0)
+	if next in own:
+		live = next in Combat.LOUD
+	if tool!=(next if next in owned else 0) or next in own:
+		grab(game,next if next in owned else 0)
+
+# The gear may still lie in a trunk, see crates.gd.
+func pack(p: Dictionary):
+	var now := Combat.own(p)
+	if now!=own:
+		own = now
+		live = (live and own.any(func(what): return what in Combat.LOUD)) or (not own.is_empty() and own[0] in Combat.LOUD)
+	if since>0.6:
+		slugs = p.get("slugs",slugs)
 
 # One weapon goes, the other one comes.
 func grab(game,what: int):
 	tool = what
+	told = kind()
 	ready = 0.0
 	wait = air if what==Combat.BALL else 0.0
 	calm = 0.0
@@ -115,7 +149,7 @@ func grab(game,what: int):
 	lunge = 9.0
 	thrust = false
 	game.sound.play("draw",-9)
-	game.send_action("tool%d"%tool)
+	game.send_action("tool%d"%told)
 
 # Something new comes into the hand at once, and whatever has been given back is
 # gone.
@@ -132,8 +166,8 @@ func borrow(game,id: int):
 		balls = game.mission.state.get("balls",0)
 
 func fill(game):
-	if usable and live and tool==0 and reload<=0 and rounds<Balance.gun_rounds:
-		span = Balance.gun_reload+(CHAMBER if rounds==0 else 0.0)
+	if usable and live and tool==0 and reload<=0 and left()<full():
+		span = Balance.cannon_reload if kind()==Combat.CANNON else Balance.gun_reload+(CHAMBER if rounds==0 else 0.0)
 		reload = span
 		filled = false
 		calm = 0.0
@@ -149,7 +183,7 @@ func drawn() -> bool:
 
 # Angle between the line of sight and the widest shot.
 func spread(r: Dictionary,pace: float) -> float:
-	var hip: float = [0.008,0.017,0.010,0.0][kind()]
+	var hip: float = [0.008,0.017,0.010,0.0,0.009,0.022][kind()]
 	if tool==Combat.BLADE:
 		return 0.0
 	if r.low:
@@ -168,8 +202,12 @@ func counter(delta: Vector2):
 func update(game,id: int,dt: float):
 	var m = game.mission
 	usable = not m.training and m.combat.ready(m,id)
+	pack(m.state.people.get(id,{}))
 	charge(game,id,dt)
 	borrow(game,id)
+	if usable and kind()!=told:
+		told = kind()
+		game.send_action("tool%d"%told)
 	var r: Dictionary = game.runners[id]
 	aloft = move_toward(aloft,float(r.air),dt*8)
 	calm += dt
@@ -200,6 +238,29 @@ func update(game,id: int,dt: float):
 			pump(game,id)
 		elif tool==Combat.BLADE:
 			stab(game)
+		elif kind()==Combat.CANNON:
+			if (held or queued>0) and wait<=0:
+				queued = 0.0
+				if shells==0:
+					wait = 0.3
+					game.sound.play("dry",-7)
+					fill(game)
+				else:
+					wait = Balance.cannon_pause
+					shoot(game,id)
+		elif kind()==Combat.QUIET:
+			if queued>0 and wait<=0:
+				queued = 0.0
+				calm = 0.0
+				if slugs<1:
+					wait = 0.3
+					starved = 1.0
+					game.sound.play("dry",-9)
+				else:
+					slugs -= 1
+					since = 0.0
+					wait = Balance.quiet_pause
+					shoot(game,id)
 		elif live:
 			while (held or queued>0) and wait<=0:
 				if rounds==0:
@@ -272,20 +333,25 @@ func advance(game,dt: float):
 	var now := 1-reload/span
 	if not filled and now>=SEATED:
 		filled = true
-		rounds = Balance.gun_rounds
+		if kind()==Combat.CANNON:
+			shells = Balance.cannon_rounds
+		else:
+			rounds = Balance.gun_rounds
 		game.sound.play("mag_in",-4)
 		game.view.kick(Vector3(0.09,0,0.06))
 	if span>Balance.gun_reload and before<0.8 and now>=0.8:
 		game.sound.play("bolt",-6)
 
 func shoot(game,id: int):
+	var with := kind()
+	var bullet := with!=Combat.PULSE
 	var m = game.mission
 	var r: Dictionary = game.runners[id]
 	var cam: Camera3D = game.cam
 	var view = game.view
 	# From the eyes of the runner towards whatever the crosshair covers.
 	var beam := aim(game,id)
-	var hit: Dictionary = m.combat.trace(m,view.eye,beam,live,true)
+	var hit: Dictionary = m.combat.trace(m,view.eye,beam,with,true)
 	calm = 0.0
 	streak += 1
 	var seen: bool = view.outside
@@ -293,12 +359,24 @@ func shoot(game,id: int):
 	if seen:
 		r.figure.recoil = 1.0
 	else:
-		hands.fire(live)
+		hands.fire(with)
 	leave(game,hit,beam)
-	game.effects.shot(muzzle,hit,live)
-	game.effects.flash(muzzle,live,1.0,seen)
-	game.sound.play("shot" if live else "pulse",0 if live else -4)
-	if live:
+	game.effects.shot(muzzle,hit,bullet)
+	game.effects.flash(muzzle,bullet,{Combat.QUIET:0.25,Combat.CANNON:1.9}.get(with,1.0),seen)
+	game.sound.play(Combat.SOUNDS[with][0],{Combat.LIVE:0,Combat.QUIET:-8,Combat.CANNON:3}.get(with,-4))
+	if with==Combat.CANNON:
+		shells -= 1
+		push(game,Vector2(randf_range(-0.006,0.006),0.052 if focus<0.5 else 0.038))
+		view.kick(Vector3(0.95,randf_range(-0.2,0.2),randf_range(-0.4,0.4)))
+		view.shake(0.42)
+		bloom = minf(0.05,bloom+0.03)
+	elif with==Combat.QUIET:
+		push(game,Vector2(randf_range(-0.0014,0.0014),0.0105))
+		view.kick(Vector3(0.24,randf_range(-0.04,0.04),0.1))
+		bloom = minf(0.026,bloom+0.009)
+		if not seen:
+			game.effects.casing(cam.global_basis,hands.port(cam),r.now.y)
+	elif with==Combat.LIVE:
 		rounds -= 1
 		if seen:
 			game.effects.casing(r.figure.gun.global_basis.orthonormalized(),r.figure.port(),r.now.y)
@@ -316,7 +394,7 @@ func shoot(game,id: int):
 		push(game,Vector2(randf_range(-0.001,0.001),0.006))
 		view.kick(Vector3(0.3,0,0.12))
 		bloom = minf(0.026,bloom+0.006)
-	game.fire(live,view.eye,beam,Combat.claim(hit))
+	game.fire(with,view.eye,beam,Combat.claim(hit))
 
 # The Balestrina: nothing but air, then its lever brings the next ball.
 func pump(game,id: int):
@@ -389,7 +467,8 @@ func aim(game,id: int) -> Vector3:
 
 # What a shot leaves behind on this screen before the host has answered.
 func leave(game,hit: Dictionary,beam: Vector3):
-	if hit.kind=="wall" and hit.body==null:
+	if hit.kind in ["wall","device"] and hit.body==null:
+		hit.kind = "wall" if hit.kind=="wall" else "device"
 		hit.body = game.stage
 	if game.mode=="join":
 		for entry in hit.broken:

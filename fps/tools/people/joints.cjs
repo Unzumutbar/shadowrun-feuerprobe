@@ -16,10 +16,6 @@ function skeleton({hip,knee,ankle,chest,head,lids,...rest},arms){
 	return j}
 
 const neck=(low,high)=>p=>{const w=step(low,high,p[1]);return [["chest",1-w],["head",w]]};
-// The upper lid once more, hidden behind the first. It turns about the middle of the eyes.
-const lids=(o,k,col)=>{const s=k.scale||1,c=[0.0305*s+o[0],o[1]+0.0002*s,o[2]-0.0735*s],r=0.0147*s;
-	return body([[mirror(p=>{const x=p[0]-c[0],y=p[1]-c[1],z=p[2]-c[2],d=Math.hypot(x,y,z);return Math.max(d-r,r-0.0032*s-d,(k.lid+0.0008)*s+0.16*x-y,z-0.002*s)}),col,0]])};
-
 const legJoint=l=>{const [hip,knee,ankle]=[l.hip,l.knee,l.ankle],soft=l.r[1]*0.85,at=Math.max(ankle[1],l.shoe[1][1]*1.6);
 	return p=>{const r=step(-0.03,0.03,p[0]),leg=t=>{const k=step(soft,-soft,p[1]-knee[1]),f=step(at+0.02,at-0.025,p[1]);return mix([["thigh"+t,1-k],["shin"+t,k]],[["foot"+t,1]],f)};
 		return mix([["pelvis",1]],mix(leg("_l"),leg("_r"),r),step(hip[1]+l.r[0]*0.35,hip[1]-l.r[0]*0.95,p[1]))}};
@@ -53,4 +49,4 @@ function flute(a,R,fingers,palm,group="glass"){
 	const cup=p=>{const [r,h]=local(p),y=(h-0.03)/R,w=(0.010+0.017*step(-0.01,0.05,y)-0.004*step(0.07,0.13,y))*R;return Math.max(r-w,-y*R,(y-0.125)*R)};
 	return {group,name:"flute",shape:body([[cone(at(-0.13*R),at(0.03),0.0027*R),GLASS,0],[cup,p=>(local(p)[1]-0.03)/R>0.082?hex("bfe0e6"):hex("f2c14a"),0],[p=>{const [r,h]=local(p);return Math.max(r-0.026*R,Math.abs(h+0.13*R)-0.0021*R)},GLASS,0.003]]),...around([at(-0.14*R),at(0.17*R)],0.045*R),h:0.0032*R,share:1.2,joint:"hand"+(a.side>0?"_r":"_l")}}
 
-module.exports={arm,skeleton,neck,lids,legJoint,trunkJoint,armPieces,flute,around};
+module.exports={arm,skeleton,neck,legJoint,trunkJoint,armPieces,flute,around};

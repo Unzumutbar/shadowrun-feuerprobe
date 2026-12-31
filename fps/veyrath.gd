@@ -598,6 +598,9 @@ func way_out(g: float) -> Vector3:
 		var roof: Vector3 = tower[0]
 		if roof.y>from.origin.y-20 and Vector2(roof.x-from.origin.x,roof.z-from.origin.z).length()<70+tower[1]:
 			walls.append([roof,Vector2.ONE*tower[1]/2])
+	# The containers of the crew stand on one of them.
+	for den in [m.hideout.WALL,m.hideout.SHELF]:
+		walls.append([den.get_center()+Vector3.UP*den.size.y/2,Vector2(den.size.x,den.size.z)/2])
 	var best := first
 	var least := INF
 	for k in [0,1,-1,2,-2,3,-3,4,-4,5,-5,6,-6,7,-7,8]:

@@ -6,12 +6,18 @@ const Size = preload("res://size.gd")
 const Exterior = preload("res://exterior.gd")
 const Cabin = preload("res://cabin.gd")
 const Veyrath = preload("res://veyrath.gd")
+const Locks = preload("res://locks.gd")
 const CAB := "glass"
+const Deals = preload("res://deals.gd")
 const RIG := "gondola"
 const FREIGHT := "freight"
 const ORDER := [FREIGHT,"lift","private_lift","vip",CAB,RIG]
 const OUT := {CAB:"Glasaufzug",RIG:"Gondel"} # Names of the two ways out.
-const HOLD := 5.0 # An empty cabin keeps its doors open for this long.
+const HOLD := 5.0 # An empty cabin keeps its doors open for this long,
+const INVITE := 40.0 # and for the guests of a new run.
+# The guests have just come through the scanner. The glass lift is right ahead,
+# and whoever comes first has nobody in front of it.
+const CARPET := [Vector3(-4.5,0,28.1),Vector3(-5.3,0,27.5),Vector3(-3.75,0,27.0),Vector3(-6.1,0,26.9)]
 const REACH := 2.5
 const FLOOR := 3 # Collision mask of a runner on firm ground.
 const ABOARD := 8 # On the move only the cabin counts.
@@ -21,21 +27,20 @@ const HINTS := {
 	"private_lift":["110   /   Nach Norden zum Sensorgang. Strg zum Schleichen.","111   /   Arbeitszimmer"],
 	"vip":["P2   /   VIP-Vorfahrt","EG   /   Glasaufzug im Norden · Versorgungsgang zur Treppe im Nordosten"],
 	CAB:["EG   /   Im Nordosten zur Treppe, im Osten zum Lobbyaufzug.","111   /   Willkommen zur Gala. Nach Osten zum Salon."],
-	RIG:["","110   /   Schleuse. Nach Westen, dann nach Süden zur Wartungstür.","Dach   /   Abstieg über Wintergarten, Leiter oder Skycab-Lobby."]
+	RIG:["","110   /   Schleuse. Die Gondeltür im Westen braucht eine Technikkarte.","Dach   /   Abstieg über Wintergarten, Leiter oder Skycab-Lobby."]
 }
 const HALTS := ["P2 · Tiefgarage","110 · Technikring","111 · Personalflur"] # Of the goods lift, for its buttons.
 var game
 var scene: Exterior
 var cabs := {}
 var hold := {}
-var entry := ""
 var gate := Vector3(30.25,-4,7)
 
 func _init(session,top,venue,world: Dictionary):
 	game = session
 	scene = Exterior.new(game.stage,top,venue)
 	gate.x = game.stage.plan.facade.service[0]
-	world.merge({cars={},work_order=false,refused=false,service_open=false})
+	world.merge({cars={},refused=false,service_open=false})
 	var specs := layout(top)
 	for name in ORDER:
 		cabs[name] = Cabin.new(game.stage,name,specs[name])
@@ -85,12 +90,11 @@ func park(world: Dictionary,name: String,stop: int):
 	if name==RIG:
 		scene.hang(cabs[RIG])
 
+# A run begins. Whatever somebody comes up with waits below.
 func start(world: Dictionary,name: String):
-	entry = name
-	if name!="":
-		park(world,name,0)
-	if world.catering:
-		park(world,FREIGHT,0)
+	park(world,name,0)
+	if name==CAB:
+		hold[CAB] = INVITE
 
 # Suggested next stop. The freight lift offers the others with key 4.
 func follower(name: String,stop: int) -> int:
@@ -113,12 +117,14 @@ func aboard(name: String) -> Array:
 func manned(world: Dictionary,name: String) -> bool:
 	return aboard(name).any(func(id): return world.people[id].down<=0)
 
-func spawn(world: Dictionary,slot: int) -> Vector3:
-	var car: Dictionary = world.cars[entry]
+func spawn(world: Dictionary,slot: int,name: String) -> Vector3:
+	var car: Dictionary = world.cars[name]
 	if car.stop==0 and car.target==0:
-		return scene.stations[entry][0]+scene.seat(entry,slot)
+		if name==CAB:
+			return CARPET[slot]+Vector3.UP*Exterior.GROUND
+		return scene.stations[name][0]+scene.seat(name,slot)
 	# A late arrival joins at a landing, never in the middle of a moving car.
-	return clear_spot(entry,maxi(1,car.target))
+	return clear_spot(name,maxi(1,car.target))
 
 func clear_spot(name: String,stop: int) -> Vector3:
 	var cab: Cabin = cabs[name]
@@ -171,11 +177,14 @@ func haul(world: Dictionary,name: String,from: int,to: int):
 	for key in ["bag","card"]:
 		if (key=="bag" and world.carrier==0 or key=="card" and world.dropped) and cab.within(world[key],cab.stops[from]):
 			world[key] += cab.stops[to]-cab.stops[from]
+	for pass_card in world.passes.values():
+		if pass_card.by==0 and not pass_card.worn and cab.within(pass_card.at,cab.stops[from]):
+			pass_card.at += cab.stops[to]-cab.stops[from]
 
 # Power and lockdown stop new trips, never one that is under way.
 func barred(world: Dictionary,name: String) -> String:
 	if name==RIG:
-		return ""
+		return "Die Gondel ist von außen verriegelt und fährt heute nicht mehr." if Deals.locked(world) else ""
 	var title: String = cabs[name].title
 	if world.blackout>0:
 		return "Notstrom. %s in %d s wieder verfügbar."%[title,ceili(world.blackout)]
@@ -188,7 +197,7 @@ func cargo_rule(world: Dictionary,from: int,to: int) -> String:
 		return "110 wird übersprungen. Sonderhalt im Technikraum auf P2 einrichten."
 	if from==0 and world.catering:
 		if not world.registered and world.callback<=0:
-			return "Lieferfreigabe fehlt. Beim Pförtner im Osten anmelden."
+			return "Der Lieferschein fehlt. Beim Pförtner im Osten anmelden."
 		if not world.delivered:
 			return "Der Scanner wartet auf den Servierwagen."
 	return ""
@@ -237,6 +246,9 @@ func go(m,id: int,name: String,target: int,escape := false) -> bool:
 	var car: Dictionary = w.cars[name]
 	if car.remaining>0 or car.target!=car.stop or target==car.stop:
 		return false
+	if name=="lift" and w.rounds and m.convoy.boarding(w):
+		m.notice(id,"Kade drückt den Knopf selbst.")
+		return false
 	var why := barred(w,name)
 	if why=="" and name==FREIGHT:
 		if car.stop==1:
@@ -260,7 +272,7 @@ func interact(m,id: int,key: String,here: String,aim: Vector2) -> bool:
 		return operate(m,id,key,here,name)
 	if here=="call" and key==here:
 		var at := facing(m,id,aim)
-		if not at.is_empty():
+		if not at.is_empty() and not (at[0]=="lift" and at[1]==1 and m.papers.halted(m,id)):
 			summon(m,id,at[0],at[1])
 		return true
 	if here!="maintenance":
@@ -271,13 +283,22 @@ func interact(m,id: int,key: String,here: String,aim: Vector2) -> bool:
 	if key not in ["bluff","divert"] or p.choice!=here:
 		return false
 	p.choice = ""
-	if key=="bluff" and not w.work_order:
-		m.notice(id,"Wartungsauftrag fehlt. Mit E und 2 den Alarmkontakt auslösen.")
-	else:
+	if key=="divert":
 		w.service_open = true
-		if key=="divert":
-			m.escalate(1)
+		m.escalate(1)
+	elif Locks.holds(w,id,Locks.TECH):
+		w.service_open = true
+		m.notice(id,"Wartungstür offen · Technikkarte")
+	else:
+		m.notice(id,"Die Technikkarte fehlt. Der Host im Serverraum öffnet die Tür ebenfalls.")
 	return true
+
+# Somebody on board can show what the trip is for.
+func ordered(w: Dictionary) -> bool:
+	return aboard(RIG).any(func(id): return w.people[id].order)
+
+func invited(w: Dictionary) -> bool:
+	return aboard(CAB).any(func(id): return w.people[id].invite)
 
 # Buttons inside the cabin.
 func operate(m,id: int,key: String,here: String,name: String) -> bool:
@@ -298,7 +319,7 @@ func operate(m,id: int,key: String,here: String,name: String) -> bool:
 		if asks:
 			p.choice = here
 			p.dialog = false
-		else:
+		elif not (name=="lift" and car.stop==1 and m.papers.halted(m,id)):
 			go(m,id,name,car.next)
 		return true
 	if p.choice!=here or key not in ["bluff","divert"]:
@@ -310,20 +331,21 @@ func operate(m,id: int,key: String,here: String,name: String) -> bool:
 	elif name==CAB:
 		if car.stop==1:
 			go(m,id,CAB,0,first)
+		elif first and not invited(w) and not m.papers.alias(w,p):
+			m.notice(id,"Eine Einladung hat hier niemand. Ein Name von der Gästeliste im Foyer hilft auch.")
 		elif first or w.refused:
 			if go(m,id,CAB,1) and not first:
 				m.escalate(1)
+			elif first and not invited(w):
+				p.named = true
 		else:
 			w.refused = true
-			m.notice(id,"Name fehlt auf der Liste. Mit E Einladung zeigen oder Kontakt anrufen.")
+			m.notice(id,"Name fehlt auf der Liste. Mit E Einladung zeigen oder darauf bestehen.")
 	elif car.stop==0:
-		if go(m,id,RIG,1 if first else 2):
-			if first:
-				w.work_order = true
-			else:
-				m.escalate(1)
+		if go(m,id,RIG,1 if first else 2) and not ordered(w):
+			m.escalate(1)
 	elif first:
-		if go(m,id,RIG,3-car.stop) and car.stop==2 and not w.work_order:
+		if go(m,id,RIG,3-car.stop) and car.stop==2 and not ordered(w):
 			m.escalate(1)
 	elif w.carrier!=id:
 		m.notice(id,"Nur der Kofferträger kann die Flucht starten.")
@@ -360,7 +382,7 @@ func drive(m,name: String,dt: float):
 			arrive(m,name,crew)
 		return
 	var doorway: bool = game.runners.values().any(func(r): return cab.crossing(r.body.position,car.stop))
-	if name==FREIGHT and m.dispatch.cargo.crossing(w):
+	if name==FREIGHT and m.dispatch.cargo.crossing(w) or name==CAB and not car.escape and m.exodus.boarding(w):
 		doorway = true
 	hold[name] = maxf(0,hold[name]-dt)
 	if car.target!=car.stop:
@@ -406,6 +428,8 @@ func arrive(m,name: String,crew: Array):
 	for peer in crew:
 		w.people[peer].vehicle = ""
 		m.notice(peer,HINTS[name][car.stop])
+	if name==RIG and not crew.is_empty():
+		m.deals.landed(m)
 
 # The carrier has left the game during an escape. The others return.
 func turn_back(m,name: String,crew: Array):
@@ -522,7 +546,7 @@ func hud(ui,w: Dictionary,id: int,pos: Vector3,action: String) -> bool:
 		return true
 	ui.order(["WARTUNGSTÜR","Dahinter geduckt unter der Lichtschranke durch",gate+Vector3.UP*1.2])
 	if p.choice==action:
-		ui.ask("WARTUNGSTÜR","Die Tür hat einen Alarmkontakt.",[["1","Auftrag zeigen"],["2","Öffnen (+1 Alert)"],["3","Zurück"]])
+		ui.ask("WARTUNGSTÜR","Der Leser verlangt eine Technikkarte. Sonst meldet sich der Alarmkontakt.",[["1","Technikkarte vorhalten"],["2","Öffnen (+1 Alert)"],["3","Zurück"]])
 	else:
 		ui.hint("Leser prüfen")
 	return true
@@ -549,7 +573,7 @@ func cabin_hud(ui,w: Dictionary,id: int,name: String,pos: Vector3):
 		ui.hint("Aus der Tür treten" if mine else ("Jemand steht in der Tür" if blocked else "Türen schließen"),"","3 Halt",Vector3.INF,ui.WATCH if blocked else ui.CALM)
 		return
 	if barred(w,name)!="":
-		ui.hint(title.capitalize()+" gesperrt","","Notstrom · %d s"%ceili(w.blackout) if w.blackout>0 else "Lockdown · Die Personaltreppe bleibt offen",Vector3.INF,ui.WATCH)
+		ui.hint(title.capitalize()+" gesperrt","","Von außen verriegelt" if name==RIG else ("Notstrom · %d s"%ceili(w.blackout) if w.blackout>0 else "Lockdown · Die Personaltreppe bleibt offen"),Vector3.INF,ui.WATCH)
 		return
 	if name==CAB and car.stop==0:
 		ui.order([halt,"Am Pult die Gästeliste prüfen"])
@@ -572,17 +596,18 @@ func cabin_hud(ui,w: Dictionary,id: int,name: String,pos: Vector3):
 	if name==FREIGHT:
 		var answers := []
 		for to in goals(car.stop):
-			var snag := "" if car.stop==1 or cargo_rule(w,car.stop,to)=="" else (" · GLT auf P2 nötig" if to==1 and not w.special_stop else " · Lieferfreigabe offen")
+			var snag := "" if car.stop==1 or cargo_rule(w,car.stop,to)=="" else (" · GLT auf P2 nötig" if to==1 and not w.special_stop else " · Lieferschein offen")
 			answers.append([str(answers.size()+1),HALTS[to]+snag])
 		ui.ask(title,"",answers+[["3","Zurück"]],Vector3.INF,maxi(0,goals(car.stop).find(car.next)))
 	elif name==CAB and car.stop==1:
 		ui.ask(title,"Wer nicht in der Kabine steht, bleibt zurück.",[["1","Mit dem Koffer fliehen"],["2","Nur in die Lobby"],["3","Zurück"]])
 	elif name==CAB:
-		ui.ask("GALA","„Wer hat Sie eingeladen?“",[["1","Einladung vorzeigen"],["2","Kontakt anrufen (+1 Alert)" if w.refused else "Nur Namen nennen"],["3","Zurück"]])
+		var papers = game.mission.papers
+		ui.ask("GALA","„Wer hat Sie eingeladen?“",[["1","Einladung vorzeigen" if invited(w) or not papers.alias(w,p) else "„%s“ nennen (Gästeliste)"%papers.called(game.mission,id)],["2","Darauf bestehen (+1 Alert)" if w.refused else "Nur Namen nennen"],["3","Zurück"]])
 	elif car.stop==0:
-		ui.ask("FASSADENDIENST","Wohin?",[["1","Wartungsauftrag 110"],["2","Dach (+1 Alert)"],["3","Zurück"]])
+		ui.ask("FASSADENDIENST","Wohin? "+("Der Wartungsauftrag gilt für beide Ziele." if ordered(w) else "Ohne Wartungsauftrag kostet jede Fahrt +1 Alert."),[["1","Schleuse 110"],["2","Dach"],["3","Zurück"]])
 	else:
 		var target := "Schleuse 110" if car.stop==2 else "Dach"
-		if car.stop==2 and not w.work_order:
+		if car.stop==2 and not ordered(w):
 			target += " (+1 Alert)"
 		ui.ask(title,"Wer nicht in der Gondel steht, bleibt zurück.",[["1",target],["2","Mit dem Koffer fliehen"],["3","Zurück"]])

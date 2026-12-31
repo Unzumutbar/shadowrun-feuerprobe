@@ -24,7 +24,6 @@ var pad: Vector3
 var reader: Vector3
 var door: StaticBody3D
 var gates := {} # They open for whoever comes near.
-var calm: StandardMaterial3D # Glass of the doors, lamps close to it leave no glare.
 var cab := Node3D.new()
 var pool: Rect2
 var water: Pool
@@ -39,9 +38,6 @@ func _init(stage,top,gala):
 	desk = Vector3(plan.desk[0]+plan.desk[2]/2,H+1.26,plan.desk[1]-0.08)
 	pad = Vector3(plan.pad[0],8,plan.pad[1])
 	reader = Vector3(plan.entrance[0]-0.15,H+1.44,plan.entrance[1])
-	calm = roof.glass.duplicate()
-	calm.metallic = 0
-	calm.metallic_specular = 0.1
 	floors()
 	var a: Array = plan.stair
 	stair(Vector3(a[0],0,a[1]+a[3]/2),PI/2,a[3],a[2],"vip")
@@ -173,7 +169,7 @@ func leaf(foot: Vector3,wide: float,open: String) -> StaticBody3D:
 	var size := Vector3(0.04,TALL,wide)
 	var body: StaticBody3D = s.solid(foot+Vector3.UP*TALL/2,size,BLACK)
 	body.set_meta("stuff",s.Matter.GLASS)
-	body.get_child(1).material_override = calm
+	body.get_child(1).material_override = roof.calm
 	s.panes.append({body=body,size=size,door=open})
 	for k in [-1,1]:
 		s.block(body,Vector3(0,0,k*(wide/2-0.03)),Vector3(0.052,TALL,0.06),FRAME)

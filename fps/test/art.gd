@@ -249,12 +249,13 @@ func barrier():
 # Somebody stands in front of every mirror, in both views and in any posture.
 func mirrors():
 	var mirror = game.mission.mirror
-	verify(mirror.mirrors.size()==11,"eleven mirrors, not %d"%mirror.mirrors.size())
+	verify(mirror.mirrors.size()==12,"twelve mirrors, not %d"%mirror.mirrors.size())
 	game.add_runner(7,1,Vector3(0,0,2))
 	var eye := Camera3D.new()
 	root.add_child(eye)
 	for m in mirror.mirrors:
-		var floor: float = roundf((m.at.y-1.3)/4)*4
+		# Only the vanity stands in an upper room.
+		var floor: float = roundf((m.at.y-1.3)/4)*4 if m.title!="vanity" else -176.6
 		var spots := []
 		var side: Vector3 = Vector3.UP.cross(m.way)
 		for far in [1.5,1.2,2.0,2.6]:
@@ -322,6 +323,8 @@ func mirrors():
 	# The calm pictures are taken without people, and people never hide from a mirror.
 	var crowd: Array = game.stage.find_children("*","GeometryInstance3D",true,false).filter(func(part): return part.layers&game.stage.CREW)
 	verify(crowd.size()>40 and crowd.all(func(part): return not part.layers&1),"people have a layer of their own, %d parts"%crowd.size())
+	var self_seen: Array = game.runners[1].figure.find_children("*","GeometryInstance3D",true,false).filter(func(part): return part.layers&~mirror.people())
+	verify(self_seen.is_empty(),"and neither has the own body anything to do with them "+str(self_seen.slice(0,3)))
 
 # Mirror glass towards the foyer: a wall for shots and eyes, a window to look at.
 func wall():
@@ -358,6 +361,7 @@ func lift():
 			plain.append(part.name)
 	verify(mirror.panes.size()==4 and glass>=6 and plain.is_empty(),"cabin reflects, its glass does not "+str(plain.slice(0,3)))
 	verify(mirror.panes.all(func(p): return not p.node.visible) or cab.holds(game.cam.global_position),"nothing reflects without a passenger")
+	stand(cab.stops[0]+Vector3(-0.46,0,-0.46))
 	for i in 40:
 		await physics_frame
 	game.send_action("ride")

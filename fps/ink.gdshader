@@ -11,6 +11,7 @@ uniform float haze = 0.0; // Density of the fog, it hides the drawing as well.
 uniform vec3 shade : source_color = vec3(0.05, 0.03, 0.12); // Lifts the darks.
 uniform vec3 wash : source_color = vec3(1.0); // Tints everything.
 uniform vec3 city : source_color = vec3(0.62, 0.16, 0.44); // Glow above the roofs.
+uniform float daze = 0.0; // Everything twice, for tired eyes.
 
 void vertex() {
 	POSITION = vec4(VERTEX.xy, 1.0, 1.0);
@@ -56,6 +57,10 @@ float strokes(float u, float v, float pixel, float weight) {
 void fragment() {
 	vec2 uv = SCREEN_UV;
 	vec3 colour = texture(screen, uv).rgb;
+	if (daze > 0.0) {
+		vec2 off = vec2(sin(TIME * 1.7), 0.5 * cos(TIME * 1.3)) * 0.014 * daze;
+		colour = mix(colour, (texture(screen, uv + off).rgb + texture(screen, uv - off * 0.7).rgb) * 0.5, 0.62 * daze);
+	}
 	float bright = dot(colour, vec3(0.25, 0.60, 0.15));
 	float d = texture(depth, uv).r;
 	float zoom = max(1.0, VIEWPORT_SIZE.y / 900.0);
@@ -71,6 +76,7 @@ void fragment() {
 	float jump = max(left + right - 2.0 * d, top + below - 2.0 * d) / max(d, 0.25 * closest);
 	float ink = smoothstep(0.012, 0.05, jump);
 	vec2 front = (INV_PROJECTION_MATRIX * vec4(0.0, 0.0, closest, 1.0)).zw;
+	float reach = -front.x / front.y;
 	vec4 v = INV_PROJECTION_MATRIX * vec4(uv * 2.0 - 1.0, d, 1.0);
 	vec3 view = v.xyz / v.w;
 	vec3 toned;
@@ -86,10 +92,14 @@ void fragment() {
 	} else {
 		float away = -view.z;
 		vec4 surface = texture(normals, uv);
+		// Faces are painted, see soft.gdshader. No line runs around a nose, only
+		// where a chin, a hand or a horn is well in front of the skin.
+		float face = step(0.985, surface.a);
+		ink *= mix(1.0, smoothstep(0.022, 0.045, away - reach), face);
 		vec3 n = normalize(surface.rgb * 2.0 - 1.0);
 		float bend = max(1.0 - dot(facing(uv - vec2(px.x, 0.0) * 0.8), facing(uv + vec2(px.x, 0.0) * 0.8)),
 			1.0 - dot(facing(uv - vec2(0.0, px.y) * 0.8), facing(uv + vec2(0.0, px.y) * 0.8)));
-		ink = max(ink, smoothstep(0.25, 0.70, bend) * 0.75 * smoothstep(40.0, 12.0, away));
+		ink = max(ink, smoothstep(0.25, 0.70, bend) * 0.75 * smoothstep(40.0, 12.0, away) * (1.0 - face));
 		// Strokes lie on the surfaces and mark the way from light to shade. What
 		// lies in the dark stays plain, so do people and the own hands.
 		vec3 world = (INV_VIEW_MATRIX * vec4(view, 1.0)).xyz;
@@ -108,7 +118,6 @@ void fragment() {
 		toned = mix(toned, toned * 0.55, drawn);
 	}
 	// Neon outshines the ink.
-	float reach = -front.x / front.y;
 	ink *= line * smoothstep(62.0, 16.0, reach) * smoothstep(1.6, 0.7, bright) * exp(-reach * haze);
 	ALBEDO = mix(toned, vec3(0.006, 0.005, 0.016), ink);
 }

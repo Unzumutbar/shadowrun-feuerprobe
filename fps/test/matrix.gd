@@ -91,10 +91,11 @@ func check_stairs():
 				r.body.position += Vector3(signf(side)*4,0,0)
 				stairs.move(w,2.0)
 				expect(stairs.doors[level].gap==0,title+" closes")
-	p.badge = true
+	w.passes[m.Locks.TECH].by = 1
 	r.body.position = stairs.doors[8].at+Vector3.RIGHT
 	stairs.move(w,2.0)
-	expect(stairs.doors[8].gap==1,"badge opens the roof door")
+	expect(stairs.doors[8].gap==1,"a security card opens the roof door")
+	w.passes[m.Locks.TECH].by = 0
 	w.fire_alarm = true
 
 func check_special(alert: int,outage: bool):
@@ -170,6 +171,7 @@ func check_state(alert: int,outage: bool):
 	w.roof_open = true
 	w.vent_open = true
 	p.badge = true
+	p.invite = true
 	var normal := not outage and alert<6
 	var west := Vector2(PI/2,0)
 	var east := Vector2(-PI/2,0)
@@ -195,7 +197,7 @@ func check_state(alert: int,outage: bool):
 	transition("shaft",Vector3(-2.87,-4,-2.5),west,0,true)
 	transition("shaft",Vector3(-2.87,0,-2.5),west,-4,true)
 	check_special(alert,outage)
-	w.work_order = true
+	p.order = true
 	trip("gondola",2,1,true,["ride","bluff"])
 	trip("gondola",1,2,true,["ride","bluff"])
 	# Lobby shuttles don't end the mission. Both directions must also work

@@ -6,6 +6,22 @@ uniform float edge = 0.30;
 varying float chrome;
 varying float open;
 varying vec3 swept; // Of the red light after an alarm.
+#ifdef SKIN
+varying float tender; // 1 for skin.
+const float FACE = 1.0; // Roughness of a painted face. Nothing else has it, see ink.gdshader.
+
+// A face from the sheet over the colour of the skin. From afar its thin lines would
+// fade away, so whatever is darker or lighter than its surroundings gets more so there.
+vec3 painted_face(sampler2D sheet, vec2 place, vec3 bare) {
+	vec4 fine = texture(sheet, place, -0.7);
+	vec4 broad = texture(sheet, place, 2.0);
+	vec3 seen = mix(bare, fine.rgb, fine.a);
+	float far = smoothstep(0.4, 2.0, textureQueryLod(sheet, place).x);
+	const vec3 LIGHT_OF = vec3(0.25, 0.60, 0.15);
+	float here = dot(seen, LIGHT_OF), around = dot(mix(bare, broad.rgb, broad.a), LIGHT_OF);
+	return seen * max(1.0 + (here - around) / max(here, 0.02) * far, 0.15);
+}
+#endif
 
 // Changes the colour of metal and returns the light of its own.
 vec3 finish(inout vec3 c, vec3 normal, vec3 view, mat4 back) {
@@ -27,6 +43,10 @@ void light() {
 	float facing = dot(NORMAL, LIGHT);
 	// Surfaces that a lamp only grazes stay dark, their shadows would be ragged.
 	float tone = smoothstep(0.11, 0.16, facing) * 0.30 + smoothstep(0.42, 0.49, facing) * 0.70;
+#ifdef SKIN
+	// Skin turns into the shade slowly, that keeps cheeks round.
+	tone = mix(tone, smoothstep(0.05, 0.85, facing), tender);
+#endif
 	float glint = pow(max(dot(NORMAL, normalize(LIGHT + VIEW)), 0.0), mix(24.0, 60.0, chrome));
 	float shine = smoothstep(0.35, 0.50, glint) * mix(0.05, 0.60, chrome) * step(0.0, facing);
 	// Whoever stands right below a lamp keeps the colour of the clothes.

@@ -28,8 +28,8 @@ const LOW := -480
 const HIGH := 8
 const CORNERS := 8 # Turning points of one storey.
 # Doors with a leaf: where it hangs, how far it slides and what keeps it open.
-# FREE ones open for everybody, and the one to the ladder shaft for whoever is
-# already inside, see locks.gd.
+# FREE ones open for everybody, and those to the ladder shaft and to the gondola
+# for whoever is already inside, see locks.gd.
 const DOORS := {
 	"office":[Vector3(0,0,0),Vector3.ZERO,""],
 	"study":[Vector3(27.5,0,7),Vector3(-1.5,0,0),"study"],
@@ -42,6 +42,7 @@ const DOORS := {
 	"pantry":[Vector3(3.45,4,-9.5),Vector3(1.5,0,0),"pantry_open"],
 	"lobby":[Vector3(3.6,4,3.5),Vector3(-1.8,0,0),"lobby_open"],
 	"store":[Vector3(-2.125,0,-4),Vector3(-0.75,0,0),"store_open"],
+	"airlock":[Vector3(31.75,-4,-5.5),Vector3(0,0,-1.33),"airlock_open"],
 	"supply":[Vector3(-1.45,-444,19.41),Vector3(1.2,0,0),"supply_open"]
 }
 const FREE := ["lounge","climate","pantry","lobby","supply"]
@@ -68,7 +69,7 @@ var moving := [] # Guards and drones. Looked up once per tick for all doors.
 func _init(session,m):
 	game = session
 	stairs = m.stairs
-	leaves = {study=m.wing.doors.study,library=m.wing.doors.library,suite=m.upper.door,sensors=m.ops.door,gate=m.transit.scene.lock,store=m.locks.door}.merged(m.upper.gates).merged(m.hall.gates)
+	leaves = {study=m.wing.doors.study,library=m.wing.doors.library,suite=m.upper.door,sensors=m.ops.door,gate=m.transit.scene.lock,store=m.locks.door,airlock=m.locks.lock}.merged(m.upper.gates).merged(m.hall.gates)
 	for key in leaves:
 		leaves[key].set_meta("home",leaves[key].position)
 		leaves[key].set_meta("gap",0.0)
@@ -105,7 +106,7 @@ func survey():
 		return
 	if surveyed.is_empty():
 		var parts := []
-		for leaf in leaves.values()+[game.stage.door,game.mission.venue.gate,game.mission.vinsalt.bar]:
+		for leaf in leaves.values()+[game.stage.door,game.mission.venue.gate,game.mission.vinsalt.bar,game.mission.convoy.hull]:
 			parts.append(leaf)
 			parts.append_array(leaf.find_children("*","CollisionObject3D",true,false))
 		var layers := parts.map(func(part): return part.collision_layer)
@@ -272,7 +273,7 @@ func move(w: Dictionary,dt: float):
 		var leaf: StaticBody3D = leaves[key]
 		var before: float = leaf.get_meta("gap")
 		var at: Vector3 = DOORS[key][0]
-		var open: bool = w[DOORS[key][2]] or wanted(at) or (occupied(at,GREET) if key in FREE else before>0 and occupied(at)) or (key=="store" and game.mission.locks.leaving(game.runners))
+		var open: bool = w[DOORS[key][2]] or wanted(at) or (occupied(at,GREET) if key in FREE else before>0 and occupied(at)) or (key=="store" and game.mission.locks.leaving(game.runners)) or (key=="airlock" and game.mission.locks.parting(game.runners))
 		var gap := move_toward(before,1.0 if open else 0.0,dt*PACE)
 		if gap==before:
 			continue

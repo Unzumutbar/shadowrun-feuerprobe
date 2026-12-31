@@ -33,17 +33,18 @@ func run():
 	await ticks(3)
 	var sizes := []
 	# Every kind of round once also loads what is kept on purpose. The last three
-	# have to get along with that.
-	for i in 10:
+	# are the same again, so they have to get along with that.
+	for n in 13:
+		var i: int = n if n<10 else n-3
 		var entry: int = i%game.UI.Entry.size()
 		var kind: String = {5:"range",6:"training",8:"range"}.get(i,"solo")
 		var gone: Array = await round_of(entry,kind)
 		verify(gone[0]>(0 if kind=="training" else 30) and gone[1].is_empty(),"%s: all %d parts of the round are gone %s"%[game.UI.Entry.keys()[entry] if kind=="solo" else kind,gone[0],gone[1]])
 		sizes.append([Performance.get_monitor(Performance.OBJECT_NODE_COUNT),Performance.get_monitor(Performance.OBJECT_COUNT),Performance.get_monitor(Performance.MEMORY_STATIC)/1048576.0])
-	var nodes: float = sizes[-1][0]-sizes[6][0]
-	var things: float = sizes[-1][1]-sizes[6][1]
-	var weight: float = sizes[-1][2]-sizes[6][2]
-	verify(absf(nodes)<=5 and things<60 and weight<2,"three more rounds leave %d nodes, %d objects and %.1f MB"%[nodes,things,weight])
+	var nodes: float = sizes[-1][0]-sizes[9][0]
+	var things: float = sizes[-1][1]-sizes[9][1]
+	var weight: float = sizes[-1][2]-sizes[9][2]
+	verify(absf(nodes)<=5 and things<30 and weight<2,"three more rounds leave %d nodes, %d objects and %.1f MB"%[nodes,things,weight])
 	verify(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)==0,"no node without a parent")
 	print("RESULT lasting failures=",failures)
 	quit(1 if failures else 0)

@@ -91,7 +91,7 @@ func hurt(m,id: int,at: Vector3):
 				m.rescue.fall(m,peer)
 			else:
 				m.rescue.hit(m,peer,"Druckwelle")
-	for i in 3:
+	for i in 3+w.watch.size():
 		if m.response.exposed(w,i,true):
 			var pos: Vector3 = m.response.position(w,i)+Size.UP
 			if pos.distance_to(at)<Balance.charge_harm and m.visible_between(at,pos):

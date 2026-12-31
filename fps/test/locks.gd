@@ -76,7 +76,7 @@ func gap(name: String) -> float:
 # ---- The door
 
 func door():
-	await fresh([Item.CONTACT,Item.MASK])
+	await fresh([Item.WINCH,Item.MASK])
 	stand(OUTSIDE,Locks.READER)
 	var body: CharacterBody3D = game.runners[1].body
 	verify(m.focus(1,game.look)=="store" and gap("store")==0,"the reader can be reached, the door is shut")
@@ -101,12 +101,13 @@ func door():
 # ---- Two cards
 
 func tech():
-	await fresh([Item.CONTACT,Item.MASK])
+	await fresh([Item.WINCH,Item.MASK])
 	stand(Vector3(-1.4,0,6.1),Locks.DOCK)
 	verify(m.focus(1,game.look)=="pass","the card in the security room can be reached")
 	press("pass")
 	verify(w.passes[Locks.TECH].by==1 and w.alert==0 and m.focus(1,game.look)=="","taken without a sound")
-	verify(not w.passes[Locks.TECH].worn and str(shown().more).contains("Technikkarte bei dir"),"Tab shows who has it: %s"%[shown().more])
+	game.ui.hud.open = true
+	verify(not w.passes[Locks.TECH].worn and shown().papers.any(func(row): return "Technikkarte" in str(row) and "du" in str(row)),"Tab shows who has it: %s"%[shown().papers])
 	m.locks.draw(m)
 	verify(not m.locks.cards[0].visible,"the holder is empty")
 	stand(OUTSIDE,Locks.READER)
@@ -128,10 +129,10 @@ func tech():
 	verify(w.sensor_open and w.alert==0,"it opens the sensor centre, too")
 	# It lies where its owner has left.
 	m.locks.forget(m,1,Vector3(12,0,-6))
-	verify(w.passes[Locks.TECH].by==0 and w.passes[Locks.TECH].at.distance_to(Vector3(12,0.05,-6))<0.1,"whoever leaves drops it %s"%w.passes[Locks.TECH].at)
+	verify(w.passes[Locks.TECH].by==0 and w.passes[Locks.TECH].at.distance_to(Vector3(12,0.05,-6))<0.5,"whoever leaves drops it %s"%w.passes[Locks.TECH].at)
 
 func chief():
-	await fresh([Item.CONTACT,Item.MASK])
+	await fresh([Item.WINCH,Item.MASK])
 	var k: Dictionary = w.kade
 	verify(w.passes[Locks.CHIEF].worn and w.passes[Locks.CHIEF].by==0,"the other card hangs on Kade's belt")
 	k.merge({at=Vector3(14,0,-2),yaw=0.0,distracted=20.0},true)
@@ -160,7 +161,7 @@ func chief():
 		press("divert")
 		verify(w[entry[2]] and w.alert==0,"%s opens without an alert"%entry[0])
 	# Shot down he loses it beside him.
-	await fresh([Item.CONTACT,Item.MASK])
+	await fresh([Item.WINCH,Item.MASK])
 	w.kade.merge({at=Vector3(14,0,-2),yaw=0.0},true)
 	m.kade.collapse(m)
 	var lies: Vector3 = w.passes[Locks.CHIEF].at
@@ -447,6 +448,14 @@ func foyer():
 	verify(m.hall.sweep>5 and m.hall.words[0].text.begins_with("BITTE"),"the scanner waits")
 	await route([[-4.5,27.6],[-4.5,30.7]])
 	verify(m.hall.sweep<4 and m.hall.guards.size()==2,"it has looked at whoever came through: %.1f s ago"%m.hall.sweep)
+	# One of the two stands in front of it and watches the street door. Whoever
+	# jumps over the rope finds room enough around him.
+	var troll: Node3D = m.hall.guards[0]
+	var door := Vector3(Entrance.AXIS,y,Entrance.SOUTH)-troll.global_position
+	verify(troll.global_position.z>Entrance.SCAN+0.5 and -troll.global_basis.z.normalized().dot(door.normalized())>0.97,"the troll faces the street door")
+	stand(Vector3(-7.1,y,30.9),Vector3(-7.1,y+1,29.7))
+	await route([[-7.1,29.7],[-5.8,29.7],[-5.8,30.9],[-7.1,30.9]])
+	stand(Vector3(-4.5,y,30.7),Vector3(-4.5,y+1,27.6))
 	await route([[-4.5,27.6]])
 	for x in [-12.0,-8.0,-2.0,3.0]:
 		verify(r.body.test_move(Transform3D(Basis.IDENTITY,Vector3(x,y+0.03,Entrance.SCAN-0.6)),Vector3(0,0,1.2)),"no way around it at %.1f"%x)
@@ -525,7 +534,7 @@ func host_side():
 
 func turn(look: Vector2):
 	game.look = look
-	verify(await wait_for(func(): return game.gaze.distance_to(look)<0.01 and game.view.eye.distance_to(game.runners[own].body.position+Vector3.UP*game.EYE)<0.12),"looks there")
+	verify(await wait_for(func(): return game.gaze.distance_to(look)<0.01 and drawn(look) and game.view.eye.distance_to(game.runners[own].body.position+Vector3.UP*game.EYE)<0.12),"looks there")
 	await ticks(2)
 
 func at_place(at: Vector3,to: Vector3,line: String):

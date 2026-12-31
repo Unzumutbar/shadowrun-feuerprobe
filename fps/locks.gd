@@ -1,29 +1,40 @@
 extends RefCounted
 
-# What the security keeps shut and how the crew gets through. The door in front
-# of the ladder shaft on 111 opens for a card, a set of picks, the cyberdeck and
-# a charge, and by itself for whoever comes up from below. There are two cards:
-# one waits in the security room, the other one hangs on Kade's belt. Both open
-# the shaft, and each of them fits other readers as well.
+# What the security keeps shut and how the crew gets through. Cards open doors,
+# papers only convince people, see papers.gd. The door in front of the ladder
+# shaft on 111 opens for a card, a set of picks, the cyberdeck and a charge, the
+# one behind the gondola on 110 for a card and the deck, and both by themselves
+# for whoever comes from the inside. Two of the cards are the same: one waits in
+# the security room, one in the guard room on P2. The third hangs on Kade's belt.
 const Balance = preload("res://balance.gd")
 const Size = preload("res://size.gd")
 const Item = preload("res://loadout.gd").Item
-enum {NONE,TECH,CHIEF}
-const NAMES := ["","Technikkarte","Direktionskarte"]
-const USES := ["","Schacht 110 und Sensorzentrale","Schacht 110, Arbeitszimmer und Suite, ohne Alarm"]
-const TINTS := ["","ffb24a","b48cff"]
+enum {NONE,TECH,CHIEF,SPARE}
+const NAMES := ["","Technikkarte","Direktionskarte","Technikkarte"]
+const Tray = preload("res://tray.gd")
+const USES := ["","Leiterschacht, Dachtür und die Technik von 110","Leiterschacht, Kabinettlift, Arbeitszimmer und Suite","Leiterschacht, Dachtür und die Technik von 110"]
+const TINTS := ["","ffb24a","b48cff","ffb24a"]
 # A lock: its name, the word of the world that says it is open, and its cards.
 const DOORS := {
 	"store":["Sicherheitstür","store_open",[TECH,CHIEF]],
 	"access110":["Sensorzentrale","sensor_open",[TECH]],
 	"study":["Arbeitszimmer","study",[CHIEF]],
-	"suite":["Suite","suite_open",[CHIEF]]
+	"suite":["Suite","suite_open",[CHIEF]],
+	"airlock":["Gondeltür","airlock_open",[TECH]]
 }
+const PICKED := ["store","access110","study","suite"] # The airlock has no keyhole.
+const BASTION := 5 # The troll needs neither a card nor a tool.
+const EFFORTS := {pick="Schloss knacken",pry="Tür aufziehen",push="Tür eindrücken"}
 const FOOT := Vector3(-2.125,0,-4) # Middle of the doorway to the shaft.
 const LEAF := 0.75 # Two of them, each disappears in the wall beside it.
 const TALL := 2.45
 const READER := Vector3(-0.96,1.2,-4.13)
 const DOCK := Vector3(-2.64,1.2,6.2) # Of the first card.
+const SHELF := Vector3(10.86,-478.8,-7.15) # And of the one on P2.
+const PORT := Vector3(31.75,-4,-5.5) # Middle of the doorway between airlock and corridor.
+const HATCH := 1.3 # As wide as that one is,
+const HIGH := 2.1 # and as high.
+const PORTER := Vector3(31.9,-2.8,-4.47) # Its reader hangs in the airlock.
 const REACH := 2.0
 const INSIDE := 1.5 # So near the door notices somebody in the shaft.
 const DARK := "101d2d"
@@ -37,17 +48,23 @@ var twin: StaticBody3D
 var cards := []
 var lamps := [] # Red as long as the door is locked.
 var words := []
+var lock: StaticBody3D # The airlock: one leaf that disappears in the wall.
+var signals := [] # Its lamps on both sides.
 var picks: Node3D
 var spots := {}
 var open := false
+var free := false # The airlock stands open.
 var ticking := 0.0
 
 func _init(stage,w: Dictionary):
 	s = stage
-	w.merge({store_open=false,passes={TECH:{by=0,at=DOCK,worn=false},CHIEF:{by=0,at=Vector3.ZERO,worn=true}},picked={}})
+	w.merge({store_open=false,airlock_open=false,picked={},
+		passes={TECH:{by=0,at=DOCK,worn=false},CHIEF:{by=0,at=Vector3.ZERO,worn=true},SPARE:{by=0,at=SHELF,worn=false}}})
 	build()
-	dock()
-	for kind in [TECH,CHIEF]:
+	airlock()
+	for at in [DOCK,SHELF]:
+		dock(at)
+	for kind in [TECH,CHIEF,SPARE]:
 		cards.append(pass_card(kind))
 	picks = Node3D.new()
 	s.add_child(picks)
@@ -59,7 +76,7 @@ func _init(stage,w: Dictionary):
 	picks.visible = false
 
 func add(p: Dictionary):
-	p.merge({tamper="",tamper_at=Vector3.ZERO})
+	p.merge({tamper="",tamper_at=Vector3.ZERO,tamper_by="pick"})
 
 # ---- Building
 
@@ -119,9 +136,32 @@ func leaf(parent: Node3D,at: Vector3,side: int) -> StaticBody3D:
 		s.sign_at(body,"110" if side*face<0 else "↓",Vector3(0,0.42,face*0.03),0.0 if face>0 else PI,0.36,"93a6ba")
 	return body
 
-# A small rack beside the door of the security room. One card is in it.
-func dock():
-	var at := DOCK-Vector3(0.07,0,0)
+# Between the landing of the gondola and the corridor of 110. Whoever comes from
+# outside needs a card, on the inside there is a button.
+func airlock():
+	lock = s.solid(PORT+Vector3.UP*HIGH/2,Vector3(0.09,HIGH,HATCH),STEEL)
+	lock.set_meta("stuff",s.Matter.METAL)
+	s.batch(lock,[[Vector3(0,-0.1,0),Vector3(0.1,0.2,HATCH)],[Vector3(0,HIGH/2-0.05,0),Vector3(0.1,0.1,HATCH)],[Vector3(0,0.05-HIGH/2,0),Vector3(0.1,0.1,HATCH)]],DARK)
+	s.batch(lock,range(6).map(func(i): return [Vector3(0,-0.1,-HATCH/2+0.11+i*0.216),Vector3(0.106,0.15,0.1)]),AMBER)
+	for side in [-1,1]:
+		s.sign_at(lock,"110" if side>0 else "GONDEL",Vector3(side*0.056,0.42,0),side*PI/2,0.3 if side>0 else 0.2,"93a6ba")
+		s.block(s,PORT+Vector3(side*0.09,HIGH+0.05,0),Vector3(0.03,0.09,HATCH+0.16),STEEL)
+		signals.append(s.block(s,PORT+Vector3(side*0.108,HIGH+0.05,0),Vector3(0.008,0.03,HATCH-0.1),RED,true))
+	# The reader looks into the airlock, the button into the corridor.
+	s.block(s,PORTER-Vector3(0.05,0,0),Vector3(0.05,0.5,0.32),STEEL)
+	s.block(s,PORTER-Vector3(0.03,0,0),Vector3(0.05,0.46,0.28),DARK)
+	signals.append(s.block(s,PORTER+Vector3(-0.002,0.2,0),Vector3(0.012,0.02,0.23),RED,true))
+	words.append(s.sign_at(s,"KARTE",PORTER+Vector3(0.0,0.11,0),PI/2,0.062,RED))
+	s.block(s,PORTER+Vector3(-0.002,-0.01,0),Vector3(0.014,0.022,0.19),"02060b")
+	s.block(s,PORTER+Vector3(-0.002,-0.04,0),Vector3(0.014,0.008,0.19),AMBER,true)
+	var button := PORT+Vector3(-0.12,1.2,1.03)
+	s.block(s,button,Vector3(0.04,0.3,0.2),DARK)
+	s.block(s,button+Vector3(-0.022,0.03,0),Vector3(0.02,0.12,0.12),GREEN,true)
+	s.sign_at(s,"AUF",button+Vector3(-0.024,-0.09,0),-PI/2,0.06,GREEN)
+
+# A small rack on the wall of a room of the guards. One card is in it.
+func dock(place: Vector3):
+	var at := place-Vector3(0.07,0,0)
 	s.block(s,at,Vector3(0.05,0.5,0.62),STEEL)
 	s.block(s,at+Vector3(0.02,0,0),Vector3(0.04,0.44,0.56),DARK)
 	s.sign_at(s,"AUSWEISE",at+Vector3(0.044,0.165,0),PI/2,0.075,s.PAPER)
@@ -129,7 +169,7 @@ func dock():
 		var slot := at+Vector3(0.05,-0.09,(i-1)*0.18)
 		s.block(s,slot,Vector3(0.05,0.12,0.15),STEEL)
 		s.block(s,slot+Vector3(0.027,0,0),Vector3(0.006,0.014,0.09),TINTS[TECH] if i==1 else "3a4a5c",i==1)
-	s.light(DOCK+Vector3(0.7,0.35,0),TINTS[TECH],0.8,2.2,true)
+	s.light(place+Vector3(0.7,0.35,0),TINTS[TECH],0.8,2.2,true)
 
 # White plastic with a band in its colour, a portrait and a chip.
 func pass_card(kind: int) -> Node3D:
@@ -150,8 +190,13 @@ func pass_card(kind: int) -> Node3D:
 
 # ---- Rules
 
+# Both cards for the technicians are the same.
 static func holds(w: Dictionary,id: int,kind: int) -> bool:
-	return w.passes[kind].by==id
+	return w.passes[kind].by==id or (kind==TECH and w.passes[SPARE].by==id)
+
+# Everything in this runner's pocket, without a second one of the same kind.
+static func pocket(w: Dictionary,id: int) -> Array:
+	return [TECH,CHIEF].filter(func(kind): return holds(w,id,kind))
 
 # The card in this runner's pocket that fits a lock, or none.
 static func fitting(w: Dictionary,id: int,key: String) -> int:
@@ -168,7 +213,9 @@ func focus(m,id: int,aim: Vector2) -> String:
 	for kind in w.passes:
 		if w.passes[kind].by==0 and not w.passes[kind].worn and m.nearby(id,w.passes[kind].at,REACH,aim):
 			return "pass"
-	return "store" if not w.store_open and m.nearby(id,READER,REACH,aim) else ""
+	if not w.store_open and m.nearby(id,READER,REACH,aim):
+		return "store"
+	return "airlock" if not w.airlock_open and m.game.runners[id].body.position.x>PORT.x and m.nearby(id,PORTER,REACH,aim) else ""
 
 # Place of the card that somebody looks at.
 func seen(m,id: int,aim: Vector2) -> int:
@@ -200,23 +247,56 @@ func interact(m,id: int,action: String,here: String,aim: Vector2) -> bool:
 	if here=="pass":
 		take(m,id,seen(m,id,aim))
 		return true
-	if here!="store":
+	if here not in ["store","airlock"]:
 		return false
 	var kind := fitting(w,id,here)
+	var how := effort(m,p,here)
 	if kind!=NONE:
 		unlock(m,id,here,NAMES[kind])
-	elif equipped(p):
-		begin(m,id,aim)
+	elif how!="":
+		work(m,id,here,how)
+	elif here=="airlock":
+		m.notice(id,"Verriegelt. Es braucht eine Technikkarte oder ein Cyberdeck. Von innen geht sie auch so auf.")
 	else:
 		m.notice(id,"Verriegelt. Es braucht eine Sicherheitskarte, Einbruchswerkzeug oder ein Cyberdeck.")
 	return true
+
+# How this runner gets a lock open without a card, or nothing.
+static func effort(m,p: Dictionary,key: String) -> String:
+	if m.devices.mute(m,key):
+		return "pry"
+	if p.role==BASTION:
+		return "push"
+	return "pick" if equipped(p) and key in PICKED else ""
+
+static func effort_time(how: String) -> float:
+	return {pick=Balance.gear_lasts[Item.PICKS],pry=Balance.pulse_pry,push=Balance.push_time}[how]
+
+func work(m,id: int,key: String,how: String):
+	var p: Dictionary = m.state.people[id]
+	p.tamper = key
+	p.tamper_by = how
+	p.tamper_at = m.game.runners[id].body.position
+	p.choice = ""
+
+# The cannon opens every door that it hits.
+func blast(m,id: int,body: Object):
+	if body==m.game.stage.door and not m.game.target_open:
+		m.game.set_door(true)
+	for name in m.paths.leaves:
+		var one: StaticBody3D = m.paths.leaves[name]
+		if body!=one and (not one.has_meta("twin") or body!=one.get_meta("twin")):
+			continue
+		for key in DOORS:
+			if DOORS[key][1]==m.paths.DOORS[name][2] and not m.state[DOORS[key][1]]:
+				unlock(m,id,key,"Eingeschossen")
 
 func take(m,id: int,kind: int):
 	if kind==NONE or m.state.passes[kind].by!=0:
 		return
 	m.state.passes[kind].merge({by=id,worn=false},true)
 	for peer in m.state.people:
-		m.notice(peer,"%s eingesteckt · %s"%[NAMES[kind],USES[kind]] if peer==id else "Runner %02d hat die %s."%[m.game.runners[id].slot+1,NAMES[kind]])
+		m.notice(peer,"%s eingesteckt · %s"%[NAMES[kind],USES[kind]] if peer==id else "%s hat die %s."%[m.game.crew.title(id),NAMES[kind]])
 
 # Kade has been shot down, or its owner is gone. It lies on the floor then.
 func fall(w: Dictionary,kind: int,at: Vector3):
@@ -224,8 +304,15 @@ func fall(w: Dictionary,kind: int,at: Vector3):
 
 func forget(m,id: int,pos: Vector3):
 	for kind in m.state.passes:
-		if holds(m.state,id,kind):
-			fall(m.state,kind,m.landing(pos))
+		if m.state.passes[kind].by==id:
+			fall(m.state,kind,m.landing(pos)+Vector3(0.24*(kind-2),0,0))
+
+# From hand to hand, or into the drone shaft.
+func pass_on(w: Dictionary,from: int,to: int,kind: int):
+	if kind==TECH and w.passes[TECH].by!=from:
+		kind = SPARE
+	if w.passes[kind].by==from:
+		w.passes[kind].by = to
 
 func unlock(m,id: int,key: String,how: String):
 	var w: Dictionary = m.state
@@ -238,13 +325,10 @@ func unlock(m,id: int,key: String,how: String):
 # attempt goes on where this one has ended, and four hands are faster.
 func begin(m,id: int,aim: Vector2) -> bool:
 	var key: String = m.focus(id,aim)
-	if not DOORS.has(key) or m.state[DOORS[key][1]]:
+	if key not in PICKED or m.state[DOORS[key][1]]:
 		m.notice(id,"Kein Schloss in Reichweite. Es passt an Sicherheitstür, Arbeitszimmer, Suite und Sensorzentrale.")
 		return false
-	var p: Dictionary = m.state.people[id]
-	p.tamper = key
-	p.tamper_at = m.game.runners[id].body.position
-	p.choice = ""
+	work(m,id,key,"pick")
 	return true
 
 func step(m,dt: float):
@@ -257,20 +341,35 @@ func step(m,dt: float):
 		var pos: Vector3 = m.game.runners[id].body.position
 		if w[DOORS[key][1]]:
 			p.tamper = ""
+		elif p.tamper_by=="pry" and not m.devices.mute(m,key):
+			p.tamper = ""
+			w.picked.erase(key)
+			m.notice(id,"Der Leser arbeitet wieder.")
 		elif pos.distance_to(p.tamper_at)>0.3 or p.down>0 or p.shock>0 or p.transit>0 or p.phase!="" or p.hold>0 or m.strays(p,m.nearby(id,at_lock(key,pos),REACH+0.4,m.game.runners[id].aim),dt):
 			p.tamper = ""
 			m.notice(id,"Abgesetzt. Beim nächsten Versuch geht es hier weiter.")
 		else:
-			w.picked[key] = minf(1,w.picked.get(key,0.0)+dt/Balance.gear_lasts[Item.PICKS])
+			w.picked[key] = minf(1,w.picked.get(key,0.0)+dt/effort_time(p.tamper_by))
 			if w.picked[key]>=1:
 				p.tamper = ""
-				unlock(m,id,key,"Schloss geknackt")
+				var loud: bool = p.tamper_by=="push" and not m.devices.mute(m,key)
+				unlock(m,id,key,{pick="Schloss geknackt",pry="Von Hand aufgezogen",push="Eingedrückt"}[p.tamper_by]+(" · +1 Alert" if loud else ""))
+				if p.tamper_by=="push":
+					m.game.sound.at("crash",at_lock(key,pos),-2)
+				if loud:
+					m.escalate(1,at_lock(key,pos))
 
 # Somebody who has come up the ladder stands right behind the door.
 func leaving(runners: Dictionary) -> bool:
 	return runners.values().any(func(r):
 		var way: Vector3 = r.body.position-FOOT
 		return absf(way.y)<0.7 and way.z>0 and way.z<2.6 and absf(way.x)<1.7 and Vector2(way.x,way.z).length()<INSIDE)
+
+# The same for whoever wants to get out to the gondola.
+func parting(runners: Dictionary) -> bool:
+	return runners.values().any(func(r):
+		var way: Vector3 = r.body.position-PORT
+		return absf(way.y)<0.7 and way.x<0 and way.x> -2.6 and absf(way.z)<1.7 and Vector2(way.x,way.z).length()<INSIDE)
 
 # ---- Display
 
@@ -283,8 +382,15 @@ func draw(m):
 		open = wide
 		for lamp in lamps:
 			lamp.material_override = s.paint(GREEN if open else RED,true)
-	words[0].text = "OFFEN" if w.store_open else "KARTE"
-	words[0].modulate = Color(GREEN if w.store_open else RED)
+	var out: bool = m.paths.ajar("airlock")>0
+	if out!=free or signals[0].material_override==null:
+		free = out
+		for lamp in signals:
+			lamp.material_override = s.paint(GREEN if free else RED,true)
+	for i in 2:
+		var on: bool = [w.store_open,w.airlock_open][i]
+		words[i].text = "OFFEN" if on else "KARTE"
+		words[i].modulate = Color(GREEN if on else RED)
 	for kind in w.passes:
 		var it: Dictionary = w.passes[kind]
 		var node: Node3D = cards[kind-1]
@@ -293,9 +399,9 @@ func draw(m):
 			continue
 		if it.worn:
 			node.global_transform = belt(m.kade.actor)
-		elif it.at.is_equal_approx(DOCK):
+		elif it.at.is_equal_approx(DOCK) or it.at.is_equal_approx(SHELF):
 			# Half of it looks out of its slot.
-			node.transform = Transform3D(Basis(Vector3.UP,PI/2).scaled(Vector3.ONE*Size.K),DOCK+Vector3(-0.012,0.03,0))
+			node.transform = Transform3D(Basis(Vector3.UP,PI/2).scaled(Vector3.ONE*Size.K),it.at+Vector3(-0.012,0.03,0))
 		else:
 			node.transform = Transform3D(Basis(Vector3.RIGHT,-PI/2).scaled(Vector3.ONE*Size.K),m.transit.shown(w,it.at)-Vector3.UP*0.035)
 	tools(m,w)
@@ -332,39 +438,41 @@ func tools(m,w: Dictionary):
 
 # One more answer at a reader for whoever has the right card.
 static func showing(w: Dictionary,id: int,key: String) -> Array:
-	return [["2",NAMES[CHIEF]+" vorhalten"]] if key in ["study","suite"] and holds(w,id,CHIEF) else []
+	return ([["2",NAMES[CHIEF]+" vorhalten"]] if key in ["study","suite"] and holds(w,id,CHIEF) else [])+Tray.offer(w,id,key)
 
 func hint(w: Dictionary,pos: Vector3) -> Array:
+	if pos.x>PORT.x and pos.z< -3.5 and pos.z> -7.5 and Size.on(-4,pos) and not w.airlock_open:
+		return ["SCHLEUSE 110","Die Gondeltür ist verriegelt",PORTER,"Technikkarten stecken im Sicherheitsraum auf 111 und im Wachbüro auf P2. Ein Cyberdeck öffnet sie für einen Alert-Punkt, und von innen geht sie immer auf."]
 	if not Size.on(0,pos):
 		return []
 	if pos.x> -2.75 and pos.x<3.75 and pos.z>4 and pos.z<7 and w.passes[TECH].by==0 and w.passes[TECH].at.is_equal_approx(DOCK):
-		return ["SICHERHEITSRAUM","Im Halter an der Westwand steckt eine Technikkarte",DOCK,"Sie öffnet den Schacht zu 110 und die Sensorzentrale."]
+		return ["SICHERHEITSRAUM","Im Halter an der Westwand steckt eine Technikkarte",DOCK,"Sie öffnet den Leiterschacht, die Dachtür und alle Technik auf 110. Über der Konsole hängen die Bilder der Kameras."]
 	if pos.x< -0.5 and pos.z> -8 and pos.z< -4 and not w.store_open:
-		return ["SCHACHT 110","Die Sicherheitstür ist verriegelt",READER,"Eine Technikkarte steckt im Sicherheitsraum auf 111, die Direktionskarte hängt an Kades Gürtel. Einbruchswerkzeug, Cyberdeck und Sprengladung helfen auch."]
+		return ["SCHACHT 110","Die Sicherheitstür ist verriegelt",READER,"Technikkarten stecken im Sicherheitsraum auf 111 und im Wachbüro auf P2, die Direktionskarte hängt an Kades Gürtel. Einbruchswerkzeug, Cyberdeck und Sprengladung helfen auch."]
 	return []
 
 func hud(m,ui,id: int,action: String):
 	var w: Dictionary = m.state
 	var p: Dictionary = w.people[id]
-	var held := []
-	for kind in w.passes:
-		if w.passes[kind].by!=0 and w.people.has(w.passes[kind].by):
-			held.append(NAMES[kind]+(" bei dir" if w.passes[kind].by==id else " bei Runner %02d"%(m.game.runners[w.passes[kind].by].slot+1)))
-	if not held.is_empty():
-		ui.more(" · ".join(held))
 	if p.tamper!="":
 		ui.hint("")
-		ui.progress("Schloss knacken",0.0,w.picked.get(p.tamper,0.0),"%s · Stillhalten · 3 Abbrechen"%DOORS[p.tamper][0])
+		ui.progress(EFFORTS[p.tamper_by],0.0,w.picked.get(p.tamper,0.0),"%s · Stillhalten · 3 Abbrechen"%DOORS[p.tamper][0])
 		return
 	var time := "dauert %s s"%Balance.say(Balance.gear_lasts[Item.PICKS])
+	var how := effort(m,p,action) if DOORS.has(action) else ""
 	match action:
 		"pass":
 			var kind := seen(m,id,m.game.gaze)
 			ui.hint(NAMES[kind]+" einstecken","E",USES[kind])
-		"store":
+		"store","airlock":
 			var kind := fitting(w,id,action)
 			if kind!=NONE:
 				ui.hint(NAMES[kind]+" vorhalten","E",DOORS[action][0])
+			elif how!="" and how!="pick":
+				ui.hint(EFFORTS[how],"E","dauert %s s"%Balance.say(effort_time(how))+(" · +1 Alert" if how=="push" else " · Der Leser ist aus"))
+			elif action=="airlock":
+				var slot: int = p.kit.find(Item.DECK)
+				ui.hint(DOORS[action][0],["Q","C"][slot] if slot>=0 else "","Mit dem Cyberdeck anvisieren · +1 Alert" if slot>=0 else "Technikkarte oder Cyberdeck nötig",Vector3.INF,ui.WATCH)
 			elif equipped(p):
 				ui.hint("Schloss knacken","E",time)
 			elif Item.DECK in p.kit:

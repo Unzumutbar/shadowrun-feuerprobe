@@ -1,12 +1,14 @@
 extends RefCounted
 
-# The long table in the yard of storey 66. Fourteen places are free for whoever
-# is tired of running. As soon as the whole crew sits, everybody raises a glass
-# to the woman who has laid the table, and the bells of Vinsalt answer. The host
-# says who sits where and when the toast begins, all the rest every computer
-# moves by its own clock.
+# The long table in the yard of storey 66. Nine of its fourteen places are free
+# for whoever is tired of running. As soon as the whole crew sits, everybody
+# raises a glass to the woman who has laid the table, her guests gather on the
+# other chairs, see spirits.gd, and the bells of Vinsalt answer. The host says who
+# sits where and when the toast begins, all the rest every computer moves by its
+# own clock.
 const Size = preload("res://size.gd")
 const Vinsalt = preload("res://vinsalt.gd")
+const Spirits = preload("res://spirits.gd")
 const PHASE := "seat" # What a guest does instead of walking.
 enum { IN, SIT, OUT }
 const DOWN := 0.95 # Seconds around the chair and into it,
@@ -33,6 +35,8 @@ const DRINK := 8.9
 const SET := 10.6
 const END := 11.8
 const GLASSES := 14
+# Whose chair it is, for the five that nobody else gets.
+const KEPT := {12:"Nonicas",5:"Belzoras",11:"Matteos",4:"Alriks",10:"Valjeris"}
 const ASIDE := 0.45 # So far beside the middle of the table somebody may look.
 const STEM := 0.075 # Where the hand holds it, above its foot.
 # Of the glass beside the plate, seen from the middle of the table towards the
@@ -44,6 +48,7 @@ var known: Variant = null
 var since := -1.0 # Seconds of the toast on this computer.
 var wait := 0.0
 var glasses: MultiMesh
+var spirits: Spirits
 var held := {} # Share of the way from the table into the hand, for every glass.
 var shoved := {} # Whose chair has been moved to the table.
 var many := 0 # How many sit, and for how long nothing has changed about it.
@@ -51,7 +56,8 @@ var news := 0.0
 
 func _init(session,parent: Node3D,w: Dictionary):
 	game = session
-	w.feast = {seats={},toast=-1.0}
+	w.feast = {seats={},toast=-1.0,ghosts=PackedByteArray()}
+	spirits = Spirits.new(session,self,parent)
 	var things = game.stage.things
 	var node: MultiMeshInstance3D = things.batch("n_goblet",GLASSES)
 	things.remove_child(node)
@@ -87,8 +93,9 @@ static func aside(i: int) -> float:
 func taken(i: int) -> bool:
 	return guests.values().any(func(g): return g.at==i)
 
-# The chair in the middle of the view, on this side of the table, or -1.
-func find(m,id: int,aim: Vector2) -> int:
+# The chair in the middle of the view, on this side of the table, or -1. Kept: one
+# of those that are not for runners.
+func find(m,id: int,aim: Vector2,kept := false) -> int:
 	var r: Dictionary = game.runners[id]
 	var pos: Vector3 = r.body.position
 	if Vinsalt.place(pos)!="yard" or absf(pos.y-Vinsalt.Y)>0.5:
@@ -99,7 +106,7 @@ func find(m,id: int,aim: Vector2) -> int:
 	var most := STRAIGHT
 	for i in GLASSES:
 		var here: Vector3 = Vinsalt.seat(i).affine_inverse()*pos
-		if here.z>0.3 or absf(here.x)>0.95 or taken(i):
+		if KEPT.has(i)!=kept or here.z>0.3 or absf(here.x)>0.95 or taken(i):
 			continue
 		var straight := look.dot(eye.direction_to(back(i)))
 		if straight>most and m.nearby(id,back(i),REACH,aim):
@@ -121,6 +128,7 @@ func interact(m,id: int,action: String,here: String,aim: Vector2) -> bool:
 	var body: CharacterBody3D = game.runners[id].body
 	body.velocity = Vector3.ZERO
 	m.state.feast.seats[id] = {at=i,phase=IN,t=0.0,shore=body.position,ready=false}
+	spirits.make_room(m.state,i)
 	m.state.people[id].phase = PHASE
 	return true
 
@@ -222,6 +230,11 @@ func carry(m,dt: float,host: bool):
 		many = seated()
 		news = 0.0
 	toast(m,dt,host)
+	if game.mission.vinsalt.shown or not guests.is_empty():
+		spirits.gather()
+	if host:
+		spirits.attend(w,dt,not guests.is_empty())
+	spirits.follow(w,dt,since)
 
 # The host is ahead by the way through the network. The gap fades away.
 func learn(news: Dictionary):
@@ -277,6 +290,7 @@ func toast(m,dt: float,host: bool):
 			f.toast = -1.0
 		elif f.toast==-1.0 and wait>=PATIENCE:
 			f.toast = 0.0
+			spirits.invite(m.state)
 		elif f.toast>=0:
 			f.toast = f.toast+dt if f.toast+dt<END else TOLD
 	var before := since
@@ -307,23 +321,29 @@ func cheers(id: int) -> bool:
 # How far the hand is on its way to the glass, and where it goes: to the table,
 # up into the light, to the lips and back.
 func hand(id: int) -> Array:
-	var g: Dictionary = guests[id]
-	var seat := Vinsalt.seat(g.at)
-	var low := rest(g.at).origin+Vector3.UP*STEM*Size.K
+	return arc(guests[id].at,game.stature(id),inward(id),since)
+
+# The same for every chair: how large somebody is, whether they see it with their own
+# eyes, the second of the toast, and how much later they begin.
+static func arc(i: int,big: float,inside: bool,t: float,late := 0.0) -> Array:
+	var seat := Vinsalt.seat(i)
+	var low := rest(i).origin+Vector3.UP*STEM*Size.K
 	# Longer arms and a mouth further up.
-	var big: float = game.stature(id)
 	var grown := func(at: Vector3): return seat*(Vector3(at.x,BENCH+(at.y-BENCH)*big,at.z*big)*Size.K)
 	var high: Vector3 = grown.call(Vector3(-0.17,1.21,0.40))
 	# In front of the own eyes the glass stops a little earlier.
-	var lips: Vector3 = grown.call(Vector3(-0.05,1.045,0.235) if inward(id) else Vector3(-0.03,1.155,0.17))
-	var at := low.lerp(high,smoothstep(TAKE,LIFT,since))
-	at = at.lerp(lips,smoothstep(DRINK,DRINK+0.55,since))
-	at = at.lerp(low,smoothstep(SET,SET+0.7,since))
-	return [smoothstep(0,TAKE-0.05,since)*(1-smoothstep(SET+0.75,END,since)),at]
+	var lips: Vector3 = grown.call(Vector3(-0.05,1.045,0.235) if inside else Vector3(-0.03,1.155,0.17))
+	var at := low.lerp(high,smoothstep(TAKE,LIFT,t-late))
+	at = at.lerp(lips,smoothstep(DRINK,DRINK+0.55,t))
+	at = at.lerp(low,smoothstep(SET,SET+0.7,t))
+	return [smoothstep(0,TAKE-0.05,t-late)*(1-smoothstep(SET+0.75,END,t)),at]
 
-# Seen from the guest: how far the glass is tilted towards the mouth.
+# How far a glass is tilted towards the mouth.
+static func tip(t: float) -> float:
+	return smoothstep(DRINK+0.35,DRINK+0.8,t)*(1-smoothstep(SET-0.35,SET,t))
+
 func tilt(id: int) -> float:
-	return (0.5 if inward(id) else 0.95)*smoothstep(DRINK+0.35,DRINK+0.8,since)*(1-smoothstep(SET-0.35,SET,since))
+	return (0.5 if inward(id) else 0.95)*tip(since)
 
 # Is this the own guest, seen with their own eyes?
 func inward(id: int) -> bool:
@@ -361,34 +381,39 @@ static func edge(i: int) -> float:
 
 # Glasses go with the hands. Called after the figures of this frame have moved.
 func draw(dt: float):
-	if guests.is_empty() and held.is_empty():
+	spirits.draw(dt,since)
+	if guests.is_empty() and held.is_empty() and not spirits.alive:
 		return
 	for i in GLASSES:
-		var who := 0
+		var fist = spirits.glass(i)
 		for id in guests:
 			if guests[id].at==i and cheers(id) and since>=TAKE and since<SET+0.7:
-				who = id
-		var amount := move_toward(held.get(i,0.0),float(who!=0),dt*(8.0 if who!=0 else 4.0))
+				fist = grip(id)
+		var amount := move_toward(held.get(i,0.0),float(fist!=null),dt*(8.0 if fist!=null else 4.0))
 		var home := rest(i)
 		if amount<=0:
 			if held.erase(i):
 				glasses.set_instance_transform(i,home)
 			continue
 		held[i] = amount
-		var at := home
-		if who!=0:
-			var hands = game.runners[who].figure.arms[1][2]
-			var side := Vinsalt.seat(i).basis.x
-			var turn := Basis(side.normalized(),-tilt(who))
-			at = Transform3D(turn.scaled_local(Vector3.ONE*Size.K),hands.global_position-turn.y*STEM*Size.K)
-		else:
-			at = glasses.get_instance_transform(i)
-		glasses.set_instance_transform(i,home.interpolate_with(at,smoothstep(0,1,amount)))
+		if fist==null:
+			fist = glasses.get_instance_transform(i)
+		glasses.set_instance_transform(i,home.interpolate_with(fist,smoothstep(0,1,amount)))
+
+# The glass in the hand of a runner.
+func grip(id: int) -> Transform3D:
+	var hands = game.runners[id].figure.arms[1][2]
+	var side := Vinsalt.seat(guests[id].at).basis.x
+	var turn := Basis(side.normalized(),-tilt(id))
+	return Transform3D(turn.scaled_local(Vector3.ONE*Size.K),hands.global_position-turn.y*STEM*Size.K)
 
 func hud(m,ui,id: int,action: String):
 	if guests.has(id):
 		var all: int = game.runners.size()
-		if guests[id].phase!=SIT or since>=0 or news>NEWS:
+		if guests[id].phase!=SIT or since>=0:
+			return
+		if news>NEWS:
+			introduce(ui)
 			return
 		if m.state.feast.toast==TOLD:
 			ui.hint("Bleibt sitzen, solange ihr mögt" if all>1 else "Bleib sitzen, solange du magst","","Aufstehen: einfach loslaufen")
@@ -398,3 +423,17 @@ func hud(m,ui,id: int,action: String):
 	if action==PHASE:
 		var i := find(m,id,game.gaze)
 		ui.hint("Platz nehmen","E","",back(i) if i>=0 else Vector3.INF)
+	elif action=="":
+		var i := find(m,id,game.gaze,true)
+		if i>=0 and (spirits.known.is_empty() or not spirits.seen(Spirits.OWN[i])):
+			ui.hint(KEPT[i]+" Platz","","Dieser Stuhl bleibt frei",back(i))
+		else:
+			introduce(ui)
+
+# Whoever looks straight at a guest learns the name.
+func introduce(ui):
+	if not spirits.alive or since>=0:
+		return
+	var one := spirits.whom(game.cam.global_position,-game.cam.global_basis.z)
+	if not one.is_empty():
+		ui.hint(one[0],"","",one[1])

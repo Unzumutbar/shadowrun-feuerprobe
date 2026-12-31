@@ -6,6 +6,7 @@ extends Node
 const Supply = preload("res://supply.gd")
 const Entrance = preload("res://entrance.gd")
 const Vinsalt = preload("res://vinsalt.gd")
+const Hideout = preload("res://hideout.gd")
 enum { SAVING, MEDIUM, HIGH }
 const LEVELS := [
 	{scale=0.7,coarse=3.0,msaa=Viewport.MSAA_DISABLED,smooth=true,shadows=0,atlas=0,soft=RenderingServer.SHADOW_QUALITY_HARD,ssao=false,ssr=false},
@@ -14,9 +15,9 @@ const LEVELS := [
 ]
 # Lamps are stronger than they used to be, the light between them is weaker.
 const GAIN := 1.7
-# The busiest rooms cost about as much as the view behind the menu. Leaves room
-# for a crowd in the middle of a fight.
-const BUSY := 1.2
+# So much more than the view out of the hideout do the busiest rooms cost, for
+# each of the levels. Leaves room for a crowd in the middle of a fight.
+const BUSY := [1.0,1.5,1.7]
 const SKY := Color("1c1740")
 const BOLT := Color("aec9f0")
 const FOG := Color("352a63")
@@ -44,7 +45,8 @@ const MOODS := {
 	stairs=["c8aa92",0.22,"281c16","fff7ec",GOLD],
 	atelier=["a99cb4",0.24,"241627","fff6ea",GOLD],
 	cave=["9490a4",0.30,"211a24","fff6ec",ORANGE],
-	court=["7f8fd0",0.30,"141b44","f2f4ff",GOLD]
+	court=["7f8fd0",0.30,"141b44","f2f4ff",GOLD],
+	hideout=["a89ad0",0.25,"221540","fff5ee",GOLD]
 }
 var ink := MeshInstance3D.new()
 var brush := ShaderMaterial.new()
@@ -60,6 +62,8 @@ var haze := -1.0
 
 # Which mood belongs to a point of the building?
 static func zone(at: Vector3) -> String:
+	if Hideout.inside(at):
+		return "hideout"
 	if at.y< -470:
 		return "garage"
 	if at.y< -8:
@@ -159,21 +163,24 @@ func choose(value: int):
 	near.clear()
 	wait = 0
 
-# Finds the richest level that stays fluent. Measured behind the menu and
-# scaled up to the whole screen and to the busiest room. Answers -1 as soon as
-# the menu is no longer idle.
+# Finds the richest level that stays fluent. Measured behind the menu with as
+# many pixels as the whole screen has, and scaled up to the busiest room. Whoever
+# chooses a level afterwards also sets the pixels right again. Answers -1 as soon
+# as the menu is no longer idle.
 func measure(idle: Callable) -> int:
 	var view := get_viewport().get_viewport_rid()
 	var sync := DisplayServer.window_get_vsync_mode()
 	var screen := Vector2(DisplayServer.screen_get_size())
 	var window := Vector2(DisplayServer.window_get_size())
-	var scale := maxf(1,screen.x*screen.y/maxf(1,window.x*window.y))*BUSY
+	var share := maxf(1,screen.x*screen.y/maxf(1,window.x*window.y))
+	var dense := minf(2,sqrt(share)) # More than twice as many per side is not possible.
 	var limit := clampf(900/maxf(60,DisplayServer.screen_get_refresh_rate()),8,14)
 	var best := SAVING
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	RenderingServer.viewport_set_measure_render_time(view,true)
 	for value in [MEDIUM,HIGH]:
 		choose(value)
+		get_viewport().scaling_3d_scale = dense
 		var costs := []
 		var begin := Time.get_ticks_msec()
 		var last := Time.get_ticks_usec()
@@ -190,7 +197,7 @@ func measure(idle: Callable) -> int:
 		if best<0:
 			break
 		costs.sort()
-		if costs[costs.size()/2]*scale>limit:
+		if costs[costs.size()/2]*share/(dense*dense)*BUSY[value]>limit:
 			break
 		best = value
 	DisplayServer.window_set_vsync_mode(sync)
@@ -214,7 +221,7 @@ func tune(eye: Vector3,sheltered: bool,dt: float,dive := false):
 	if dive!=(place=="pool"):
 		mood = []
 	# Whoever falls past the windows of the south side is not in these rooms.
-	var falling := eye.z>15.2 and eye.x>4 and eye.y> -8
+	var falling := eye.z>15.2 and eye.x>4 and eye.y> -8 and not Hideout.inside(eye)
 	place = "pool" if dive else ("stairs" if sheltered else ("roof" if falling else zone(eye)))
 	var goal: Array = MOODS[place]
 	var next := [Color(goal[0]),goal[1],Color(goal[2]),Color(goal[3])]

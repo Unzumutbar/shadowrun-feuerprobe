@@ -49,7 +49,11 @@ var smoke: Smoke
 const Climate = preload("res://climate.gd")
 var climate: Climate
 const Stash = preload("res://stash.gd")
+const Crates = preload("res://crates.gd")
+const CARS := {Crates.Way.GUEST:"glass",Crates.Way.GONDOLA:"gondola"} # What waits for whom at the bottom.
 var stash: Stash
+var crates: Crates
+var arrivals := {} # Who comes in which way. Only the host knows, see crew.gd.
 const Charge = preload("res://charge.gd")
 var charge: Charge
 const Paths = preload("res://paths.gd")
@@ -62,12 +66,67 @@ const Staff = preload("res://staff.gd")
 var staff: Staff
 const Shuttle = preload("res://shuttle.gd")
 var shuttle: Shuttle
+const Zones = preload("res://zones.gd")
+const Patrol = preload("res://patrol.gd")
+var patrol: Patrol
+const Cameras = preload("res://cameras.gd")
+var cameras: Cameras
+const Devices = preload("res://devices.gd")
+var devices: Devices
+const Talents = preload("res://talents.gd")
+var talents: Talents
+const Curator = preload("res://curator.gd")
+var curator: Curator
+const Grapple = preload("res://grapple.gd")
+var grapple: Grapple
+const Ropes = preload("res://ropes.gd")
+var ropes: Ropes
+const Brawl = preload("res://brawl.gd")
+var brawl: Brawl
+const Ceiling = preload("res://ceiling.gd")
+const Plates = preload("res://plates.gd")
+var plates: Plates
+const Channel = preload("res://channel.gd")
+var channel: Channel
+const Duty = preload("res://duty.gd")
+var duty: Duty
+const Smuggle = preload("res://smuggle.gd")
+var smuggle: Smuggle
+const Tray = preload("res://tray.gd")
+var tray: Tray
+const Arch = preload("res://arch.gd")
+var arch: Arch
+const Convoy = preload("res://convoy.gd")
+var convoy: Convoy
+const Tempt = preload("res://tempt.gd")
+var tempt: Tempt
+const Exodus = preload("res://exodus.gd")
+var exodus: Exodus
+const Siege = preload("res://siege.gd")
+var siege: Siege
+const Closing = preload("res://closing.gd")
+var closing: Closing
+const Deals = preload("res://deals.gd")
+var deals: Deals
+const Report = preload("res://report.gd")
+var report: Report
+const LOOSE := [Talents.SWITCH,Brawl.CAN] # Choices that hang on no place.
+const Desk = preload("res://desk.gd")
+const Papers = preload("res://papers.gd")
+const Monitors = preload("res://monitors.gd")
+var desk: Desk
+var papers: Papers
+var monitors: Monitors
+const Roller = preload("res://roller.gd")
+var roller: Roller
 const Quartet = preload("res://quartet.gd")
 var quartet: Quartet
 const Siren = preload("res://siren.gd")
 var siren: Siren
 const City = preload("res://city.gd")
 var city: City
+const Hideout = preload("res://hideout.gd")
+var hideout: Hideout
 const Veyrath = preload("res://veyrath.gd")
 var veyrath: Veyrath
 var rugs := [] # Height and area.
@@ -116,6 +175,7 @@ func _init(session):
 	upper = Penthouse.new(scene,jump.roof,venue)
 	climate = Climate.new(scene,state)
 	stash = Stash.new(scene,state)
+	crates = Crates.new(scene,state)
 	transit = Transit.new(session,jump.roof,venue,state)
 	stairs = Stairs.new(session,jump.roof,state)
 	Supply.new(scene,jump.roof.sky)
@@ -133,7 +193,7 @@ func _init(session):
 	wardrobe = Wardrobe.new(scene,venue,delivery.Garage.Y,state)
 	kade = Kade.new(scene,venue,state)
 	locks = Locks.new(scene,state)
-	locks.spots = {store=Locks.READER,access110=ops.targets.access110,study=wing.reader,suite=upper.reader}
+	locks.spots = {store=Locks.READER,airlock=Locks.PORTER,access110=ops.targets.access110,study=wing.reader,suite=upper.reader}
 	gear = Gear.new(self)
 	rescue = Rescue.new(state)
 	response = Response.new(scene,state)
@@ -151,9 +211,35 @@ func _init(session):
 	quartet = Quartet.new(self)
 	lights = Lights.new(session,state)
 	climate.setup(self)
+	patrol = Patrol.new(state)
+	response.rounds = patrol
+	cameras = Cameras.new(scene,state)
+	devices = Devices.new(self)
+	desk = Desk.new(scene,state)
+	papers = Papers.new(scene,state)
+	curator = Curator.new(scene,venue,gala,state)
+	talents = Talents.new(self)
+	grapple = Grapple.new(self)
+	brawl = Brawl.new(self)
+	ropes = Ropes.new(self)
+	plates = Plates.new(self)
+	channel = Channel.new(self)
+	duty = Duty.new()
+	smuggle = Smuggle.new(self)
+	tray = Tray.new(self)
+	arch = Arch.new(scene)
+	convoy = Convoy.new(self)
+	tempt = Tempt.new(self)
+	exodus = Exodus.new(self)
+	siege = Siege.new(self)
+	closing = Closing.new(state)
+	deals = Deals.new(state)
+	report = Report.new(state)
+	roller = Roller.new(scene)
 	siren = Siren.new(self)
 	Decor.new(scene)
 	city = City.new(scene,jump.roof)
+	hideout = Hideout.new(scene)
 	veyrath = Veyrath.new(self,state,delivery.garage,upper)
 	for piece in scene.things.pieces:
 		if piece.kind.begins_with("rug_") or piece.kind.begins_with("n_rug"):
@@ -164,6 +250,7 @@ func _init(session):
 	mirror.setup(scene)
 	mirror.dress(wing.doors.study,upper.door)
 	mirror.glaze(transit.cabs.glass)
+	monitors = Monitors.new(scene,mirror)
 	vinsalt.glaze(mirror)
 	state.merge({
 		blackout=0.0,vent_open=false,
@@ -176,21 +263,53 @@ func _init(session):
 	})
 	venue.update(state)
 
+# Everybody comes in at a place of their own. Whoever does not say which one goes
+# with the host.
+# What the host has decided on the page of the mission, see crew.gd.
+func agree(terms: Dictionary):
+	state.closing.on = terms.get("curfew",false) and state.rounds
+	deals.strike(self,terms.get("deal",0))
+
+func expect(ways: Dictionary):
+	arrivals = ways
+	state.catering = Crates.Way.CATERING in ways.values()
+	if state.catering:
+		transit.start(state,"freight")
+	for way in CARS:
+		if way in ways.values():
+			transit.start(state,CARS[way])
+
+func way_in(id: int) -> int:
+	return arrivals.get(id,arrivals.get(1,Crates.Way.SERVICE))
+
+# Runner and gear are settled. Some of it waits elsewhere, depending on the way in.
+func equip(id: int,kit: Vector3i,form: int):
+	if gear.assign(state,id,kit,form):
+		crates.issue(self,id)
+
 func add(id: int):
 	super(id)
+	crates.add(state.people[id],way_in(id))
 	jump.add(id,state.people[id])
 	transit.attach(state,id)
+	papers.add(state.people[id])
 	wardrobe.add(self,id)
 	kade.add(state.people[id])
 	gear.add(id,state.people[id],scene)
 	state.people[id].merge({choice="",astray=0.0,route="",transit=0.0,shock=0.0,steady=0.0,exposure=0.0,confirm=0.0,injury=0.0,transponder=false,marked=0.0,drone=-1,tool=0})
 	rescue.add(self,id)
 	locks.add(state.people[id])
+	patrol.add(id,state.people[id])
+	for part in [talents,curator,grapple,ropes,brawl,channel,tray,arch,convoy,tempt,exodus,deals]:
+		part.add(state.people[id])
 
 func remove(id: int, pos: Vector3):
 	combat.quota.erase(id)
 	relics.forget(state,id)
 	locks.forget(self,id,pos)
+	crates.forget(self,id,pos)
+	convoy.forget(self,id)
+	arrivals.erase(id)
 	gear.remove(id)
 	rescue.remove(self,id)
 	jump.air.erase(id)
@@ -203,6 +322,7 @@ func remove(id: int, pos: Vector3):
 			pos = state.flight.from[id]
 		pos = feast.forget(state,id,hoist.drop(id,pos))
 	# Nobody aims at somebody who has left.
+	patrol.forget(self,id)
 	for who in state.drones.values()+[state.team,state.kade]:
 		if who.target==id:
 			who.target = 0
@@ -234,6 +354,7 @@ func draw():
 	super()
 	if venue:
 		venue.update(state)
+		exodus.draw(self)
 		gala.draw(self)
 		var eye: Vector3 = game.cam.position
 		venue.parcel.position = transit.shown(state,state.bag)
@@ -261,23 +382,55 @@ func draw():
 		siren.draw(self)
 		hall.draw(self)
 		city.update(game)
+		hideout.watch(eye)
 		gear.draw(self)
 		locks.draw(self)
 		for id in game.runners:
 			var body: CharacterBody3D = game.runners[id].body
 			var route: String = state.people.get(id,{}).get("route","")
-			body.visible = (route in Dispatch.CRAWL or route not in Dispatch.RIDES) and not (route=="duct" and body.position.y> -3.12)
+			body.visible = (route in Dispatch.CRAWL or route not in Dispatch.RIDES) and not (route=="duct" and body.position.y> -3.12) and route!=Convoy.PHASE
 		rescue.draw(self)
 		response.draw(self)
+		patrol.draw(self)
+		cameras.draw(self)
+		devices.draw(self)
+		desk.draw(self)
+		papers.draw(self)
+		talents.draw(self)
+		grapple.draw(self)
+		ropes.draw(self)
+		brawl.draw(self)
+		plates.draw(self)
+		channel.draw(self)
+		smuggle.draw(self)
+		tray.draw(self)
+		arch.draw(self)
+		convoy.draw(self)
+		tempt.draw(self)
+		closing.draw(self)
+		deals.draw(self)
+		monitors.draw(self)
 		drones.draw(self)
+		roller.draw(self)
 		var dt: float = game.get_physics_process_delta_time()
 		wreck.update(self,dt)
 		climate.draw(self,dt)
 		stash.draw(self,dt)
+		crates.draw(self)
 		smoke.draw(self,dt)
 		charge.draw(self,dt)
 		rumble(dt)
 		veyrath.listen(dt)
+
+# The menu looks over from the hideout. Nobody plays yet, only the weather and
+# the traffic go on.
+func backdrop(dt: float):
+	jump.roof.update(state,game.cam,false)
+	# A lightning only comes in through the window.
+	scene.flash *= 0.55
+	city.update(game)
+	hideout.glide(game.cam,dt,game.get_viewport().get_visible_rect().size)
+	hideout.update(0 if game.crew.side=="" else game.crew.slot_of(game.crew.me()),dt)
 
 # The vault is heard before it opens, one bolt after the other.
 func rumble(dt: float):
@@ -301,7 +454,7 @@ func glance(eye: Vector3,gaze: Vector3,dt: float):
 
 # Guards and drones on their way. Doors open for them.
 func movers() -> Array:
-	return response.movers(state)+kade.movers(state)+drones.movers(state)+shuttle.movers(state)
+	return response.movers(state)+kade.movers(state)+drones.movers(state)+shuttle.movers(state)+patrol.movers(state)+curator.movers(state)+brawl.movers(state)+convoy.movers(state)+exodus.movers(state)
 
 func seen_between(a: Vector3,b: Vector3) -> bool:
 	return super(a,b) and not smoke.veiled(a,b) and not climate.veiled(self,a,b)
@@ -309,13 +462,23 @@ func seen_between(a: Vector3,b: Vector3) -> bool:
 func sheltered(at: Vector3) -> bool:
 	return stairs.inside(at) or transit.closed(at)
 
+# What this runner could use right now. Handing something over comes last.
 func focus(id: int, aim: Vector2) -> String:
 	if state.done or not state.people.has(id):
 		return ""
+	var found := reached(id,aim)
+	return found if found!="" else ("mate" if papers.mate(self,id,aim)!=0 else "")
+
+func reached(id: int, aim: Vector2) -> String:
 	var p: Dictionary = state.people[id]
 	if p.route=="hoist":
 		return "brake"
+	if p.route==Convoy.PHASE:
+		return p.route
 	if p.transit>0 or p.shock>0 or p.changing>0 or p.tamper!="":
+		return ""
+	if not p.ask.is_empty() and p.ask.step==Patrol.ASK:
+		# A guard waits for an answer.
 		return ""
 	var pos: Vector3 = game.runners[id].body.position
 	if p.phase=="edge":
@@ -332,6 +495,12 @@ func focus(id: int, aim: Vector2) -> String:
 		return "aid"
 	if p.vehicle!="":
 		return ""
+	if curator.held(state,id) or game.runners[id].cling:
+		# She waits for an answer, and up there no hand is free.
+		return ""
+	var grip := grapple.focus(self,id,aim)
+	if grip!="":
+		return grip
 	var down := pos.y< -2
 	if state.carrier==0 and nearby(id,state.bag,2.1,aim):
 		return "case"
@@ -339,9 +508,14 @@ func focus(id: int, aim: Vector2) -> String:
 		return "card"
 	if lights.aimed(self,id,aim)>=0:
 		return "light"
-	var lock := locks.focus(self,id,aim)
+	var lock := "" if desk.faced(self,id,aim) else locks.focus(self,id,aim)
 	if lock!="":
 		return lock
+	if papers.find(self,id,aim)>=0:
+		return "sheet"
+	var box := crates.focus(self,id,aim)
+	if box!="":
+		return box
 	if wardrobe.find_locker(self,id,aim)>=0:
 		return "wardrobe"
 	if costumes.find(self,id,aim)>0:
@@ -350,6 +524,25 @@ func focus(id: int, aim: Vector2) -> String:
 		return "relic"
 	if feast.find(self,id,aim)>=0:
 		return Feast.PHASE
+	if state.rounds:
+		var lady := ropes.focus(self,id,aim)
+		if lady=="":
+			lady = curator.focus(self,id,aim)
+		if lady=="":
+			lady = channel.focus(self,id,pos,aim)
+		if lady=="":
+			lady = smuggle.focus(self,id,aim)
+		if lady=="":
+			lady = tray.focus(self,id,aim)
+		if lady=="":
+			lady = convoy.focus(self,id,pos,aim)
+		if lady=="":
+			lady = tempt.focus(self,id,pos,aim)
+		if lady!="":
+			return lady
+	var terminal := desk.focus(self,id,aim)
+	if terminal!="":
+		return terminal
 	var access_point := special.focus(self,id,pos,aim)
 	if access_point!="":
 		return access_point
@@ -373,12 +566,12 @@ func focus(id: int, aim: Vector2) -> String:
 		return private_action
 	var access := delivery.focus(self,id,pos,aim)
 	if access!="" or delivery.in_p2(pos):
-		return access if access!="" else super(id,aim)
+		return access if access!="" else super.focus(id,aim)
 	if pos.y>7.9:
 		if state.carrier==id and pos.distance_to(upper.pad)<2.6:
 			return "skyexit"
 		var entry := jump.focus(pos)
-		return entry if entry!="" else super(id,aim)
+		return entry if entry!="" else super.focus(id,aim)
 	if pos.y>2:
 		if not state.suite_open and nearby(id,upper.reader,2.2,aim):
 			return "suite"
@@ -390,21 +583,24 @@ func focus(id: int, aim: Vector2) -> String:
 				part = stash.focus(self,id,aim)
 			if part!="":
 				return part
-		return super(id,aim)
+		return super.focus(id,aim)
 	if down:
 		var control := ops.focus(self,id,aim)
 		if control!="":
 			return control
 		if not state.loot and nearby(id,venue.loot+Vector3.UP*0.12,1.9,aim):
 			return "loot"
+		var latch := deals.focus(self,id,aim)
+		if latch!="":
+			return latch
 		if not state.unlocked and nearby(id,venue.reader,2.25,aim):
 			return "reader"
 		if not state.unlocked and nearby(id,venue.service,1.85,aim):
 			return "service"
 	else:
-		if not state.iris and not gala.moving(state) and nearby(id,gala.venn_at(state),2.4,aim):
+		if not state.rounds and (not state.iris or papers.worried(self,p)) and not gala.moving(state) and nearby(id,gala.venn_at(state),2.4,aim):
 			return "venn"
-	var office := super(id,aim)
+	var office := super.focus(id,aim)
 	if office!="" and p.choice!="kade":
 		return office
 	var officer := kade.focus(self,id,aim)
@@ -445,6 +641,13 @@ func escalate(amount: int,at := Vector3.INF):
 		at = game.runners[suspect].body.position
 	if at.is_finite():
 		tip(at)
+		if amount>0:
+			# Whoever is closest comes and has a look. Meanwhile somebody may take
+			# it back, see talents.gd.
+			if state.rounds:
+				state.fresh = {left=Balance.alert_fresh,who=0}
+				kade.worry(self,at)
+			patrol.incident(self,at)
 
 # The last known place of the crew. Guards and drones share it.
 func tip(at: Vector3):
@@ -461,8 +664,10 @@ func authenticate(id: int, kind: String):
 		notice(id,"Der Kartenträger muss die Keycard selbst einlesen.")
 		return
 	if kind=="iris" and not state.iris:
-		notice(id,"Venns Freigabe fehlt. Die Galerie liegt auf 111.")
+		notice(id,"Die Iris fehlt. Dr. Venn bestätigt sie bei einer Führung selbst, oder jemand kopiert sie mit dem Irisscanner." if state.rounds else "Dr. Venns Iris fehlt. Die Galerie liegt auf 111.")
 		return
+	if kind=="card":
+		curator.puzzled(self,id)
 	if state.factor=="":
 		state.factor = kind
 		state.seconds = Balance.vault_window
@@ -508,7 +713,14 @@ func perform(id: int, action: String, aim: Vector2):
 	if p.route=="hoist":
 		hoist.steer(self,id,action)
 		return
+	if p.route==Convoy.PHASE:
+		if action==p.route:
+			convoy.climb_out(self,id)
+		return
 	if p.down>0 or p.shock>0 or p.transit>0:
+		return
+	if game.runners[id].cling and (action.begins_with("kit_") or action in ["dress","mate"]):
+		notice(id,"An der Decke brauchst du beide Hände.")
 		return
 	if p.phase==Feast.PHASE:
 		if action==p.phase:
@@ -518,14 +730,20 @@ func perform(id: int, action: String, aim: Vector2):
 		if action=="cancel":
 			rescue.release(p)
 		return
+	if patrol.interact(self,id,action) or papers.reply(self,id,action) or desk.operate(self,id,action) or curator.reply(self,id,action):
+		return
+	if brawl.interact(self,id,action,aim) or talents.interact(self,id,action,aim):
+		return
 	if not gear.busy(p) and jump.action(id,p,action):
 		return
 	if gear.interact(self,id,action,aim):
 		return
 	var here := focus(id,aim)
-	if rescue.interact(self,id,action,here,aim):
+	if rescue.interact(self,id,action,here,aim) or grapple.interact(self,id,action,here,aim) or ropes.interact(self,id,action,here,aim) or curator.interact(self,id,action,here):
 		return
-	if locks.interact(self,id,action,here,aim) or wardrobe.interact(self,id,action,here,aim) or costumes.interact(self,id,action,here,aim) or relics.interact(self,id,action,here,aim) or feast.interact(self,id,action,here,aim):
+	if locks.interact(self,id,action,here,aim) or crates.interact(self,id,action,here,aim) or papers.interact(self,id,action,here,aim) or wardrobe.interact(self,id,action,here,aim) or costumes.interact(self,id,action,here,aim) or relics.interact(self,id,action,here,aim) or feast.interact(self,id,action,here,aim):
+		return
+	if channel.interact(self,id,action,here) or smuggle.interact(self,id,action,here,aim) or tray.interact(self,id,action,here,aim) or convoy.interact(self,id,action,here) or tempt.interact(self,id,action,here) or deals.interact(self,id,action,here):
 		return
 	if kade.interact(self,id,action,here):
 		return
@@ -537,9 +755,15 @@ func perform(id: int, action: String, aim: Vector2):
 		return
 	if hoist.interact(self,id,action,here):
 		return
-	if climate.interact(self,id,action,here) or stash.interact(self,id,action,here):
+	if desk.interact(self,id,action,here) or climate.interact(self,id,action,here) or stash.interact(self,id,action,here):
 		return
 	if action=="next_stop":
+		if here=="dispatch" and p.choice==here:
+			p.choice = ""
+			papers.issue(self,id)
+		elif here=="beams" and p.choice==here and state.rounds:
+			p.choice = ""
+			channel.shut_scale(self,id)
 		return
 	if here=="tenant" and action==here:
 		stairs.rattle(self,id)
@@ -583,11 +807,13 @@ func perform(id: int, action: String, aim: Vector2):
 		match here:
 			"book":
 				if not state.booked and state.alert<6:
-					if first and not state.iris:
-						notice(id,"Venns Freigabe fehlt. Oder eine Ersatzbuchung anlegen.")
+					if first and not Papers.welcome(state,p):
+						notice(id,"Das geht nur als Gast mit Einladung. Oder eine Ersatzbuchung anlegen.")
 					else:
 						if not first:
 							escalate(1)
+						else:
+							Papers.spend(state,p)
 						if state.alert<6:
 							state.booked = true
 							state.arrival = 7.0
@@ -597,22 +823,16 @@ func perform(id: int, action: String, aim: Vector2):
 			"suite":
 				if first and not state.suite_open:
 					state.suite_open = true
-					escalate(1)
-					notice(id,"Suite offen. Der Kontakt meldet den Zugriff.")
+					var silent := Devices.mute(self,"suite")
+					escalate(int(not silent),upper.reader)
+					notice(id,"Suite offen. Der Leser ist aus und meldet nichts." if silent else "Suite offen. Der Kontakt meldet den Zugriff.")
 				elif not first and Locks.holds(state,id,Locks.CHIEF):
 					locks.unlock(self,id,here,Locks.NAMES[Locks.CHIEF])
 			"skyexit":
 				if first and state.carrier==id and state.booked and state.arrival<=0 and state.alert<6:
 					veyrath.begin("Skycab",veyrath.company(upper.pad))
 			"venn":
-				if first:
-					state.iris = true
-					notice(id,"Venn autorisiert die private Besichtigung.")
-				elif p.badge:
-					state.iris = true
-					notice(id,"Venn bestätigt die Klimaprüfung mit ihrem Irisscan.")
-				else:
-					notice(id,"Venn möchte den Dienstauftrag sehen.")
+				papers.consult(self,id,first)
 			"reader":
 				authenticate(id,"card" if first else "iris")
 			"service":
@@ -629,7 +849,9 @@ func perform(id: int, action: String, aim: Vector2):
 	if action==here and here in Delivery.PROMPTS:
 		if here=="cart":
 			state.manifest = true
-			notice(id,"Schicht 04 · Der Servierwagen fährt zum Scanner.")
+			notice(id,"Lieferschein 04 · Der Servierwagen fährt zum Scanner.")
+			if state.packs.has(id) and state.packs[id].state==Crates.TRUNK:
+				crates.take(self,id,id)
 		else:
 			p.choice = here
 		return
@@ -656,14 +878,17 @@ func perform(id: int, action: String, aim: Vector2):
 			"venn","reader","service":
 				p.choice = here
 			"case":
-				if state.unlocked or state.vent_open:
+				if state.unlocked or state.vent_open or (state.rounds and Paths.vaulted(game.runners[id].body.position)):
+					channel.lift(self,id)
 					state.carrier = id
-					notice(id,"Koffer gesichert. Flucht per Gondel, Glasaufzug, Van, Skycab oder Fallschirm.")
+					notice(id,"Koffer gesichert. Flucht per Gondel, Glasaufzug, Van, Skycab oder Fallschirm." if state.convoy.open<=0 else "Koffer gesichert. Kade schließt gleich ab, dann sieht er den leeren Sockel.")
 			"loot":
-				state.loot = true
+				tempt.take(self,6)
 				notice(id,"Zusatzbeute genommen. Vertrag verletzt.")
 		return
 	super.act(id,action,aim)
+
+const CROWD := "In der Menge" # Everybody is out, but the case is not.
 
 func finish(via := "Glasaufzug",aboard := []):
 	state.done = true
@@ -674,34 +899,44 @@ func finish(via := "Glasaufzug",aboard := []):
 		exit_at = upper.pad
 	state.total = game.runners.size()
 	state.escaped = 0
-	for r in game.runners.values():
-		if r.body.position.distance_to(exit_at)<=3.0:
+	for id in game.runners:
+		# Some of them may have left between the guests.
+		if id in aboard or state.people[id].fled or (aboard.is_empty() and game.runners[id].body.position.distance_to(exit_at)<=3.0):
 			state.escaped += 1
-	if not aboard.is_empty():
-		state.escaped = aboard.size()
 	# Injured guests or staff cost as much as a lockdown, even when treated.
 	var fee := 6 if state.alert<=1 else (5 if state.alert<=5 else 3)
-	state.pay = (fee if state.hurt.is_empty() else 3)-int(state.loot)
-	if state.opened or state.loot:
+	state.pay = maxi(0,(fee if state.hurt.is_empty() else 3)-maxi(int(state.loot),state.tempt.gone.size())-int(state.venn.wronged))
+	if state.venn.dead:
+		state.pay = 0
+		state.verdict = "Veyrath lehnt die Crew ab · Dr. Venn ist tot"
+	elif via==CROWD:
+		state.pay = 0
+		state.verdict = "Ohne Koffer entkommen · Veyrath zahlt nichts"
+	elif state.opened or state.loot:
 		state.verdict = "Veyrath lehnt die Crew ab · Vertragsbruch"
 	elif rescue.untreated(state)>0:
 		state.verdict = "Veyrath lehnt die Crew ab · Verletzte zurückgelassen"
 	elif not state.hurt.is_empty():
 		state.verdict = "Auftrag erfüllt · Verletzte wurden versorgt"
-	elif state.alert<=1 and state.escaped==state.total:
+	elif state.alert<=1 and state.escaped==state.total and not state.venn.wronged:
 		state.verdict = "Veyrath bietet euch einen Folgeauftrag an"
 	else:
 		state.verdict = "Auftrag erfüllt · Veyrath bleibt skeptisch"
+	tempt.settle(self)
+	report.settle(self)
 
 func security(id: int, pos: Vector3, dt: float):
 	var p: Dictionary = state.people[id]
-	if pos.y> -2 or delivery.in_p2(pos) or pos.z<7 or pos.z>10 or pos.x<14.75:
+	if pos.y> -2 or delivery.in_p2(pos) or pos.z<7 or pos.z>10 or pos.x<14.75 or p.transit>0:
 		p.exposure = 0.0
 		return
+	# It knows who is allowed to be there.
+	var known: bool = state.rounds and not state.alarm and Zones.rule(self,id,pos)==Zones.FREE
+	plates.feel(self,id,pos,known)
 	# Somewhere between feet and head, wherever the feet are.
 	var beam: float = venue.BEAM-4-pos.y
 	var tall: float = game.DUCKED*Size.STOOP if p.low or game.runners[id].vault else game.TALL*game.stature(id)
-	if state.sensor_time<=0 and not state.tripped and beam>0 and beam<tall:
+	if state.sensor_time<=0 and not state.tripped and not known and beam>0 and beam<tall and not Deals.dark(state):
 		# A sprint covers more than the width of a beam in a few ticks.
 		var before: Vector3 = game.runners[id].now
 		var from := before.x if before.distance_to(pos)<1 else pos.x
@@ -712,7 +947,7 @@ func security(id: int, pos: Vector3, dt: float):
 				notice(id,"Lichtschranke ausgelöst. Alarm!")
 	var base := Balance.sight_post*(Balance.sight_foam if ops.foamed(state,pos) else 1.0)
 	var reach := Senses.reach(base,Senses.visibility(self,id,true),Senses.BELOW)
-	if not drones.posted(self) or p.transponder or not rescue.targetable(p) or pos.distance_to(venue.bot)>reach or (not state.alarm and p.low) or gear.protected_by_crew(self,pos) or smoke.veiled(venue.bot,pos+Vector3.UP):
+	if not drones.posted(self) or p.transponder or known or not rescue.targetable(p) or pos.distance_to(venue.bot)>reach or (not state.alarm and p.low) or gear.protected_by_crew(self,pos) or smoke.veiled(venue.bot,pos+Vector3.UP):
 		p.exposure = 0.0
 		return
 	p.exposure += dt
@@ -734,6 +969,8 @@ func step(dt: float):
 			if state.people[id].suspicion>=100:
 				tip(game.runners[id].body.position)
 	gala.step(self,dt)
+	closing.step(self)
+	exodus.step(self,dt)
 	gear.step(self,dt)
 	locks.step(self,dt)
 	delivery.step(state,dt)
@@ -752,7 +989,30 @@ func step(dt: float):
 	climate.step(self,dt)
 	charge.step(self,dt)
 	response.step(self,dt)
+	siege.step(self,dt)
+	patrol.step(self,dt)
+	cameras.step(self,dt)
+	devices.step(self,dt)
+	desk.step(self,dt)
+	papers.step(self,dt)
+	talents.step(self,dt)
+	curator.step(self,dt)
+	grapple.step(self,dt)
+	ropes.step(self,dt)
+	brawl.step(self,dt)
+	plates.step(self,dt)
+	channel.step(self,dt)
+	duty.step(self,dt)
+	smuggle.step(self,dt)
+	tray.step(self,dt)
+	arch.step(self,dt)
+	convoy.step(self,dt)
+	tempt.step(self,dt)
+	deals.step(self,dt)
+	report.step(self,dt)
+	crates.step(self)
 	drones.step(self,dt)
+	roller.step(self,dt)
 	finders.step(self,dt)
 	ops.step(state,dt)
 	state.blackout = maxf(0,state.blackout-dt)
@@ -765,7 +1025,9 @@ func step(dt: float):
 		state.lid = move_toward(state.lid,1.0,dt*0.65)
 	if state.unlatched:
 		state.skylight = move_toward(state.skylight,1.0,dt*1.65)
-	if state.alarm:
+	if state.alarm and not (state.rounds and state.rang):
+		# With guards in the house the crew may calm things down again, once.
+		state.rang = true
 		state.alert = maxi(state.alert,4)
 	if state.factor!="":
 		state.seconds = maxf(0,state.seconds-dt)
@@ -779,16 +1041,19 @@ func step(dt: float):
 		state.forcing = maxf(0,state.forcing-dt)
 		# Light falls through the gap, but nobody fits.
 		state.opening = CRACK*(1-state.forcing/Balance.vault_force)
-	elif state.unlocked:
+	elif (state.unlocked and not state.deal.shut) or convoy.ajar(self):
 		state.opening = move_toward(state.opening,1.0,dt*1.45)
+	elif state.opening>0:
+		state.opening = move_toward(state.opening,0.0,dt*0.8)
 	for id in game.runners:
 		var p: Dictionary = state.people[id]
-		if p.choice!="" and strays(p,focus(id,game.runners[id].aim)==p.choice,dt):
+		if p.choice!="" and p.choice not in LOOSE and strays(p,focus(id,game.runners[id].aim)==p.choice,dt):
 			p.choice = ""
 		for k in ["shock","steady","injury","confirm"]:
 			p[k] = maxf(0,p[k]-dt)
-		if p.transit>0 and p.route!="hoist":
-			p.transit = maxf(0,p.transit-dt)
+		if p.transit>0 and p.route not in ["hoist",Convoy.PHASE]:
+			# A dwarf has more room in there than anybody else.
+			p.transit = clampf(p.transit-dt*(Balance.dwarf_crawl if p.role==Desk.KESSEL and p.route in ["duct"]+Dispatch.CRAWL else 1.0)*channel.pace(self,id,p),0,maxf(p.transit,Maintenance.CRAWL))
 			if p.transit<=0:
 				if p.route in Special.TIME:
 					special.arrive(self,id,p)
@@ -807,6 +1072,8 @@ func objective(id: int, pos: Vector3) -> Array:
 	var accessible: bool = state.unlocked or state.vent_open
 	var ready: bool = not state.carrier and not accessible
 	if Size.on(0,pos) and gala.evacuating(state) and not state.iris and ready:
+		if state.rounds:
+			return curator.hint(self,id)
 		return ["WINTERGARTEN","Dr. Venn ist auf dem Weg dorthin" if gala.moving(state) else "Dr. Venn im Nordosten ansprechen",gala.venn_at(state)]
 	if state.escorted and ready:
 		return kade.hint(state)
@@ -909,6 +1176,8 @@ func objective(id: int, pos: Vector3) -> Array:
 		return ["GALA","Durch das Foyer in den Salon",gala.venn_at(state),"Nach Osten, dann nach Norden. Dr. Venn wartet im Nordosten."]
 	if state.owner!=0 and state.iris:
 		return ["KABINETTLIFT","Im Südosten der Galerie auf 110",venue.lift]
+	if (pos.x>6.35 or state.owner!=0) and not state.iris and state.rounds:
+		return curator.hint(self,id)
 	if pos.x>6.35 and not state.iris:
 		return ["GALERIE","Dr. Venn im Nordosten ansprechen",gala.venn_at(state)]
 	if state.owner!=0:
@@ -918,7 +1187,7 @@ func objective(id: int, pos: Vector3) -> Array:
 	if state.loop>0:
 		return ["KEYCARD","Karte aus der Kassette im Büro nehmen",state.card,"Sie steht am Ausgabefenster."]
 	if state.people[id].badge:
-		return ["KEYCARD","Mit Auftrag 04 zur Wache am Fenster",watchman.eyes(state)]
+		return ["KEYCARD","Mit dem Schichtausweis zur Wache am Fenster",watchman.eyes(state)]
 	return ["KEYCARD","Die Karte aus dem Eventbüro holen",state.card,"Ziel ist der schwarze Koffer auf 110, ungeöffnet und ohne Zusatzbeute. Den zweiten Faktor hat Dr. Venn auf der Gala."]
 
 # Where the whole crew wants to go next, whatever the sentence says.
@@ -982,7 +1251,7 @@ func exits() -> Array:
 		return []
 	var list := [["Glasaufzug",venue.exit],["Van",delivery.garage.van],["Fallschirm",special.anchors.basejump+Vector3.UP]]
 	var dock: int = state.cars[Transit.RIG].stop
-	if dock>0:
+	if dock>0 and not Deals.locked(state):
 		list.append(["Gondel",transit.cabs[Transit.RIG].doorway(dock)+Vector3.UP])
 	if state.booked and state.alert<6:
 		list.append(["Skycab",upper.pad+Vector3.UP])
@@ -1001,7 +1270,9 @@ func spot(id: int,action: String,aim: Vector2) -> Vector3:
 		"card": return state.card+Vector3.UP*0.1
 		"case": return state.bag+Vector3.UP*0.25
 		"venn": return gala.venn_at(state)
-		"kade","pickpocket","belt": return state.kade.at+Size.UP*1.25
+		"mic": return Curator.MIC+Size.UP*1.2
+		"grab","haul","winch": return Vector3.INF
+		"kade","pickpocket","belt","filch": return state.kade.at+Size.UP*1.25
 		"store","pass": return locks.spot(self,id,action,aim)
 		"music": return Quartet.CONSOLE+Vector3.UP*0.85
 		"aid": return rescue.spot(self,rescue.patient(self,id,aim),id)+Size.UP*0.45
@@ -1026,7 +1297,10 @@ func spot(id: int,action: String,aim: Vector2) -> Vector3:
 		"van": return delivery.garage.van
 		"suite": return upper.reader
 		"air": return Climate.PANEL
+		"desk": return desk.spot(self,id,aim)
+		"sheet","mate": return papers.spot(self,id,action,aim)
 		"stash": return Stash.HAND
+		"trunk","pack": return crates.spot(self,id,action,aim)
 		"book": return upper.desk
 		"skyexit": return upper.pad+Vector3.UP
 		"hatch": return jump.roof.hatch
@@ -1034,6 +1308,7 @@ func spot(id: int,action: String,aim: Vector2) -> Vector3:
 		"loot": return venue.loot
 		"reader": return venue.reader
 		"service": return venue.service
+		"deal_open","deal_lever": return deals.spot(self,action)
 		"call":
 			var at := transit.facing(self,id,aim)
 			return transit.cabs[at[0]].doorway(at[1])+Vector3.UP*1.35 if not at.is_empty() else Vector3.INF
@@ -1048,11 +1323,17 @@ func hud(ui, id: int, action: String, pos: Vector3):
 		ui.fact("Iris fehlt" if state.factor=="card" else "Keycard fehlt",ui.WATCH,state.seconds)
 	if state.forcing>0:
 		ui.fact("Tresor geht auf",ui.WATCH,state.forcing)
-	ui.more("Keycard %s · Iris %s"%["vorhanden" if state.owner else "fehlt","vorhanden" if state.iris else "fehlt"])
 	if state.done:
 		conclude(ui)
 		return
+	patrol.hud(self,ui,id,pos)
 	if veyrath.hud(ui,id):
+		return
+	if p.route=="duct" and state.rounds:
+		channel.hud(self,ui,id,action)
+		return
+	if p.route==Convoy.PHASE:
+		convoy.hud(self,ui,id,action)
 		return
 	if (special.hud(ui,state,p,action) or dispatch.hud(ui,state,p,action) or maintenance.hud(ui,state,p,pos,action)
 			or transit.hud(ui,state,id,pos,action) or hoist.hud(self,ui,id,pos,action) or stairs.hud(ui,state,id,pos,action)):
@@ -1074,11 +1355,29 @@ func hud(ui, id: int, action: String, pos: Vector3):
 		elif state.band.loud>0:
 			ui.fact("Laute Musik deckt Schritte",ui.CALM,state.band.loud)
 	if Size.on(-4,pos):
+		if game.runners[id].cling:
+			ui.hint("Loslassen","Strg")
+		elif state.people[id].role==Ceiling.WHO and Zones.room(self,pos)=="corridor" and state.sensor_time<=0 and Ceiling.may(game,id,game.runners[id]):
+			ui.offer("Leertaste","Zweimal: an die Decke")
 		if state.sensor_time>0:
-			ui.fact("Laser aus",ui.CALM,state.sensor_time)
+			ui.fact("Sensoren aus",ui.CALM,state.sensor_time)
 		if state.foam_time>0:
 			ui.fact("Löschschaum",ui.CALM,state.foam_time)
 	finders.hud(self,ui)
+	talents.hud(self,ui,id)
+	brawl.hud(self,ui,id)
+	grapple.hud(self,ui,id,action)
+	ropes.hud(self,ui,id,action)
+	channel.hud(self,ui,id,action)
+	smuggle.hud(self,ui,id,action,game.runners[id].aim)
+	tray.hud(self,ui,id,action)
+	arch.hud(self,ui,id,pos)
+	convoy.hud(self,ui,id,action)
+	tempt.hud(self,ui,id,action)
+	exodus.hud(self,ui,id)
+	siege.hud(self,ui,id,pos)
+	closing.hud(self,ui)
+	deals.hud(self,ui,id,action)
 	if p.transponder and (Size.on(-4,pos) or not Drones.hunters(state).is_empty()):
 		ui.fact("Transponder ID 04")
 	if action in LABELS:
@@ -1094,17 +1393,18 @@ func hud(ui, id: int, action: String, pos: Vector3):
 			ops.ask(ui,state,action)
 		match action:
 			"book":
-				ui.ask("SKYCAB","„Auf welchen Namen buchen Sie?“",[["1","Venns Freigabe zeigen"],["2","Ersatzbuchung (+1 Alert)"],["3","Zurück"]])
+				ui.ask("SKYCAB","„Auf welchen Namen buchen Sie?“",[["1","Einladung zeigen" if not Papers.alias(state,p) else "„%s“ (Gästeliste)"%papers.called(self,id)],["2","Ersatzbuchung (+1 Alert)"],["3","Zurück"]])
 			"skyexit":
 				ui.ask("SKYCAB 07","Wer mehr als 3,7 m vom Mittelpunkt entfernt ist, bleibt zurück.",[["1","Abfliegen"],["3","Warten"]])
 			"suite":
 				ui.ask("PRIVATE SUITE","Der Zugang wird überwacht.",[["1","Öffnen (+1 Alert)"]]+locks.showing(state,id,action)+[["3","Zurück"]])
 			"venn":
-				ui.ask("DR. VENN","„Warum möchten Sie in die Sammlung?“",[["1","Private Besichtigung"],["2","Klimaprüfung mit Dienstausweis"],["3","Gehen"]])
+				if not state.rounds:
+					ui.ask("DR. VENN","„Warum möchten Sie in die Sammlung?“",papers.reasons(self,id)+[["3","Gehen"]])
 			"reader":
-				ui.ask("TRESOR","Zwei Faktoren innerhalb von %s Sekunden."%Balance.say(Balance.vault_window),[["1","Keycard vorlegen"],["2","Venns Irisfreigabe abrufen"],["3","Zurück"]])
+				ui.ask("TRESOR","Zwei Faktoren innerhalb von %s Sekunden."%Balance.say(Balance.vault_window),[["1","Keycard vorlegen"],["2","Dr. Venns Iris abrufen"],["3","Zurück"]])
 			"service":
-				ui.ask("NOTÖFFNUNG","Öffnet ohne Freigaben in %s Sekunden und löst sofort Alarm aus."%Balance.say(Balance.vault_force),[["1","Auslösen"],["3","Zurück"]])
+				ui.ask("NOTÖFFNUNG","Öffnet ohne beide Faktoren in %s Sekunden und löst sofort Alarm aus."%Balance.say(Balance.vault_force),[["1","Auslösen"],["3","Zurück"]])
 	if game.air.caption!="" and p.ttl<=0:
 		ui.say("Durchsage: „%s“"%game.air.caption)
 	delivery.hud(ui,state,p,action,pos)
@@ -1112,11 +1412,16 @@ func hud(ui, id: int, action: String, pos: Vector3):
 	locks.hud(self,ui,id,action)
 	climate.hud(self,ui,id,action,pos)
 	stash.hud(self,ui,action)
+	crates.hud(self,ui,id,action)
 	wardrobe.hud(self,ui,id,action)
 	costumes.hud(self,ui,id,action)
 	relics.hud(self,ui,id,action)
 	feast.hud(self,ui,id,action)
 	kade.hud(self,ui,id,action)
+	desk.hud(self,ui,id,action)
+	papers.hud(self,ui,id,action)
+	if state.rounds:
+		curator.hud(self,ui,id,action)
 
 # Name of the place, floor first.
 func zone(p: Dictionary,pos: Vector3) -> String:
@@ -1152,7 +1457,6 @@ func conclude(ui):
 		["Fluchtweg",state.extraction],
 		["Alert","%d von 6"%state.alert],
 		["Bezahlung","%d Nuyen"%state.pay],
-		["Koffer","geöffnet" if state.opened else "versiegelt"],
+		["Koffer","zurückgelassen" if state.extraction==CROWD else ("geöffnet" if state.opened else "versiegelt")],
 		["Zugang","Klimakanal" if not state.unlocked else ("Notöffnung" if state.bypass else "Zwei Faktoren")],
-		["Zusatzbeute","ja" if state.loot else "keine"]
-	])
+	]+tempt.rows(state),Report.table(state))

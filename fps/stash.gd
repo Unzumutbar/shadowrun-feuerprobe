@@ -55,7 +55,7 @@ func interact(m,id: int,action: String,here: String) -> bool:
 	p.pocket = item
 	p.mass += Balance.gear_mass[item]
 	for peer in w.people:
-		m.notice(peer,"%s eingesteckt · %s"%[Kits.GEAR[item],USES[item]] if peer==id else "Runner %02d nimmt aus dem Versteck: %s"%[m.game.runners[id].slot+1,Kits.GEAR[item]])
+		m.notice(peer,"%s eingesteckt · %s"%[Kits.GEAR[item],USES[item]] if peer==id else "%s nimmt aus dem Versteck: %s"%[m.game.crew.title(id),Kits.GEAR[item]])
 	return true
 
 func draw(m,dt: float):

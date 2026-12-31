@@ -137,6 +137,20 @@ function creaking(s,at,long,from,to,tones,gain) {
   return s;
 }
 
+// Bells of light, one after the other. Way 1 climbs and gathers, -1 falls and fades.
+function starlight(s,way) {
+  const long = way>0 ? 5.4 : 4.6, scale = [587.3,659.3,740,880,987.8,1174.7,1318.5,1480,1760,1975.5,2349.3];
+  s.noise(0,long,0.26,t=>bow(long)(t)**0.7,t=>way>0 ? 900+2500*t/long : 3400-2500*t/long,'band',1.6);
+  for (let k=0;k<30;k++) {
+    const q = k/29, high = way>0 ? q : 1-q;
+    const hz = scale[Math.min(10,Math.floor(high*8+s.random()*3))];
+    s.ring(0.12+(long-1.1)*q**0.85+0.08*s.random(),(0.09+0.10*s.random())*(way>0 ? 1-0.35*q : 1-0.7*q),[hz,hz*2.01,hz*2.99],0.55);
+  }
+  for (const [f,g] of [[146.8,0.15],[220,0.11],[293.7,0.09],[370,0.06],[440,0.05]])
+    s.add(0.15,long,g,t=>bow(long)(t)*Math.sin(2*Math.PI*f*t+0.6*Math.sin(2*Math.PI*0.7*t+f)));
+  return s.echo([0.11,0.23,0.37,0.52],0.34,2600);
+}
+
 const SOUNDS = {
   shot: [4,0.46,s=>gunshot(s,1)],
   rifle: [2,0.75,s=>gunshot(s,1.55)],
@@ -148,6 +162,20 @@ const SOUNDS = {
     s.sweep(0,0.2,0.4,150,62,0.02,hit(0.001,0.04));
     return s.ring(0.004,0.05,[1760,2637,3951],0.035).glue(1.2);
   }],
+  // Most of it stays in the tube: a cough, and the slide that moves.
+  quiet: [3,0.26,s=>s.tick(0,0.35,0.0007).noise(0,0.09,0.55,hit(0.0006,0.013),s.vary(1500,0.06),'band',0.7,1.2)
+    .noise(0,0.16,0.5,hit(0.001,0.024),slide(1300,280,0.02),'low',0.8).sweep(0,0.12,0.4,s.vary(210,0.05),92,0.014,hit(0.0008,0.022))
+    .ring(0.036,0.24,[2350,3600,5400],0.007).tick(0.036,0.12).ring(0.061,0.17,[1750,2950],0.007)],
+  // The big one of the troll.
+  cannon: [2,1.2,s=>{ gunshot(s,2.5); s.sweep(0,0.8,0.85,s.vary(92,0.04),31,0.07,hit(0.001,0.17),1.9); s.noise(0.02,1.0,0.22,hit(0.01,0.24),slide(1500,190,0.16),'low',0.7); s.ring(0.21,0.10,[820,1240,2050],0.02).ring(0.34,0.08,[690,1130],0.02); return s.glue(1.4); }],
+  // Air out of a thin tube.
+  dart: [2,0.2,s=>s.noise(0,0.12,0.6,hit(0.002,0.018),slide(5200,1800,0.03),'band',0.9).sweep(0,0.06,0.16,900,380,0.012,hit(0.001,0.012)).ring(0.004,0.07,[3900],0.006)],
+  // Somebody uses what nobody else can.
+  talent: [1,0.7,s=>s.sweep(0,0.5,0.24,392,587,0.05,bow(0.42)).sweep(0.05,0.5,0.18,587,880,0.05,bow(0.42)).ring(0.12,0.16,[1174,1760,2349],0.09).noise(0,0.4,0.05,bow(0.38),slide(2600,6200,0.2),'band',1.2)],
+  // The ring of a can, and what hisses out of it.
+  // A microphone in front of its own speaker.
+  howl: [1,1.5,s=>s.sweep(0,1.4,0.34,980,2350,0.09,t=>Math.min(1,t/0.12)*Math.exp(-Math.max(0,t-0.75)/0.16),3).sweep(0.03,1.3,0.12,1960,4700,0.09,t=>Math.min(1,t/0.2)*Math.exp(-Math.max(0,t-0.7)/0.12),2).noise(0,1.2,0.10,t=>Math.min(1,t/0.1)*Math.exp(-Math.max(0,t-0.6)/0.2),2400,'band',6)],
+  can: [1,0.75,s=>s.tick(0,0.5).ring(0,0.45,[2900,4700,6900],0.006).ring(0.055,0.3,[1900,3300],0.008).noise(0.05,0.6,0.42,hit(0.004,0.16),slide(7600,4200,0.2),'high',0.7)],
   dry: [1,0.09,s=>s.tick(0,0.5).ring(0,0.6,[2600,3900],0.006).ring(0.021,0.25,[1900],0.005)],
   mag_out: [1,0.24,s=>s.tick(0,0.4).ring(0,0.6,[1720,2900,4300],0.009)
     .noise(0.03,0.13,0.5,bow(0.12),slide(3200,2000,0.05),'band',1.1).ring(0.15,0.25,[1250,2100],0.008)],
@@ -474,6 +502,21 @@ const SOUNDS = {
     return s;
   }],
   // Somebody shakes a door that stays shut: the handle, the leaf in its frame.
+  // A radio: the key clicks, a voice far away behind a narrow filter, and the
+  // tail of noise that every radio leaves when the key comes up again.
+  radio: [3,0.95,s=>{
+    const base = s.vary(118,0.12), rate = s.vary(5.2,0.15);
+    s.tick(0,0.5).noise(0,0.05,0.5,hit(0.0005,0.012),2600,'band',0.8);
+    s.add(0.06,0.62,0.55,t=>{
+      const word = Math.max(0,Math.sin(2*Math.PI*rate*t+0.4))**0.6*Math.min(1,t/0.02)*Math.min(1,(0.62-t)/0.04);
+      const f = base*(1+0.10*Math.sin(2*Math.PI*1.3*t));
+      let v = 0;
+      for (let k=4;k<19;k++) v += Math.sin(2*Math.PI*f*k*t+k*k)*Math.exp(-((((f*k)-(850+520*Math.sin(2*Math.PI*rate*0.5*t)))/420)**2));
+      return Math.tanh(0.9*v)*word;
+    });
+    s.noise(0.05,0.66,0.10,bow(0.66),2100,'band',0.9);
+    return s.noise(0.72,0.17,0.42,hit(0.002,0.06),2400,'band',0.7).tick(0.88,0.35);
+  }],
   rattle: [3,0.8,s=>{
     for (const at of [0,s.vary(0.13,0.15),s.vary(0.27,0.12),s.vary(0.40,0.12)])
       s.noise(at,0.12,0.9*s.vary(1,0.3),hit(0.0006,0.014),s.vary(620,0.15),'band',0.9,1.4).ring(at+0.004,0.16,[s.vary(410,0.05),s.vary(1130,0.05),s.vary(2380,0.05)],0.016).sweep(at,0.2,0.5,s.vary(120,0.08),70,0.02,hit(0.001,0.03),1.4);
@@ -556,6 +599,20 @@ const SOUNDS = {
     s.noise(0,0.46,0.9,t=>{ rough += 0.02*((s.random()*2-1)*7-rough); return bow(0.46)(t)*(0.55+0.45*Math.sin(2*Math.PI*(38+26*t)*t)+0.5*rough); },slide(420,s.vary(760,0.12),0.2),'band',1.3);
     creaking(s,0.03,0.36,46,88,[s.vary(560,0.1),s.vary(1120,0.1)],0.22);
     return s.sweep(0.47,0.12,0.7,s.vary(215,0.08),110,0.012,hit(0.0008,0.022),1.3).ring(0.47,0.2,[640,1080],0.012).echo([0.027,0.049],0.12,1700);
+  }],
+  // Starlight comes together: a breath of air, small bells that climb, a chord below.
+  gather: [1,6.4,s=>starlight(s,1)],
+  scatter: [1,5.6,s=>starlight(s,-1)],
+  // Two notes from deep in the throat, the second one shorter and lower.
+  owl: [2,1.7,s=>{
+    for (const [at,long,hz,gain] of [[0.02,0.40,s.vary(352,0.03),1],[0.62,0.24,s.vary(304,0.03),0.7]]) {
+      let phase = 0;
+      s.add(at,long,gain,t=>{
+        phase += 2*Math.PI*hz*(1+0.05*Math.sin(Math.PI*t/long)-0.03*t/long)/RATE;
+        return bow(long)(t)**0.7*(Math.sin(phase)+0.10*Math.sin(2*phase)+0.05*Math.sin(3*phase));
+      }).noise(at,long,0.10,bow(long),hz*1.6,'band',2.0);
+    }
+    return s.echo([0.09,0.17,0.29,0.43],0.22,1100);
   }],
   lift_hum: [1,2.5,s=>{
     s.noise(0,2.5,0.5,()=>1,230,'low',0.8).noise(0,2.5,0.12,()=>1,1100,'band',0.7).loop(0.5);

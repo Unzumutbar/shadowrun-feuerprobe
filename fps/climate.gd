@@ -112,6 +112,10 @@ func interact(m,id: int,action: String,here: String) -> bool:
 		p.dialog = false
 		p.choice = here
 		return true
+	if action=="bundle" and p.choice==here:
+		p.choice = ""
+		m.papers.issue(m,id)
+		return true
 	var want: String = {bluff="gala",divert="lounge",next_stop="cold"}.get(action,"")
 	if want=="" or p.choice!=here:
 		return false
@@ -143,6 +147,7 @@ func start(m,id: int,want: String):
 	w.air = {mode=want,clock=0.0,rest=0.0}
 	if want=="cold":
 		w.gala.cold = [w.gala.clock,w.gala.clock+Balance.air_cold]
+		m.curator.chill(m,id)
 	# The desk writes down who has been here, and security goes to look.
 	m.escalate(1,PANEL)
 	for peer in w.people:
@@ -305,6 +310,6 @@ func hud(m,ui,id: int,action: String,pos: Vector3):
 	if w.people[id].choice==action:
 		ui.ask("KLIMAZENTRALE","Nebel nimmt Kade, Wachen und Drohnen die Sicht. Vor Kaltluft weichen die Gäste aus. Jeder Eingriff kostet +1 Alert.",
 			[["1","Nebel in die Gala · %s s"%Balance.say(Balance.air_fog)],["2","Nebel in die Lounge · %s s"%Balance.say(Balance.air_fog)],
-			["4","Kaltluft in den Osten der Gala · %s s"%Balance.say(Balance.air_cold)],["3","Zurück"]])
+			["4","Kaltluft in den Osten der Gala · %s s"%Balance.say(Balance.air_cold)],["5","Störungsschein für einen Gästeraum"],["3","Zurück"]])
 	else:
 		ui.hint(PROMPTS.air)

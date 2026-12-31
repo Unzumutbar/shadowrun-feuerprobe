@@ -183,12 +183,12 @@ func invite(account: int):
 	if room!=0:
 		api.inviteUserToLobby(room,account)
 
-# Who is connected to me, and how long a packet needs there and back.
-func crew() -> Array:
-	var list := []
+# How long a packet needs to everybody on the line and back.
+func delays() -> Dictionary:
+	var list := {}
 	if link:
 		for id in link.lines:
-			list.append({name=api.getFriendPersonaName(link.accounts[id]),ping=link.ping(id),host=id==1})
+			list[id] = link.ping(id)
 	return list
 
 # The friend code of the host lets everybody in who types it, friend or not.

@@ -212,8 +212,9 @@ func answer(m,id: int,key: String,first: bool):
 	if first and not w[key]:
 		w[key] = true
 		if key=="study":
-			m.escalate(1)
-			m.notice(id,"Galerietür geöffnet. Alarmkontakt · +1 Alert")
+			var silent: bool = m.devices.mute(m,key)
+			m.escalate(int(not silent),reader)
+			m.notice(id,"Galerietür geöffnet. Der Leser ist aus und meldet nichts." if silent else "Galerietür geöffnet. Alarmkontakt · +1 Alert")
 	elif not first and key=="study" and m.Locks.holds(w,id,m.Locks.CHIEF) and not w[key]:
 		m.locks.unlock(m,id,key,m.Locks.NAMES[m.Locks.CHIEF])
 

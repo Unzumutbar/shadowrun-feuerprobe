@@ -292,7 +292,7 @@ func update(world: Dictionary):
 	for lamp in console_lights:
 		lamp.material_override = s.paint(TEAL if world.unlocked else GOLD,true)
 	parcel.visible = world.carrier==0 and not world.done
-	jewels.visible = not world.loot
+	jewels.visible = 6 not in world.tempt.gone
 	for beam in sensors:
-		beam.visible = world.sensor_time<=0
+		beam.visible = world.sensor_time<=0 and world.deal.kind!=5
 		beam.material_override = s.paint(RED if not world.tripped else GOLD,true)

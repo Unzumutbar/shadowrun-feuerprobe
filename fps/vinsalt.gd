@@ -61,7 +61,7 @@ const WALLS := [
 	[-3.65,-1.16,3.4,4.12,-13.45,-13.01,STONE],[-3.65,0.30,4.12,4.5,-13.50,-10.90,STONE],
 	# The yard and the houses around it.
 	[4.60,18.60,-0.3,0.0,-18.0,-3.0,STONE],[4.60,9.50,0.0,8.3,-17.0,-16.60,PLASTER],[9.30,9.50,0.0,8.3,-17.35,-17.0,PLASTER],
-	[9.50,13.00,0.0,5.6,-17.75,-17.35,PLASTER],[13.00,15.00,0.0,2.75,-17.0,-16.60,STONE],[15.00,16.10,0.0,3.2,-17.0,-16.76,WOOD],
+	[9.50,13.00,0.0,5.6,-17.75,-17.35,PLASTER],[12.90,15.00,0.0,2.75,-17.4,-16.60,STONE],[15.00,16.10,0.0,3.2,-17.0,-16.76,WOOD],
 	[16.10,18.60,0.0,2.75,-17.0,-16.60,STONE],[18.10,18.60,0.0,2.75,-17.0,-10.90,STONE],[18.10,18.60,0.0,6.5,-10.90,-3.0,PLASTER],
 	[4.60,18.60,0.0,7.6,-3.60,-3.0,PLASTER],
 	# Nobody leaves it, not even on wings.
@@ -148,6 +148,10 @@ const BELFRY := Vector3(16.8,6.4,-20.6)
 const WINDOW := Vector3(8.2,4.3,-16.8)
 const BELL := Vector3(-3.65,2.5,-7.32) # On its spring above the entrance.
 const FALTER := 2.4 # So fast it comes to rest.
+# The glass on the vanity, seen from the foot of it and in metres of people. Its
+# frame comes from tools/vinsalt/chamber.cjs and leans back just as far.
+const GLASS_AT := Vector3(0,1.267,-0.135)
+const LEAN := PI/18
 # From here one sees all of it, towards there. Only the menu needs that.
 const SIGHTS := [[Vector3(-3.1,1.4,-7.3),Vector3(4,1,-7)],[Vector3(3.6,1.6,-11.2),Vector3(-1.5,0.8,-16.5)],[Vector3(-1.2,5.0,-4.8),Vector3(1.6,4.2,-9.8)],[Vector3(-0.8,4.8,-14.0),Vector3(0.6,4.0,-16.3)],[Vector3(6.2,1.5,-5.0),Vector3(14,2.5,-15)]]
 var s
@@ -385,17 +389,21 @@ func feast():
 	s.things.add("n_shawl",Transform3D(shawl.basis.scaled_local(Vector3.ONE*Size.K),shawl.origin+shawl.basis*Vector3(0.04,0.523,0.0)*Size.K))
 	s.things.add("n_lute",Transform3D(Basis(Vector3.UP,PI/2).rotated(Vector3.BACK,0.22).scaled_local(Vector3.ONE*Size.K),Vector3(5.02,Y+0.36,-11.0)))
 
-# Three mirrors: in the shop, in the workroom and one that costs nothing on her
-# vanity, which is only painted.
+# Three mirrors: in the shop, in the workroom and the oval one on her vanity. That
+# one leans back a little, so that whoever stands in front of it sees the own face.
 func glaze(mirror):
 	var shop := AABB(Vector3(-3.65,Y,-10.6),Vector3(8.0,3.0,6.4))
 	var way := Vector3(sin(deg_to_rad(135)),0,cos(deg_to_rad(135)))
 	for m in [mirror.hang("tailor",Vector3(-3.08,Y+1.15*Size.K,-4.72)-way*0.028*Size.K,way,Vector2(0.86,1.88)*Size.K,shop,"",0.0,0.0),
-			mirror.hang("workroom",Vector3(0,Y+1.32,-17.6),Vector3.BACK,Vector2(1.5,1.95)*Size.K,AABB(Vector3(-3.65,Y,-17.6),Vector3(8.0,3.0,6.7)),"",0.0,0.012)]:
+			mirror.hang("workroom",Vector3(0,Y+1.32,-17.6),Vector3.BACK,Vector2(1.5,1.95)*Size.K,AABB(Vector3(-3.65,Y,-17.6),Vector3(8.0,3.0,6.7)),"",0.0,0.012),
+			mirror.hang("vanity",Vector3(4.1,Y+UP,-8.74)+Vector3(-GLASS_AT.z,GLASS_AT.y,0)*Size.K,Vector3(-cos(LEAN),sin(LEAN),0),Vector2(0.564,0.754)*Size.K,
+				AABB(Vector3(-3.65,Y+UP,-10.6),Vector3(8.0,3.4,6.4)),"",-1.0,0.010*Size.K)]:
 		m.far = true
 		glasses.append(m)
 	# Its frame stands on the floor and stops people a little in front of the glass.
 	glasses[0].front = 0.16
+	# From further away the small one only shows the ceiling, there is nobody in it.
+	glasses[2].reach = 4.5
 
 # ---- Doors
 
